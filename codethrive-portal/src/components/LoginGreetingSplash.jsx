@@ -4,23 +4,28 @@ import logoImg from '../assets/logo.png';
 import './LoginGreetingSplash.css';
 
 const LoginGreetingSplash = ({ user, isFirstLogin, onFinish, customRedirectText, isAdmin }) => {
-  const [isFading, setIsFading] = useState(false);
+  const isUserAdmin = Boolean(
+    isAdmin || 
+    user?.role === 'admin' || 
+    user?.role === 'Admin' || 
+    user?.isAdmin || 
+    user?.employeeId === 'CTI-ADM-001' ||
+    user?.email?.toLowerCase().includes('admin') ||
+    user?.designation?.toLowerCase().includes('admin')
+  );
+
+  // Snappy, silky smooth duration: 2s for Admin, 2.5s for Employee
+  const durationMs = isUserAdmin ? 2000 : 2500;
 
   useEffect(() => {
-    // Keep greeting splash visible for 4 to 5 seconds before fading out and entering dashboard
-    const fadeTimer = setTimeout(() => {
-      setIsFading(true);
-    }, 4200);
-
     const finishTimer = setTimeout(() => {
       if (onFinish) onFinish();
-    }, 4800);
+    }, durationMs);
 
     return () => {
-      clearTimeout(fadeTimer);
       clearTimeout(finishTimer);
     };
-  }, [onFinish]);
+  }, [onFinish, durationMs]);
 
   // Determine time-based greeting
   const hour = new Date().getHours();
@@ -45,27 +50,17 @@ const LoginGreetingSplash = ({ user, isFirstLogin, onFinish, customRedirectText,
   }
 
   // Name handling
-  const rawName = user?.fullName || user?.name || user?.email?.split('@')[0] || 'Team Member';
+  const rawName = user?.fullName || user?.name || user?.email?.split('@')[0] || (isUserAdmin ? 'Administrator' : 'Team Member');
   // Capitalize properly
   const displayName = rawName.split(' ').map(w => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase()).join(' ');
   const firstName = displayName.split(' ')[0] || displayName;
   const employeeId = user?.employeeId || null;
-  const designation = user?.designation || (user?.role === 'admin' ? 'System Administrator' : 'Software Developer');
-
-  const isUserAdmin = Boolean(
-    isAdmin || 
-    user?.role === 'admin' || 
-    user?.role === 'Admin' || 
-    user?.isAdmin || 
-    user?.employeeId === 'CTI-ADM-001' ||
-    user?.email?.toLowerCase().includes('admin') ||
-    user?.designation?.toLowerCase().includes('admin')
-  );
+  const designation = user?.designation || (isUserAdmin ? 'System Administrator' : 'Software Developer');
 
   const isFirstTime = !isUserAdmin && Boolean(isFirstLogin);
 
   return (
-    <div className={`login-greeting-overlay ${isFading ? 'fade-out' : ''}`}>
+    <div className="login-greeting-overlay">
       {/* Background Animated Glowing Spheres */}
       <div className="greeting-sphere sphere-one"></div>
       <div className="greeting-sphere sphere-two"></div>
@@ -99,17 +94,44 @@ const LoginGreetingSplash = ({ user, isFirstLogin, onFinish, customRedirectText,
 
         {isUserAdmin ? (
           <>
-            {/* Simple Executive Greeting for Admin */}
-            <div className="greeting-title-container" style={{ margin: '1.25rem 0 0.5rem 0' }}>
-              <h1 className="greeting-main-heading welcome-heading" style={{ fontSize: '2.1rem' }}>
-                Welcome Back Admin
+            {/* Executive Badge for Admin */}
+            <div className="greeting-badge-row">
+              <span className="greeting-badge admin-badge">
+                <ShieldCheck size={14} className="greeting-icon-pulse" />
+                <span>ADMINISTRATOR VERIFIED • WORKSPACE ACCESS</span>
+              </span>
+            </div>
+
+            {/* Executive Greeting for Admin */}
+            <div className="greeting-title-container" style={{ margin: '0.6rem 0 0.35rem 0' }}>
+              <h1 className="greeting-main-heading welcome-heading" style={{ fontSize: '2.15rem' }}>
+                Welcome Back, Admin
               </h1>
             </div>
 
+            {/* Admin Profile Pill */}
+            <div className="greeting-user-pill" style={{ margin: '0.4rem 0 1rem 0' }}>
+              <div className="user-avatar-mini" style={{ background: 'linear-gradient(135deg, #6366f1 0%, #38bdf8 100%)' }}>
+                <ShieldCheck size={16} color="#ffffff" />
+              </div>
+              <div className="user-info-text">
+                <span className="user-name-full">{displayName}</span>
+                <span className="user-meta-sub">Enterprise Governance & Administration</span>
+              </div>
+            </div>
+
+            {/* Subtitle Message */}
+            <p className="greeting-subtitle" style={{ marginBottom: '1.25rem', fontSize: '0.88rem' }}>
+              Synchronizing enterprise records and launching workspace...
+            </p>
+
             {/* Progress Loading Indicator */}
-            <div className="greeting-progress-container" style={{ marginTop: '1rem' }}>
+            <div className="greeting-progress-container" style={{ marginTop: '0.25rem' }}>
               <div className="greeting-progress-track">
-                <div className="greeting-progress-fill">
+                <div 
+                  className="greeting-progress-fill"
+                  style={{ animationDuration: `${durationMs / 1000}s` }}
+                >
                   <div className="progress-glow-head"></div>
                 </div>
               </div>
@@ -175,7 +197,10 @@ const LoginGreetingSplash = ({ user, isFirstLogin, onFinish, customRedirectText,
             {/* Progress Loading Indicator */}
             <div className="greeting-progress-container">
               <div className="greeting-progress-track">
-                <div className="greeting-progress-fill">
+                <div 
+                  className="greeting-progress-fill"
+                  style={{ animationDuration: `${durationMs / 1000}s` }}
+                >
                   <div className="progress-glow-head"></div>
                 </div>
               </div>

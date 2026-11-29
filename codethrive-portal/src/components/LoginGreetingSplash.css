@@ -208,6 +208,13 @@
   box-shadow: 0 0 16px rgba(251, 191, 36, 0.2);
 }
 
+.admin-badge {
+  background: linear-gradient(135deg, rgba(99, 102, 241, 0.2) 0%, rgba(56, 189, 248, 0.2) 100%);
+  color: #38bdf8;
+  border: 1px solid rgba(56, 189, 248, 0.4);
+  box-shadow: 0 0 18px rgba(56, 189, 248, 0.25);
+}
+
 .morning-badge {
   background: linear-gradient(135deg, rgba(245, 158, 11, 0.15) 0%, rgba(251, 191, 36, 0.15) 100%);
   color: #fcd34d;
@@ -387,7 +394,7 @@
   border-radius: 9999px;
   position: relative;
   box-shadow: 0 0 12px rgba(56, 189, 248, 0.8);
-  animation: progressFill 4.2s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+  animation: progressFill 2s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
 }
 
 .progress-glow-head {

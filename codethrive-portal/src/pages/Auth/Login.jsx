@@ -68,6 +68,7 @@ const Login = () => {
         isFirstLogin: isNewRegistered
       });
     } else {
+      setIsLoading(false);
       if (result.wifiRestricted) {
         setIsWifiError(true);
         setError(result.message || '🔒 CodeThrive Infotech Office Wi-Fi connect panuga. Office Wi-Fi connect panna mattum thaan Employee Portal login aagum.');
@@ -93,7 +94,8 @@ const Login = () => {
           onFinish={() => navigate('/employee/dashboard')}
         />
       )}
-      <div className="auth-card card">
+      {!greetingSplashData && (
+        <div className="auth-card card">
         <div className="auth-header">
           <div className="auth-logo-circle" style={{ width: '65px', height: '65px', borderRadius: '16px', overflow: 'hidden', border: '1px solid rgba(255,255,255,0.1)', background: 'rgba(255,255,255,0.05)', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 1rem auto' }}>
             <img src="/logo.png" alt="CodeThrive Infotech Logo" style={{ width: '100%', height: '100%', objectFit: 'contain' }} />
@@ -186,8 +188,9 @@ const Login = () => {
           </div>
         </div>
       </div>
-    </div>
-  );
+    )}
+  </div>
+);
 };
 
 export default Login;

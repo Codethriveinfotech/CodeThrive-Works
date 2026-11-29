@@ -64,3 +64,24 @@ export const prefetchEmployeeRoutes = () => {
     }
   } catch (e) {}
 };
+
+/**
+ * Background preloader for admin route chunks
+ */
+export const prefetchAdminRoutes = () => {
+  try {
+    if (typeof window !== 'undefined') {
+      const schedule = window.requestIdleCallback || ((cb) => setTimeout(cb, 100));
+      schedule(() => {
+        import('../pages/Employees').catch(() => {});
+        import('../pages/AdminTasks').catch(() => {});
+        import('../pages/AdminReports').catch(() => {});
+        import('../pages/AdminLeave').catch(() => {});
+        import('../pages/AdminPayroll').catch(() => {});
+        import('../pages/AdminDocuments').catch(() => {});
+        import('../pages/AdminAttendance').catch(() => {});
+        import('../pages/EmployeeDetail').catch(() => {});
+      });
+    }
+  } catch (e) {}
+};
