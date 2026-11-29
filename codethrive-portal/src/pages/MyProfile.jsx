@@ -752,17 +752,6 @@ const MyProfile = () => {
             }} />
 
             <div style={{ position: 'relative', zIndex: 1 }}>
-              <div style={{
-                display: 'inline-flex', alignItems: 'center', gap: '0.45rem',
-                background: 'rgba(6, 182, 212, 0.15)', border: '1px solid rgba(6, 182, 212, 0.35)',
-                padding: '0.28rem 0.8rem', borderRadius: '20px',
-                fontSize: '0.74rem', fontWeight: 700, color: '#67e8f9',
-                letterSpacing: '0.06em', textTransform: 'uppercase', marginBottom: '0.75rem'
-              }}>
-                <Sparkles size={13} style={{ color: '#00d2ff' }} />
-                <span>Official Corporate Registry • MSME Verified Enterprise</span>
-              </div>
-
               <div style={{ display: 'flex', alignItems: 'center', gap: '1.4rem' }}>
                 <div style={{
                   width: '74px', height: '74px', borderRadius: '22px',

@@ -160,17 +160,28 @@ const Documents = () => {
       if (!getFastCache('cti_documents')) {
         setLoading(true);
       }
-      const res = await api.get('/documents');
-      const docsList = Array.isArray(res.data) ? res.data : (res.data?.data || []);
-      const localDocs = JSON.parse(localStorage.getItem('cti_local_docs') || '[]');
+      let docsList = [];
+      try {
+        const res = await api.get('/documents');
+        docsList = Array.isArray(res.data) ? res.data : (res.data?.data || []);
+      } catch (e) {}
 
-      const merged = docsList.length > 0 ? [...docsList, ...localDocs] : (localDocs.length > 0 ? localDocs : DEMO_DOCUMENTS);
-      setDocuments(merged);
-      setFastCache('cti_documents', merged);
+      const localDocs = JSON.parse(localStorage.getItem('cti_local_docs') || '[]');
+      const sharedDocs = JSON.parse(localStorage.getItem('cti_shared_documents') || '[]');
+
+      const allMerged = [...docsList, ...sharedDocs, ...localDocs];
+      const docMap = new Map();
+      allMerged.forEach(d => {
+        if (d && (d._id || d.id)) docMap.set(d._id || d.id, d);
+      });
+
+      const finalDocs = Array.from(docMap.values());
+      setDocuments(finalDocs);
+      setFastCache('cti_documents', finalDocs);
     } catch (err) {
       console.warn('Failed to fetch documents from server, using local storage vault', err);
       const localDocs = JSON.parse(localStorage.getItem('cti_local_docs') || '[]');
-      setDocuments(localDocs.length > 0 ? localDocs : DEMO_DOCUMENTS);
+      setDocuments(localDocs);
     } finally {
       setLoading(false);
     }
@@ -200,15 +211,38 @@ const Documents = () => {
 
     setUploading(true);
 
+    let fileDataUrl = '';
+    if (formData.file) {
+      try {
+        fileDataUrl = await new Promise((resolve) => {
+          const reader = new FileReader();
+          reader.onload = () => resolve(reader.result);
+          reader.onerror = () => resolve('');
+          reader.readAsDataURL(formData.file);
+        });
+      } catch (err) {
+        fileDataUrl = '';
+      }
+    }
+
     const newLocalDoc = {
       _id: 'doc-' + Date.now(),
-      title: formData.title || 'Attached Document',
+      title: formData.title || (formData.file ? formData.file.name : 'Attached Document'),
       documentType: formData.documentType,
-      fileUrl: formData.file ? URL.createObjectURL(formData.file) : '',
-      fileName: formData.file ? formData.file.name : 'document.pdf',
-      isPublic: formData.isPublic,
+      fileUrl: fileDataUrl || (formData.file ? URL.createObjectURL(formData.file) : ''),
+      fileDataUrl: fileDataUrl,
+      fileName: formData.file ? formData.file.name : `${(formData.title || 'document').replace(/\s+/g, '_')}.pdf`,
+      fileSize: formData.file ? `${(formData.file.size / (1024 * 1024)).toFixed(1)} MB` : '1.5 MB',
+      isPublic: formData.isPublic || formData.documentType === 'Policy',
+      status: 'Verified',
       createdAt: new Date().toISOString(),
-      owner: { fullName: user?.fullName || user?.name || 'Employee User' }
+      owner: { 
+        fullName: user?.fullName || user?.name || 'Deepakkumar M',
+        employeeId: user?.employeeId || 'CTI8272026',
+        department: user?.department || 'IT',
+        designation: user?.designation || 'Software Developer',
+        _id: user?._id || 'emp_deepak'
+      }
     };
 
     try {
@@ -229,6 +263,9 @@ const Documents = () => {
     } finally {
       const localDocs = JSON.parse(localStorage.getItem('cti_local_docs') || '[]');
       localStorage.setItem('cti_local_docs', JSON.stringify([newLocalDoc, ...localDocs]));
+
+      const sharedDocs = JSON.parse(localStorage.getItem('cti_shared_documents') || '[]');
+      localStorage.setItem('cti_shared_documents', JSON.stringify([newLocalDoc, ...sharedDocs.filter(d => d._id !== newLocalDoc._id)]));
       
       setDocuments(prev => [newLocalDoc, ...prev]);
       setActiveCategory(formData.documentType);
@@ -247,6 +284,10 @@ const Documents = () => {
     } finally {
       const localDocs = JSON.parse(localStorage.getItem('cti_local_docs') || '[]');
       localStorage.setItem('cti_local_docs', JSON.stringify(localDocs.filter(d => d._id !== id && d.id !== id)));
+
+      const sharedDocs = JSON.parse(localStorage.getItem('cti_shared_documents') || '[]');
+      localStorage.setItem('cti_shared_documents', JSON.stringify(sharedDocs.filter(d => d._id !== id && d.id !== id)));
+
       setDocuments(prev => prev.filter(d => d._id !== id && d.id !== id));
     }
   };
