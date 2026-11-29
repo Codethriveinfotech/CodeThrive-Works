@@ -283,6 +283,25 @@ const AdminAttendance = () => {
       // 1. If an actual punched record exists in history:
       if (existing && (existing.firstLoginTime || (existing.status && !['absent', 'not checked in'].includes(existing.status.toLowerCase())))) {
         let computedStatus = existing.status;
+        const isHoliday = ['Sunday Holiday', 'Government Holiday', 'Office Holiday', 'Holiday'].includes(computedStatus);
+
+        // If marked as any holiday, employee didn't punch in - clear timings and durations
+        if (isHoliday) {
+          rows.push({
+            ...existing,
+            dateKey,
+            date: existing.date || dateIsoNoon,
+            displayStatus: computedStatus,
+            status: computedStatus,
+            firstLoginTime: null,
+            lastLogoutTime: null,
+            totalWorkDurationInSeconds: 0,
+            totalBreakDurationInSeconds: 0,
+            totalLunchDurationInSeconds: 0
+          });
+          continue;
+        }
+
         if (!existing.isManualCorrection) {
           if (existing.firstLoginTime) {
             const dt = new Date(existing.firstLoginTime);
@@ -446,26 +465,34 @@ const AdminAttendance = () => {
         : new Date(record.date).toISOString().split('T')[0];
 
       const currentStatus = record.displayStatus || record.status || computeAttendanceStatus(record) || 'Present';
-      const isAbsentOrHoliday = ['Absent', 'Sunday Holiday', 'Government Holiday', 'Office Holiday', 'Not Checked In'].includes(currentStatus);
+      const isAbsentOrHoliday = ['Absent', 'Sunday Holiday', 'Government Holiday', 'Office Holiday', 'Holiday', 'Not Checked In'].includes(currentStatus);
 
-      let inTime = isAbsentOrHoliday ? '' : '09:30';
-      if (record.firstLoginTime) {
-        const d = new Date(record.firstLoginTime);
-        const hh = String(d.getHours()).padStart(2, '0');
-        const mm = String(d.getMinutes()).padStart(2, '0');
-        inTime = `${hh}:${mm}`;
+      let inTime = '';
+      if (!isAbsentOrHoliday) {
+        if (record.firstLoginTime) {
+          const d = new Date(record.firstLoginTime);
+          const hh = String(d.getHours()).padStart(2, '0');
+          const mm = String(d.getMinutes()).padStart(2, '0');
+          inTime = `${hh}:${mm}`;
+        } else {
+          inTime = '09:30';
+        }
       }
 
-      let outTime = isAbsentOrHoliday ? '' : '18:30';
-      if (record.lastLogoutTime) {
-        const d = new Date(record.lastLogoutTime);
-        const hh = String(d.getHours()).padStart(2, '0');
-        const mm = String(d.getMinutes()).padStart(2, '0');
-        outTime = `${hh}:${mm}`;
+      let outTime = '';
+      if (!isAbsentOrHoliday) {
+        if (record.lastLogoutTime) {
+          const d = new Date(record.lastLogoutTime);
+          const hh = String(d.getHours()).padStart(2, '0');
+          const mm = String(d.getMinutes()).padStart(2, '0');
+          outTime = `${hh}:${mm}`;
+        } else {
+          outTime = '18:30';
+        }
       }
 
-      const bMinutes = record.totalBreakDurationInSeconds ? Math.round(record.totalBreakDurationInSeconds / 60) : 0;
-      const lMinutes = record.totalLunchDurationInSeconds ? Math.round(record.totalLunchDurationInSeconds / 60) : 0;
+      const bMinutes = (!isAbsentOrHoliday && record.totalBreakDurationInSeconds) ? Math.round(record.totalBreakDurationInSeconds / 60) : 0;
+      const lMinutes = (!isAbsentOrHoliday && record.totalLunchDurationInSeconds) ? Math.round(record.totalLunchDurationInSeconds / 60) : 0;
 
       const holName = getGovtHolidayName(recDate);
       const isGovt = currentStatus === 'Government Holiday';
@@ -477,10 +504,10 @@ const AdminAttendance = () => {
       setRectifyForm({
         date: recDate,
         status: isGovt ? 'Government Holiday' : (holName && !record.firstLoginTime ? 'Government Holiday' : currentStatus),
-        inTime: isGovt ? '' : inTime,
-        outTime: isGovt ? '' : outTime,
-        breakMinutes: isGovt ? 0 : bMinutes,
-        lunchMinutes: isGovt ? 0 : lMinutes,
+        inTime: isAbsentOrHoliday ? '' : inTime,
+        outTime: isAbsentOrHoliday ? '' : outTime,
+        breakMinutes: isAbsentOrHoliday ? 0 : bMinutes,
+        lunchMinutes: isAbsentOrHoliday ? 0 : lMinutes,
         reason: defaultReason
       });
       setEditingAttendanceRecord(record);
@@ -932,8 +959,13 @@ const AdminAttendance = () => {
                 {
                   header: 'Check In Time',
                   accessor: 'firstLoginTime',
-                  render: row => (
-                    row.firstLoginTime ? (
+                  render: row => {
+                    const st = row.displayStatus || row.status || '';
+                    const isHoliday = ['Sunday Holiday', 'Government Holiday', 'Office Holiday', 'Holiday'].includes(st);
+                    if (isHoliday || !row.firstLoginTime) {
+                      return <span style={{ color: 'var(--text-muted)', fontFamily: 'ui-monospace, monospace' }}>--:--</span>;
+                    }
+                    return (
                       <span style={{ 
                         display: 'inline-flex', 
                         alignItems: 'center', 
@@ -949,16 +981,19 @@ const AdminAttendance = () => {
                       }}>
                         <LogIn size={13} /> {new Date(row.firstLoginTime).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                       </span>
-                    ) : (
-                      <span style={{ color: 'var(--text-muted)', fontFamily: 'ui-monospace, monospace' }}>--:--</span>
-                    )
-                  )
+                    );
+                  }
                 },
                 {
                   header: 'Check Out Time',
                   accessor: 'lastLogoutTime',
-                  render: row => (
-                    row.lastLogoutTime ? (
+                  render: row => {
+                    const st = row.displayStatus || row.status || '';
+                    const isHoliday = ['Sunday Holiday', 'Government Holiday', 'Office Holiday', 'Holiday'].includes(st);
+                    if (isHoliday || !row.lastLogoutTime) {
+                      return <span style={{ color: 'var(--text-muted)', fontFamily: 'ui-monospace, monospace' }}>--:--</span>;
+                    }
+                    return (
                       <span style={{ 
                         display: 'inline-flex', 
                         alignItems: 'center', 
@@ -974,16 +1009,19 @@ const AdminAttendance = () => {
                       }}>
                         <LogOut size={13} /> {new Date(row.lastLogoutTime).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                       </span>
-                    ) : (
-                      <span style={{ color: 'var(--text-muted)', fontFamily: 'ui-monospace, monospace' }}>--:--</span>
-                    )
-                  )
+                    );
+                  }
                 },
                 {
                   header: 'Work Duration',
                   accessor: 'totalWorkDurationInSeconds',
-                  render: row => (
-                    row.totalWorkDurationInSeconds > 0 ? (
+                  render: row => {
+                    const st = row.displayStatus || row.status || '';
+                    const isHoliday = ['Sunday Holiday', 'Government Holiday', 'Office Holiday', 'Holiday'].includes(st);
+                    if (isHoliday || !row.totalWorkDurationInSeconds) {
+                      return <span style={{ color: 'var(--text-muted)', fontFamily: 'ui-monospace, monospace' }}>–</span>;
+                    }
+                    return (
                       <span style={{ 
                         display: 'inline-flex',
                         alignItems: 'center',
@@ -999,16 +1037,19 @@ const AdminAttendance = () => {
                       }}>
                         {formatHours(row.totalWorkDurationInSeconds)}
                       </span>
-                    ) : (
-                      <span style={{ color: 'var(--text-muted)', fontFamily: 'ui-monospace, monospace' }}>–</span>
-                    )
-                  )
+                    );
+                  }
                 },
                 {
                   header: 'Break Time',
                   accessor: 'totalBreakDurationInSeconds',
-                  render: row => (
-                    row.totalBreakDurationInSeconds > 0 ? (
+                  render: row => {
+                    const st = row.displayStatus || row.status || '';
+                    const isHoliday = ['Sunday Holiday', 'Government Holiday', 'Office Holiday', 'Holiday'].includes(st);
+                    if (isHoliday || !row.totalBreakDurationInSeconds) {
+                      return <span style={{ color: 'var(--text-muted)', fontFamily: 'ui-monospace, monospace' }}>–</span>;
+                    }
+                    return (
                       <span style={{ 
                         display: 'inline-flex', 
                         alignItems: 'center', 
@@ -1024,16 +1065,19 @@ const AdminAttendance = () => {
                       }}>
                         <Coffee size={13} /> {formatHours(row.totalBreakDurationInSeconds || 0)}
                       </span>
-                    ) : (
-                      <span style={{ color: 'var(--text-muted)', fontFamily: 'ui-monospace, monospace' }}>–</span>
-                    )
-                  )
+                    );
+                  }
                 },
                 {
                   header: 'Lunch Time',
                   accessor: 'totalLunchDurationInSeconds',
-                  render: row => (
-                    row.totalLunchDurationInSeconds > 0 ? (
+                  render: row => {
+                    const st = row.displayStatus || row.status || '';
+                    const isHoliday = ['Sunday Holiday', 'Government Holiday', 'Office Holiday', 'Holiday'].includes(st);
+                    if (isHoliday || !row.totalLunchDurationInSeconds) {
+                      return <span style={{ color: 'var(--text-muted)', fontFamily: 'ui-monospace, monospace' }}>–</span>;
+                    }
+                    return (
                       <span style={{ 
                         display: 'inline-flex', 
                         alignItems: 'center', 
@@ -1049,10 +1093,8 @@ const AdminAttendance = () => {
                       }}>
                         <Utensils size={13} /> {formatHours(row.totalLunchDurationInSeconds || 0)}
                       </span>
-                    ) : (
-                      <span style={{ color: 'var(--text-muted)', fontFamily: 'ui-monospace, monospace' }}>–</span>
-                    )
-                  )
+                    );
+                  }
                 },
                 {
                   header: 'Status',

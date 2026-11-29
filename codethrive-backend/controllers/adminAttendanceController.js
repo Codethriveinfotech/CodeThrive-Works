@@ -237,36 +237,50 @@ exports.markAttendance = async (req, res) => {
       ? Number(totalLunchDurationInSeconds)
       : (lunchMinutes !== undefined ? Number(lunchMinutes) * 60 : (attendance?.totalLunchDurationInSeconds || 0));
 
+    const isHoliday = ['Office Holiday', 'Sunday Holiday', 'Government Holiday', 'Holiday'].includes(status);
+
     if (attendance) {
       attendance.status = status;
       attendance.isManualCorrection = true;
       attendance.correctionReason = finalReason || 'Admin manual mark';
-      if (firstLoginTime) attendance.firstLoginTime = loginTime;
-      if (lastLogoutTime) attendance.lastLogoutTime = new Date(lastLogoutTime);
-      attendance.totalBreakDurationInSeconds = breakSec;
-      attendance.totalLunchDurationInSeconds = lunchSec;
+      if (isHoliday) {
+        attendance.firstLoginTime = null;
+        attendance.lastLogoutTime = null;
+        attendance.totalWorkDurationInSeconds = 0;
+        attendance.totalBreakDurationInSeconds = 0;
+        attendance.totalLunchDurationInSeconds = 0;
+      } else {
+        if (firstLoginTime) attendance.firstLoginTime = loginTime;
+        else if (status === 'Absent') attendance.firstLoginTime = null;
+        if (lastLogoutTime) attendance.lastLogoutTime = new Date(lastLogoutTime);
+        else if (status === 'Absent') attendance.lastLogoutTime = null;
+        attendance.totalBreakDurationInSeconds = breakSec;
+        attendance.totalLunchDurationInSeconds = lunchSec;
 
-      if (firstLoginTime && lastLogoutTime) {
-        const totalBreakLunchSec = breakSec + lunchSec;
-        const workMs = new Date(lastLogoutTime) - new Date(firstLoginTime);
-        attendance.totalWorkDurationInSeconds = Math.max(0, Math.floor(workMs / 1000) - totalBreakLunchSec);
+        if (firstLoginTime && lastLogoutTime) {
+          const totalBreakLunchSec = breakSec + lunchSec;
+          const workMs = new Date(lastLogoutTime) - new Date(firstLoginTime);
+          attendance.totalWorkDurationInSeconds = Math.max(0, Math.floor(workMs / 1000) - totalBreakLunchSec);
+        } else if (status === 'Absent') {
+          attendance.totalWorkDurationInSeconds = 0;
+        }
       }
       await attendance.save();
     } else {
       const totalBreakLunchSec = breakSec + lunchSec;
-      const initialWorkSec = (firstLoginTime && lastLogoutTime)
+      const initialWorkSec = (!isHoliday && firstLoginTime && lastLogoutTime)
         ? Math.max(0, Math.floor((new Date(lastLogoutTime) - new Date(firstLoginTime)) / 1000) - totalBreakLunchSec)
         : 0;
 
       attendance = await Attendance.create({
         employee: employeeId,
         date: new Date(date),
-        firstLoginTime: loginTime,
-        lastLogoutTime: lastLogoutTime ? new Date(lastLogoutTime) : undefined,
+        firstLoginTime: isHoliday ? null : loginTime,
+        lastLogoutTime: isHoliday ? null : (lastLogoutTime ? new Date(lastLogoutTime) : undefined),
         status,
-        totalBreakDurationInSeconds: breakSec,
-        totalLunchDurationInSeconds: lunchSec,
-        totalWorkDurationInSeconds: initialWorkSec,
+        totalBreakDurationInSeconds: isHoliday ? 0 : breakSec,
+        totalLunchDurationInSeconds: isHoliday ? 0 : lunchSec,
+        totalWorkDurationInSeconds: isHoliday ? 0 : initialWorkSec,
         isManualCorrection: true,
         correctionReason: correctionReason || 'Admin manual mark',
       });

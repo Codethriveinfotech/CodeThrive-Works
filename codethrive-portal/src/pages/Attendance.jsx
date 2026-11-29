@@ -226,9 +226,12 @@ const Attendance = () => {
   };
 
   const formatPunchTimes = (row, isRowToday) => {
+    const status = (row?.status || '').toLowerCase();
+    const isHoliday = ['sunday holiday', 'government holiday', 'office holiday', 'holiday'].includes(status);
+    if (isHoliday) return '–';
+
     const inTime = isRowToday ? (todayAttendance?.firstLoginTime || row?.firstLoginTime) : row?.firstLoginTime;
     const outTime = isRowToday ? (todayAttendance?.lastLogoutTime || row?.lastLogoutTime) : row?.lastLogoutTime;
-    const status = (row?.status || '').toLowerCase();
 
     // If never punched in:
     if (!inTime) return '–';
@@ -1210,6 +1213,21 @@ const Attendance = () => {
 
       // 1. If an actual punched record exists in history:
       if (existing && (existing.firstLoginTime || (existing.status && !['absent', 'not checked in'].includes(existing.status.toLowerCase())))) {
+        const isHoliday = ['Sunday Holiday', 'Government Holiday', 'Office Holiday', 'Holiday'].includes(existing.status);
+        if (isHoliday) {
+          rows.push({
+            ...existing,
+            dateKey,
+            date: existing.date || dateIsoNoon,
+            firstLoginTime: null,
+            lastLogoutTime: null,
+            totalWorkDurationInSeconds: 0,
+            totalBreakDurationInSeconds: 0,
+            totalLunchDurationInSeconds: 0
+          });
+          continue;
+        }
+
         rows.push({
           ...existing,
           dateKey,
