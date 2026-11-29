@@ -426,6 +426,9 @@ const EmployeeDetail = () => {
   const [editWifiPolicy, setEditWifiPolicy] = useState('any');
   const [newPassword, setNewPassword] = useState('');
   const [showNewPassword, setShowNewPassword] = useState(false);
+  const [officeWifiIp, setOfficeWifiIp] = useState('');
+  const [currentNetworkIp, setCurrentNetworkIp] = useState('');
+  const [isUpdatingNetwork, setIsUpdatingNetwork] = useState(false);
   
   // Salary State
   const [editSalary, setEditSalary] = useState('');
@@ -1258,6 +1261,36 @@ const EmployeeDetail = () => {
     setEditBank(emp.bankName || 'Canara Bank');
     setEditAccNo(emp.accountNumber || '50200088991122');
     setEditIfsc(emp.ifscCode || 'CNRB0001234');
+    fetchNetworkInfo();
+  };
+
+  const fetchNetworkInfo = async () => {
+    try {
+      const [compRes, netRes] = await Promise.all([
+        api.get('/company').catch(() => null),
+        api.get('/company/network-info').catch(() => null)
+      ]);
+      if (compRes?.data?.data?.officeWifiIp) {
+        setOfficeWifiIp(compRes.data.data.officeWifiIp);
+      }
+      if (netRes?.data?.clientIp) {
+        setCurrentNetworkIp(netRes.data.clientIp);
+      }
+    } catch (e) {}
+  };
+
+  const handleSaveOfficeIp = async (ipToSave) => {
+    setIsUpdatingNetwork(true);
+    const trimmed = (ipToSave || '').trim();
+    try {
+      await api.put('/company', { officeWifiIp: trimmed, officeWifiIps: trimmed ? [trimmed] : [] });
+      setOfficeWifiIp(trimmed);
+      alert('✓ Office Wi-Fi Public IP address saved successfully!');
+    } catch (err) {
+      alert('Failed to save Office Wi-Fi IP: ' + err.message);
+    } finally {
+      setIsUpdatingNetwork(false);
+    }
   };
 
   const handleAssignTask = async (e) => {
@@ -4744,7 +4777,7 @@ CodeThrive Infotech • Confidential Personnel Archive
                 </div>
               </div>
 
-              {/* SECTION 3: Wi-Fi Access Security Policy (Super Clear Explanations!) */}
+              {/* SECTION 3: Wi-Fi Access Security Policy (Per-Person & Global IP Configuration) */}
               <div style={{ 
                 background: 'rgba(255, 255, 255, 0.02)', 
                 border: '1px solid rgba(255, 255, 255, 0.06)', 
@@ -4752,58 +4785,166 @@ CodeThrive Infotech • Confidential Personnel Archive
                 padding: '1.25rem',
                 marginBottom: '1.5rem'
               }}>
-                <div style={{ fontSize: '0.82rem', fontWeight: 700, color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: '1rem', display: 'flex', alignItems: 'center', gap: '0.45rem' }}>
-                  <Wifi size={16} style={{ color: '#38bdf8' }} /> Wi-Fi Access Security Policy
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', width: '100%', flexWrap: 'wrap', gap: '0.6rem', marginBottom: '1.1rem' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem' }}>
+                    <Wifi size={20} color="#38bdf8" />
+                    <span style={{ fontWeight: 700, color: '#f8fafc', fontSize: '0.98rem' }}>
+                      Office Wi-Fi & Employee Network Security Control
+                    </span>
+                  </div>
+                  <span style={{
+                    fontSize: '0.75rem',
+                    padding: '4px 12px',
+                    borderRadius: '20px',
+                    fontWeight: 700,
+                    background: editWifiPolicy === 'office' ? 'rgba(239, 68, 68, 0.15)' : 'rgba(34, 197, 94, 0.15)',
+                    color: editWifiPolicy === 'office' ? '#f87171' : '#4ade80',
+                    border: editWifiPolicy === 'office' ? '1px solid rgba(239, 68, 68, 0.4)' : '1px solid rgba(34, 197, 94, 0.4)'
+                  }}>
+                    {editWifiPolicy === 'office' ? '🔒 Office Wi-Fi Enforced' : '🌐 Remote / Other Wi-Fi Allowed'}
+                  </span>
                 </div>
 
-                <div className="form-field">
-                  <label style={{ fontWeight: 600, color: '#e2e8f0', marginBottom: '8px', display: 'flex', alignItems: 'center', gap: '0.45rem', fontSize: '0.9rem' }}>
-                    Select Wi-Fi Connection Restriction
-                  </label>
-                  <select 
-                    className="input-box" 
-                    value={editWifiPolicy} 
-                    onChange={e => setEditWifiPolicy(e.target.value)}
-                    style={{ height: '44px', fontSize: '0.92rem', fontWeight: 600 }}
-                  >
-                    <option value="any">🌐 Other Wi-Fi (Any Network / Work from Anywhere Allowed)</option>
-                    <option value="office">🏢 Office Wi-Fi Only (CodeThrive Office Network Required)</option>
-                  </select>
-                </div>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '1.2rem' }}>
+                  {/* Action Toggle Box */}
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '1rem', background: 'rgba(255,255,255,0.03)', padding: '1rem 1.25rem', borderRadius: '12px', border: '1px solid rgba(255,255,255,0.07)' }}>
+                    <div>
+                      <h4 style={{ margin: 0, fontSize: '0.98rem', color: '#fff', fontWeight: 600 }}>
+                        Enforce Office Wi-Fi for Employee Portal Login
+                      </h4>
+                      <p style={{ margin: '4px 0 0 0', fontSize: '0.82rem', color: '#94a3b8', maxWidth: '650px' }}>
+                        When turned <strong>ON</strong>, employees can only log in when connected to CodeThrive Infotech Office Wi-Fi. When turned <strong>OFF</strong> (or during Work From Home), employees can log in from home or any Wi-Fi.
+                      </p>
+                    </div>
+                    <div style={{ display: 'flex', gap: '0.6rem' }}>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setEditWifiPolicy('any');
+                          if (employee?._id) {
+                            api.put(`/employees/${employee._id}`, { wifiAccessPolicy: 'any' }).catch(() => {});
+                          }
+                        }}
+                        style={{
+                          padding: '0.5rem 1rem',
+                          borderRadius: '8px',
+                          fontSize: '0.82rem',
+                          fontWeight: 600,
+                          cursor: 'pointer',
+                          border: editWifiPolicy !== 'office' ? '1.5px solid #22c55e' : '1px solid rgba(255,255,255,0.15)',
+                          background: editWifiPolicy !== 'office' ? 'rgba(34, 197, 94, 0.2)' : 'transparent',
+                          color: editWifiPolicy !== 'office' ? '#4ade80' : '#94a3b8'
+                        }}
+                      >
+                        Allow Other Wi-Fi / WFH
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setEditWifiPolicy('office');
+                          if (employee?._id) {
+                            api.put(`/employees/${employee._id}`, { wifiAccessPolicy: 'office' }).catch(() => {});
+                          }
+                        }}
+                        style={{
+                          padding: '0.5rem 1rem',
+                          borderRadius: '8px',
+                          fontSize: '0.82rem',
+                          fontWeight: 600,
+                          cursor: 'pointer',
+                          border: editWifiPolicy === 'office' ? '1.5px solid #ef4444' : '1px solid rgba(255,255,255,0.15)',
+                          background: editWifiPolicy === 'office' ? 'rgba(239, 68, 68, 0.2)' : 'transparent',
+                          color: editWifiPolicy === 'office' ? '#f87171' : '#94a3b8'
+                        }}
+                      >
+                        Office Wi-Fi Only
+                      </button>
+                    </div>
+                  </div>
 
-                {/* Explanatory Policy Card - Ultra Clear */}
-                <div style={{ 
-                  marginTop: '0.85rem', 
-                  padding: '1rem 1.15rem', 
-                  borderRadius: '10px', 
-                  background: editWifiPolicy === 'office' ? 'rgba(56, 189, 248, 0.08)' : 'rgba(52, 211, 153, 0.08)',
-                  border: `1px solid ${editWifiPolicy === 'office' ? 'rgba(56, 189, 248, 0.3)' : 'rgba(52, 211, 153, 0.3)'}`
-                }}>
-                  {editWifiPolicy === 'office' ? (
-                    <div style={{ display: 'flex', flexDirection: 'column', gap: '0.35rem' }}>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', color: '#38bdf8', fontWeight: 700, fontSize: '0.88rem' }}>
-                        <span>🔒 Office Wi-Fi Enforcement Active</span>
-                      </div>
-                      <div style={{ fontSize: '0.82rem', color: '#cbd5e1', lineHeight: 1.5 }}>
-                        • <strong>Rule:</strong> Employee is required to connect exclusively to the <strong>CodeThrive Office Wi-Fi</strong> network.
-                      </div>
-                      <div style={{ fontSize: '0.82rem', color: '#fca5a5', lineHeight: 1.5 }}>
-                        • <strong>Security Action:</strong> If employee attempts to login from any other network, home broadband, or mobile hotspot, access is instantly denied with message: <em>"🔒 CodeThrive Infotech Office Wi-Fi connect panuga."</em>
-                      </div>
-                    </div>
-                  ) : (
-                    <div style={{ display: 'flex', flexDirection: 'column', gap: '0.35rem' }}>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', color: '#34d399', fontWeight: 700, fontSize: '0.88rem' }}>
-                        <span>🌐 Work From Anywhere / Other Wi-Fi Permitted</span>
-                      </div>
-                      <div style={{ fontSize: '0.82rem', color: '#cbd5e1', lineHeight: 1.5 }}>
-                        • <strong>Rule:</strong> Employee has full remote access freedom.
-                      </div>
-                      <div style={{ fontSize: '0.82rem', color: '#cbd5e1', lineHeight: 1.5 }}>
-                        • <strong>Permitted Networks:</strong> Home broadband, mobile hotspot, 4G/5G, or office Wi-Fi can be used to log in and work without restrictions.
+                  {/* Office Wi-Fi Public IP Configuration */}
+                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '1rem', alignItems: 'center' }}>
+                    <div>
+                      <label style={{ fontSize: '0.8rem', color: '#cbd5e1', fontWeight: 600, display: 'block', marginBottom: '0.35rem' }}>
+                        Configured Office Wi-Fi Public IP Address
+                      </label>
+                      <div style={{ display: 'flex', gap: '0.5rem' }}>
+                        <input
+                          type="text"
+                          placeholder="e.g. 122.164.88.10 or leave empty"
+                          value={officeWifiIp}
+                          onChange={e => setOfficeWifiIp(e.target.value)}
+                          className="input-field"
+                          style={{ padding: '0.55rem', fontSize: '0.88rem', fontFamily: 'monospace' }}
+                        />
+                        <button
+                          type="button"
+                          onClick={() => handleSaveOfficeIp(officeWifiIp)}
+                          className="btn btn-primary"
+                          disabled={isUpdatingNetwork}
+                          style={{ padding: '0.55rem 1rem', fontSize: '0.82rem', whiteSpace: 'nowrap' }}
+                        >
+                          Save IP
+                        </button>
                       </div>
                     </div>
-                  )}
+
+                    <div style={{ background: 'rgba(56, 189, 248, 0.08)', border: '1px solid rgba(56, 189, 248, 0.25)', borderRadius: '10px', padding: '0.75rem 1rem' }}>
+                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                        <span style={{ fontSize: '0.78rem', color: '#94a3b8' }}>Your Current Connected Network IP:</span>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            if (currentNetworkIp) {
+                              setOfficeWifiIp(currentNetworkIp);
+                              handleSaveOfficeIp(currentNetworkIp);
+                            }
+                          }}
+                          style={{ background: 'none', border: 'none', color: '#38bdf8', fontSize: '0.75rem', cursor: 'pointer', fontWeight: 600, textDecoration: 'underline' }}
+                        >
+                          Set as Office IP
+                        </button>
+                      </div>
+                      <div style={{ fontSize: '0.95rem', fontWeight: 700, color: '#38bdf8', fontFamily: 'monospace', marginTop: '0.2rem' }}>
+                        {currentNetworkIp || 'Detecting network IP...'}
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Explanatory Policy Card - Ultra Clear */}
+                  <div style={{ 
+                    marginTop: '0.2rem', 
+                    padding: '1rem 1.15rem', 
+                    borderRadius: '10px', 
+                    background: editWifiPolicy === 'office' ? 'rgba(56, 189, 248, 0.08)' : 'rgba(52, 211, 153, 0.08)',
+                    border: `1px solid ${editWifiPolicy === 'office' ? 'rgba(56, 189, 248, 0.3)' : 'rgba(52, 211, 153, 0.3)'}`
+                  }}>
+                    {editWifiPolicy === 'office' ? (
+                      <div style={{ display: 'flex', flexDirection: 'column', gap: '0.35rem' }}>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', color: '#38bdf8', fontWeight: 700, fontSize: '0.88rem' }}>
+                          <span>🔒 Office Wi-Fi Enforcement Active</span>
+                        </div>
+                        <div style={{ fontSize: '0.82rem', color: '#cbd5e1', lineHeight: 1.5 }}>
+                          • <strong>Rule:</strong> Employee is required to connect exclusively to the <strong>CodeThrive Office Wi-Fi</strong> network.
+                        </div>
+                        <div style={{ fontSize: '0.82rem', color: '#fca5a5', lineHeight: 1.5 }}>
+                          • <strong>Security Action:</strong> If employee attempts to login from any other network, home broadband, or mobile hotspot, access is instantly denied with message: <em>"🔒 CodeThrive Infotech Office Wi-Fi connect panuga."</em>
+                        </div>
+                      </div>
+                    ) : (
+                      <div style={{ display: 'flex', flexDirection: 'column', gap: '0.35rem' }}>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', color: '#34d399', fontWeight: 700, fontSize: '0.88rem' }}>
+                          <span>🌐 Work From Anywhere / Other Wi-Fi Permitted</span>
+                        </div>
+                        <div style={{ fontSize: '0.82rem', color: '#cbd5e1', lineHeight: 1.5 }}>
+                          • <strong>Rule:</strong> Employee has full remote access freedom.
+                        </div>
+                        <div style={{ fontSize: '0.82rem', color: '#cbd5e1', lineHeight: 1.5 }}>
+                          • <strong>Permitted Networks:</strong> Home broadband, mobile hotspot, 4G/5G, or office Wi-Fi can be used to log in and work without restrictions.
+                        </div>
+                      </div>
+                    )}
+                  </div>
                 </div>
               </div>
 

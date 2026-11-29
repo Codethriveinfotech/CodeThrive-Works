@@ -325,7 +325,10 @@ exports.login = async (req, res) => {
         const companyRes = await pool.query("SELECT value FROM system_settings WHERE key = 'company_profile' LIMIT 1");
         if (companyRes.rows.length > 0 && companyRes.rows[0].value) {
           const company = companyRes.rows[0].value;
-          const officeWifiOnly = Boolean(company.officeWifiOnly) || empWifiPolicy === 'office';
+          // Per-person Wi-Fi restriction check:
+          // If individual employee's policy is 'office', enforce office Wi-Fi.
+          // If 'any', allow remote/any Wi-Fi login without restriction.
+          const officeWifiOnly = empWifiPolicy === 'office' || (empWifiPolicy !== 'any' && Boolean(company.officeWifiOnly));
           const officeWifiIps = Array.isArray(company.officeWifiIps) 
             ? company.officeWifiIps 
             : (company.officeWifiIp ? [company.officeWifiIp] : []);
