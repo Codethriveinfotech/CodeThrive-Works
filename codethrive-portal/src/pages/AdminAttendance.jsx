@@ -944,7 +944,8 @@ const AdminAttendance = () => {
                         background: 'rgba(52, 211, 153, 0.08)',
                         padding: '0.2rem 0.55rem',
                         borderRadius: '6px',
-                        border: '1px solid rgba(52, 211, 153, 0.2)'
+                        border: '1px solid rgba(52, 211, 153, 0.2)',
+                        whiteSpace: 'nowrap'
                       }}>
                         <LogIn size={13} /> {new Date(row.firstLoginTime).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                       </span>
@@ -968,7 +969,8 @@ const AdminAttendance = () => {
                         background: 'rgba(244, 63, 94, 0.08)',
                         padding: '0.2rem 0.55rem',
                         borderRadius: '6px',
-                        border: '1px solid rgba(244, 63, 94, 0.2)'
+                        border: '1px solid rgba(244, 63, 94, 0.2)',
+                        whiteSpace: 'nowrap'
                       }}>
                         <LogOut size={13} /> {new Date(row.lastLogoutTime).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                       </span>
@@ -983,13 +985,17 @@ const AdminAttendance = () => {
                   render: row => (
                     row.totalWorkDurationInSeconds > 0 ? (
                       <span style={{ 
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
                         fontWeight: 700, 
                         color: '#38bdf8', 
                         fontFamily: 'ui-monospace, monospace',
                         background: 'rgba(56, 189, 248, 0.08)',
                         padding: '0.2rem 0.55rem',
                         borderRadius: '6px',
-                        border: '1px solid rgba(56, 189, 248, 0.2)'
+                        border: '1px solid rgba(56, 189, 248, 0.2)',
+                        whiteSpace: 'nowrap'
                       }}>
                         {formatHours(row.totalWorkDurationInSeconds)}
                       </span>
@@ -1004,21 +1010,22 @@ const AdminAttendance = () => {
                   render: row => (
                     row.totalBreakDurationInSeconds > 0 ? (
                       <span style={{ 
-                        color: '#fbbf24', 
-                        fontSize: '0.85rem', 
-                        fontWeight: 600,
                         display: 'inline-flex', 
                         alignItems: 'center', 
-                        gap: '0.3rem',
+                        gap: '0.35rem', 
+                        color: '#fbbf24', 
+                        fontWeight: 700, 
+                        fontFamily: 'ui-monospace, monospace',
                         background: 'rgba(251, 191, 36, 0.08)',
                         padding: '0.2rem 0.55rem',
                         borderRadius: '6px',
-                        border: '1px solid rgba(251, 191, 36, 0.2)'
+                        border: '1px solid rgba(251, 191, 36, 0.2)',
+                        whiteSpace: 'nowrap'
                       }}>
                         <Coffee size={13} /> {formatHours(row.totalBreakDurationInSeconds || 0)}
                       </span>
                     ) : (
-                      <span style={{ color: 'var(--text-muted)' }}>–</span>
+                      <span style={{ color: 'var(--text-muted)', fontFamily: 'ui-monospace, monospace' }}>–</span>
                     )
                   )
                 },
@@ -1028,21 +1035,22 @@ const AdminAttendance = () => {
                   render: row => (
                     row.totalLunchDurationInSeconds > 0 ? (
                       <span style={{ 
-                        color: '#818cf8', 
-                        fontSize: '0.85rem', 
-                        fontWeight: 600,
                         display: 'inline-flex', 
                         alignItems: 'center', 
-                        gap: '0.3rem',
-                        background: 'rgba(129, 140, 248, 0.08)',
+                        gap: '0.35rem', 
+                        color: '#60a5fa', 
+                        fontWeight: 700, 
+                        fontFamily: 'ui-monospace, monospace',
+                        background: 'rgba(96, 165, 250, 0.08)',
                         padding: '0.2rem 0.55rem',
                         borderRadius: '6px',
-                        border: '1px solid rgba(129, 140, 248, 0.2)'
+                        border: '1px solid rgba(96, 165, 250, 0.2)',
+                        whiteSpace: 'nowrap'
                       }}>
                         <Utensils size={13} /> {formatHours(row.totalLunchDurationInSeconds || 0)}
                       </span>
                     ) : (
-                      <span style={{ color: 'var(--text-muted)' }}>–</span>
+                      <span style={{ color: 'var(--text-muted)', fontFamily: 'ui-monospace, monospace' }}>–</span>
                     )
                   )
                 },
