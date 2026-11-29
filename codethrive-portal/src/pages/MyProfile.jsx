@@ -737,129 +737,190 @@ const MyProfile = () => {
           <div 
             className="company-hero-banner"
             style={{
-              background: 'linear-gradient(135deg, rgba(6, 182, 212, 0.15), rgba(99, 102, 241, 0.15), rgba(15, 23, 42, 0.9))',
-              borderRadius: '24px', padding: '2.2rem 2.5rem',
-            border: '1px solid rgba(0, 210, 255, 0.3)', backdropFilter: 'blur(20px)',
-            boxShadow: '0 20px 40px rgba(0, 0, 0, 0.35)',
-            display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '1.5rem'
-          }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '1.4rem' }}>
+              background: 'linear-gradient(135deg, rgba(30, 41, 59, 0.85) 0%, rgba(15, 23, 42, 0.95) 100%), radial-gradient(ellipse at 80% 20%, rgba(6, 182, 212, 0.18) 0%, transparent 60%)',
+              borderRadius: '24px', padding: '2rem 2.5rem',
+              border: '1px solid rgba(255, 255, 255, 0.12)', backdropFilter: 'blur(20px)',
+              boxShadow: '0 12px 32px -8px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.12)',
+              position: 'relative', overflow: 'hidden',
+              display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '1.5rem'
+            }}
+          >
+            {/* Top Shimmer line */}
+            <div style={{
+              position: 'absolute', top: 0, left: 0, right: 0, height: '3px',
+              background: 'linear-gradient(90deg, #00d2ff, #38bdf8, #6366f1, #a855f7, #00d2ff)'
+            }} />
+
+            <div style={{ position: 'relative', zIndex: 1 }}>
               <div style={{
-                width: '74px', height: '74px', borderRadius: '22px',
-                background: 'linear-gradient(135deg, rgba(6, 182, 212, 0.2), rgba(59, 130, 246, 0.25))',
-                display: 'flex', alignItems: 'center', justifyContent: 'center',
-                boxShadow: '0 0 30px rgba(0, 210, 255, 0.35)', border: '2px solid rgba(56, 189, 248, 0.4)',
-                padding: '10px'
+                display: 'inline-flex', alignItems: 'center', gap: '0.45rem',
+                background: 'rgba(6, 182, 212, 0.15)', border: '1px solid rgba(6, 182, 212, 0.35)',
+                padding: '0.28rem 0.8rem', borderRadius: '20px',
+                fontSize: '0.74rem', fontWeight: 700, color: '#67e8f9',
+                letterSpacing: '0.06em', textTransform: 'uppercase', marginBottom: '0.75rem'
               }}>
-                <img 
-                  src="/logo.png" 
-                  alt="CodeThrive Infotech Logo" 
-                  style={{ width: '100%', height: '100%', objectFit: 'contain', filter: 'drop-shadow(0 0 8px rgba(0,210,255,0.6))' }} 
-                />
+                <Sparkles size={13} style={{ color: '#00d2ff' }} />
+                <span>Official Corporate Registry • MSME Verified Enterprise</span>
               </div>
-              <div>
-                <h1 style={{ fontSize: '2.1rem', fontWeight: 800, margin: 0, background: 'linear-gradient(90deg, #fff, #a7f3d0)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent' }}>
-                  {companyProfile.companyName}
-                </h1>
-                <p style={{ color: 'var(--text-muted)', margin: '0.3rem 0 0 0', fontSize: '0.95rem' }}>
-                  {companyProfile.tagline}
-                </p>
+
+              <div style={{ display: 'flex', alignItems: 'center', gap: '1.4rem' }}>
+                <div style={{
+                  width: '74px', height: '74px', borderRadius: '22px',
+                  background: 'linear-gradient(135deg, rgba(6, 182, 212, 0.2), rgba(59, 130, 246, 0.25))',
+                  display: 'flex', alignItems: 'center', justifyContent: 'center',
+                  boxShadow: '0 0 30px rgba(0, 210, 255, 0.35)', border: '2px solid rgba(56, 189, 248, 0.4)',
+                  padding: '10px'
+                }}>
+                  <img 
+                    src="/logo.png" 
+                    alt="CodeThrive Infotech Logo" 
+                    style={{ width: '100%', height: '100%', objectFit: 'contain', filter: 'drop-shadow(0 0 8px rgba(0,210,255,0.6))' }} 
+                  />
+                </div>
+                <div>
+                  <h1 style={{ fontSize: '2.1rem', fontWeight: 800, margin: 0, color: '#f8fafc', letterSpacing: '-0.02em' }}>
+                    {companyProfile.companyName}
+                  </h1>
+                  <p style={{ color: '#94a3b8', margin: '0.3rem 0 0 0', fontSize: '0.95rem', fontWeight: 500 }}>
+                    {companyProfile.tagline}
+                  </p>
+                </div>
               </div>
             </div>
 
             {isAdmin && (
-              <button
-                onClick={() => {
-                  setCompanyFormData(JSON.parse(JSON.stringify(companyProfile)));
-                  setCompanyEditModalTab('general');
-                  setIsCompanyEditModalOpen(true);
-                }}
-                style={{
-                  padding: '0.75rem 1.4rem', borderRadius: '12px',
-                  background: 'linear-gradient(135deg, #10b981 0%, #059669 100%)',
-                  color: '#fff', fontWeight: 700, border: 'none',
-                  boxShadow: '0 4px 18px rgba(16, 185, 129, 0.4)',
-                  display: 'flex', alignItems: 'center', gap: '0.5rem', cursor: 'pointer'
-                }}
-              >
-                <Edit3 size={17} />
-                <span>Edit Company Profile</span>
-              </button>
+              <div style={{ position: 'relative', zIndex: 1 }}>
+                <button
+                  onClick={() => {
+                    setCompanyFormData(JSON.parse(JSON.stringify(companyProfile)));
+                    setCompanyEditModalTab('general');
+                    setIsCompanyEditModalOpen(true);
+                  }}
+                  style={{
+                    padding: '0.75rem 1.4rem', borderRadius: '12px',
+                    background: 'linear-gradient(135deg, #10b981 0%, #059669 100%)',
+                    color: '#fff', fontWeight: 700, border: 'none',
+                    boxShadow: '0 4px 18px rgba(16, 185, 129, 0.4)',
+                    display: 'flex', alignItems: 'center', gap: '0.5rem', cursor: 'pointer',
+                    fontSize: '0.9rem', transition: 'all 0.2s ease'
+                  }}
+                >
+                  <Edit3 size={17} />
+                  <span>Edit Company Profile</span>
+                </button>
+              </div>
             )}
           </div>
 
           {/* Executive Enterprise Highlights & Governance Bar */}
           <div style={{
-            background: 'linear-gradient(135deg, rgba(15, 23, 42, 0.85), rgba(30, 41, 59, 0.7))',
-            borderRadius: '20px', padding: '1.4rem 1.8rem',
-            border: '1px solid rgba(0, 210, 255, 0.25)', backdropFilter: 'blur(16px)',
-            boxShadow: '0 12px 32px rgba(0, 0, 0, 0.3)',
-            display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '1.4rem'
+            display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '1.25rem'
           }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
+            {/* Card 1: Core Services */}
+            <div style={{
+              background: 'linear-gradient(135deg, rgba(30, 41, 59, 0.7) 0%, rgba(15, 23, 42, 0.9) 100%)',
+              borderRadius: '16px', border: '1px solid rgba(6, 182, 212, 0.25)', padding: '1.25rem 1.4rem',
+              position: 'relative', overflow: 'hidden', backdropFilter: 'blur(16px)',
+              boxShadow: '0 8px 24px -6px rgba(0, 0, 0, 0.4)', display: 'flex', flexDirection: 'column', gap: '0.85rem'
+            }}>
               <div style={{
-                width: '46px', height: '46px', borderRadius: '14px', flexShrink: 0,
-                background: 'linear-gradient(135deg, rgba(6, 182, 212, 0.25), rgba(59, 130, 246, 0.2))',
-                border: '1px solid rgba(6, 182, 212, 0.4)', color: '#38bdf8',
-                display: 'flex', alignItems: 'center', justifyContent: 'center',
-                boxShadow: '0 0 15px rgba(6, 182, 212, 0.2)'
-              }}>
-                <Zap size={22} color="#00d2ff" />
+                position: 'absolute', top: '-25px', right: '-25px', width: '90px', height: '90px',
+                borderRadius: '50%', background: 'rgba(6, 182, 212, 0.35)', filter: 'blur(28px)', pointerEvents: 'none'
+              }} />
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', position: 'relative', zIndex: 1 }}>
+                <span style={{ color: '#94a3b8', fontSize: '0.74rem', textTransform: 'uppercase', fontWeight: 700, letterSpacing: '0.06em' }}>CORE SERVICES & DOMAIN</span>
+                <div style={{ width: '34px', height: '34px', borderRadius: '10px', background: 'rgba(6, 182, 212, 0.15)', border: '1px solid rgba(6, 182, 212, 0.35)', color: '#38bdf8', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                  <Zap size={18} color="#00d2ff" />
+                </div>
               </div>
-              <div>
-                <span style={{ color: '#94a3b8', fontSize: '0.72rem', textTransform: 'uppercase', fontWeight: 700, letterSpacing: '0.8px' }}>CORE SERVICES & DOMAIN</span>
-                <div style={{ fontSize: '0.96rem', fontWeight: 700, color: '#fff', marginTop: '0.15rem' }}>{companyProfile.coreServicesDomain || 'Enterprise IT & Software'}</div>
+              <div style={{ position: 'relative', zIndex: 1 }}>
+                <div style={{ fontSize: '1.15rem', fontWeight: 800, color: '#f8fafc', lineHeight: 1.3 }}>{companyProfile.coreServicesDomain || 'Enterprise IT & Software'}</div>
+                <div style={{ fontSize: '0.8rem', color: '#67e8f9', marginTop: '0.35rem', fontWeight: 600 }}>Cloud & Custom Web Solutions</div>
+              </div>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem', fontSize: '0.75rem', color: '#94a3b8', borderTop: '1px solid rgba(255, 255, 255, 0.08)', paddingTop: '0.65rem', position: 'relative', zIndex: 1 }}>
+                <span style={{ width: '6px', height: '6px', borderRadius: '50%', background: '#00d2ff', display: 'inline-block' }} />
+                <span>Primary Technology Stack</span>
               </div>
             </div>
 
-            <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
+            {/* Card 2: Headquarters & Hub */}
+            <div style={{
+              background: 'linear-gradient(135deg, rgba(30, 41, 59, 0.7) 0%, rgba(15, 23, 42, 0.9) 100%)',
+              borderRadius: '16px', border: '1px solid rgba(245, 158, 11, 0.25)', padding: '1.25rem 1.4rem',
+              position: 'relative', overflow: 'hidden', backdropFilter: 'blur(16px)',
+              boxShadow: '0 8px 24px -6px rgba(0, 0, 0, 0.4)', display: 'flex', flexDirection: 'column', gap: '0.85rem'
+            }}>
               <div style={{
-                width: '46px', height: '46px', borderRadius: '14px', flexShrink: 0,
-                background: 'linear-gradient(135deg, rgba(245, 158, 11, 0.25), rgba(217, 119, 6, 0.2))',
-                border: '1px solid rgba(245, 158, 11, 0.4)', color: '#fbbf24',
-                display: 'flex', alignItems: 'center', justifyContent: 'center',
-                boxShadow: '0 0 15px rgba(245, 158, 11, 0.2)'
-              }}>
-                <MapPin size={22} color="#fbbf24" />
+                position: 'absolute', top: '-25px', right: '-25px', width: '90px', height: '90px',
+                borderRadius: '50%', background: 'rgba(251, 191, 36, 0.35)', filter: 'blur(28px)', pointerEvents: 'none'
+              }} />
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', position: 'relative', zIndex: 1 }}>
+                <span style={{ color: '#94a3b8', fontSize: '0.74rem', textTransform: 'uppercase', fontWeight: 700, letterSpacing: '0.06em' }}>HEADQUARTERS & HUB</span>
+                <div style={{ width: '34px', height: '34px', borderRadius: '10px', background: 'rgba(245, 158, 11, 0.15)', border: '1px solid rgba(245, 158, 11, 0.35)', color: '#fbbf24', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                  <MapPin size={18} color="#fbbf24" />
+                </div>
               </div>
-              <div>
-                <span style={{ color: '#94a3b8', fontSize: '0.72rem', textTransform: 'uppercase', fontWeight: 700, letterSpacing: '0.8px' }}>HEADQUARTERS & HUB</span>
-                <div style={{ fontSize: '0.96rem', fontWeight: 700, color: '#fff', marginTop: '0.15rem' }}>{companyProfile.headquartersHub || 'Coimbatore Tech Park HQ'}</div>
-                <span style={{ fontSize: '0.78rem', color: '#fbbf24', fontWeight: 500, display: 'block', marginTop: '0.1rem' }}>{companyProfile.headquartersRegion || 'Tamil Nadu, India'}</span>
+              <div style={{ position: 'relative', zIndex: 1 }}>
+                <div style={{ fontSize: '1.15rem', fontWeight: 800, color: '#f8fafc', lineHeight: 1.3 }}>{companyProfile.headquartersHub || 'Coimbatore Tech Park HQ'}</div>
+                <div style={{ fontSize: '0.8rem', color: '#fbbf24', marginTop: '0.35rem', fontWeight: 600 }}>{companyProfile.headquartersRegion || 'Tamil Nadu, India'}</div>
+              </div>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem', fontSize: '0.75rem', color: '#94a3b8', borderTop: '1px solid rgba(255, 255, 255, 0.08)', paddingTop: '0.65rem', position: 'relative', zIndex: 1 }}>
+                <span style={{ width: '6px', height: '6px', borderRadius: '50%', background: '#fbbf24', display: 'inline-block' }} />
+                <span>Primary Operational Center</span>
               </div>
             </div>
 
-            <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
+            {/* Card 3: Udyam Registration */}
+            <div style={{
+              background: 'linear-gradient(135deg, rgba(30, 41, 59, 0.7) 0%, rgba(15, 23, 42, 0.9) 100%)',
+              borderRadius: '16px', border: '1px solid rgba(16, 185, 129, 0.25)', padding: '1.25rem 1.4rem',
+              position: 'relative', overflow: 'hidden', backdropFilter: 'blur(16px)',
+              boxShadow: '0 8px 24px -6px rgba(0, 0, 0, 0.4)', display: 'flex', flexDirection: 'column', gap: '0.85rem'
+            }}>
               <div style={{
-                width: '46px', height: '46px', borderRadius: '14px', flexShrink: 0,
-                background: 'linear-gradient(135deg, rgba(16, 185, 129, 0.25), rgba(5, 150, 105, 0.2))',
-                border: '1px solid rgba(16, 185, 129, 0.4)', color: '#34d399',
-                display: 'flex', alignItems: 'center', justifyContent: 'center',
-                boxShadow: '0 0 15px rgba(16, 185, 129, 0.2)'
-              }}>
-                <ShieldCheck size={22} color="#34d399" />
+                position: 'absolute', top: '-25px', right: '-25px', width: '90px', height: '90px',
+                borderRadius: '50%', background: 'rgba(52, 211, 153, 0.35)', filter: 'blur(28px)', pointerEvents: 'none'
+              }} />
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', position: 'relative', zIndex: 1 }}>
+                <span style={{ color: '#94a3b8', fontSize: '0.74rem', textTransform: 'uppercase', fontWeight: 700, letterSpacing: '0.06em' }}>UDYAM REGISTRATION</span>
+                <div style={{ width: '34px', height: '34px', borderRadius: '10px', background: 'rgba(16, 185, 129, 0.15)', border: '1px solid rgba(16, 185, 129, 0.35)', color: '#34d399', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                  <ShieldCheck size={18} color="#34d399" />
+                </div>
               </div>
-              <div>
-                <span style={{ color: '#94a3b8', fontSize: '0.72rem', textTransform: 'uppercase', fontWeight: 700, letterSpacing: '0.8px' }}>UDYAM REGISTRATION</span>
-                <div style={{ fontSize: '0.88rem', fontWeight: 700, color: '#34d399', marginTop: '0.15rem', fontFamily: 'monospace' }}>{companyProfile.registrationNumber}</div>
-                <span style={{ fontSize: '0.75rem', color: '#a7f3d0', fontWeight: 500, display: 'block', marginTop: '0.1rem' }}>MSME Verified Enterprise</span>
+              <div style={{ position: 'relative', zIndex: 1 }}>
+                <div style={{ fontSize: '1.15rem', fontWeight: 800, color: '#34d399', fontFamily: 'ui-monospace, monospace', lineHeight: 1.3 }}>{companyProfile.registrationNumber}</div>
+                <div style={{ fontSize: '0.8rem', color: '#a7f3d0', marginTop: '0.35rem', fontWeight: 600 }}>MSME Verified Enterprise</div>
+              </div>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem', fontSize: '0.75rem', color: '#94a3b8', borderTop: '1px solid rgba(255, 255, 255, 0.08)', paddingTop: '0.65rem', position: 'relative', zIndex: 1 }}>
+                <span style={{ width: '6px', height: '6px', borderRadius: '50%', background: '#34d399', display: 'inline-block' }} />
+                <span>Statutory Compliance Verified</span>
               </div>
             </div>
 
-            <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
+            {/* Card 4: Statutory Tax & Bank */}
+            <div style={{
+              background: 'linear-gradient(135deg, rgba(30, 41, 59, 0.7) 0%, rgba(15, 23, 42, 0.9) 100%)',
+              borderRadius: '16px', border: '1px solid rgba(168, 85, 247, 0.25)', padding: '1.25rem 1.4rem',
+              position: 'relative', overflow: 'hidden', backdropFilter: 'blur(16px)',
+              boxShadow: '0 8px 24px -6px rgba(0, 0, 0, 0.4)', display: 'flex', flexDirection: 'column', gap: '0.85rem'
+            }}>
               <div style={{
-                width: '46px', height: '46px', borderRadius: '14px', flexShrink: 0,
-                background: 'linear-gradient(135deg, rgba(168, 85, 247, 0.25), rgba(147, 51, 234, 0.2))',
-                border: '1px solid rgba(168, 85, 247, 0.4)', color: '#c084fc',
-                display: 'flex', alignItems: 'center', justifyContent: 'center',
-                boxShadow: '0 0 15px rgba(168, 85, 247, 0.2)'
-              }}>
-                <Landmark size={22} color="#c084fc" />
+                position: 'absolute', top: '-25px', right: '-25px', width: '90px', height: '90px',
+                borderRadius: '50%', background: 'rgba(168, 85, 247, 0.35)', filter: 'blur(28px)', pointerEvents: 'none'
+              }} />
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', position: 'relative', zIndex: 1 }}>
+                <span style={{ color: '#94a3b8', fontSize: '0.74rem', textTransform: 'uppercase', fontWeight: 700, letterSpacing: '0.06em' }}>STATUTORY TAX & BANK</span>
+                <div style={{ width: '34px', height: '34px', borderRadius: '10px', background: 'rgba(168, 85, 247, 0.15)', border: '1px solid rgba(168, 85, 247, 0.35)', color: '#c084fc', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                  <Landmark size={18} color="#c084fc" />
+                </div>
               </div>
-              <div>
-                <span style={{ color: '#94a3b8', fontSize: '0.72rem', textTransform: 'uppercase', fontWeight: 700, letterSpacing: '0.8px' }}>STATUTORY TAX & BANK</span>
-                <div style={{ fontSize: '0.96rem', fontWeight: 700, color: '#fff', marginTop: '0.15rem' }}>GSTIN Verified Account</div>
-                <span style={{ fontSize: '0.78rem', color: '#e9d5ff', fontWeight: 500, display: 'block', marginTop: '0.1rem' }}>{companyProfile.bankName || 'Canara Bank'} Official</span>
+              <div style={{ position: 'relative', zIndex: 1 }}>
+                <div style={{ fontSize: '1.15rem', fontWeight: 800, color: '#f8fafc', lineHeight: 1.3 }}>GSTIN Verified Account</div>
+                <div style={{ fontSize: '0.8rem', color: '#c084fc', marginTop: '0.35rem', fontWeight: 600 }}>{companyProfile.bankName || 'Canara Bank'} Official</div>
+              </div>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem', fontSize: '0.75rem', color: '#94a3b8', borderTop: '1px solid rgba(255, 255, 255, 0.08)', paddingTop: '0.65rem', position: 'relative', zIndex: 1 }}>
+                <span style={{ width: '6px', height: '6px', borderRadius: '50%', background: '#c084fc', display: 'inline-block' }} />
+                <span>Primary Bank Mandate Active</span>
               </div>
             </div>
           </div>
