@@ -40,6 +40,12 @@ const Leave = () => {
 
   useEffect(() => {
     fetchLeaves();
+
+    const handleLeaveSync = () => {
+      fetchLeaves();
+    };
+    window.addEventListener('cti_leaves_updated', handleLeaveSync);
+    return () => window.removeEventListener('cti_leaves_updated', handleLeaveSync);
   }, []);
 
   const fetchLeaves = async () => {
@@ -172,6 +178,7 @@ const Leave = () => {
       const localShared = JSON.parse(localStorage.getItem('cti_shared_leaves') || '[]');
       const updatedShared = [newLeaveObj, ...localShared];
       localStorage.setItem('cti_shared_leaves', JSON.stringify(updatedShared));
+      window.dispatchEvent(new CustomEvent('cti_leaves_updated', { detail: newLeaveObj }));
     } catch (err) {
       console.warn('LocalStorage error', err);
     }

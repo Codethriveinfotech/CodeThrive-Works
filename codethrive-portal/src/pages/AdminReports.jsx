@@ -122,6 +122,13 @@ const AdminReports = () => {
 
   useEffect(() => {
     fetchReports();
+    const handleSync = () => fetchReports();
+    window.addEventListener('cti_reports_updated', handleSync);
+    window.addEventListener('storage', handleSync);
+    return () => {
+      window.removeEventListener('cti_reports_updated', handleSync);
+      window.removeEventListener('storage', handleSync);
+    };
   }, []);
 
   const isSeedReport = (r) => {
@@ -173,6 +180,12 @@ const AdminReports = () => {
     if (selectedReport && selectedReport._id === reportId) {
       setSelectedReport(prev => ({ ...prev, status: newStatus }));
     }
+    try {
+      const stored = JSON.parse(localStorage.getItem('cti_daily_reports') || '[]');
+      const updated = stored.map(r => r._id === reportId ? { ...r, status: newStatus } : r);
+      localStorage.setItem('cti_daily_reports', JSON.stringify(updated));
+      window.dispatchEvent(new CustomEvent('cti_reports_updated'));
+    } catch (e) {}
     alert(`Report marked as ${newStatus}!`);
   };
 

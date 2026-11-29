@@ -81,6 +81,26 @@ const AdminPayroll = () => {
 
   useEffect(() => {
     fetchData();
+
+    const handleExpenseSync = () => {
+      try {
+        const stored = localStorage.getItem('cti_expense_claims');
+        if (stored) setExpenseClaims(JSON.parse(stored));
+      } catch (e) {}
+    };
+    const handlePayrollSync = () => fetchData();
+
+    window.addEventListener('cti_expenses_updated', handleExpenseSync);
+    window.addEventListener('cti_payroll_updated', handlePayrollSync);
+    window.addEventListener('storage', handleExpenseSync);
+    window.addEventListener('storage', handlePayrollSync);
+
+    return () => {
+      window.removeEventListener('cti_expenses_updated', handleExpenseSync);
+      window.removeEventListener('cti_payroll_updated', handlePayrollSync);
+      window.removeEventListener('storage', handleExpenseSync);
+      window.removeEventListener('storage', handlePayrollSync);
+    };
   }, []);
 
   const fetchData = async () => {
@@ -102,8 +122,21 @@ const AdminPayroll = () => {
 
       setEmployees(apiEmps);
 
-      setPayrolls(apiPayrolls.filter(p => !isSeedPayslip(p)));
-      localStorage.removeItem('cti_shared_payrolls');
+      let sharedPayrolls = [];
+      try {
+        sharedPayrolls = JSON.parse(localStorage.getItem('cti_shared_payrolls') || '[]');
+      } catch (e) {}
+
+      const mergedPayrolls = [...apiPayrolls];
+      if (Array.isArray(sharedPayrolls)) {
+        sharedPayrolls.forEach(sp => {
+          if (!mergedPayrolls.some(p => p._id === sp._id || p.payslipId === sp.payslipId)) {
+            mergedPayrolls.push(sp);
+          }
+        });
+      }
+
+      setPayrolls(mergedPayrolls.filter(p => !isSeedPayslip(p)));
     } catch (err) {
       console.error('Failed to fetch payroll data', err);
       setPayrolls([]);
@@ -253,6 +286,7 @@ const AdminPayroll = () => {
     const updated = expenseClaims.map(c => c._id === claimId ? { ...c, status: 'Approved' } : c);
     setExpenseClaims(updated);
     localStorage.setItem('cti_expense_claims', JSON.stringify(updated));
+    window.dispatchEvent(new CustomEvent('cti_expenses_updated'));
     alert('Expense Claim Approved Successfully!');
   };
 
@@ -260,6 +294,7 @@ const AdminPayroll = () => {
     const updated = expenseClaims.map(c => c._id === claimId ? { ...c, status: 'Rejected' } : c);
     setExpenseClaims(updated);
     localStorage.setItem('cti_expense_claims', JSON.stringify(updated));
+    window.dispatchEvent(new CustomEvent('cti_expenses_updated'));
     alert('Expense Claim Status Updated to Rejected.');
   };
 
@@ -308,6 +343,7 @@ const AdminPayroll = () => {
       const updated = [newPayslip, ...payrolls];
       setPayrolls(updated);
       localStorage.setItem('cti_shared_payrolls', JSON.stringify(updated));
+      window.dispatchEvent(new CustomEvent('cti_payroll_updated'));
 
       alert('Single payroll generated successfully!');
       setViewMode('list');
@@ -352,6 +388,7 @@ const AdminPayroll = () => {
       const updated = [...generated, ...payrolls];
       setPayrolls(updated);
       localStorage.setItem('cti_shared_payrolls', JSON.stringify(updated));
+      window.dispatchEvent(new CustomEvent('cti_payroll_updated'));
 
       alert(`Bulk payroll generated successfully for ${generated.length > 0 ? generated.length : 'all'} active employees!`);
       setViewMode('list');

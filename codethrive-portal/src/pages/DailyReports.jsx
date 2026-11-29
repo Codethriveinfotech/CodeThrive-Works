@@ -137,6 +137,13 @@ const DailyReports = () => {
 
   useEffect(() => {
     fetchReports();
+    const handleSync = () => fetchReports();
+    window.addEventListener('cti_reports_updated', handleSync);
+    window.addEventListener('storage', handleSync);
+    return () => {
+      window.removeEventListener('cti_reports_updated', handleSync);
+      window.removeEventListener('storage', handleSync);
+    };
   }, []);
 
   const isSeedReport = (r) => {
@@ -152,16 +159,40 @@ const DailyReports = () => {
       if (!getFastCache('cti_daily_reports')) {
         setLoading(true);
       }
-      const res = await api.get('/daily-reports/my-reports');
-      const fetched = (res.data?.data || []).filter(r => !isSeedReport(r));
+      let fetched = [];
+      try {
+        const res = await api.get('/daily-reports/my-reports');
+        fetched = (res.data?.data || []).filter(r => !isSeedReport(r));
+      } catch (e) {}
 
-      const cleanReports = fetched.length > 0 ? fetched : [];
+      let local = [];
+      try {
+        local = JSON.parse(localStorage.getItem('cti_daily_reports') || '[]');
+      } catch (e) {}
+
+      const merged = [...fetched];
+      if (Array.isArray(local)) {
+        local.forEach(lr => {
+          const idx = merged.findIndex(r => r._id === lr._id);
+          if (idx !== -1) {
+            merged[idx] = { ...merged[idx], ...lr };
+          } else {
+            merged.push(lr);
+          }
+        });
+      }
+
+      const cleanReports = merged.filter(r => !isSeedReport(r));
       setReports(cleanReports);
       setFastCache('cti_daily_reports', cleanReports);
       setUsingDemoData(false);
     } catch (err) {
       console.warn('Backend API offline or empty, initializing daily reports workspace', err);
-      setReports([]);
+      let local = [];
+      try {
+        local = JSON.parse(localStorage.getItem('cti_daily_reports') || '[]');
+      } catch (e) {}
+      setReports(local.filter(r => !isSeedReport(r)));
     } finally {
       setLoading(false);
       setIsRefreshing(false);
@@ -271,13 +302,20 @@ const DailyReports = () => {
         headers: { 'Content-Type': 'multipart/form-data' }
       });
       let finalRep = null;
+      const empInfo = {
+        fullName: user?.fullName || 'Deepakkumar M',
+        employeeId: user?.employeeId || 'CTI8272026',
+        department: user?.department || 'Software Development'
+      };
+
       if (res.data?.success) {
-        finalRep = res.data.data;
+        finalRep = { ...res.data.data, employee: res.data.data.employee || empInfo };
         setReports([finalRep, ...reports]);
       } else {
         finalRep = {
           _id: 'rep-' + Date.now(),
           ...formData,
+          employee: empInfo,
           srcFileName: selectedFile ? selectedFile.name : null,
           srcFileSize: fileSizeStr,
           srcFileUrl: selectedFile ? URL.createObjectURL(selectedFile) : null,
@@ -291,15 +329,22 @@ const DailyReports = () => {
           const stored = JSON.parse(localStorage.getItem('cti_daily_reports') || '[]');
           const updated = [finalRep, ...stored.filter(s => s._id !== finalRep._id)];
           localStorage.setItem('cti_daily_reports', JSON.stringify(updated));
+          window.dispatchEvent(new CustomEvent('cti_reports_updated'));
         }
       } catch (e) {}
       setIsSubmitModalOpen(false);
       resetForm();
     } catch (err) {
       console.warn('API error, saving report locally:', err);
+      const empInfo = {
+        fullName: user?.fullName || 'Deepakkumar M',
+        employeeId: user?.employeeId || 'CTI8272026',
+        department: user?.department || 'Software Development'
+      };
       const fallbackRep = {
         _id: 'rep-' + Date.now(),
         ...formData,
+        employee: empInfo,
         srcFileName: selectedFile ? selectedFile.name : null,
         srcFileSize: fileSizeStr,
         srcFileUrl: selectedFile ? URL.createObjectURL(selectedFile) : null,
@@ -310,6 +355,7 @@ const DailyReports = () => {
         const stored = JSON.parse(localStorage.getItem('cti_daily_reports') || '[]');
         const updated = [fallbackRep, ...stored.filter(s => s._id !== fallbackRep._id)];
         localStorage.setItem('cti_daily_reports', JSON.stringify(updated));
+        window.dispatchEvent(new CustomEvent('cti_reports_updated'));
       } catch (e) {}
       setReports([fallbackRep, ...reports]);
       setIsSubmitModalOpen(false);
@@ -352,13 +398,20 @@ const DailyReports = () => {
         headers: { 'Content-Type': 'multipart/form-data' }
       });
       let finalRep = null;
+      const empInfo = {
+        fullName: user?.fullName || 'Deepakkumar M',
+        employeeId: user?.employeeId || 'CTI8272026',
+        department: user?.department || 'Software Development'
+      };
+
       if (res.data?.success) {
-        finalRep = res.data.data;
+        finalRep = { ...res.data.data, employee: res.data.data.employee || empInfo };
         setReports([finalRep, ...reports]);
       } else {
         finalRep = {
           _id: 'src-' + Date.now(),
           ...srcFormData,
+          employee: empInfo,
           workSummary: deliverableSummary,
           tasksWorked: srcFormData.projectTitle || 'Project Documentation & Code',
           srcFileName: srcSelectedFile.name,
@@ -374,6 +427,7 @@ const DailyReports = () => {
           const stored = JSON.parse(localStorage.getItem('cti_daily_reports') || '[]');
           const updated = [finalRep, ...stored.filter(s => s._id !== finalRep._id)];
           localStorage.setItem('cti_daily_reports', JSON.stringify(updated));
+          window.dispatchEvent(new CustomEvent('cti_reports_updated'));
         }
       } catch (e) {}
       setIsSrcModalOpen(false);
@@ -381,9 +435,15 @@ const DailyReports = () => {
       alert('✅ Project document/code archive submitted successfully to Admin!');
     } catch (err) {
       console.warn('API error, saving report locally:', err);
+      const empInfo = {
+        fullName: user?.fullName || 'Deepakkumar M',
+        employeeId: user?.employeeId || 'CTI8272026',
+        department: user?.department || 'Software Development'
+      };
       const fallbackRep = {
         _id: 'src-' + Date.now(),
         ...srcFormData,
+        employee: empInfo,
         workSummary: deliverableSummary,
         tasksWorked: srcFormData.projectTitle || 'Project Documentation & Code',
         srcFileName: srcSelectedFile.name,
@@ -396,6 +456,7 @@ const DailyReports = () => {
         const stored = JSON.parse(localStorage.getItem('cti_daily_reports') || '[]');
         const updated = [fallbackRep, ...stored.filter(s => s._id !== fallbackRep._id)];
         localStorage.setItem('cti_daily_reports', JSON.stringify(updated));
+        window.dispatchEvent(new CustomEvent('cti_reports_updated'));
       } catch (e) {}
       setReports([fallbackRep, ...reports]);
       setIsSrcModalOpen(false);

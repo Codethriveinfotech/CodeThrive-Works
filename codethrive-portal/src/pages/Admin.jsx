@@ -116,9 +116,17 @@ const Admin = () => {
 
     const handleRefreshEvent = () => fetchStats();
     window.addEventListener('cti_global_refresh', handleRefreshEvent);
+    window.addEventListener('cti_attendance_updated', handleRefreshEvent);
+    window.addEventListener('cti_reports_updated', handleRefreshEvent);
+    window.addEventListener('cti_tasks_updated', handleRefreshEvent);
+    window.addEventListener('cti_leaves_updated', handleRefreshEvent);
     window.addEventListener('storage', handleRefreshEvent);
     return () => {
       window.removeEventListener('cti_global_refresh', handleRefreshEvent);
+      window.removeEventListener('cti_attendance_updated', handleRefreshEvent);
+      window.removeEventListener('cti_reports_updated', handleRefreshEvent);
+      window.removeEventListener('cti_tasks_updated', handleRefreshEvent);
+      window.removeEventListener('cti_leaves_updated', handleRefreshEvent);
       window.removeEventListener('storage', handleRefreshEvent);
     };
   }, []);
@@ -155,13 +163,36 @@ const Admin = () => {
     if (!quickTaskTitle.trim() || !quickTaskAssignee) return;
 
     setIsTaskSubmitting(true);
-    setTimeout(() => {
-      setIsTaskSubmitting(false);
-      const targetEmp = liveMonitoring.find(e => e._id === quickTaskAssignee || e.id === quickTaskAssignee);
-      alert(`Task "${quickTaskTitle}" assigned to ${targetEmp ? targetEmp.name : 'employee'}!`);
-      setQuickTaskTitle('');
-      setQuickTaskDueDate('');
-    }, 600);
+    const targetEmp = liveMonitoring.find(e => e._id === quickTaskAssignee || e.id === quickTaskAssignee);
+    const newTask = {
+      _id: 'task_' + Date.now(),
+      title: quickTaskTitle.trim(),
+      description: 'Quick task assigned from Admin Console.',
+      priority: quickTaskPriority,
+      dueDate: quickTaskDueDate || new Date().toISOString().split('T')[0],
+      assignedTo: targetEmp ? (targetEmp._id || targetEmp.id) : quickTaskAssignee,
+      assignedToDetails: targetEmp ? {
+        _id: targetEmp._id || targetEmp.id,
+        fullName: targetEmp.name,
+        employeeId: targetEmp.employeeId || 'CTI8272026',
+        role: targetEmp.role || 'Software Developer'
+      } : null,
+      status: 'Pending',
+      progress: 0,
+      createdAt: new Date().toISOString()
+    };
+
+    try {
+      const stored = JSON.parse(localStorage.getItem('cti_shared_tasks') || '[]');
+      const updated = [newTask, ...stored];
+      localStorage.setItem('cti_shared_tasks', JSON.stringify(updated));
+      window.dispatchEvent(new CustomEvent('cti_tasks_updated'));
+    } catch (err) {}
+
+    setIsTaskSubmitting(false);
+    alert(`Task "${quickTaskTitle}" assigned to ${targetEmp ? targetEmp.name : 'employee'}!`);
+    setQuickTaskTitle('');
+    setQuickTaskDueDate('');
   };
 
   // Filtered employees list

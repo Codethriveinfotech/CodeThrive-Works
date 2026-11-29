@@ -37,6 +37,12 @@ const AdminLeave = () => {
 
   useEffect(() => {
     fetchLeaves();
+
+    const handleLeaveSync = () => {
+      fetchLeaves();
+    };
+    window.addEventListener('cti_leaves_updated', handleLeaveSync);
+    return () => window.removeEventListener('cti_leaves_updated', handleLeaveSync);
   }, []);
 
   const fetchLeaves = async () => {
@@ -95,6 +101,8 @@ const AdminLeave = () => {
     } catch (e) {
       console.warn('LocalStorage update failed', e);
     }
+
+    window.dispatchEvent(new CustomEvent('cti_leaves_updated', { detail: { id, status } }));
 
     showNotification(`Leave application marked as ${status.toUpperCase()}`);
     if (selectedLeave && selectedLeave._id === id) {

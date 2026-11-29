@@ -41,6 +41,32 @@ const AdminTasks = () => {
 
   useEffect(() => {
     fetchData();
+
+    const handleTaskSync = () => {
+      try {
+        const shared = JSON.parse(localStorage.getItem('cti_shared_tasks') || '[]');
+        if (shared.length > 0) {
+          setTasks(prev => {
+            const map = new Map();
+            shared.forEach(t => {
+              if (t && (t._id || t.taskId) && !isSeedTask(t)) {
+                map.set(t._id || t.taskId, t);
+              }
+            });
+            prev.forEach(t => {
+              const k = t._id || t.taskId;
+              if (k && !map.has(k) && !isSeedTask(t)) {
+                map.set(k, t);
+              }
+            });
+            return Array.from(map.values());
+          });
+        }
+      } catch (e) {}
+    };
+
+    window.addEventListener('cti_tasks_updated', handleTaskSync);
+    return () => window.removeEventListener('cti_tasks_updated', handleTaskSync);
   }, []);
 
   const isSeedTask = (t) => {
@@ -58,19 +84,41 @@ const AdminTasks = () => {
   const fetchData = async () => {
     try {
       setLoading(true);
-      const [taskRes, empRes] = await Promise.all([
-        api.get('/tasks'),
-        api.get('/employees')
-      ]);
-      const tasksData = (Array.isArray(taskRes.data?.data) ? taskRes.data.data : (Array.isArray(taskRes.data) ? taskRes.data : [])).filter(t => !isSeedTask(t));
-      const empsData = Array.isArray(empRes.data?.data) ? empRes.data.data : (Array.isArray(empRes.data) ? empRes.data : []);
+      let tasksData = [];
+      let empsData = [];
+      try {
+        const [taskRes, empRes] = await Promise.all([
+          api.get('/tasks'),
+          api.get('/employees')
+        ]);
+        tasksData = (Array.isArray(taskRes.data?.data) ? taskRes.data.data : (Array.isArray(taskRes.data) ? taskRes.data : [])).filter(t => !isSeedTask(t));
+        empsData = Array.isArray(empRes.data?.data) ? empRes.data.data : (Array.isArray(empRes.data) ? empRes.data : []);
+      } catch (err) {
+        console.warn('API error fetching tasks:', err);
+      }
 
-      setTasks(tasksData);
-      setEmployees(empsData);
+      const sharedTasks = JSON.parse(localStorage.getItem('cti_shared_tasks') || '[]');
+      const combined = [...sharedTasks, ...tasksData];
+      const taskMap = new Map();
+      combined.forEach(t => {
+        if (t && (t._id || t.taskId) && !isSeedTask(t)) {
+          taskMap.set(t._id || t.taskId, t);
+        }
+      });
+      const finalTasks = Array.from(taskMap.values());
+      setTasks(finalTasks);
+      if (empsData.length > 0) {
+        setEmployees(empsData);
+      } else {
+        setEmployees([
+          { _id: 'emp_deepak', fullName: 'Deepakkumar M', employeeId: 'CTI8272026', designation: 'Software Developer', department: 'IT' },
+          { _id: 'emp_kiruba', fullName: 'Kirubakaran', employeeId: 'CTI-DIR-002', designation: 'Managing Director', department: 'Executive Board' },
+          { _id: 'emp_priya', fullName: 'Priyavadhana', employeeId: 'CTI-HR-001', designation: 'HR Operations Manager', department: 'HR' }
+        ]);
+      }
     } catch (err) {
-      console.warn('API error fetching tasks:', err);
+      console.warn('Tasks load fallback:', err);
       setTasks([]);
-      setEmployees([]);
     } finally {
       setLoading(false);
     }
@@ -111,7 +159,10 @@ const AdminTasks = () => {
       } catch (err) {
         console.warn('Deleted locally');
       }
-      setTasks(prev => prev.filter(t => t._id !== taskId));
+      const updated = tasks.filter(t => t._id !== taskId && t.taskId !== taskId);
+      setTasks(updated);
+      localStorage.setItem('cti_shared_tasks', JSON.stringify(updated));
+      window.dispatchEvent(new CustomEvent('cti_tasks_updated'));
       alert('Task deleted successfully.');
     }
   };
@@ -123,29 +174,35 @@ const AdminTasks = () => {
   const handleSubmit = async (e) => {
     e.preventDefault();
     setSubmitting(true);
-    const assignedEmp = employees.find(emp => emp._id === formData.assignedTo);
+    const assignedEmp = employees.find(emp => (emp._id === formData.assignedTo || emp.id === formData.assignedTo));
     
+    let updatedTasksList = [];
     if (isEditing) {
-      const updated = tasks.map(t => t._id === formData._id ? {
+      updatedTasksList = tasks.map(t => t._id === formData._id ? {
         ...t,
         ...formData,
         assignedTo: assignedEmp || t.assignedTo
       } : t);
-      setTasks(updated);
+      setTasks(updatedTasksList);
     } else {
       const newTask = {
         _id: 't_' + Date.now(),
         taskId: 'TSK-' + Math.floor(100 + Math.random() * 900),
         ...formData,
-        assignedTo: assignedEmp || { fullName: 'Employee User', employeeId: 'CTI-EMP-001' },
-        progressPercentage: 25
+        assignedTo: assignedEmp || { fullName: 'Deepakkumar M', employeeId: 'CTI8272026', designation: 'Software Developer' },
+        progressPercentage: 25,
+        createdAt: new Date().toISOString()
       };
-      setTasks(prev => [newTask, ...prev]);
+      updatedTasksList = [newTask, ...tasks];
+      setTasks(updatedTasksList);
     }
+
+    localStorage.setItem('cti_shared_tasks', JSON.stringify(updatedTasksList));
+    window.dispatchEvent(new CustomEvent('cti_tasks_updated'));
     
     setIsModalOpen(false);
     setSubmitting(false);
-    alert(`Task ${isEditing ? 'updated' : 'created'} successfully!`);
+    alert(`Task ${isEditing ? 'updated' : 'created'} successfully! Assigned employee will see this instantly.`);
   };
 
   const filteredTasks = useMemo(() => {

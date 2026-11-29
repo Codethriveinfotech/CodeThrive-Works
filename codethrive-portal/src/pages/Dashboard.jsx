@@ -125,7 +125,20 @@ const Dashboard = () => {
       
       const tasksRes = tasksSettled.status === 'fulfilled' ? tasksSettled.value : null;
       const tasksPayload = tasksRes?.data?.data || tasksRes?.data || [];
-      const tasks = Array.isArray(tasksPayload) ? tasksPayload : [];
+      let tasks = Array.isArray(tasksPayload) ? [...tasksPayload] : [];
+      try {
+        const sharedTasks = JSON.parse(localStorage.getItem('cti_shared_tasks') || '[]');
+        if (Array.isArray(sharedTasks)) {
+          sharedTasks.forEach(st => {
+            const idx = tasks.findIndex(t => t._id === st._id);
+            if (idx !== -1) {
+              tasks[idx] = { ...tasks[idx], ...st };
+            } else {
+              tasks.push(st);
+            }
+          });
+        }
+      } catch (e) {}
       setTasksData(tasks);
       
       const notifRes = notifSettled.status === 'fulfilled' ? notifSettled.value : null;
@@ -243,9 +256,17 @@ const Dashboard = () => {
       fetchDashboardData();
     };
     window.addEventListener('cti_attendance_updated', handleSync);
+    window.addEventListener('cti_tasks_updated', handleSync);
+    window.addEventListener('cti_leaves_updated', handleSync);
+    window.addEventListener('cti_reports_updated', handleSync);
+    window.addEventListener('cti_expenses_updated', handleSync);
     window.addEventListener('storage', handleSync);
     return () => {
       window.removeEventListener('cti_attendance_updated', handleSync);
+      window.removeEventListener('cti_tasks_updated', handleSync);
+      window.removeEventListener('cti_leaves_updated', handleSync);
+      window.removeEventListener('cti_reports_updated', handleSync);
+      window.removeEventListener('cti_expenses_updated', handleSync);
       window.removeEventListener('storage', handleSync);
     };
   }, []);

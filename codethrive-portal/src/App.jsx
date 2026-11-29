@@ -10,7 +10,7 @@ import SplashScreen from './components/SplashScreen';
 import PageTransition from './components/PageTransition';
 import TeamsCallWidget from './components/TeamsCallWidget';
 import ScrollToTop from './components/ScrollToTop';
-import { prefetchEmployeeRoutes } from './utils/fastCache';
+import { prefetchEmployeeRoutes, prefetchAdminRoutes } from './utils/fastCache';
 import './App.css';
 
 // Lazy loading all pages to significantly improve initial load performance
@@ -223,6 +223,11 @@ const EmployeeLayout = () => {
 
 const AdminLayout = () => {
   const location = useLocation();
+
+  useEffect(() => {
+    prefetchAdminRoutes();
+  }, []);
+
   return (
     <div className="app-container">
       <AdminSidebar />

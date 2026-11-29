@@ -141,6 +141,15 @@ const AdminAttendance = () => {
     };
 
     loadEmployeeData();
+
+    const handleSync = () => loadEmployeeData();
+    window.addEventListener('cti_attendance_updated', handleSync);
+    window.addEventListener('storage', handleSync);
+
+    return () => {
+      window.removeEventListener('cti_attendance_updated', handleSync);
+      window.removeEventListener('storage', handleSync);
+    };
   }, [selectedEmployeeId, employees]);
 
   // Attendance status business rules matching EmployeeDetail
@@ -691,6 +700,7 @@ const AdminAttendance = () => {
       });
 
       alert(`Attendance for ${formatDate(rectifyForm.date)} successfully updated to '${rectifyForm.status}'!`);
+      window.dispatchEvent(new CustomEvent('cti_attendance_updated'));
       setEditingAttendanceRecord(null);
     } catch (err) {
       console.error(err);

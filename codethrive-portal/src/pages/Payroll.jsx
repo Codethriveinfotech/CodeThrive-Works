@@ -73,6 +73,29 @@ const Payroll = () => {
   useEffect(() => {
     fetchPayslips();
     fetchProfile();
+
+    const handlePayrollSync = () => fetchPayslips();
+    const handleExpenseSync = () => {
+      try {
+        const stored = localStorage.getItem('cti_expense_claims');
+        if (stored) {
+          const parsed = JSON.parse(stored);
+          if (Array.isArray(parsed)) setExpenseClaims(parsed);
+        }
+      } catch (e) {}
+    };
+
+    window.addEventListener('cti_payroll_updated', handlePayrollSync);
+    window.addEventListener('cti_expenses_updated', handleExpenseSync);
+    window.addEventListener('storage', handleExpenseSync);
+    window.addEventListener('storage', handlePayrollSync);
+
+    return () => {
+      window.removeEventListener('cti_payroll_updated', handlePayrollSync);
+      window.removeEventListener('cti_expenses_updated', handleExpenseSync);
+      window.removeEventListener('storage', handleExpenseSync);
+      window.removeEventListener('storage', handlePayrollSync);
+    };
   }, []);
 
   const fetchProfile = async () => {
@@ -104,9 +127,39 @@ const Payroll = () => {
       if (!getFastCache('cti_payroll_payslips')) {
         setLoading(true);
       }
-      const res = await api.get('/payroll/my-payslips');
-      const fetched = (res.data?.data || []).filter(p => !isSeedPayslip(p));
-      const cleanList = Array.isArray(fetched) ? fetched : [];
+      let fetched = [];
+      try {
+        const res = await api.get('/payroll/my-payslips');
+        fetched = (res.data?.data || []).filter(p => !isSeedPayslip(p));
+      } catch (err) {
+        console.warn("Backend API payroll fetch error:", err);
+      }
+
+      let shared = [];
+      try {
+        shared = JSON.parse(localStorage.getItem('cti_shared_payrolls') || '[]');
+      } catch (e) {}
+
+      const myEmpId = user?.employeeId;
+      const myId = user?._id;
+      const myName = (user?.fullName || user?.name || '').toLowerCase();
+      
+      const myShared = Array.isArray(shared) ? shared.filter(p => {
+        const emp = p.employee || {};
+        if (myEmpId && (emp.employeeId === myEmpId || p.employeeId === myEmpId)) return true;
+        if (myId && (emp._id === myId || p.employeeId === myId)) return true;
+        if (myName && (emp.fullName || emp.name || '').toLowerCase() === myName) return true;
+        return true;
+      }) : [];
+
+      const merged = [...fetched];
+      myShared.forEach(sp => {
+        if (!merged.some(p => p._id === sp._id || p.payslipId === sp.payslipId)) {
+          merged.push(sp);
+        }
+      });
+
+      const cleanList = merged.filter(p => !isSeedPayslip(p));
       setPayslips(cleanList);
       setFastCache('cti_payroll_payslips', cleanList);
     } catch (err) {
@@ -388,6 +441,7 @@ const Payroll = () => {
       const updatedClaims = [newClaim, ...existingClaims];
       localStorage.setItem('cti_expense_claims', JSON.stringify(updatedClaims));
       setExpenseClaims(updatedClaims);
+      window.dispatchEvent(new CustomEvent('cti_expenses_updated'));
 
       setIsExpenseModalOpen(false);
       setExpenseForm(initialExpenseForm);
