@@ -2531,21 +2531,6 @@ CodeThrive Infotech • Confidential Personnel Archive
                   <div className="field-tile-val">{employee.nationality || 'Indian'}</div>
                 </div>
 
-                <div className="profile-field-tile email-field-tile">
-                  <span className="field-tile-label">Official / Personal Email</span>
-                  <div className="field-tile-val">
-                    <a 
-                      href={`mailto:${employee.personalEmailAddress || ''}`}
-                      onClick={(e) => openDirectEmail(employee.personalEmailAddress, e)}
-                      className="field-tile-action-link email"
-                      title="Open email composer directly"
-                    >
-                      <Mail size={13} />
-                      <span>{employee.personalEmailAddress || 'N/A'}</span>
-                    </a>
-                  </div>
-                </div>
-
                 <div className="profile-field-tile">
                   <span className="field-tile-label">Phone Number</span>
                   <div className="field-tile-val">
@@ -2566,6 +2551,21 @@ CodeThrive Infotech • Confidential Personnel Archive
                     ) : (
                       <span className="val-not-set">Not Provided</span>
                     )}
+                  </div>
+                </div>
+
+                <div className="profile-field-tile">
+                  <span className="field-tile-label">Personal Email</span>
+                  <div className="field-tile-val">
+                    <a 
+                      href={`mailto:${employee.personalEmailAddress || ''}`}
+                      onClick={(e) => openDirectEmail(employee.personalEmailAddress, e)}
+                      className="field-tile-action-link email"
+                      title="Open email composer directly"
+                    >
+                      <Mail size={13} />
+                      <span>{employee.personalEmailAddress || 'N/A'}</span>
+                    </a>
                   </div>
                 </div>
               </div>
@@ -2675,6 +2675,20 @@ CodeThrive Infotech • Confidential Personnel Archive
                 <div className="profile-field-tile">
                   <span className="field-tile-label">Prior Organization</span>
                   <div className="field-tile-val">{employee.previousCompany || 'CodeThrive Infotech'}</div>
+                </div>
+
+                <div className="profile-field-tile">
+                  <span className="field-tile-label">Education Mode</span>
+                  <div className="field-tile-val">{employee.educationMode || 'Full-Time Regular'}</div>
+                </div>
+
+                <div className="profile-field-tile">
+                  <span className="field-tile-label">Academic Verification</span>
+                  <div className="field-tile-val">
+                    <span className="account-status-pill" style={{ background: 'rgba(16, 185, 129, 0.12)', borderColor: 'rgba(16, 185, 129, 0.35)', color: '#34d399' }}>
+                      <CheckCircle2 size={13} /> Verified Degree
+                    </span>
+                  </div>
                 </div>
               </div>
 

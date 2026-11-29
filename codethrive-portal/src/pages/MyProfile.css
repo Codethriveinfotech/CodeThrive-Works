@@ -721,32 +721,58 @@
 /* Structured Field Tiles Grid */
 .profile-tiles-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
-  gap: 1rem;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1.15rem;
+}
+
+@media (max-width: 1200px) {
+  .profile-tiles-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 640px) {
+  .profile-tiles-grid {
+    grid-template-columns: 1fr;
+  }
 }
 
 .profile-field-tile {
-  background: rgba(15, 23, 42, 0.45);
-  border: 1px solid rgba(255, 255, 255, 0.07);
-  border-radius: 12px;
-  padding: 0.85rem 1.15rem;
+  background: linear-gradient(135deg, rgba(30, 41, 59, 0.45) 0%, rgba(15, 23, 42, 0.65) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 14px;
+  padding: 0.95rem 1.25rem;
   display: flex;
   flex-direction: column;
   justify-content: center;
-  min-height: 70px;
-  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  min-height: 74px;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
+  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+  position: relative;
+  overflow: hidden;
+}
+
+.profile-field-tile::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.18), transparent);
 }
 
 .profile-field-tile:hover {
-  background: rgba(30, 41, 59, 0.55);
-  border-color: rgba(96, 165, 250, 0.3);
-  transform: translateY(-1px);
+  background: linear-gradient(135deg, rgba(30, 41, 59, 0.7) 0%, rgba(15, 23, 42, 0.85) 100%);
+  border-color: rgba(96, 165, 250, 0.45);
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.4), 0 0 16px rgba(56, 189, 248, 0.15);
+  transform: translateY(-2px);
 }
 
-/* Wide email field tile so email is guaranteed to be on a single line */
+/* Wide email field tile if needed */
 .profile-field-tile.email-field-tile {
-  grid-column: span 2;
-  min-width: 290px;
+  grid-column: span 1;
+  min-width: 0;
 }
 
 @media (max-width: 768px) {

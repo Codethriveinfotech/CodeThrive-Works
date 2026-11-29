@@ -10,7 +10,7 @@ import {
   Download, FileText, Search, CreditCard, ChevronRight, 
   Calendar, CheckCircle2, DollarSign, TrendingUp, ShieldCheck, 
   Sparkles, RefreshCw, Eye, Landmark, ArrowUpRight, Award,
-  Receipt, Plus, X
+  Receipt, Plus, X, UploadCloud, Image, Trash2
 } from 'lucide-react';
 import { createOfficialCodeThriveDoc, exportOfficialWordDoc, getCorporateTableStyles } from '../utils/pdfLetterhead';
 import { generatePsgStylePayslipPdf } from '../utils/psgPayslipPdf.js';
@@ -55,10 +55,11 @@ const Payroll = () => {
   const [selectedExpenseDetail, setSelectedExpenseDetail] = useState(null);
   const initialExpenseForm = {
     category: 'Travel & Conveyance',
+    customCategory: '',
     amount: '',
     expenseDate: new Date().toISOString().split('T')[0],
-    description: '',
-    billNumber: ''
+    billReceiptImage: '',
+    billFileName: ''
   };
   const [expenseForm, setExpenseForm] = useState(initialExpenseForm);
   const [isSubmittingExpense, setIsSubmittingExpense] = useState(false);
@@ -328,23 +329,57 @@ const Payroll = () => {
     </div>
   );
 
+  const handleBillFileUpload = (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    if (file.size > 10 * 1024 * 1024) {
+      alert('File size exceeds 10MB. Please select an image under 10MB.');
+      return;
+    }
+
+    const reader = new FileReader();
+    reader.onloadend = () => {
+      setExpenseForm(prev => ({
+        ...prev,
+        billReceiptImage: reader.result,
+        billFileName: file.name
+      }));
+    };
+    reader.readAsDataURL(file);
+  };
+
   const handleExpenseSubmit = (e) => {
     e.preventDefault();
     if (!expenseForm.amount || parseFloat(expenseForm.amount) <= 0) {
       alert('Please enter a valid expense amount in ₹');
       return;
     }
+    if (expenseForm.category === 'Other Expenses' && !expenseForm.customCategory?.trim()) {
+      alert('Please type what kind of expense this is in the category box');
+      return;
+    }
+    if (!expenseForm.billReceiptImage) {
+      alert('Please upload a copy of your expense bill / receipt image');
+      return;
+    }
     setIsSubmittingExpense(true);
     try {
+      const finalCategory = expenseForm.category === 'Other Expenses'
+        ? `Other (${expenseForm.customCategory.trim()})`
+        : expenseForm.category;
+
       const newClaim = {
         _id: 'exp_' + Date.now(),
         employeeId: user?.employeeId || 'CTI8272026',
         employeeName: user?.fullName || user?.name || 'Deepakkumar M',
-        category: expenseForm.category,
+        category: finalCategory,
+        customCategory: expenseForm.customCategory || '',
         amount: parseFloat(expenseForm.amount),
         expenseDate: expenseForm.expenseDate,
-        description: expenseForm.description,
-        billNumber: expenseForm.billNumber || `BILL-${Date.now().toString().slice(-6)}`,
+        billReceiptImage: expenseForm.billReceiptImage,
+        billFileName: expenseForm.billFileName || `BILL_${Date.now()}.png`,
+        billNumber: `BILL-${Date.now().toString().slice(-6)}`,
         status: 'Pending',
         createdAt: new Date().toISOString()
       };
@@ -356,7 +391,7 @@ const Payroll = () => {
 
       setIsExpenseModalOpen(false);
       setExpenseForm(initialExpenseForm);
-      alert('Expense reimbursement claim submitted successfully! It has been forwarded to HR/Finance for audit.');
+      alert('Expense reimbursement claim submitted successfully! Bill receipt image has been attached.');
     } catch (err) {
       console.warn('Error submitting expense claim:', err);
       alert('Failed to submit expense claim. Please try again.');
@@ -398,24 +433,7 @@ const Payroll = () => {
           <DailyQuoteBanner variant="hero-quote" showBadge={false} />
         </div>
 
-        <div className="hero-right-actions" style={{ display: 'flex', alignItems: 'center', gap: '0.85rem', flexWrap: 'wrap' }}>
-          <button 
-            type="button"
-            className="btn-primary-glow" 
-            onClick={() => setIsExpenseModalOpen(true)}
-            style={{
-              background: 'linear-gradient(135deg, #ec4899 0%, #db2777 100%)',
-              boxShadow: '0 4px 18px rgba(236, 72, 153, 0.45)',
-              border: '1px solid rgba(236, 72, 153, 0.5)',
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: '0.5rem'
-            }}
-          >
-            <Receipt size={17} />
-            <span>+ Submit Expense Claim</span>
-          </button>
-
+        <div className="hero-right-actions">
           {latestPayslip ? (
             <button className="btn-primary-glow" onClick={() => downloadPayslip(latestPayslip)}>
               <Download size={18} />
@@ -501,14 +519,41 @@ const Payroll = () => {
           3. PAYSLIPS FILTER TOOLBAR
          -------------------------------------------------------------------------- */}
       <motion.div className="payroll-toolbar-card" variants={itemVariants}>
-        <div className="payroll-search-box">
-          <Search size={17} className="search-icon" />
-          <input 
-            type="text" 
-            placeholder="Search payslips by ID or month..."
-            value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
-          />
+        <div style={{ display: 'flex', alignItems: 'center', gap: '0.85rem', flex: 1, minWidth: '280px', flexWrap: 'wrap' }}>
+          <div className="payroll-search-box" style={{ flex: 1, minWidth: '220px' }}>
+            <Search size={17} className="search-icon" />
+            <input 
+              type="text" 
+              placeholder="Search payslips by ID or month..."
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+            />
+          </div>
+
+          <button 
+            type="button"
+            className="btn-primary-glow" 
+            onClick={() => setIsExpenseModalOpen(true)}
+            style={{
+              background: 'linear-gradient(135deg, #ec4899 0%, #db2777 100%)',
+              boxShadow: '0 4px 18px rgba(236, 72, 153, 0.45)',
+              border: 'none',
+              borderRadius: '12px',
+              padding: '0.62rem 1.25rem',
+              color: '#fff',
+              fontWeight: 700,
+              fontSize: '0.86rem',
+              cursor: 'pointer',
+              whiteSpace: 'nowrap',
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: '0.45rem',
+              flexShrink: 0
+            }}
+          >
+            <Receipt size={16} />
+            <span>+ Submit Expense Claim</span>
+          </button>
         </div>
 
         <div className="payroll-filter-selects">
@@ -756,7 +801,7 @@ const Payroll = () => {
                   <th>Expense Date</th>
                   <th>Category</th>
                   <th>Amount (₹)</th>
-                  <th>Description / Justification</th>
+                  <th>Bill Receipt Copy</th>
                   <th>Status</th>
                   <th style={{ textAlign: 'right' }}>Actions</th>
                 </tr>
@@ -793,25 +838,29 @@ const Payroll = () => {
                           ₹{(claim.amount || 0).toLocaleString()}
                         </span>
                       </td>
-                      <td style={{ maxWidth: '240px' }}>
-                        <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem' }}>
-                          <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', color: '#cbd5e1', fontSize: '0.84rem', maxWidth: '180px' }}>
-                            {claim.description || '-'}
-                          </span>
-                          {claim.description && (
-                            <button
-                              type="button"
-                              onClick={() => setSelectedExpenseDetail(claim)}
-                              style={{
-                                background: 'transparent', border: 'none', color: '#38bdf8',
-                                cursor: 'pointer', display: 'flex', alignItems: 'center', padding: '2px'
-                              }}
-                              title="View full description"
-                            >
-                              <Eye size={13} />
-                            </button>
-                          )}
-                        </div>
+                      <td>
+                        {claim.billReceiptImage ? (
+                          <div 
+                            onClick={() => setSelectedExpenseDetail(claim)}
+                            style={{ 
+                              display: 'inline-flex', alignItems: 'center', gap: '0.45rem', 
+                              cursor: 'pointer', background: 'rgba(236, 72, 153, 0.1)', 
+                              padding: '0.25rem 0.6rem', borderRadius: '8px', border: '1px solid rgba(236, 72, 153, 0.25)' 
+                            }}
+                            title="Click to view uploaded bill receipt"
+                          >
+                            <img 
+                              src={claim.billReceiptImage} 
+                              alt="Receipt" 
+                              style={{ width: '22px', height: '22px', borderRadius: '4px', objectFit: 'cover' }} 
+                            />
+                            <span style={{ fontSize: '0.76rem', color: '#f472b6', fontWeight: 600 }}>
+                              {claim.billFileName || 'View Bill'}
+                            </span>
+                          </div>
+                        ) : (
+                          <span style={{ color: '#64748b', fontSize: '0.8rem' }}>No Bill Attached</span>
+                        )}
                       </td>
                       <td>
                         <StatusBadge status={claim.status || 'Pending'} />
@@ -824,7 +873,7 @@ const Payroll = () => {
                           style={{ padding: '0.35rem 0.75rem', fontSize: '0.78rem' }}
                         >
                           <Eye size={13} />
-                          <span>View Bill</span>
+                          <span>View Details</span>
                         </button>
                       </td>
                     </motion.tr>
@@ -1082,15 +1131,15 @@ const Payroll = () => {
         <Modal
           isOpen={isExpenseModalOpen}
           onClose={() => setIsExpenseModalOpen(false)}
-          maxWidth="640px"
+          maxWidth="560px"
           title={
             <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem' }}>
-              <div style={{ width: '32px', height: '32px', borderRadius: '10px', background: 'linear-gradient(135deg, rgba(236, 72, 153, 0.25), rgba(219, 39, 119, 0.2))', display: 'flex', alignItems: 'center', justifyContent: 'center', border: '1px solid rgba(236, 72, 153, 0.4)' }}>
-                <Receipt size={18} color="#ec4899" />
+              <div style={{ width: '34px', height: '34px', borderRadius: '10px', background: 'linear-gradient(135deg, rgba(236, 72, 153, 0.25), rgba(219, 39, 119, 0.2))', display: 'flex', alignItems: 'center', justifyContent: 'center', border: '1px solid rgba(236, 72, 153, 0.4)' }}>
+                <Receipt size={19} color="#ec4899" />
               </div>
               <div>
                 <div style={{ color: '#f8fafc', fontWeight: 700, fontSize: '1.08rem' }}>Submit Expense Claim & Bill</div>
-                <div style={{ color: '#94a3b8', fontSize: '0.74rem', fontWeight: 500 }}>Claim reimbursement for business & project expenses</div>
+                <div style={{ color: '#94a3b8', fontSize: '0.74rem', fontWeight: 500 }}>Claim reimbursement for company and project expenses</div>
               </div>
             </div>
           }
@@ -1129,52 +1178,130 @@ const Payroll = () => {
               </div>
             </div>
 
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1.15rem' }}>
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '0.45rem' }}>
-                <label style={{ fontSize: '0.85rem', fontWeight: 700, color: '#e2e8f0' }}>Amount (₹) *</label>
-                <input
-                  type="number"
-                  step="0.01"
-                  min="1"
-                  required
-                  placeholder="e.g. 1500"
-                  value={expenseForm.amount}
-                  onChange={e => setExpenseForm({ ...expenseForm, amount: e.target.value })}
-                  style={{
-                    background: 'rgba(15, 23, 42, 0.85)', color: '#fff', border: '1px solid rgba(255,255,255,0.15)',
-                    borderRadius: '10px', padding: '0.7rem 0.9rem', fontSize: '0.92rem', outline: 'none'
-                  }}
-                />
-              </div>
-
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '0.45rem' }}>
-                <label style={{ fontSize: '0.85rem', fontWeight: 700, color: '#e2e8f0' }}>Bill / Invoice No (Optional)</label>
+            {/* When Other Expenses is chosen, show input to type specific category name */}
+            {expenseForm.category === 'Other Expenses' && (
+              <motion.div 
+                initial={{ opacity: 0, height: 0 }}
+                animate={{ opacity: 1, height: 'auto' }}
+                style={{ display: 'flex', flexDirection: 'column', gap: '0.45rem' }}
+              >
+                <label style={{ fontSize: '0.85rem', fontWeight: 700, color: '#ec4899', display: 'flex', alignItems: 'center', gap: '0.35rem' }}>
+                  <span>Specify Other Expense Name *</span>
+                </label>
                 <input
                   type="text"
-                  placeholder="e.g. INV-98421"
-                  value={expenseForm.billNumber}
-                  onChange={e => setExpenseForm({ ...expenseForm, billNumber: e.target.value })}
+                  required
+                  placeholder="e.g. Server Hardware, Laptop Repair, Courier Charges..."
+                  value={expenseForm.customCategory}
+                  onChange={e => setExpenseForm({ ...expenseForm, customCategory: e.target.value })}
                   style={{
-                    background: 'rgba(15, 23, 42, 0.85)', color: '#fff', border: '1px solid rgba(255,255,255,0.15)',
+                    background: 'rgba(15, 23, 42, 0.85)', color: '#fff', border: '1px solid rgba(236, 72, 153, 0.4)',
                     borderRadius: '10px', padding: '0.7rem 0.9rem', fontSize: '0.92rem', outline: 'none'
                   }}
                 />
-              </div>
-            </div>
+              </motion.div>
+            )}
 
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.45rem' }}>
-              <label style={{ fontSize: '0.85rem', fontWeight: 700, color: '#e2e8f0' }}>Description & Purpose *</label>
-              <textarea
-                rows={3}
+              <label style={{ fontSize: '0.85rem', fontWeight: 700, color: '#e2e8f0' }}>Claim Amount (₹) *</label>
+              <input
+                type="number"
+                step="0.01"
+                min="1"
                 required
-                placeholder="Explain the reason and business purpose of this expense..."
-                value={expenseForm.description}
-                onChange={e => setExpenseForm({ ...expenseForm, description: e.target.value })}
+                placeholder="e.g. 1500"
+                value={expenseForm.amount}
+                onChange={e => setExpenseForm({ ...expenseForm, amount: e.target.value })}
                 style={{
                   background: 'rgba(15, 23, 42, 0.85)', color: '#fff', border: '1px solid rgba(255,255,255,0.15)',
-                  borderRadius: '10px', padding: '0.75rem 0.9rem', fontSize: '0.92rem', outline: 'none', resize: 'vertical'
+                  borderRadius: '10px', padding: '0.7rem 0.9rem', fontSize: '0.92rem', outline: 'none'
                 }}
               />
+            </div>
+
+            {/* Bill Image Copy Upload */}
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.45rem' }}>
+              <label style={{ fontSize: '0.85rem', fontWeight: 700, color: '#e2e8f0', display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
+                <UploadCloud size={16} color="#ec4899" />
+                <span>Bill / Receipt Image Copy *</span>
+              </label>
+              
+              {!expenseForm.billReceiptImage ? (
+                <label style={{
+                  display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center',
+                  gap: '0.6rem', padding: '1.75rem 1rem', borderRadius: '14px',
+                  border: '2px dashed rgba(236, 72, 153, 0.45)', background: 'rgba(236, 72, 153, 0.05)',
+                  cursor: 'pointer', transition: 'all 0.2s ease'
+                }}>
+                  <div style={{ width: '46px', height: '46px', borderRadius: '12px', background: 'rgba(236, 72, 153, 0.15)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                    <Image size={24} color="#f472b6" />
+                  </div>
+                  <div style={{ textAlign: 'center' }}>
+                    <span style={{ fontSize: '0.88rem', fontWeight: 700, color: '#f8fafc' }}>Click to Browse or Upload Bill Image</span>
+                    <p style={{ margin: '0.25rem 0 0 0', fontSize: '0.74rem', color: '#94a3b8' }}>Supports PNG, JPG, JPEG, WebP, PDF (Max 10MB)</p>
+                  </div>
+                  <input 
+                    type="file" 
+                    accept="image/*,application/pdf" 
+                    onChange={handleBillFileUpload} 
+                    style={{ display: 'none' }} 
+                    required
+                  />
+                </label>
+              ) : (
+                <div style={{
+                  display: 'flex', alignItems: 'center', justifyContent: 'space-between',
+                  padding: '0.85rem 1.15rem', borderRadius: '12px',
+                  background: 'rgba(16, 185, 129, 0.08)', border: '1px solid rgba(16, 185, 129, 0.3)',
+                  gap: '1rem'
+                }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.85rem', minWidth: 0 }}>
+                    {expenseForm.billReceiptImage.startsWith('data:image') ? (
+                      <img 
+                        src={expenseForm.billReceiptImage} 
+                        alt="Receipt" 
+                        style={{ width: '48px', height: '48px', borderRadius: '8px', objectFit: 'cover', border: '1px solid rgba(255,255,255,0.15)' }} 
+                      />
+                    ) : (
+                      <div style={{ width: '48px', height: '48px', borderRadius: '8px', background: 'rgba(56, 189, 248, 0.15)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                        <FileText size={22} color="#38bdf8" />
+                      </div>
+                    )}
+                    <div style={{ minWidth: 0 }}>
+                      <div style={{ fontSize: '0.86rem', fontWeight: 700, color: '#34d399', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                        ✓ Bill Attached Successfully
+                      </div>
+                      <div style={{ fontSize: '0.75rem', color: '#cbd5e1', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                        {expenseForm.billFileName || 'Receipt Image'}
+                      </div>
+                    </div>
+                  </div>
+
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexShrink: 0 }}>
+                    <label style={{
+                      padding: '0.35rem 0.75rem', borderRadius: '8px',
+                      background: 'rgba(255,255,255,0.08)', color: '#cbd5e1',
+                      fontSize: '0.75rem', fontWeight: 600, cursor: 'pointer'
+                    }}>
+                      Change
+                      <input 
+                        type="file" 
+                        accept="image/*,application/pdf" 
+                        onChange={handleBillFileUpload} 
+                        style={{ display: 'none' }} 
+                      />
+                    </label>
+                    <button
+                      type="button"
+                      onClick={() => setExpenseForm(prev => ({ ...prev, billReceiptImage: '', billFileName: '' }))}
+                      style={{ background: 'rgba(239, 68, 68, 0.15)', border: 'none', color: '#f87171', padding: '0.35rem 0.65rem', borderRadius: '8px', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '0.3rem', fontSize: '0.75rem', fontWeight: 600 }}
+                    >
+                      <Trash2 size={13} />
+                      <span>Remove</span>
+                    </button>
+                  </div>
+                </div>
+              )}
             </div>
 
             <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '0.85rem', marginTop: '0.5rem', paddingTop: '1rem', borderTop: '1px solid rgba(255,255,255,0.08)' }}>
@@ -1252,12 +1379,40 @@ const Payroll = () => {
               </div>
             </div>
 
-            <div style={{ background: 'rgba(255,255,255,0.04)', padding: '1rem', borderRadius: '12px', border: '1px solid rgba(255,255,255,0.06)', minHeight: '80px', maxHeight: '200px', overflowY: 'auto' }}>
-              <div style={{ fontSize: '0.75rem', color: '#94a3b8', marginBottom: '0.35rem', fontWeight: 700 }}>Description & Justification:</div>
-              <div style={{ color: '#f1f5f9', lineHeight: 1.5, fontSize: '0.9rem', wordBreak: 'break-word' }}>
-                {selectedExpenseDetail.description || 'No description provided.'}
+            {selectedExpenseDetail.billReceiptImage ? (
+              <div style={{ background: 'rgba(255,255,255,0.04)', padding: '1rem', borderRadius: '12px', border: '1px solid rgba(255,255,255,0.08)', marginBottom: '1rem' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.65rem' }}>
+                  <span style={{ fontSize: '0.78rem', color: '#f472b6', fontWeight: 700, display: 'flex', alignItems: 'center', gap: '0.35rem' }}>
+                    <Image size={14} /> Attached Bill Receipt Copy
+                  </span>
+                  <a 
+                    href={selectedExpenseDetail.billReceiptImage} 
+                    target="_blank" 
+                    rel="noreferrer" 
+                    download={selectedExpenseDetail.billFileName || 'Receipt.png'}
+                    style={{ fontSize: '0.74rem', color: '#38bdf8', textDecoration: 'none', fontWeight: 600, display: 'inline-flex', alignItems: 'center', gap: '0.25rem' }}
+                  >
+                    <Download size={12} /> Open Full View
+                  </a>
+                </div>
+                <div style={{ maxHeight: '240px', overflow: 'hidden', borderRadius: '8px', border: '1px solid rgba(255,255,255,0.1)', background: '#020617', display: 'flex', justifyContent: 'center', alignItems: 'center' }}>
+                  <img 
+                    src={selectedExpenseDetail.billReceiptImage} 
+                    alt="Receipt Copy" 
+                    style={{ maxWidth: '100%', maxHeight: '240px', objectFit: 'contain' }} 
+                  />
+                </div>
               </div>
-            </div>
+            ) : null}
+
+            {selectedExpenseDetail.description ? (
+              <div style={{ background: 'rgba(255,255,255,0.04)', padding: '0.85rem', borderRadius: '12px', border: '1px solid rgba(255,255,255,0.06)' }}>
+                <div style={{ fontSize: '0.75rem', color: '#94a3b8', marginBottom: '0.35rem', fontWeight: 700 }}>Notes / Remarks:</div>
+                <div style={{ color: '#f1f5f9', lineHeight: 1.5, fontSize: '0.86rem', wordBreak: 'break-word' }}>
+                  {selectedExpenseDetail.description}
+                </div>
+              </div>
+            ) : null}
 
             <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: '1.25rem' }}>
               <button

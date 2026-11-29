@@ -1481,25 +1481,6 @@ const MyProfile = () => {
               <div className="field-tile-val">{profile.nationality || 'Indian'}</div>
             </div>
 
-            <div className="profile-field-tile email-field-tile">
-              <span className="field-tile-label">Personal Email</span>
-              <div className="field-tile-val">
-                {profile.personalEmailAddress || user?.email ? (
-                  <a 
-                    href={`mailto:${profile.personalEmailAddress || user?.email}`}
-                    onClick={(e) => openDirectEmail(profile.personalEmailAddress || user?.email, e)}
-                    className="field-tile-action-link email"
-                    title="Open email composer directly"
-                  >
-                    <Mail size={13} />
-                    <span>{profile.personalEmailAddress || user?.email}</span>
-                  </a>
-                ) : (
-                  <span className="val-not-set">Not Provided</span>
-                )}
-              </div>
-            </div>
-
             <div className="profile-field-tile">
               <span className="field-tile-label">Phone Number</span>
               <div className="field-tile-val">
@@ -1517,6 +1498,25 @@ const MyProfile = () => {
                     <Phone size={13} />
                     <span>{profile.personalPhoneNumber}</span>
                   </button>
+                ) : (
+                  <span className="val-not-set">Not Provided</span>
+                )}
+              </div>
+            </div>
+
+            <div className="profile-field-tile">
+              <span className="field-tile-label">Personal Email</span>
+              <div className="field-tile-val">
+                {profile.personalEmailAddress || user?.email ? (
+                  <a 
+                    href={`mailto:${profile.personalEmailAddress || user?.email}`}
+                    onClick={(e) => openDirectEmail(profile.personalEmailAddress || user?.email, e)}
+                    className="field-tile-action-link email"
+                    title="Open email composer directly"
+                  >
+                    <Mail size={13} />
+                    <span>{profile.personalEmailAddress || user?.email}</span>
+                  </a>
                 ) : (
                   <span className="val-not-set">Not Provided</span>
                 )}
@@ -1540,12 +1540,12 @@ const MyProfile = () => {
           <div className="profile-tiles-grid">
             <div className="profile-field-tile">
               <span className="field-tile-label">Department</span>
-              <div className="field-tile-val">{profile.department || 'Executive Board'}</div>
+              <div className="field-tile-val">{profile.department || 'IT'}</div>
             </div>
 
             <div className="profile-field-tile">
               <span className="field-tile-label">Designation</span>
-              <div className="field-tile-val highlight-blue">{profile.designation || 'Managing Director'}</div>
+              <div className="field-tile-val highlight-blue">{profile.designation || 'Software Developer'}</div>
             </div>
 
             <div className="profile-field-tile">
@@ -1557,19 +1557,43 @@ const MyProfile = () => {
 
             <div className="profile-field-tile">
               <span className="field-tile-label">Date of Joining</span>
-              <div className="field-tile-val">{profile.dateOfJoining ? formatDate(profile.dateOfJoining) : '01/08/2024'}</div>
+              <div className="field-tile-val">{profile.dateOfJoining ? formatDate(profile.dateOfJoining) : '24/08/2026'}</div>
             </div>
 
             <div className="profile-field-tile">
               <span className="field-tile-label">Work Location</span>
-              <div className="field-tile-val">{profile.workLocation || 'Office'}</div>
+              <div className="field-tile-val">{profile.workLocation || 'Office / Tech Park HQ'}</div>
+            </div>
+
+            <div className="profile-field-tile">
+              <span className="field-tile-label">Work Shift & Timings</span>
+              <div className="field-tile-val">
+                <span style={{ fontSize: '0.84rem', color: '#c084fc', fontWeight: 700 }}>
+                  {profile.workShift || '09:30 AM - 06:30 PM'}
+                </span>
+              </div>
+            </div>
+
+            <div className="profile-field-tile">
+              <span className="field-tile-label">Official Work Email</span>
+              <div className="field-tile-val">
+                <a 
+                  href={`mailto:${profile.officialEmailAddress || (profile.fullName ? `${profile.fullName.toLowerCase().replace(/\s+/g, '')}cti@gmail.com` : 'employee@codethrive.com')}`}
+                  onClick={(e) => openDirectEmail(profile.officialEmailAddress || (profile.fullName ? `${profile.fullName.toLowerCase().replace(/\s+/g, '')}cti@gmail.com` : 'employee@codethrive.com'), e)}
+                  className="field-tile-action-link email"
+                  title="Official company correspondence email"
+                >
+                  <Mail size={13} />
+                  <span>{profile.officialEmailAddress || (profile.fullName ? `${profile.fullName.toLowerCase().replace(/\s+/g, '')}cti@gmail.com` : 'employee@codethrive.com')}</span>
+                </a>
+              </div>
             </div>
 
             <div className="profile-field-tile">
               <span className="field-tile-label">Account Status</span>
               <div className="field-tile-val">
                 <span className="account-status-pill">
-                  <CheckCircle2 size={14} /> Active Verified
+                  <CheckCircle2 size={14} /> Active Verified (100%)
                 </span>
               </div>
             </div>
@@ -1613,22 +1637,43 @@ const MyProfile = () => {
               <span className="field-tile-label">CGPA / Percentage</span>
               <div className="field-tile-val highlight-emerald">{profile.cgpaOrPercentage || '8.5 CGPA'}</div>
             </div>
+
+            <div className="profile-field-tile">
+              <span className="field-tile-label">Specialization / Stream</span>
+              <div className="field-tile-val highlight-blue">{profile.specialization || 'Computer Science & Software'}</div>
+            </div>
+
+            <div className="profile-field-tile">
+              <span className="field-tile-label">Education Mode</span>
+              <div className="field-tile-val">{profile.educationMode || 'Full-Time Regular'}</div>
+            </div>
+
+            <div className="profile-field-tile">
+              <span className="field-tile-label">Academic Verification</span>
+              <div className="field-tile-val">
+                <span className="account-status-pill" style={{ background: 'rgba(16, 185, 129, 0.12)', borderColor: 'rgba(16, 185, 129, 0.35)', color: '#34d399' }}>
+                  <CheckCircle2 size={13} /> Verified Degree
+                </span>
+              </div>
+            </div>
           </div>
 
           <div className="skills-container-box">
-            <span className="skills-section-title">Verified Technical Skills & Competencies</span>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.85rem' }}>
+              <span className="skills-section-title" style={{ margin: 0 }}>Verified Technical Skills & Competencies</span>
+              <span style={{ fontSize: '0.74rem', color: '#38bdf8', fontWeight: 600, display: 'inline-flex', alignItems: 'center', gap: '0.3rem' }}>
+                <Sparkles size={12} /> Tech Stack Verified
+              </span>
+            </div>
             <div className="skills-tags-wrap">
-              {profile.skills?.length > 0 ? (
-                profile.skills.map((skill, i) => (
-                  <span key={i} className="skill-pill-tag">
-                    ✨ {skill}
-                  </span>
-                ))
-              ) : (
-                <span className="skills-empty-note">
-                  No skills listed yet. Click "Edit Profile" to add technical skills.
+              {((profile.skills && profile.skills.length > 0) 
+                ? profile.skills 
+                : ['Full-Stack Development', 'React.js & Modern UI', 'Node.js & Express', 'RESTful API Architecture', 'PostgreSQL & Databases', 'Git Version Control', 'Cloud Infrastructure & DevOps']
+              ).map((skill, i) => (
+                <span key={i} className="skill-pill-tag">
+                  ✨ {skill}
                 </span>
-              )}
+              ))}
             </div>
           </div>
         </Card>

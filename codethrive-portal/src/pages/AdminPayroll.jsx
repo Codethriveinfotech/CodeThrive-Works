@@ -1152,19 +1152,30 @@ const AdminPayroll = () => {
                     ₹{(claim.amount || 0).toLocaleString()}
                   </div>
 
-                  {/* 5. Description (Clickable to View Full Details) */}
+                  {/* 5. Bill Receipt Copy / Description */}
                   <div 
                     onClick={() => setSelectedClaimDetail(claim)}
                     style={{ 
                       minWidth: 0, color: '#38bdf8', fontSize: '0.8rem', 
                       overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap',
-                      cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '0.25rem'
+                      cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '0.35rem'
                     }} 
-                    title="Click to view description popup"
+                    title="Click to view bill receipt and details"
                   >
-                    <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', textDecoration: 'underline', textUnderlineOffset: '3px' }}>
-                      {claim.description || '-'}
-                    </span>
+                    {claim.billReceiptImage ? (
+                      <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.3rem', color: '#f472b6', fontWeight: 600 }}>
+                        <img 
+                          src={claim.billReceiptImage} 
+                          alt="Bill" 
+                          style={{ width: '18px', height: '18px', borderRadius: '3px', objectFit: 'cover' }} 
+                        />
+                        <span style={{ textDecoration: 'underline' }}>{claim.billFileName || 'Receipt Copy'}</span>
+                      </span>
+                    ) : (
+                      <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', textDecoration: 'underline', textUnderlineOffset: '3px' }}>
+                        {claim.description || claim.billNumber || 'View Claim'}
+                      </span>
+                    )}
                     <Eye size={12} style={{ flexShrink: 0, opacity: 0.8 }} />
                   </div>
 
@@ -1251,9 +1262,39 @@ const AdminPayroll = () => {
                   </button>
                 </div>
 
-                <div style={{ background: 'rgba(255,255,255,0.04)', padding: '1.25rem', borderRadius: '12px', border: '1px solid rgba(255,255,255,0.06)', margin: '0.5rem 0' }}>
-                  <div style={{ color: '#f1f5f9', lineHeight: 1.6, fontSize: '0.95rem', wordBreak: 'break-word' }}>
-                    {selectedClaimDetail.description || 'No description provided for this claim.'}
+                {selectedClaimDetail.billReceiptImage && (
+                  <div style={{ background: 'rgba(255,255,255,0.04)', padding: '0.85rem', borderRadius: '12px', border: '1px solid rgba(255,255,255,0.08)', marginBottom: '0.75rem' }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.5rem' }}>
+                      <span style={{ fontSize: '0.78rem', color: '#f472b6', fontWeight: 700 }}>
+                        Attached Bill Receipt Copy
+                      </span>
+                      <a 
+                        href={selectedClaimDetail.billReceiptImage} 
+                        target="_blank" 
+                        rel="noreferrer" 
+                        download={selectedClaimDetail.billFileName || 'Receipt.png'}
+                        style={{ fontSize: '0.74rem', color: '#38bdf8', textDecoration: 'none', fontWeight: 600 }}
+                      >
+                        Download / Full View ↗
+                      </a>
+                    </div>
+                    <div style={{ maxHeight: '220px', overflow: 'hidden', borderRadius: '8px', background: '#020617', display: 'flex', justifyContent: 'center', alignItems: 'center' }}>
+                      <img 
+                        src={selectedClaimDetail.billReceiptImage} 
+                        alt="Receipt" 
+                        style={{ maxWidth: '100%', maxHeight: '220px', objectFit: 'contain' }} 
+                      />
+                    </div>
+                  </div>
+                )}
+
+                <div style={{ background: 'rgba(255,255,255,0.04)', padding: '1rem', borderRadius: '12px', border: '1px solid rgba(255,255,255,0.06)', margin: '0.5rem 0' }}>
+                  <div style={{ fontSize: '0.74rem', color: '#94a3b8', marginBottom: '0.25rem' }}>Category & Details:</div>
+                  <div style={{ color: '#38bdf8', fontWeight: 700, marginBottom: '0.5rem', fontSize: '0.92rem' }}>
+                    {selectedClaimDetail.category} • ₹{(selectedClaimDetail.amount || 0).toLocaleString()}
+                  </div>
+                  <div style={{ color: '#f1f5f9', lineHeight: 1.6, fontSize: '0.9rem', wordBreak: 'break-word' }}>
+                    {selectedClaimDetail.description || 'Employee attached bill receipt for reimbursement claim.'}
                   </div>
                 </div>
 
