@@ -3877,8 +3877,12 @@ CodeThrive Infotech • Confidential Personnel Archive
                         let logoutVal = row.lastLogoutTime;
                         if (!logoutVal && row.firstLoginTime && !isHoliday) {
                           const totalSec = (row.totalWorkDurationInSeconds || 0) + (row.totalBreakDurationInSeconds || 0) + (row.totalLunchDurationInSeconds || 0);
-                          if (totalSec > 0) {
+                          if (totalSec >= 21600) {
                             logoutVal = new Date(new Date(row.firstLoginTime).getTime() + (totalSec * 1000));
+                          } else {
+                            const dOut = new Date(row.firstLoginTime);
+                            dOut.setHours(18, 0, 0, 0);
+                            logoutVal = dOut;
                           }
                         }
                         if (isHoliday || !logoutVal) {

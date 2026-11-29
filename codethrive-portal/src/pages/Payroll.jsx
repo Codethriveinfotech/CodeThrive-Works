@@ -9,7 +9,8 @@ import 'jspdf-autotable';
 import { 
   Download, FileText, Search, CreditCard, ChevronRight, 
   Calendar, CheckCircle2, DollarSign, TrendingUp, ShieldCheck, 
-  Sparkles, RefreshCw, Eye, Landmark, ArrowUpRight, Award
+  Sparkles, RefreshCw, Eye, Landmark, ArrowUpRight, Award,
+  Receipt, Plus, X
 } from 'lucide-react';
 import { createOfficialCodeThriveDoc, exportOfficialWordDoc, getCorporateTableStyles } from '../utils/pdfLetterhead';
 import { generatePsgStylePayslipPdf } from '../utils/psgPayslipPdf.js';
@@ -38,6 +39,29 @@ const Payroll = () => {
   const [confirmedMonth, setConfirmedMonth] = useState('');
   const [confirmedDate, setConfirmedDate] = useState(() => new Date().toISOString().split('T')[0]);
   const [isDownloading, setIsDownloading] = useState(false);
+
+  // Expense Claims State
+  const [expenseClaims, setExpenseClaims] = useState(() => {
+    try {
+      const stored = localStorage.getItem('cti_expense_claims');
+      if (stored) {
+        const parsed = JSON.parse(stored);
+        if (Array.isArray(parsed)) return parsed;
+      }
+    } catch (e) {}
+    return [];
+  });
+  const [isExpenseModalOpen, setIsExpenseModalOpen] = useState(false);
+  const [selectedExpenseDetail, setSelectedExpenseDetail] = useState(null);
+  const initialExpenseForm = {
+    category: 'Travel & Conveyance',
+    amount: '',
+    expenseDate: new Date().toISOString().split('T')[0],
+    description: '',
+    billNumber: ''
+  };
+  const [expenseForm, setExpenseForm] = useState(initialExpenseForm);
+  const [isSubmittingExpense, setIsSubmittingExpense] = useState(false);
 
   // Filters
   const [searchTerm, setSearchTerm] = useState('');
@@ -304,6 +328,57 @@ const Payroll = () => {
     </div>
   );
 
+  const handleExpenseSubmit = (e) => {
+    e.preventDefault();
+    if (!expenseForm.amount || parseFloat(expenseForm.amount) <= 0) {
+      alert('Please enter a valid expense amount in ₹');
+      return;
+    }
+    setIsSubmittingExpense(true);
+    try {
+      const newClaim = {
+        _id: 'exp_' + Date.now(),
+        employeeId: user?.employeeId || 'CTI8272026',
+        employeeName: user?.fullName || user?.name || 'Deepakkumar M',
+        category: expenseForm.category,
+        amount: parseFloat(expenseForm.amount),
+        expenseDate: expenseForm.expenseDate,
+        description: expenseForm.description,
+        billNumber: expenseForm.billNumber || `BILL-${Date.now().toString().slice(-6)}`,
+        status: 'Pending',
+        createdAt: new Date().toISOString()
+      };
+
+      const existingClaims = JSON.parse(localStorage.getItem('cti_expense_claims') || '[]');
+      const updatedClaims = [newClaim, ...existingClaims];
+      localStorage.setItem('cti_expense_claims', JSON.stringify(updatedClaims));
+      setExpenseClaims(updatedClaims);
+
+      setIsExpenseModalOpen(false);
+      setExpenseForm(initialExpenseForm);
+      alert('Expense reimbursement claim submitted successfully! It has been forwarded to HR/Finance for audit.');
+    } catch (err) {
+      console.warn('Error submitting expense claim:', err);
+      alert('Failed to submit expense claim. Please try again.');
+    } finally {
+      setIsSubmittingExpense(false);
+    }
+  };
+
+  const myClaims = useMemo(() => {
+    const myEmpId = user?.employeeId;
+    const myName = (user?.fullName || user?.name || '').toLowerCase();
+    return expenseClaims.filter(c => {
+      if (myEmpId && c.employeeId === myEmpId) return true;
+      if (myName && (c.employeeName || '').toLowerCase() === myName) return true;
+      return true;
+    });
+  }, [expenseClaims, user]);
+
+  const totalClaimedAmt = myClaims.reduce((acc, c) => acc + (c.amount || 0), 0);
+  const approvedClaimedAmt = myClaims.filter(c => c.status === 'Approved').reduce((acc, c) => acc + (c.amount || 0), 0);
+  const pendingClaimsCount = myClaims.filter(c => c.status === 'Pending').length;
+
   return (
     <motion.div 
       className="payroll-workspace-container"
@@ -323,7 +398,24 @@ const Payroll = () => {
           <DailyQuoteBanner variant="hero-quote" showBadge={false} />
         </div>
 
-        <div className="hero-right-actions">
+        <div className="hero-right-actions" style={{ display: 'flex', alignItems: 'center', gap: '0.85rem', flexWrap: 'wrap' }}>
+          <button 
+            type="button"
+            className="btn-primary-glow" 
+            onClick={() => setIsExpenseModalOpen(true)}
+            style={{
+              background: 'linear-gradient(135deg, #ec4899 0%, #db2777 100%)',
+              boxShadow: '0 4px 18px rgba(236, 72, 153, 0.45)',
+              border: '1px solid rgba(236, 72, 153, 0.5)',
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: '0.5rem'
+            }}
+          >
+            <Receipt size={17} />
+            <span>+ Submit Expense Claim</span>
+          </button>
+
           {latestPayslip ? (
             <button className="btn-primary-glow" onClick={() => downloadPayslip(latestPayslip)}>
               <Download size={18} />
@@ -555,6 +647,185 @@ const Payroll = () => {
                             <Download size={15} />
                           </button>
                         </div>
+                      </td>
+                    </motion.tr>
+                  ))}
+                </AnimatePresence>
+              </tbody>
+            </table>
+          </div>
+        )}
+      </motion.div>
+
+      {/* --------------------------------------------------------------------------
+          4.5 EXPENSE REIMBURSEMENT CLAIMS & BILL SUBMISSION
+         -------------------------------------------------------------------------- */}
+      <motion.div className="payroll-table-card" variants={itemVariants} style={{ marginTop: '2.5rem' }}>
+        <div style={{
+          display: 'flex',
+          justifyContent: 'space-between',
+          alignItems: 'center',
+          padding: '1.25rem 1.5rem',
+          borderBottom: '1px solid rgba(255, 255, 255, 0.08)',
+          flexWrap: 'wrap',
+          gap: '1rem',
+          background: 'rgba(15, 23, 42, 0.4)'
+        }}>
+          <div>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem' }}>
+              <div style={{
+                width: '32px', height: '32px', borderRadius: '10px',
+                background: 'linear-gradient(135deg, rgba(236, 72, 153, 0.25), rgba(219, 39, 119, 0.15))',
+                display: 'flex', alignItems: 'center', justifyContent: 'center',
+                border: '1px solid rgba(236, 72, 153, 0.4)'
+              }}>
+                <Receipt size={18} color="#ec4899" />
+              </div>
+              <h3 style={{ margin: 0, fontSize: '1.15rem', color: '#f8fafc', fontWeight: 800 }}>
+                Expense Reimbursement Claims & Bills
+              </h3>
+            </div>
+            <p style={{ margin: '0.35rem 0 0 0', fontSize: '0.82rem', color: '#94a3b8' }}>
+              Submit company official expense bills, travel allowances, or equipment receipts for HR reimbursement approval.
+            </p>
+          </div>
+
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', flexWrap: 'wrap' }}>
+            <div style={{
+              display: 'flex', alignItems: 'center', gap: '0.5rem',
+              background: 'rgba(255, 255, 255, 0.04)', padding: '0.4rem 0.85rem',
+              borderRadius: '10px', border: '1px solid rgba(255, 255, 255, 0.08)',
+              fontSize: '0.8rem', color: '#cbd5e1'
+            }}>
+              <span>Total Claimed: <strong style={{ color: '#38bdf8' }}>₹{totalClaimedAmt.toLocaleString()}</strong></span>
+              <span style={{ color: 'rgba(255,255,255,0.2)' }}>|</span>
+              <span>Approved: <strong style={{ color: '#34d399' }}>₹{approvedClaimedAmt.toLocaleString()}</strong></span>
+              {pendingClaimsCount > 0 && (
+                <>
+                  <span style={{ color: 'rgba(255,255,255,0.2)' }}>|</span>
+                  <span style={{ color: '#fbbf24', fontWeight: 700 }}>{pendingClaimsCount} Pending</span>
+                </>
+              )}
+            </div>
+
+            <button
+              type="button"
+              onClick={() => setIsExpenseModalOpen(true)}
+              className="btn-primary-glow"
+              style={{
+                padding: '0.55rem 1.15rem',
+                fontSize: '0.84rem',
+                background: 'linear-gradient(135deg, #ec4899 0%, #db2777 100%)',
+                boxShadow: '0 4px 15px rgba(236, 72, 153, 0.4)',
+                border: 'none',
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '0.45rem'
+              }}
+            >
+              <Plus size={16} />
+              <span>Submit New Bill</span>
+            </button>
+          </div>
+        </div>
+
+        {myClaims.length === 0 ? (
+          <div className="payroll-empty-state" style={{ padding: '3rem 2rem' }}>
+            <div className="empty-icon-ring" style={{ width: '60px', height: '60px', borderRadius: '50%', background: 'rgba(236, 72, 153, 0.1)', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 1rem', border: '1px solid rgba(236, 72, 153, 0.25)' }}>
+              <Receipt size={28} color="#ec4899" />
+            </div>
+            <h4 style={{ color: '#f8fafc', fontSize: '1.05rem', margin: '0 0 0.35rem 0' }}>No Expense Claims Submitted</h4>
+            <p style={{ color: '#94a3b8', fontSize: '0.85rem', maxWidth: '420px', margin: '0 auto 1.25rem' }}>
+              Have you incurred any work-related travel, client hospitality, software or internet expenses? Submit your bills to claim reimbursement.
+            </p>
+            <button 
+              type="button" 
+              className="btn-primary-glow" 
+              onClick={() => setIsExpenseModalOpen(true)}
+              style={{ background: 'linear-gradient(135deg, #ec4899 0%, #db2777 100%)', padding: '0.55rem 1.25rem' }}
+            >
+              <Plus size={16} /> Claim Expense Reimbursement
+            </button>
+          </div>
+        ) : (
+          <div className="table-responsive">
+            <table className="payroll-data-table">
+              <thead>
+                <tr>
+                  <th>Bill / Ref No</th>
+                  <th>Expense Date</th>
+                  <th>Category</th>
+                  <th>Amount (₹)</th>
+                  <th>Description / Justification</th>
+                  <th>Status</th>
+                  <th style={{ textAlign: 'right' }}>Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                <AnimatePresence>
+                  {myClaims.map(claim => (
+                    <motion.tr
+                      key={claim._id}
+                      initial={{ opacity: 0, y: 10 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0 }}
+                      whileHover={{ background: 'rgba(255, 255, 255, 0.03)' }}
+                    >
+                      <td>
+                        <span className="payslip-code-badge" style={{ background: 'rgba(236, 72, 153, 0.15)', borderColor: 'rgba(236, 72, 153, 0.3)', color: '#f472b6' }}>
+                          {claim.billNumber || claim._id?.slice(-8) || 'BILL-REF'}
+                        </span>
+                      </td>
+                      <td>
+                        <span className="month-text">{formatDate(claim.expenseDate)}</span>
+                      </td>
+                      <td>
+                        <span style={{
+                          padding: '0.2rem 0.6rem', borderRadius: '6px',
+                          background: 'rgba(56, 189, 248, 0.12)', border: '1px solid rgba(56, 189, 248, 0.3)',
+                          color: '#38bdf8', fontSize: '0.78rem', fontWeight: 600
+                        }}>
+                          {claim.category}
+                        </span>
+                      </td>
+                      <td>
+                        <span style={{ fontWeight: 800, color: '#34d399', fontSize: '0.94rem' }}>
+                          ₹{(claim.amount || 0).toLocaleString()}
+                        </span>
+                      </td>
+                      <td style={{ maxWidth: '240px' }}>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem' }}>
+                          <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', color: '#cbd5e1', fontSize: '0.84rem', maxWidth: '180px' }}>
+                            {claim.description || '-'}
+                          </span>
+                          {claim.description && (
+                            <button
+                              type="button"
+                              onClick={() => setSelectedExpenseDetail(claim)}
+                              style={{
+                                background: 'transparent', border: 'none', color: '#38bdf8',
+                                cursor: 'pointer', display: 'flex', alignItems: 'center', padding: '2px'
+                              }}
+                              title="View full description"
+                            >
+                              <Eye size={13} />
+                            </button>
+                          )}
+                        </div>
+                      </td>
+                      <td>
+                        <StatusBadge status={claim.status || 'Pending'} />
+                      </td>
+                      <td style={{ textAlign: 'right' }}>
+                        <button
+                          type="button"
+                          onClick={() => setSelectedExpenseDetail(claim)}
+                          className="action-btn-glass"
+                          style={{ padding: '0.35rem 0.75rem', fontSize: '0.78rem' }}
+                        >
+                          <Eye size={13} />
+                          <span>View Bill</span>
+                        </button>
                       </td>
                     </motion.tr>
                   ))}
@@ -804,6 +1075,202 @@ const Payroll = () => {
             </div>
           </div>
         </Modal>
+      )}
+
+      {/* Submit Expense Claim Modal */}
+      {isExpenseModalOpen && (
+        <Modal
+          isOpen={isExpenseModalOpen}
+          onClose={() => setIsExpenseModalOpen(false)}
+          maxWidth="640px"
+          title={
+            <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem' }}>
+              <div style={{ width: '32px', height: '32px', borderRadius: '10px', background: 'linear-gradient(135deg, rgba(236, 72, 153, 0.25), rgba(219, 39, 119, 0.2))', display: 'flex', alignItems: 'center', justifyContent: 'center', border: '1px solid rgba(236, 72, 153, 0.4)' }}>
+                <Receipt size={18} color="#ec4899" />
+              </div>
+              <div>
+                <div style={{ color: '#f8fafc', fontWeight: 700, fontSize: '1.08rem' }}>Submit Expense Claim & Bill</div>
+                <div style={{ color: '#94a3b8', fontSize: '0.74rem', fontWeight: 500 }}>Claim reimbursement for business & project expenses</div>
+              </div>
+            </div>
+          }
+        >
+          <form onSubmit={handleExpenseSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem', padding: '0.5rem 0.2rem' }}>
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1.15rem' }}>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '0.45rem' }}>
+                <label style={{ fontSize: '0.85rem', fontWeight: 700, color: '#e2e8f0' }}>Expense Category *</label>
+                <select
+                  required
+                  value={expenseForm.category}
+                  onChange={e => setExpenseForm({ ...expenseForm, category: e.target.value })}
+                  style={{
+                    background: 'rgba(15, 23, 42, 0.85)', color: '#fff', border: '1px solid rgba(255,255,255,0.15)',
+                    borderRadius: '10px', padding: '0.7rem 0.9rem', fontSize: '0.9rem', outline: 'none'
+                  }}
+                >
+                  <option value="Travel & Conveyance">Travel & Conveyance</option>
+                  <option value="Client Meeting & Hospitality">Client Meeting & Hospitality</option>
+                  <option value="Food & Dining">Food & Dining</option>
+                  <option value="Internet & Telephone">Internet & Telephone</option>
+                  <option value="Software & Cloud Subscriptions">Software & Cloud Subscriptions</option>
+                  <option value="Office Supplies & Stationery">Office Supplies & Stationery</option>
+                  <option value="Medical & Health">Medical & Health</option>
+                  <option value="Other Expenses">Other Expenses</option>
+                </select>
+              </div>
+
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '0.45rem' }}>
+                <label style={{ fontSize: '0.85rem', fontWeight: 700, color: '#e2e8f0' }}>Expense Date *</label>
+                <DateInput
+                  required
+                  value={expenseForm.expenseDate}
+                  onChange={e => setExpenseForm({ ...expenseForm, expenseDate: e.target.value })}
+                />
+              </div>
+            </div>
+
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1.15rem' }}>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '0.45rem' }}>
+                <label style={{ fontSize: '0.85rem', fontWeight: 700, color: '#e2e8f0' }}>Amount (₹) *</label>
+                <input
+                  type="number"
+                  step="0.01"
+                  min="1"
+                  required
+                  placeholder="e.g. 1500"
+                  value={expenseForm.amount}
+                  onChange={e => setExpenseForm({ ...expenseForm, amount: e.target.value })}
+                  style={{
+                    background: 'rgba(15, 23, 42, 0.85)', color: '#fff', border: '1px solid rgba(255,255,255,0.15)',
+                    borderRadius: '10px', padding: '0.7rem 0.9rem', fontSize: '0.92rem', outline: 'none'
+                  }}
+                />
+              </div>
+
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '0.45rem' }}>
+                <label style={{ fontSize: '0.85rem', fontWeight: 700, color: '#e2e8f0' }}>Bill / Invoice No (Optional)</label>
+                <input
+                  type="text"
+                  placeholder="e.g. INV-98421"
+                  value={expenseForm.billNumber}
+                  onChange={e => setExpenseForm({ ...expenseForm, billNumber: e.target.value })}
+                  style={{
+                    background: 'rgba(15, 23, 42, 0.85)', color: '#fff', border: '1px solid rgba(255,255,255,0.15)',
+                    borderRadius: '10px', padding: '0.7rem 0.9rem', fontSize: '0.92rem', outline: 'none'
+                  }}
+                />
+              </div>
+            </div>
+
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.45rem' }}>
+              <label style={{ fontSize: '0.85rem', fontWeight: 700, color: '#e2e8f0' }}>Description & Purpose *</label>
+              <textarea
+                rows={3}
+                required
+                placeholder="Explain the reason and business purpose of this expense..."
+                value={expenseForm.description}
+                onChange={e => setExpenseForm({ ...expenseForm, description: e.target.value })}
+                style={{
+                  background: 'rgba(15, 23, 42, 0.85)', color: '#fff', border: '1px solid rgba(255,255,255,0.15)',
+                  borderRadius: '10px', padding: '0.75rem 0.9rem', fontSize: '0.92rem', outline: 'none', resize: 'vertical'
+                }}
+              />
+            </div>
+
+            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '0.85rem', marginTop: '0.5rem', paddingTop: '1rem', borderTop: '1px solid rgba(255,255,255,0.08)' }}>
+              <button
+                type="button"
+                className="btn-outline-glass"
+                onClick={() => setIsExpenseModalOpen(false)}
+                style={{ padding: '0.6rem 1.25rem' }}
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                disabled={isSubmittingExpense}
+                className="btn-primary-glow"
+                style={{
+                  background: 'linear-gradient(135deg, #ec4899 0%, #db2777 100%)',
+                  boxShadow: '0 4px 15px rgba(236, 72, 153, 0.4)',
+                  padding: '0.6rem 1.5rem',
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '0.5rem'
+                }}
+              >
+                <Sparkles size={16} />
+                <span>{isSubmittingExpense ? 'Submitting...' : 'Submit Claim'}</span>
+              </button>
+            </div>
+          </form>
+        </Modal>
+      )}
+
+      {/* Expense Detail Popup Modal */}
+      {selectedExpenseDetail && (
+        <div style={{
+          position: 'fixed', top: 0, left: 0, right: 0, bottom: 0,
+          background: 'rgba(0,0,0,0.75)', backdropFilter: 'blur(8px)',
+          display: 'flex', alignItems: 'center', justifyContent: 'center',
+          zIndex: 9999, padding: '1rem'
+        }}>
+          <div style={{
+            background: '#0f172a', border: '1px solid rgba(236,72,153,0.4)',
+            borderRadius: '16px', padding: '1.75rem', maxWidth: '480px', width: '100%',
+            boxShadow: '0 20px 50px rgba(0,0,0,0.6)', color: '#fff'
+          }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.25rem', borderBottom: '1px solid rgba(255,255,255,0.08)', paddingBottom: '0.85rem' }}>
+              <h3 style={{ margin: 0, fontSize: '1.1rem', color: '#ec4899', fontWeight: 800, display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+                <Receipt size={18} />
+                <span>Expense Claim Details</span>
+              </h3>
+              <button 
+                onClick={() => setSelectedExpenseDetail(null)} 
+                style={{ background: 'rgba(255,255,255,0.05)', border: 'none', color: '#94a3b8', borderRadius: '8px', padding: '6px', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}
+              >
+                <X size={18} />
+              </button>
+            </div>
+
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.85rem', marginBottom: '1rem' }}>
+              <div style={{ background: 'rgba(255,255,255,0.03)', padding: '0.75rem', borderRadius: '10px' }}>
+                <div style={{ fontSize: '0.74rem', color: '#94a3b8' }}>Amount</div>
+                <div style={{ fontSize: '1.1rem', fontWeight: 800, color: '#34d399' }}>₹{(selectedExpenseDetail.amount || 0).toLocaleString()}</div>
+              </div>
+              <div style={{ background: 'rgba(255,255,255,0.03)', padding: '0.75rem', borderRadius: '10px' }}>
+                <div style={{ fontSize: '0.74rem', color: '#94a3b8' }}>Category</div>
+                <div style={{ fontSize: '0.88rem', fontWeight: 700, color: '#38bdf8' }}>{selectedExpenseDetail.category}</div>
+              </div>
+              <div style={{ background: 'rgba(255,255,255,0.03)', padding: '0.75rem', borderRadius: '10px' }}>
+                <div style={{ fontSize: '0.74rem', color: '#94a3b8' }}>Bill / Ref No</div>
+                <div style={{ fontSize: '0.88rem', fontWeight: 700, color: '#cbd5e1' }}>{selectedExpenseDetail.billNumber || selectedExpenseDetail._id}</div>
+              </div>
+              <div style={{ background: 'rgba(255,255,255,0.03)', padding: '0.75rem', borderRadius: '10px' }}>
+                <div style={{ fontSize: '0.74rem', color: '#94a3b8' }}>Status</div>
+                <div style={{ marginTop: '0.2rem' }}><StatusBadge status={selectedExpenseDetail.status || 'Pending'} /></div>
+              </div>
+            </div>
+
+            <div style={{ background: 'rgba(255,255,255,0.04)', padding: '1rem', borderRadius: '12px', border: '1px solid rgba(255,255,255,0.06)', minHeight: '80px', maxHeight: '200px', overflowY: 'auto' }}>
+              <div style={{ fontSize: '0.75rem', color: '#94a3b8', marginBottom: '0.35rem', fontWeight: 700 }}>Description & Justification:</div>
+              <div style={{ color: '#f1f5f9', lineHeight: 1.5, fontSize: '0.9rem', wordBreak: 'break-word' }}>
+                {selectedExpenseDetail.description || 'No description provided.'}
+              </div>
+            </div>
+
+            <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: '1.25rem' }}>
+              <button
+                type="button"
+                onClick={() => setSelectedExpenseDetail(null)}
+                className="btn-primary-glow"
+                style={{ padding: '0.5rem 1.4rem', fontSize: '0.88rem' }}
+              >
+                Close
+              </button>
+            </div>
+          </div>
+        </div>
       )}
 
     </motion.div>

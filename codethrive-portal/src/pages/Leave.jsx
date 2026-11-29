@@ -7,7 +7,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { 
   Calendar, PlusCircle, CheckCircle2, Clock, 
   AlertCircle, CalendarRange, Sparkles, Filter, 
-  FileText, ArrowUpRight, Search, RefreshCw, UserCheck, ShieldCheck, MessageSquare
+  FileText, ArrowUpRight, Search, RefreshCw, UserCheck, ShieldCheck, MessageSquare, Eye, X
 } from 'lucide-react';
 import { formatDate } from '../utils/dateUtils';
 import DateInput from '../components/common/DateInput';
@@ -25,6 +25,8 @@ const Leave = () => {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [activeTab, setActiveTab] = useState('All');
   const [searchQuery, setSearchQuery] = useState('');
+  const [readingReasonModal, setReadingReasonModal] = useState(null);
+  const [submittedLeaveWhatsAppUrl, setSubmittedLeaveWhatsAppUrl] = useState(null);
 
   const initialFormState = {
     leaveType: 'Casual',
@@ -139,8 +141,11 @@ const Leave = () => {
 
 _Submitted automatically via CodeThrive HR Portal_`;
 
-    const whatsappUrl = `https://wa.me/${hrPhone}?text=${encodeURIComponent(messageText)}`;
-    window.open(whatsappUrl, '_blank');
+    const whatsappUrl = `https://api.whatsapp.com/send?phone=${hrPhone}&text=${encodeURIComponent(messageText)}`;
+    try {
+      window.open(whatsappUrl, '_blank', 'noopener,noreferrer');
+    } catch (e) {}
+    setSubmittedLeaveWhatsAppUrl(whatsappUrl);
   };
 
   const handleApplyLeave = async (e) => {
@@ -479,7 +484,44 @@ _Submitted automatically via CodeThrive HR Portal_`;
                           <span className="days-count-badge">{days} {days === 1 ? 'day' : 'days'}</span>
                         </td>
                         <td className="reason-cell">
-                          <p className="reason-text">{req.reason}</p>
+                          <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem' }}>
+                            <span style={{ 
+                              maxWidth: '180px', 
+                              overflow: 'hidden', 
+                              textOverflow: 'ellipsis', 
+                              whiteSpace: 'nowrap',
+                              color: '#cbd5e1',
+                              fontSize: '0.84rem'
+                            }}>
+                              {req.reason}
+                            </span>
+                            {req.reason && (
+                              <button
+                                type="button"
+                                onClick={() => setReadingReasonModal(req)}
+                                style={{
+                                  display: 'inline-flex',
+                                  alignItems: 'center',
+                                  gap: '0.25rem',
+                                  padding: '0.2rem 0.5rem',
+                                  borderRadius: '6px',
+                                  background: 'rgba(56, 189, 248, 0.12)',
+                                  border: '1px solid rgba(56, 189, 248, 0.35)',
+                                  color: '#38bdf8',
+                                  fontSize: '0.72rem',
+                                  fontWeight: 700,
+                                  cursor: 'pointer',
+                                  whiteSpace: 'nowrap',
+                                  transition: 'all 0.2s ease',
+                                  flexShrink: 0
+                                }}
+                                title="Click to read full leave application reason"
+                              >
+                                <Eye size={12} />
+                                <span>Read More</span>
+                              </button>
+                            )}
+                          </div>
                         </td>
                         <td>
                           <span className="applied-date">{appliedOn}</span>
@@ -586,6 +628,102 @@ _Submitted automatically via CodeThrive HR Portal_`;
           </div>
         </form>
       </Modal>
+
+      {/* Read Full Leave Reason Modal */}
+      {readingReasonModal && (
+        <div style={{
+          position: 'fixed', top: 0, left: 0, right: 0, bottom: 0,
+          background: 'rgba(0,0,0,0.75)', backdropFilter: 'blur(8px)',
+          display: 'flex', alignItems: 'center', justifyContent: 'center',
+          zIndex: 9999, padding: '1rem'
+        }}>
+          <div style={{
+            background: '#0f172a', border: '1px solid rgba(56, 189, 248, 0.4)',
+            borderRadius: '16px', padding: '1.75rem', maxWidth: '520px', width: '100%',
+            boxShadow: '0 20px 50px rgba(0,0,0,0.6)', color: '#fff'
+          }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.25rem', borderBottom: '1px solid rgba(255,255,255,0.08)', paddingBottom: '0.85rem' }}>
+              <h3 style={{ margin: 0, fontSize: '1.12rem', color: '#38bdf8', fontWeight: 800, display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+                <FileText size={18} />
+                <span>Leave Application Reason</span>
+              </h3>
+              <button 
+                onClick={() => setReadingReasonModal(null)} 
+                style={{ background: 'rgba(255,255,255,0.05)', border: 'none', color: '#94a3b8', borderRadius: '8px', padding: '6px', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}
+              >
+                <X size={18} />
+              </button>
+            </div>
+
+            <div style={{ display: 'flex', gap: '0.75rem', marginBottom: '1rem', flexWrap: 'wrap' }}>
+              <span className={`leave-type-pill ${readingReasonModal.leaveType?.toLowerCase() || 'casual'}`}>
+                {readingReasonModal.leaveType} Leave
+              </span>
+              <span style={{ fontSize: '0.84rem', color: '#94a3b8', display: 'flex', alignItems: 'center', gap: '0.35rem' }}>
+                <Calendar size={13} /> {formatDate(readingReasonModal.startDate)} - {formatDate(readingReasonModal.endDate)}
+              </span>
+            </div>
+
+            <div style={{ background: 'rgba(255,255,255,0.04)', padding: '1.25rem', borderRadius: '12px', border: '1px solid rgba(255,255,255,0.06)', minHeight: '100px', maxHeight: '250px', overflowY: 'auto' }}>
+              <p style={{ margin: 0, color: '#f1f5f9', lineHeight: 1.6, fontSize: '0.94rem', whiteSpace: 'pre-wrap', wordBreak: 'break-word' }}>
+                {readingReasonModal.reason || 'No specific reason provided.'}
+              </p>
+            </div>
+
+            <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: '1.25rem' }}>
+              <button
+                type="button"
+                onClick={() => setReadingReasonModal(null)}
+                className="btn-primary-glow"
+                style={{ padding: '0.5rem 1.4rem', fontSize: '0.88rem' }}
+              >
+                Close
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* WhatsApp Sent / Direct Link Toast Banner */}
+      {submittedLeaveWhatsAppUrl && (
+        <div style={{
+          position: 'fixed', bottom: '24px', right: '24px', zIndex: 9999,
+          background: 'linear-gradient(135deg, #064e3b 0%, #065f46 100%)',
+          border: '1px solid rgba(52, 211, 153, 0.4)',
+          borderRadius: '14px', padding: '1rem 1.25rem',
+          boxShadow: '0 12px 30px rgba(0,0,0,0.4)',
+          display: 'flex', alignItems: 'center', gap: '1rem',
+          maxWidth: '420px', color: '#fff'
+        }}>
+          <div style={{ width: '36px', height: '36px', borderRadius: '50%', background: '#10b981', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+            <MessageSquare size={18} color="#fff" />
+          </div>
+          <div style={{ flex: 1 }}>
+            <div style={{ fontWeight: 700, fontSize: '0.92rem', color: '#ecfdf5' }}>Leave Submitted to HR!</div>
+            <div style={{ fontSize: '0.76rem', color: '#a7f3d0' }}>Priyavadhana (+91 94895 10499)</div>
+          </div>
+          <a
+            href={submittedLeaveWhatsAppUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            style={{
+              padding: '0.45rem 0.85rem', borderRadius: '8px',
+              background: '#25D366', color: '#fff', fontWeight: 700,
+              fontSize: '0.8rem', textDecoration: 'none', display: 'inline-flex',
+              alignItems: 'center', gap: '0.3rem', whiteSpace: 'nowrap'
+            }}
+          >
+            <span>Open Chat</span>
+            <ArrowUpRight size={14} />
+          </a>
+          <button
+            onClick={() => setSubmittedLeaveWhatsAppUrl(null)}
+            style={{ background: 'transparent', border: 'none', color: '#a7f3d0', cursor: 'pointer', padding: '4px' }}
+          >
+            <X size={16} />
+          </button>
+        </div>
+      )}
 
     </motion.div>
   );

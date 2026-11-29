@@ -25,6 +25,7 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
+  gap: 2.5rem;
   overflow: hidden;
   box-shadow: 0 20px 45px -12px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.18);
   transition: border-color 0.3s ease, box-shadow 0.3s ease;
@@ -159,6 +160,7 @@
   gap: 1rem;
   position: relative;
   z-index: 1;
+  flex-shrink: 0;
 }
 
 /* Sleek Executive Assignee Card */

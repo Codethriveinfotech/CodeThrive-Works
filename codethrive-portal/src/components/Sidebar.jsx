@@ -73,9 +73,9 @@ const Sidebar = () => {
         {!collapsed ? (
           <div className="logo-container" style={{ display: 'flex', alignItems: 'center', gap: '0.65rem' }}>
             <img src="/logo.png" alt="CodeThrive Infotech Logo" className="sidebar-logo-img" style={{ width: '44px', height: '44px', objectFit: 'contain', flexShrink: 0, filter: 'drop-shadow(0 0 8px rgba(99,102,241,0.5))' }} />
-            <div style={{ display: 'flex', flexDirection: 'column', justifyContent: 'center', lineHeight: '1.25' }}>
-              <span style={{ fontSize: '0.92rem', fontWeight: 800, color: '#ffffff', letterSpacing: '0.2px', textTransform: 'none' }}>CodeThrive</span>
-              <span style={{ fontSize: '0.92rem', fontWeight: 800, color: '#38bdf8', letterSpacing: '0.2px', textTransform: 'none' }}>Infotech</span>
+            <div style={{ display: 'flex', flexDirection: 'column', justifyContent: 'center', lineHeight: '1.2' }}>
+              <span style={{ fontSize: '0.94rem', fontWeight: 900, color: '#ffffff', letterSpacing: '0.8px', textTransform: 'uppercase', textShadow: '0 0 12px rgba(255,255,255,0.2)' }}>CODETHRIVE</span>
+              <span style={{ fontSize: '0.84rem', fontWeight: 800, color: '#38bdf8', letterSpacing: '1.5px', textTransform: 'uppercase', textShadow: '0 0 10px rgba(56,189,248,0.4)' }}>INFOTECH</span>
             </div>
           </div>
         ) : (

@@ -1472,43 +1472,32 @@ const Attendance = () => {
     timerLabelText = "Total Work Logged";
   }
 
-  // Dynamic Working Days computation for selectedMonth and selectedYear (Monday-Saturday, excluding Sundays & government holidays)
+  // Dynamic Working Days computation for selectedMonth and selectedYear (Monday-Saturday, excluding Sundays, government holidays & office holidays)
   const calculatedWorkingDays = useMemo(() => {
-    // Official gazetted government holidays (Tamil Nadu G.O. (Ms.) No. 708)
-    const fixedHolidays = [
-      '01-01', // New Year’s Day
-      '01-15', // Pongal
-      '01-16', // Thiruvalluvar Day
-      '01-17', // Uzhavar Thirunal
-      '01-26', // Republic Day
-      '03-19', // Telugu New Year
-      '03-21', // Ramzan
-      '03-31', // Mahaveer Jayanthi
-      '04-03', // Good Friday
-      '04-14', // Tamil New Year / Ambedkar Jayanti
-      '05-01', // May Day
-      '05-28', // Bakrid
-      '06-26', // Muharram
-      '08-15', // Independence Day
-      '08-26', // Milad-un-Nabi
-      '09-04', // Krishna Jayanthi
-      '09-14', // Vinayakar Chathurthi
-      '10-02', // Gandhi Jayanthi
-      '10-19', // Ayutha Pooja
-      '10-20', // Vijaya Dasami
-      '12-25', // Christmas
-    ];
     const daysInMonth = new Date(selectedYear, selectedMonth, 0).getDate();
     let count = 0;
     for (let d = 1; d <= daysInMonth; d++) {
       const dateObj = new Date(selectedYear, selectedMonth - 1, d);
       if (dateObj.getDay() === 0) continue; // Sunday off
       const mmdd = `${String(selectedMonth).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
-      if (fixedHolidays.includes(mmdd)) continue; // Government holiday off
+      const dateKey = `${selectedYear}-${String(selectedMonth).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+
+      // Exclude gazetted Government Holidays (e.g. Deepavali, Pongal, Republic Day)
+      if (TN_GOVT_HOLIDAYS[mmdd]) continue;
+
+      // Exclude company declared Office Holidays
+      const matchingRow = (monthRegisterRecords || []).find(r => r.dateKey === dateKey);
+      if (matchingRow) {
+        const rawStatus = (matchingRow.status || matchingRow.displayStatus || '').toLowerCase();
+        if (matchingRow.isOfficeHoliday || rawStatus === 'office holiday' || matchingRow.isGovtHoliday || rawStatus === 'government holiday') {
+          continue;
+        }
+      }
+
       count++;
     }
     return count;
-  }, [selectedMonth, selectedYear]);
+  }, [selectedMonth, selectedYear, monthRegisterRecords]);
 
   // Key Attendance Stats dynamically derived from monthRegisterRecords
   const { dynamicPresentDays, dynamicAbsentDays, dynamicLateDays } = useMemo(() => {
@@ -2053,6 +2042,7 @@ const Attendance = () => {
       <Modal 
         isOpen={showCorrectionModal} 
         onClose={() => setShowCorrectionModal(false)} 
+        maxWidth="720px"
         title={
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem' }}>
             <div style={{ width: '32px', height: '32px', borderRadius: '10px', background: 'linear-gradient(135deg, rgba(56, 189, 248, 0.25), rgba(99, 102, 241, 0.2))', display: 'flex', alignItems: 'center', justifyContent: 'center', border: '1px solid rgba(56, 189, 248, 0.4)' }}>
