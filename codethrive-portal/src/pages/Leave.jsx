@@ -113,8 +113,6 @@ const Leave = () => {
     const empName = user?.fullName || user?.name || 'Employee User';
     const empId = user?.employeeId || 'CTI-EMP-001';
     const empRole = user?.role || user?.designation || 'Software Engineer';
-    const empEmail = user?.email || user?.emailId || `${empId.toLowerCase()}@codethrive.com`;
-    const empPhone = user?.phoneNumber || user?.phone || user?.mobile || '9489510499';
 
     const categoryTitle = leaveRecord.leaveType === 'Others'
       ? `Others (${leaveRecord.customCategory || 'Custom Reason'})`
@@ -123,23 +121,19 @@ const Leave = () => {
     const daysCount = calcDays(leaveRecord.startDate, leaveRecord.endDate) || 1;
 
     const messageText = 
-`*🚨 NEW LEAVE APPLICATION SUBMITTED*
+`🚨 NEW LEAVE APPLICATION SUBMITTED
 
-👤 *APPLICANT DETAILS:*
-• *Name:* ${empName}
-• *Employee ID:* ${empId}
-• *Role:* ${empRole}
-• *Email ID:* ${empEmail}
-• *Phone Number:* ${empPhone}
+👤 APPLICANT DETAILS:
+• Name: ${empName}
+• Employee ID: ${empId}
+• Role: ${empRole}
 
-📋 *TIME-OFF DETAILS:*
-• *Leave Category:* ${categoryTitle}
-• *Start Date:* ${leaveRecord.startDate}
-• *End Date:* ${leaveRecord.endDate}
-• *Total Duration:* ${daysCount} ${daysCount === 1 ? 'Day' : 'Days'}
-• *Reason / Notes:* ${leaveRecord.reason}
-
-_Submitted automatically via CodeThrive HR Portal_`;
+📋 TIME-OFF DETAILS:
+• Leave Category: ${categoryTitle}
+• Start Date: ${leaveRecord.startDate}
+• End Date: ${leaveRecord.endDate}
+• Total Duration: ${daysCount} ${daysCount === 1 ? 'Day' : 'Days'}
+• Reason / Notes: ${leaveRecord.reason}`;
 
     const whatsappUrl = `https://api.whatsapp.com/send?phone=${hrPhone}&text=${encodeURIComponent(messageText)}`;
     try {
