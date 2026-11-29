@@ -9,7 +9,8 @@ import {
 } from '../utils/pdfLetterhead';
 import {
   Pencil, Clock, LogIn, LogOut, Coffee, Utensils, 
-  Printer, Download, Users, User, Calendar, RefreshCw
+  Printer, Download, Users, User, Calendar, RefreshCw,
+  Activity, Sparkles, CalendarCheck
 } from 'lucide-react';
 import Card from '../components/common/Card';
 import Modal from '../components/common/Modal';
@@ -718,68 +719,40 @@ const AdminAttendance = () => {
   };
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem', padding: '1rem 0' }}>
+    <div className="aa-audit-wrapper">
 
-      {/* ─── Top Switcher Bar (Allows Admin to Switch Between Any Employee) ─── */}
-      <div style={{
-        background: 'linear-gradient(135deg, rgba(30, 41, 59, 0.7) 0%, rgba(15, 23, 42, 0.85) 100%)',
-        border: '1px solid rgba(255, 255, 255, 0.1)',
-        borderRadius: '16px',
-        padding: '1rem 1.4rem',
-        display: 'flex',
-        justifyContent: 'space-between',
-        alignItems: 'center',
-        flexWrap: 'wrap',
-        gap: '1rem',
-        boxShadow: '0 8px 24px rgba(0, 0, 0, 0.3)'
-      }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
-          <div style={{
-            width: '38px',
-            height: '38px',
-            borderRadius: '10px',
-            background: 'rgba(99, 102, 241, 0.15)',
-            border: '1px solid rgba(99, 102, 241, 0.3)',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            color: '#818cf8'
-          }}>
-            <Users size={19} />
+      {/* ─── Top Personnel Switcher Bar (Executive Glassmorphic Banner) ─── */}
+      <div className="aa-personnel-hub-banner">
+        <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', position: 'relative', zIndex: 1 }}>
+          <div className="aa-hub-avatar-circle">
+            <Users size={22} />
           </div>
           <div>
-            <span style={{ fontSize: '0.72rem', color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.05em', fontWeight: 600 }}>
-              Active Personnel Audit
-            </span>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginTop: '2px' }}>
-              <span style={{ fontSize: '1.05rem', fontWeight: 700, color: '#f8fafc' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem', marginBottom: '0.2rem' }}>
+              <span style={{ width: '6px', height: '6px', borderRadius: '50%', background: '#34d399', boxShadow: '0 0 8px #34d399' }} />
+              <span style={{ fontSize: '0.72rem', color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.08em', fontWeight: 700 }}>
+                Active Personnel Audit
+              </span>
+            </div>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem' }}>
+              <span className="aa-hub-staff-name">
                 {employee?.fullName || 'Select Staff'}
               </span>
-              <span style={{ fontSize: '0.76rem', color: '#60a5fa', background: 'rgba(56, 189, 248, 0.12)', border: '1px solid rgba(56, 189, 248, 0.3)', padding: '0.15rem 0.5rem', borderRadius: '6px', fontFamily: 'monospace' }}>
+              <span className="aa-hub-id-badge">
                 {employee?.employeeId || 'ID'}
               </span>
             </div>
           </div>
         </div>
 
-        <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem' }}>
-          <label style={{ fontSize: '0.84rem', color: '#cbd5e1', fontWeight: 600 }}>
-            Switch Employee:
+        <div style={{ display: 'flex', alignItems: 'center', gap: '0.85rem', position: 'relative', zIndex: 1 }}>
+          <label style={{ fontSize: '0.86rem', color: '#cbd5e1', fontWeight: 600, display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
+            <User size={15} style={{ color: '#818cf8' }} /> Switch Employee:
           </label>
           <select
             value={selectedEmployeeId}
             onChange={e => setSelectedEmployeeId(e.target.value)}
-            style={{
-              background: 'rgba(15, 23, 42, 0.85)',
-              border: '1px solid rgba(255, 255, 255, 0.18)',
-              borderRadius: '10px',
-              color: '#f8fafc',
-              padding: '0.5rem 1rem',
-              fontSize: '0.88rem',
-              fontWeight: 600,
-              outline: 'none',
-              cursor: 'pointer'
-            }}
+            className="aa-hub-select"
           >
             {employees.map(emp => (
               <option key={emp._id || emp.id} value={emp._id || emp.id}>
@@ -790,15 +763,18 @@ const AdminAttendance = () => {
         </div>
       </div>
 
-      {/* ─── Exact Copy of EmployeeDetail.jsx Tab 6 (Attendance Audit) ─── */}
-      <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
+      {/* ─── Section Header & Action Buttons ─── */}
+      <div style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '1rem' }}>
           <div>
-            <h3 style={{ margin: '0 0 0.25rem 0', fontSize: '1.15rem', color: 'var(--primary-light)' }}>
-              Per-Day Check-In & Check-Out Attendance Audit: {employee?.fullName || 'Staff Member'}
-            </h3>
-            <span style={{ fontSize: '0.82rem', color: 'var(--text-muted)' }}>
-              Showing daily attendance logs ({displayAttendanceRecords.length} records)
+            <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.25rem' }}>
+              <Sparkles size={16} style={{ color: '#a855f7' }} />
+              <h3 style={{ margin: 0, fontSize: '1.22rem', fontWeight: 800, color: '#f8fafc', letterSpacing: '-0.01em' }}>
+                Per-Day Check-In & Check-Out Attendance Audit: <span style={{ color: '#818cf8' }}>{employee?.fullName || 'Staff Member'}</span>
+              </h3>
+            </div>
+            <span style={{ fontSize: '0.82rem', color: '#94a3b8', marginLeft: '1.45rem' }}>
+              Showing continuous daily attendance logs ({displayAttendanceRecords.length} records) • Real-time Synchronized
             </span>
           </div>
 
@@ -807,45 +783,130 @@ const AdminAttendance = () => {
             <button 
               className="btn btn-primary" 
               onClick={() => handleOpenRectifyModal(null)} 
-              style={{ display: 'inline-flex', alignItems: 'center', gap: '0.4rem', background: 'linear-gradient(135deg, #6366f1, #4f46e5)' }}
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '0.45rem',
+                background: 'linear-gradient(135deg, #6366f1 0%, #4f46e5 100%)',
+                boxShadow: '0 4px 14px rgba(99, 102, 241, 0.4)',
+                border: 'none',
+                fontWeight: 600,
+                padding: '0.6rem 1.15rem',
+                borderRadius: '10px'
+              }}
             >
               <Pencil size={14} /> Edit Attendance
             </button>
-            <button className="btn btn-outline" onClick={exportEmpAttendancePDF} style={{ display: 'inline-flex', alignItems: 'center', gap: '0.4rem' }}>
+            <button
+              className="btn btn-outline" 
+              onClick={exportEmpAttendancePDF} 
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '0.45rem',
+                border: '1px solid rgba(255, 255, 255, 0.16)',
+                background: 'rgba(255, 255, 255, 0.05)',
+                fontWeight: 600,
+                padding: '0.6rem 1.15rem',
+                borderRadius: '10px'
+              }}
+            >
               <Printer size={15} /> Download PDF Report
             </button>
-            <button className="btn btn-outline" onClick={exportEmpAttendanceExcel} style={{ display: 'inline-flex', alignItems: 'center', gap: '0.4rem' }}>
+            <button 
+              className="btn btn-outline" 
+              onClick={exportEmpAttendanceExcel} 
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '0.45rem',
+                border: '1px solid rgba(255, 255, 255, 0.16)',
+                background: 'rgba(255, 255, 255, 0.05)',
+                fontWeight: 600,
+                padding: '0.6rem 1.15rem',
+                borderRadius: '10px'
+              }}
+            >
               <Download size={15} /> Export Excel (.xlsx)
             </button>
           </div>
         </div>
 
-        {/* Quick KPI Overview */}
-        <div className="metrics-grid-4">
-          <div className="metric-box">
-            <span className="box-title">Today's Live Status</span>
-            <StatusBadge status={displayAttendanceRecords[0]?.displayStatus || 'Not Checked In'} />
+        {/* Quick KPI Overview - Glowing Corner Accent Cards */}
+        <div className="aa-metrics-grid-4">
+          {/* Card 1: Live Status */}
+          <div className="aa-metric-card">
+            <div className="aa-card-corner-glow purple" />
+            <div className="aa-card-header-row">
+              <span className="aa-card-title-text">Today's Live Status</span>
+              <div className="aa-card-icon-pill purple">
+                <Activity size={18} />
+              </div>
+            </div>
+            <div style={{ marginTop: '0.25rem', zIndex: 1 }}>
+              <StatusBadge status={displayAttendanceRecords[0]?.displayStatus || 'Not Checked In'} />
+            </div>
+            <span className="aa-card-subtext">
+              <span style={{ width: '6px', height: '6px', borderRadius: '50%', background: '#a855f7', display: 'inline-block' }} />
+              Real-time daily shift status
+            </span>
           </div>
-          <div className="metric-box">
-            <span className="box-title">Today Check-In</span>
-            <span className="box-val" style={{ color: 'var(--success)' }}>
+
+          {/* Card 2: Today Check-In */}
+          <div className="aa-metric-card">
+            <div className="aa-card-corner-glow green" />
+            <div className="aa-card-header-row">
+              <span className="aa-card-title-text">Today Check-In</span>
+              <div className="aa-card-icon-pill green">
+                <LogIn size={18} />
+              </div>
+            </div>
+            <div className="aa-card-value-display" style={{ color: '#34d399' }}>
               {displayAttendanceRecords[0]?.firstLoginTime 
                 ? new Date(displayAttendanceRecords[0].firstLoginTime).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) 
                 : '--:--'}
+            </div>
+            <span className="aa-card-subtext">
+              <Clock size={12} style={{ color: '#34d399' }} />
+              Scheduled shift: 10:00 AM
             </span>
           </div>
-          <div className="metric-box">
-            <span className="box-title">Today Check-Out</span>
-            <span className="box-val" style={{ color: 'var(--info)' }}>
+
+          {/* Card 3: Today Check-Out */}
+          <div className="aa-metric-card">
+            <div className="aa-card-corner-glow blue" />
+            <div className="aa-card-header-row">
+              <span className="aa-card-title-text">Today Check-Out</span>
+              <div className="aa-card-icon-pill blue">
+                <LogOut size={18} />
+              </div>
+            </div>
+            <div className="aa-card-value-display" style={{ color: '#38bdf8' }}>
               {displayAttendanceRecords[0]?.lastLogoutTime 
                 ? new Date(displayAttendanceRecords[0].lastLogoutTime).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) 
                 : '--:--'}
+            </div>
+            <span className="aa-card-subtext">
+              <Clock size={12} style={{ color: '#38bdf8' }} />
+              Standard exit: 06:00 PM
             </span>
           </div>
-          <div className="metric-box">
-            <span className="box-title">Total Days Logged</span>
-            <span className="box-val" style={{ color: 'var(--primary-light)' }}>
+
+          {/* Card 4: Total Days Logged */}
+          <div className="aa-metric-card">
+            <div className="aa-card-corner-glow indigo" />
+            <div className="aa-card-header-row">
+              <span className="aa-card-title-text">Total Days Logged</span>
+              <div className="aa-card-icon-pill indigo">
+                <CalendarCheck size={18} />
+              </div>
+            </div>
+            <div className="aa-card-value-display" style={{ color: '#818cf8' }}>
               {displayAttendanceRecords.length} Days
+            </div>
+            <span className="aa-card-subtext">
+              <Sparkles size={12} style={{ color: '#818cf8' }} />
+              Continuous audit history
             </span>
           </div>
         </div>
@@ -862,7 +923,7 @@ const AdminAttendance = () => {
                   accessor: 'date',
                   render: row => (
                     <div style={{ display: 'flex', flexDirection: 'column' }}>
-                      <span style={{ fontWeight: 600, color: '#fff' }}>
+                      <span style={{ fontWeight: 600, color: '#f8fafc' }}>
                         {formatDateWithDay(row.date)}
                       </span>
                     </div>
@@ -873,11 +934,22 @@ const AdminAttendance = () => {
                   accessor: 'firstLoginTime',
                   render: row => (
                     row.firstLoginTime ? (
-                      <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.35rem', color: 'var(--success)', fontWeight: 600, fontFamily: 'monospace' }}>
-                        <LogIn size={14} /> {new Date(row.firstLoginTime).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                      <span style={{ 
+                        display: 'inline-flex', 
+                        alignItems: 'center', 
+                        gap: '0.35rem', 
+                        color: '#34d399', 
+                        fontWeight: 700, 
+                        fontFamily: 'ui-monospace, monospace',
+                        background: 'rgba(52, 211, 153, 0.08)',
+                        padding: '0.2rem 0.55rem',
+                        borderRadius: '6px',
+                        border: '1px solid rgba(52, 211, 153, 0.2)'
+                      }}>
+                        <LogIn size={13} /> {new Date(row.firstLoginTime).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                       </span>
                     ) : (
-                      <span style={{ color: 'var(--text-muted)', fontFamily: 'monospace' }}>--:--</span>
+                      <span style={{ color: 'var(--text-muted)', fontFamily: 'ui-monospace, monospace' }}>--:--</span>
                     )
                   )
                 },
@@ -886,11 +958,22 @@ const AdminAttendance = () => {
                   accessor: 'lastLogoutTime',
                   render: row => (
                     row.lastLogoutTime ? (
-                      <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.35rem', color: '#f43f5e', fontWeight: 600, fontFamily: 'monospace' }}>
-                        <LogOut size={14} /> {new Date(row.lastLogoutTime).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                      <span style={{ 
+                        display: 'inline-flex', 
+                        alignItems: 'center', 
+                        gap: '0.35rem', 
+                        color: '#f43f5e', 
+                        fontWeight: 700, 
+                        fontFamily: 'ui-monospace, monospace',
+                        background: 'rgba(244, 63, 94, 0.08)',
+                        padding: '0.2rem 0.55rem',
+                        borderRadius: '6px',
+                        border: '1px solid rgba(244, 63, 94, 0.2)'
+                      }}>
+                        <LogOut size={13} /> {new Date(row.lastLogoutTime).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                       </span>
                     ) : (
-                      <span style={{ color: 'var(--text-muted)', fontFamily: 'monospace' }}>--:--</span>
+                      <span style={{ color: 'var(--text-muted)', fontFamily: 'ui-monospace, monospace' }}>--:--</span>
                     )
                   )
                 },
@@ -899,11 +982,19 @@ const AdminAttendance = () => {
                   accessor: 'totalWorkDurationInSeconds',
                   render: row => (
                     row.totalWorkDurationInSeconds > 0 ? (
-                      <span style={{ fontWeight: 700, color: 'var(--primary-light)', fontFamily: 'monospace' }}>
+                      <span style={{ 
+                        fontWeight: 700, 
+                        color: '#38bdf8', 
+                        fontFamily: 'ui-monospace, monospace',
+                        background: 'rgba(56, 189, 248, 0.08)',
+                        padding: '0.2rem 0.55rem',
+                        borderRadius: '6px',
+                        border: '1px solid rgba(56, 189, 248, 0.2)'
+                      }}>
                         {formatHours(row.totalWorkDurationInSeconds)}
                       </span>
                     ) : (
-                      <span style={{ color: 'var(--text-muted)', fontFamily: 'monospace' }}>–</span>
+                      <span style={{ color: 'var(--text-muted)', fontFamily: 'ui-monospace, monospace' }}>–</span>
                     )
                   )
                 },
@@ -912,7 +1003,18 @@ const AdminAttendance = () => {
                   accessor: 'totalBreakDurationInSeconds',
                   render: row => (
                     row.totalBreakDurationInSeconds > 0 ? (
-                      <span style={{ color: '#fbbf24', fontSize: '0.85rem', display: 'inline-flex', alignItems: 'center', gap: '0.25rem' }}>
+                      <span style={{ 
+                        color: '#fbbf24', 
+                        fontSize: '0.85rem', 
+                        fontWeight: 600,
+                        display: 'inline-flex', 
+                        alignItems: 'center', 
+                        gap: '0.3rem',
+                        background: 'rgba(251, 191, 36, 0.08)',
+                        padding: '0.2rem 0.55rem',
+                        borderRadius: '6px',
+                        border: '1px solid rgba(251, 191, 36, 0.2)'
+                      }}>
                         <Coffee size={13} /> {formatHours(row.totalBreakDurationInSeconds || 0)}
                       </span>
                     ) : (
@@ -925,7 +1027,18 @@ const AdminAttendance = () => {
                   accessor: 'totalLunchDurationInSeconds',
                   render: row => (
                     row.totalLunchDurationInSeconds > 0 ? (
-                      <span style={{ color: '#60a5fa', fontSize: '0.85rem', display: 'inline-flex', alignItems: 'center', gap: '0.25rem' }}>
+                      <span style={{ 
+                        color: '#818cf8', 
+                        fontSize: '0.85rem', 
+                        fontWeight: 600,
+                        display: 'inline-flex', 
+                        alignItems: 'center', 
+                        gap: '0.3rem',
+                        background: 'rgba(129, 140, 248, 0.08)',
+                        padding: '0.2rem 0.55rem',
+                        borderRadius: '6px',
+                        border: '1px solid rgba(129, 140, 248, 0.2)'
+                      }}>
                         <Utensils size={13} /> {formatHours(row.totalLunchDurationInSeconds || 0)}
                       </span>
                     ) : (
@@ -953,16 +1066,18 @@ const AdminAttendance = () => {
                       className="btn btn-outline"
                       onClick={() => handleOpenRectifyModal(row)}
                       style={{
-                        padding: '0.35rem 0.65rem',
+                        padding: '0.3rem 0.65rem',
                         fontSize: '0.78rem',
+                        fontWeight: 600,
                         display: 'inline-flex',
                         alignItems: 'center',
                         gap: '0.35rem',
                         borderRadius: '8px',
                         borderColor: 'rgba(99, 102, 241, 0.4)',
                         color: '#a5b4fc',
-                        background: 'rgba(99, 102, 241, 0.1)',
-                        cursor: 'pointer'
+                        background: 'rgba(99, 102, 241, 0.12)',
+                        cursor: 'pointer',
+                        transition: 'all 0.2s ease'
                       }}
                       title="Edit Attendance for this day"
                     >
