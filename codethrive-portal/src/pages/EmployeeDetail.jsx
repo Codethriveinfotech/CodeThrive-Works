@@ -15,7 +15,7 @@ import {
   User, X, Briefcase, FileText, Calendar, Clock, Banknote,
   KeyRound, Plus, Download, Save, ArrowLeft, Mail, Phone, MapPin, Check, FileCheck, Filter, ShieldCheck, Printer, LogIn, LogOut, Coffee, Utensils, CreditCard,
   GraduationCap, Sparkles, Landmark, CheckCircle2, Search, Eye, FileCode, CheckSquare, Layers, AlertCircle, FileArchive, FolderArchive,
-  Trash2, AlignLeft, Settings, Pencil, Wifi
+  Trash2, AlignLeft, Settings, Pencil, Wifi, EyeOff
 } from 'lucide-react';
 import Card from '../components/common/Card';
 import Modal from '../components/common/Modal';
@@ -425,6 +425,7 @@ const EmployeeDetail = () => {
   const [editStatus, setEditStatus] = useState('Active');
   const [editWifiPolicy, setEditWifiPolicy] = useState('any');
   const [newPassword, setNewPassword] = useState('');
+  const [showNewPassword, setShowNewPassword] = useState(false);
   
   // Salary State
   const [editSalary, setEditSalary] = useState('');
@@ -574,6 +575,14 @@ const EmployeeDetail = () => {
         const hh = String(d.getHours()).padStart(2, '0');
         const mm = String(d.getMinutes()).padStart(2, '0');
         outTime = `${hh}:${mm}`;
+      } else if (record.firstLoginTime && !isAbsentOrHoliday) {
+        const totalSec = (record.totalWorkDurationInSeconds || 0) + (record.totalBreakDurationInSeconds || 0) + (record.totalLunchDurationInSeconds || 0);
+        if (totalSec > 0) {
+          const d = new Date(new Date(record.firstLoginTime).getTime() + (totalSec * 1000));
+          const hh = String(d.getHours()).padStart(2, '0');
+          const mm = String(d.getMinutes()).padStart(2, '0');
+          outTime = `${hh}:${mm}`;
+        }
       }
 
       const bMinutes = record.totalBreakDurationInSeconds ? Math.round(record.totalBreakDurationInSeconds / 60) : 0;
@@ -1587,10 +1596,23 @@ CodeThrive Infotech • Confidential Personnel Archive
             else computedStatus = 'Present';
           }
         }
+        let effectiveLogoutTime = existing.lastLogoutTime;
+        if (!effectiveLogoutTime && existing.firstLoginTime && !isHoliday) {
+          const totalSec = (existing.totalWorkDurationInSeconds || 0) + (existing.totalBreakDurationInSeconds || 0) + (existing.totalLunchDurationInSeconds || 0);
+          if (totalSec > 0) {
+            effectiveLogoutTime = new Date(new Date(existing.firstLoginTime).getTime() + (totalSec * 1000)).toISOString();
+          } else if (!isToday) {
+            const dOut = new Date(existing.firstLoginTime);
+            dOut.setHours(18, 0, 0, 0);
+            effectiveLogoutTime = dOut.toISOString();
+          }
+        }
+
         rows.push({
           ...existing,
           dateKey,
           date: existing.date || dateIsoNoon,
+          lastLogoutTime: effectiveLogoutTime,
           displayStatus: computedStatus || 'Present',
           status: computedStatus || 'Present'
         });
@@ -3852,7 +3874,14 @@ CodeThrive Infotech • Confidential Personnel Archive
                       render: row => {
                         const st = row.displayStatus || row.status || '';
                         const isHoliday = ['Sunday Holiday', 'Government Holiday', 'Office Holiday', 'Holiday'].includes(st);
-                        if (isHoliday || !row.lastLogoutTime) {
+                        let logoutVal = row.lastLogoutTime;
+                        if (!logoutVal && row.firstLoginTime && !isHoliday) {
+                          const totalSec = (row.totalWorkDurationInSeconds || 0) + (row.totalBreakDurationInSeconds || 0) + (row.totalLunchDurationInSeconds || 0);
+                          if (totalSec > 0) {
+                            logoutVal = new Date(new Date(row.firstLoginTime).getTime() + (totalSec * 1000));
+                          }
+                        }
+                        if (isHoliday || !logoutVal) {
                           return <span style={{ color: 'var(--text-muted)', fontFamily: 'ui-monospace, monospace' }}>--:--</span>;
                         }
                         return (
@@ -3869,7 +3898,7 @@ CodeThrive Infotech • Confidential Personnel Archive
                             border: '1px solid rgba(244, 63, 94, 0.2)',
                             whiteSpace: 'nowrap'
                           }}>
-                            <LogOut size={13} /> {new Date(row.lastLogoutTime).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                            <LogOut size={13} /> {new Date(logoutVal).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                           </span>
                         );
                       }
@@ -4502,124 +4531,337 @@ CodeThrive Infotech • Confidential Personnel Archive
         {/* TAB 8: EMPLOYEE PORTAL SECURITY & ACCOUNT SETTINGS */}
         {activeTab === 'settings' && (
           <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
-            <Card title={<><Settings size={18} style={{ marginRight: '0.5rem', color: '#6366f1' }} /> Employee Portal Security & Account Settings</>}>
-              <div style={{ marginBottom: '1.25rem', fontSize: '0.88rem', color: '#cbd5e1', lineHeight: 1.6, background: 'rgba(99, 102, 241, 0.08)', padding: '12px 16px', borderRadius: '8px', border: '1px solid rgba(99, 102, 241, 0.2)' }}>
-                This section manages portal login credentials, system access roles, and account active/suspended status for <strong>{employee.fullName}</strong>.
+            <Card title={<><Settings size={19} style={{ marginRight: '0.6rem', color: 'var(--primary)' }} /> Employee Portal Security & Account Settings</>}>
+              
+              {/* Introduction Banner */}
+              <div style={{ 
+                marginBottom: '1.5rem', 
+                fontSize: '0.88rem', 
+                color: '#cbd5e1', 
+                lineHeight: 1.6, 
+                background: 'linear-gradient(135deg, rgba(99, 102, 241, 0.12) 0%, rgba(56, 189, 248, 0.08) 100%)', 
+                padding: '14px 18px', 
+                borderRadius: '12px', 
+                border: '1px solid rgba(99, 102, 241, 0.25)',
+                display: 'flex',
+                alignItems: 'center',
+                gap: '0.75rem'
+              }}>
+                <ShieldCheck size={22} style={{ color: '#38bdf8', flexShrink: 0 }} />
+                <span>
+                  This console manages portal authentication, permission levels, Wi-Fi security enforcement, and password credentials for <strong>{employee.fullName}</strong>.
+                </span>
               </div>
 
-              {/* Account Overview Grid */}
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '1rem', marginBottom: '1.5rem', padding: '1rem', background: 'rgba(255,255,255,0.03)', borderRadius: '8px', border: '1px solid rgba(255,255,255,0.07)' }}>
-                <div>
-                  <div style={{ fontSize: '0.75rem', color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Employee ID</div>
-                  <div style={{ fontSize: '0.95rem', fontWeight: 600, color: '#f8fafc', marginTop: '3px' }}>{employee.employeeId || 'N/A'}</div>
+              {/* SECTION 1: Current Account Identity Overview (Spacious, No Overlap!) */}
+              <div style={{ marginBottom: '1.75rem' }}>
+                <div style={{ fontSize: '0.82rem', fontWeight: 700, color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: '0.85rem', display: 'flex', alignItems: 'center', gap: '0.45rem' }}>
+                  <User size={15} style={{ color: 'var(--primary)' }} /> Active Account Credentials Overview
                 </div>
-                <div>
-                  <div style={{ fontSize: '0.75rem', color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Portal Login Email</div>
-                  <div style={{ fontSize: '0.95rem', fontWeight: 600, color: '#60a5fa', marginTop: '3px' }}>{employee.personalEmailAddress || employee.companyEmailAddress || 'N/A'}</div>
-                </div>
-                <div>
-                  <div style={{ fontSize: '0.75rem', color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Current Role</div>
-                  <div style={{ fontSize: '0.95rem', fontWeight: 600, color: '#f8fafc', marginTop: '3px', textTransform: 'capitalize' }}>{employee.role || employee.user?.role || 'Employee'}</div>
-                </div>
-                <div>
-                  <div style={{ fontSize: '0.75rem', color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Account Status</div>
-                  <div style={{ marginTop: '3px' }}><StatusBadge status={employee.status || 'Active'} /></div>
-                </div>
-                <div>
-                  <div style={{ fontSize: '0.75rem', color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Wi-Fi Access Policy</div>
-                  <div style={{ marginTop: '3px' }}>
-                    <span style={{
-                      display: 'inline-flex',
-                      alignItems: 'center',
-                      gap: '0.35rem',
-                      padding: '0.2rem 0.55rem',
-                      borderRadius: '6px',
-                      fontSize: '0.8rem',
-                      fontWeight: 600,
-                      background: (employee.wifiAccessPolicy || employee.user?.wifiAccessPolicy) === 'office' ? 'rgba(56, 189, 248, 0.15)' : 'rgba(52, 211, 153, 0.15)',
-                      color: (employee.wifiAccessPolicy || employee.user?.wifiAccessPolicy) === 'office' ? '#38bdf8' : '#34d399',
-                      border: `1px solid ${(employee.wifiAccessPolicy || employee.user?.wifiAccessPolicy) === 'office' ? 'rgba(56, 189, 248, 0.35)' : 'rgba(52, 211, 153, 0.35)'}`
+
+                <div style={{ 
+                  display: 'grid', 
+                  gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', 
+                  gap: '1rem' 
+                }}>
+                  {/* Card 1: Employee ID */}
+                  <div style={{ 
+                    background: 'rgba(255, 255, 255, 0.03)', 
+                    border: '1px solid rgba(255, 255, 255, 0.08)', 
+                    borderRadius: '12px', 
+                    padding: '1rem',
+                    display: 'flex',
+                    flexDirection: 'column',
+                    gap: '0.35rem'
+                  }}>
+                    <div style={{ fontSize: '0.74rem', color: '#94a3b8', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em' }}>
+                      Employee ID
+                    </div>
+                    <div style={{ fontSize: '1.05rem', fontWeight: 700, color: '#f8fafc', fontFamily: 'ui-monospace, monospace' }}>
+                      {employee.employeeId || 'N/A'}
+                    </div>
+                  </div>
+
+                  {/* Card 2: Portal Login Email (Wrapped so it never overlaps!) */}
+                  <div style={{ 
+                    background: 'rgba(255, 255, 255, 0.03)', 
+                    border: '1px solid rgba(255, 255, 255, 0.08)', 
+                    borderRadius: '12px', 
+                    padding: '1rem',
+                    display: 'flex',
+                    flexDirection: 'column',
+                    gap: '0.35rem'
+                  }}>
+                    <div style={{ fontSize: '0.74rem', color: '#94a3b8', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em' }}>
+                      Portal Login Email
+                    </div>
+                    <div style={{ 
+                      fontSize: '0.92rem', 
+                      fontWeight: 600, 
+                      color: '#60a5fa', 
+                      wordBreak: 'break-all',
+                      overflowWrap: 'anywhere',
+                      lineHeight: 1.35
                     }}>
-                      <Wifi size={13} />
-                      {(employee.wifiAccessPolicy || employee.user?.wifiAccessPolicy) === 'office' ? 'Office Wi-Fi Only' : 'Other Wi-Fi (Any)'}
+                      {employee.personalEmailAddress || employee.companyEmailAddress || 'N/A'}
+                    </div>
+                  </div>
+
+                  {/* Card 3: Current Access Role */}
+                  <div style={{ 
+                    background: 'rgba(255, 255, 255, 0.03)', 
+                    border: '1px solid rgba(255, 255, 255, 0.08)', 
+                    borderRadius: '12px', 
+                    padding: '1rem',
+                    display: 'flex',
+                    flexDirection: 'column',
+                    gap: '0.35rem'
+                  }}>
+                    <div style={{ fontSize: '0.74rem', color: '#94a3b8', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em' }}>
+                      System Access Role
+                    </div>
+                    <div style={{ fontSize: '0.95rem', fontWeight: 600, color: '#f8fafc', textTransform: 'capitalize' }}>
+                      {employee.role === 'admin' ? 'System Administrator' : (employee.role === 'hr' ? 'HR Manager' : (employee.role === 'teamlead' ? 'Team Lead' : (employee.role === 'intern' ? 'Intern' : 'Software Employee')))}
+                    </div>
+                  </div>
+
+                  {/* Card 4: Account Status */}
+                  <div style={{ 
+                    background: 'rgba(255, 255, 255, 0.03)', 
+                    border: '1px solid rgba(255, 255, 255, 0.08)', 
+                    borderRadius: '12px', 
+                    padding: '1rem',
+                    display: 'flex',
+                    flexDirection: 'column',
+                    gap: '0.45rem'
+                  }}>
+                    <div style={{ fontSize: '0.74rem', color: '#94a3b8', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em' }}>
+                      Account Status
+                    </div>
+                    <div>
+                      <StatusBadge status={employee.status || 'Active'} />
+                    </div>
+                  </div>
+
+                  {/* Card 5: Wi-Fi Access Policy Badge */}
+                  <div style={{ 
+                    background: 'rgba(255, 255, 255, 0.03)', 
+                    border: '1px solid rgba(255, 255, 255, 0.08)', 
+                    borderRadius: '12px', 
+                    padding: '1rem',
+                    display: 'flex',
+                    flexDirection: 'column',
+                    gap: '0.45rem'
+                  }}>
+                    <div style={{ fontSize: '0.74rem', color: '#94a3b8', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em' }}>
+                      Wi-Fi Security Policy
+                    </div>
+                    <div>
+                      <span style={{
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        gap: '0.4rem',
+                        padding: '0.25rem 0.65rem',
+                        borderRadius: '6px',
+                        fontSize: '0.8rem',
+                        fontWeight: 700,
+                        background: (employee.wifiAccessPolicy || employee.user?.wifiAccessPolicy) === 'office' ? 'rgba(56, 189, 248, 0.15)' : 'rgba(52, 211, 153, 0.15)',
+                        color: (employee.wifiAccessPolicy || employee.user?.wifiAccessPolicy) === 'office' ? '#38bdf8' : '#34d399',
+                        border: `1px solid ${(employee.wifiAccessPolicy || employee.user?.wifiAccessPolicy) === 'office' ? 'rgba(56, 189, 248, 0.35)' : 'rgba(52, 211, 153, 0.35)'}`
+                      }}>
+                        <Wifi size={13} />
+                        {(employee.wifiAccessPolicy || employee.user?.wifiAccessPolicy) === 'office' ? 'Office Wi-Fi Only' : 'Other Wi-Fi (Any)'}
+                      </span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* SECTION 2: Role Permissions & Account Status Form */}
+              <div style={{ 
+                background: 'rgba(255, 255, 255, 0.02)', 
+                border: '1px solid rgba(255, 255, 255, 0.06)', 
+                borderRadius: '14px', 
+                padding: '1.25rem',
+                marginBottom: '1.5rem'
+              }}>
+                <div style={{ fontSize: '0.82rem', fontWeight: 700, color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: '1rem', display: 'flex', alignItems: 'center', gap: '0.45rem' }}>
+                  <ShieldCheck size={16} style={{ color: '#38bdf8' }} /> Permission Level & Login State
+                </div>
+
+                <div className="form-grid-2">
+                  <div className="form-field">
+                    <label style={{ fontWeight: 600, color: '#e2e8f0', marginBottom: '8px', display: 'block', fontSize: '0.9rem' }}>
+                      System Access Role
+                    </label>
+                    <select className="input-box" value={editRole} onChange={e => setEditRole(e.target.value)} style={{ height: '42px', fontSize: '0.9rem' }}>
+                      <option value="employee">Software Employee (Standard Access - Dashboard, Tasks, Reports, Attendance, Payslips)</option>
+                      <option value="admin">System Administrator (Full Enterprise Control)</option>
+                      <option value="hr">HR Manager (Personnel Management & Payroll Audit)</option>
+                      <option value="teamlead">Team Lead (Team Task Oversight & Performance)</option>
+                      <option value="intern">Intern (Restricted Portal Trainee Access)</option>
+                    </select>
+                    <span style={{ fontSize: '0.78rem', color: '#94a3b8', marginTop: '6px', display: 'block', lineHeight: 1.4 }}>
+                      Controls which sidebar modules, navigation tabs, and actions this employee is permitted to view.
+                    </span>
+                  </div>
+
+                  <div className="form-field">
+                    <label style={{ fontWeight: 600, color: '#e2e8f0', marginBottom: '8px', display: 'block', fontSize: '0.9rem' }}>
+                      Account Login Status
+                    </label>
+                    <select className="input-box" value={editStatus} onChange={e => setEditStatus(e.target.value)} style={{ height: '42px', fontSize: '0.9rem' }}>
+                      <option value="Active">Active Account (Allowed to log in)</option>
+                      <option value="Inactive">Inactive / Suspended (Login strictly blocked)</option>
+                      <option value="Pending">Pending Approval (Registration under verification)</option>
+                    </select>
+                    <span style={{ fontSize: '0.78rem', color: '#94a3b8', marginTop: '6px', display: 'block', lineHeight: 1.4 }}>
+                      {editStatus === 'Active' ? (
+                        <span style={{ color: '#34d399' }}>✓ <strong>Active:</strong> Employee can authenticate and access their portal.</span>
+                      ) : (
+                        <span style={{ color: '#f87171' }}>⚠️ <strong>Suspended:</strong> Employee cannot log in; any active sessions will be rejected.</span>
+                      )}
                     </span>
                   </div>
                 </div>
               </div>
 
-              <div className="form-grid-2">
-                <div className="form-field">
-                  <label style={{ fontWeight: 600, color: '#e2e8f0', marginBottom: '6px', display: 'block' }}>System Access Role</label>
-                  <select className="input-box" value={editRole} onChange={e => setEditRole(e.target.value)}>
-                    <option value="admin">System Administrator (Full Control)</option>
-                    <option value="hr">HR Manager (Personnel & Payroll)</option>
-                    <option value="teamlead">Team Lead (Team Management)</option>
-                    <option value="employee">Software Employee (Standard Access)</option>
-                    <option value="intern">Intern (Restricted)</option>
-                  </select>
-                  <span style={{ fontSize: '0.75rem', color: '#94a3b8', marginTop: '4px', display: 'block' }}>
-                    Controls portal page permissions and administrative privileges for this staff member.
-                  </span>
-                </div>
-
-                <div className="form-field">
-                  <label style={{ fontWeight: 600, color: '#e2e8f0', marginBottom: '6px', display: 'block' }}>Account Status</label>
-                  <select className="input-box" value={editStatus} onChange={e => setEditStatus(e.target.value)}>
-                    <option value="Active">Active Account (Can Log In)</option>
-                    <option value="Inactive">Inactive / Suspended (Login Blocked)</option>
-                    <option value="Pending">Pending Approval</option>
-                  </select>
-                  <span style={{ fontSize: '0.75rem', color: '#94a3b8', marginTop: '4px', display: 'block' }}>
-                    Suspended or inactive accounts cannot authenticate into the employee portal.
-                  </span>
-                </div>
-              </div>
-
-              <div className="form-field" style={{ marginTop: '1.25rem' }}>
-                <label style={{ fontWeight: 600, color: '#e2e8f0', marginBottom: '6px', display: 'flex', alignItems: 'center', gap: '0.45rem' }}>
+              {/* SECTION 3: Wi-Fi Access Security Policy (Super Clear Explanations!) */}
+              <div style={{ 
+                background: 'rgba(255, 255, 255, 0.02)', 
+                border: '1px solid rgba(255, 255, 255, 0.06)', 
+                borderRadius: '14px', 
+                padding: '1.25rem',
+                marginBottom: '1.5rem'
+              }}>
+                <div style={{ fontSize: '0.82rem', fontWeight: 700, color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: '1rem', display: 'flex', alignItems: 'center', gap: '0.45rem' }}>
                   <Wifi size={16} style={{ color: '#38bdf8' }} /> Wi-Fi Access Security Policy
-                </label>
-                <select 
-                  className="input-box" 
-                  value={editWifiPolicy} 
-                  onChange={e => setEditWifiPolicy(e.target.value)}
-                  style={{ height: '42px', fontSize: '0.88rem' }}
-                >
-                  <option value="any">🌐 Other Wi-Fi (Any Network / Work from Anywhere Allowed)</option>
-                  <option value="office">🏢 Office Wi-Fi Only (CodeThrive Office Network Required)</option>
-                </select>
-                <span style={{ fontSize: '0.76rem', color: '#94a3b8', marginTop: '5px', display: 'block', lineHeight: 1.45 }}>
+                </div>
+
+                <div className="form-field">
+                  <label style={{ fontWeight: 600, color: '#e2e8f0', marginBottom: '8px', display: 'flex', alignItems: 'center', gap: '0.45rem', fontSize: '0.9rem' }}>
+                    Select Wi-Fi Connection Restriction
+                  </label>
+                  <select 
+                    className="input-box" 
+                    value={editWifiPolicy} 
+                    onChange={e => setEditWifiPolicy(e.target.value)}
+                    style={{ height: '44px', fontSize: '0.92rem', fontWeight: 600 }}
+                  >
+                    <option value="any">🌐 Other Wi-Fi (Any Network / Work from Anywhere Allowed)</option>
+                    <option value="office">🏢 Office Wi-Fi Only (CodeThrive Office Network Required)</option>
+                  </select>
+                </div>
+
+                {/* Explanatory Policy Card - Ultra Clear */}
+                <div style={{ 
+                  marginTop: '0.85rem', 
+                  padding: '1rem 1.15rem', 
+                  borderRadius: '10px', 
+                  background: editWifiPolicy === 'office' ? 'rgba(56, 189, 248, 0.08)' : 'rgba(52, 211, 153, 0.08)',
+                  border: `1px solid ${editWifiPolicy === 'office' ? 'rgba(56, 189, 248, 0.3)' : 'rgba(52, 211, 153, 0.3)'}`
+                }}>
                   {editWifiPolicy === 'office' ? (
-                    <span style={{ color: '#38bdf8' }}>
-                      🔒 <strong>Office Wi-Fi Only:</strong> Employee must connect strictly to CodeThrive Office Wi-Fi. Access from any other network will be blocked with: "CodeThrive Infotech Office Wi-Fi connect panuga".
-                    </span>
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: '0.35rem' }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', color: '#38bdf8', fontWeight: 700, fontSize: '0.88rem' }}>
+                        <span>🔒 Office Wi-Fi Enforcement Active</span>
+                      </div>
+                      <div style={{ fontSize: '0.82rem', color: '#cbd5e1', lineHeight: 1.5 }}>
+                        • <strong>Rule:</strong> Employee is required to connect exclusively to the <strong>CodeThrive Office Wi-Fi</strong> network.
+                      </div>
+                      <div style={{ fontSize: '0.82rem', color: '#fca5a5', lineHeight: 1.5 }}>
+                        • <strong>Security Action:</strong> If employee attempts to login from any other network, home broadband, or mobile hotspot, access is instantly denied with message: <em>"🔒 CodeThrive Infotech Office Wi-Fi connect panuga."</em>
+                      </div>
+                    </div>
                   ) : (
-                    <span style={{ color: '#34d399' }}>
-                      ✓ <strong>Other Wi-Fi:</strong> Employee is permitted to connect and work using home broadband, mobile hotspot, or any Wi-Fi network.
-                    </span>
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: '0.35rem' }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', color: '#34d399', fontWeight: 700, fontSize: '0.88rem' }}>
+                        <span>🌐 Work From Anywhere / Other Wi-Fi Permitted</span>
+                      </div>
+                      <div style={{ fontSize: '0.82rem', color: '#cbd5e1', lineHeight: 1.5 }}>
+                        • <strong>Rule:</strong> Employee has full remote access freedom.
+                      </div>
+                      <div style={{ fontSize: '0.82rem', color: '#cbd5e1', lineHeight: 1.5 }}>
+                        • <strong>Permitted Networks:</strong> Home broadband, mobile hotspot, 4G/5G, or office Wi-Fi can be used to log in and work without restrictions.
+                      </div>
+                    </div>
                   )}
-                </span>
+                </div>
               </div>
 
-              <div className="form-field" style={{ marginTop: '1.25rem' }}>
-                <label style={{ fontWeight: 600, color: '#e2e8f0', marginBottom: '6px', display: 'block' }}>Reset Account Password</label>
-                <input 
-                  type="password" 
-                  placeholder="Type new temporary password for employee (leave blank to keep unchanged)..." 
-                  className="input-box" 
-                  value={newPassword}
-                  onChange={e => setNewPassword(e.target.value)}
-                />
-                <span style={{ fontSize: '0.75rem', color: '#94a3b8', marginTop: '4px', display: 'block' }}>
-                  Assign a new temporary password if the employee forgot their credentials or requested a reset.
-                </span>
+              {/* SECTION 4: Reset Account Password */}
+              <div style={{ 
+                background: 'rgba(255, 255, 255, 0.02)', 
+                border: '1px solid rgba(255, 255, 255, 0.06)', 
+                borderRadius: '14px', 
+                padding: '1.25rem',
+                marginBottom: '1.5rem'
+              }}>
+                <div style={{ fontSize: '0.82rem', fontWeight: 700, color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: '1rem', display: 'flex', alignItems: 'center', gap: '0.45rem' }}>
+                  <KeyRound size={16} style={{ color: 'var(--primary)' }} /> Password Management
+                </div>
+
+                <div className="form-field">
+                  <label style={{ fontWeight: 600, color: '#e2e8f0', marginBottom: '8px', display: 'block', fontSize: '0.9rem' }}>
+                    Reset Account Password
+                  </label>
+                  <div style={{ position: 'relative' }}>
+                    <input 
+                      type={showNewPassword ? "text" : "password"} 
+                      placeholder="Type new temporary password for employee (leave blank to keep unchanged)..." 
+                      className="input-box" 
+                      value={newPassword}
+                      onChange={e => setNewPassword(e.target.value)}
+                      style={{ paddingRight: '45px', height: '42px', fontSize: '0.88rem' }}
+                    />
+                    <button 
+                      type="button" 
+                      onClick={() => setShowNewPassword(!showNewPassword)}
+                      tabIndex="-1"
+                      style={{
+                        position: 'absolute',
+                        right: '12px',
+                        top: '50%',
+                        transform: 'translateY(-50%)',
+                        background: 'transparent',
+                        border: 'none',
+                        color: 'var(--text-muted)',
+                        cursor: 'pointer',
+                        padding: '4px',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center'
+                      }}
+                    >
+                      {showNewPassword ? <EyeOff size={16} /> : <Eye size={16} />}
+                    </button>
+                  </div>
+                  <span style={{ fontSize: '0.78rem', color: '#94a3b8', marginTop: '6px', display: 'block' }}>
+                    Assign a new temporary password if the employee forgot their credentials or requested a password reset.
+                  </span>
+                </div>
               </div>
 
-              <div style={{ marginTop: '1.5rem', display: 'flex', justifyContent: 'flex-end' }}>
-                <button className="btn btn-primary" onClick={handleSaveRoleStatus}>
-                  <Save size={15} /> Save Role & Credentials
+              {/* SECTION 5: Save Action Button */}
+              <div style={{ display: 'flex', justifyContent: 'flex-end', paddingTop: '0.5rem' }}>
+                <button 
+                  className="btn btn-primary" 
+                  onClick={handleSaveRoleStatus}
+                  style={{
+                    padding: '0.75rem 1.75rem',
+                    borderRadius: '10px',
+                    fontSize: '0.92rem',
+                    fontWeight: 700,
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: '0.5rem',
+                    boxShadow: '0 4px 14px rgba(99, 102, 241, 0.35)'
+                  }}
+                >
+                  <Save size={16} /> Save Security & Account Settings
                 </button>
               </div>
+
             </Card>
           </div>
         )}

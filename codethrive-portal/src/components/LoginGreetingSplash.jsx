@@ -115,7 +115,7 @@ const LoginGreetingSplash = ({ user, isFirstLogin, onFinish, customRedirectText,
                 <ShieldCheck size={16} color="#ffffff" />
               </div>
               <div className="user-info-text">
-                <span className="user-name-full">{displayName}</span>
+                <span className="user-name-full">CodeThrive Infotech</span>
                 <span className="user-meta-sub">Enterprise Governance & Administration</span>
               </div>
             </div>

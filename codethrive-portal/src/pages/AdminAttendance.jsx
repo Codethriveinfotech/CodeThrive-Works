@@ -313,10 +313,23 @@ const AdminAttendance = () => {
           }
         }
 
+        let effectiveLogoutTime = existing.lastLogoutTime;
+        if (!effectiveLogoutTime && existing.firstLoginTime && !isHoliday) {
+          const totalSec = (existing.totalWorkDurationInSeconds || 0) + (existing.totalBreakDurationInSeconds || 0) + (existing.totalLunchDurationInSeconds || 0);
+          if (totalSec > 0) {
+            effectiveLogoutTime = new Date(new Date(existing.firstLoginTime).getTime() + (totalSec * 1000)).toISOString();
+          } else if (!isToday) {
+            const dOut = new Date(existing.firstLoginTime);
+            dOut.setHours(18, 0, 0, 0);
+            effectiveLogoutTime = dOut.toISOString();
+          }
+        }
+
         rows.push({
           ...existing,
           dateKey,
           date: existing.date || dateIsoNoon,
+          lastLogoutTime: effectiveLogoutTime,
           displayStatus: computedStatus || 'Present',
           status: computedStatus || 'Present'
         });
@@ -486,6 +499,16 @@ const AdminAttendance = () => {
           const hh = String(d.getHours()).padStart(2, '0');
           const mm = String(d.getMinutes()).padStart(2, '0');
           outTime = `${hh}:${mm}`;
+        } else if (record.firstLoginTime) {
+          const totalSec = (record.totalWorkDurationInSeconds || 0) + (record.totalBreakDurationInSeconds || 0) + (record.totalLunchDurationInSeconds || 0);
+          if (totalSec > 0) {
+            const d = new Date(new Date(record.firstLoginTime).getTime() + (totalSec * 1000));
+            const hh = String(d.getHours()).padStart(2, '0');
+            const mm = String(d.getMinutes()).padStart(2, '0');
+            outTime = `${hh}:${mm}`;
+          } else {
+            outTime = '18:30';
+          }
         } else {
           outTime = '18:30';
         }
@@ -990,7 +1013,14 @@ const AdminAttendance = () => {
                   render: row => {
                     const st = row.displayStatus || row.status || '';
                     const isHoliday = ['Sunday Holiday', 'Government Holiday', 'Office Holiday', 'Holiday'].includes(st);
-                    if (isHoliday || !row.lastLogoutTime) {
+                    let logoutVal = row.lastLogoutTime;
+                    if (!logoutVal && row.firstLoginTime && !isHoliday) {
+                      const totalSec = (row.totalWorkDurationInSeconds || 0) + (row.totalBreakDurationInSeconds || 0) + (row.totalLunchDurationInSeconds || 0);
+                      if (totalSec > 0) {
+                        logoutVal = new Date(new Date(row.firstLoginTime).getTime() + (totalSec * 1000));
+                      }
+                    }
+                    if (isHoliday || !logoutVal) {
                       return <span style={{ color: 'var(--text-muted)', fontFamily: 'ui-monospace, monospace' }}>--:--</span>;
                     }
                     return (
@@ -1007,7 +1037,7 @@ const AdminAttendance = () => {
                         border: '1px solid rgba(244, 63, 94, 0.2)',
                         whiteSpace: 'nowrap'
                       }}>
-                        <LogOut size={13} /> {new Date(row.lastLogoutTime).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                        <LogOut size={13} /> {new Date(logoutVal).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                       </span>
                     );
                   }
