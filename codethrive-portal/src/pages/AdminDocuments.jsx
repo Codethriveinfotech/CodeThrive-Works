@@ -12,127 +12,7 @@ import {
 } from 'lucide-react';
 import './Payroll.css';
 
-const DEFAULT_ENTERPRISE_DOCS = [
-  {
-    _id: 'doc-deepak-01',
-    title: 'Government Aadhaar & Photo ID Proof',
-    documentType: 'ID Proof',
-    fileName: 'Deepakkumar_M_Aadhaar_ID.pdf',
-    fileUrl: '',
-    isPublic: false,
-    fileSize: '1.8 MB',
-    status: 'Verified',
-    owner: { 
-      fullName: 'Deepakkumar M', 
-      employeeId: 'CTI8272026', 
-      department: 'IT',
-      designation: 'Software Developer'
-    },
-    createdAt: new Date(Date.now() - 86400000 * 45).toISOString()
-  },
-  {
-    _id: 'doc-deepak-02',
-    title: 'B.E. Computer Science Degree Certificate (Anna University)',
-    documentType: 'Academic Certificate',
-    fileName: 'Deepakkumar_BE_CSE_Degree.pdf',
-    fileUrl: '',
-    isPublic: false,
-    fileSize: '2.6 MB',
-    status: 'Verified',
-    owner: { 
-      fullName: 'Deepakkumar M', 
-      employeeId: 'CTI8272026', 
-      department: 'IT',
-      designation: 'Software Developer'
-    },
-    createdAt: new Date(Date.now() - 86400000 * 40).toISOString()
-  },
-  {
-    _id: 'doc-deepak-03',
-    title: 'CodeThrive Signed Employment Contract & Appointment Order',
-    documentType: 'Employee Contract',
-    fileName: 'CTI_Appointment_Order_Deepakkumar.pdf',
-    fileUrl: '',
-    isPublic: false,
-    fileSize: '1.4 MB',
-    status: 'Verified',
-    owner: { 
-      fullName: 'Deepakkumar M', 
-      employeeId: 'CTI8272026', 
-      department: 'IT',
-      designation: 'Software Developer'
-    },
-    createdAt: new Date(Date.now() - 86400000 * 35).toISOString()
-  },
-  {
-    _id: 'doc-deepak-04',
-    title: 'Enterprise Confidentiality & Non-Disclosure Agreement (NDA 2026)',
-    documentType: 'Legal Document',
-    fileName: 'CTI_NDA_Deepakkumar_Signed.pdf',
-    fileUrl: '',
-    isPublic: false,
-    fileSize: '1.2 MB',
-    status: 'Verified',
-    owner: { 
-      fullName: 'Deepakkumar M', 
-      employeeId: 'CTI8272026', 
-      department: 'IT',
-      designation: 'Software Developer'
-    },
-    createdAt: new Date(Date.now() - 86400000 * 30).toISOString()
-  },
-  {
-    _id: 'doc-policy-01',
-    title: 'CodeThrive Infotech Employee Handbook & Workplace Code 2026',
-    documentType: 'Company Policy',
-    fileName: 'CodeThrive_Employee_Handbook_2026.pdf',
-    fileUrl: '',
-    isPublic: true,
-    fileSize: '2.4 MB',
-    status: 'Verified',
-    owner: { 
-      fullName: 'CodeThrive HR Team', 
-      employeeId: 'CTI-HR-LEAD', 
-      department: 'Human Resources',
-      designation: 'HR Operations'
-    },
-    createdAt: new Date(Date.now() - 86400000 * 60).toISOString()
-  },
-  {
-    _id: 'doc-policy-02',
-    title: 'Enterprise Information Security & Remote Work Policy Protocol',
-    documentType: 'Company Policy',
-    fileName: 'InfoSec_Remote_Access_Protocol_2026.pdf',
-    fileUrl: '',
-    isPublic: true,
-    fileSize: '1.5 MB',
-    status: 'Verified',
-    owner: { 
-      fullName: 'IT Security Operations', 
-      employeeId: 'CTI-SEC-01', 
-      department: 'IT Infrastructure',
-      designation: 'Security Officer'
-    },
-    createdAt: new Date(Date.now() - 86400000 * 50).toISOString()
-  },
-  {
-    _id: 'doc-policy-03',
-    title: 'Prevention of Sexual Harassment (PoSH) & Workplace Safety Guidelines',
-    documentType: 'Legal Document',
-    fileName: 'CodeThrive_PoSH_Guidelines.pdf',
-    fileUrl: '',
-    isPublic: true,
-    fileSize: '1.1 MB',
-    status: 'Verified',
-    owner: { 
-      fullName: 'Corporate Legal Cell', 
-      employeeId: 'CTI-LEGAL-01', 
-      department: 'Compliance',
-      designation: 'Legal Counsel'
-    },
-    createdAt: new Date(Date.now() - 86400000 * 45).toISOString()
-  }
-];
+const DEFAULT_ENTERPRISE_DOCS = [];
 
 const AdminDocuments = () => {
   const [documents, setDocuments] = useState([]);
@@ -206,12 +86,13 @@ const AdminDocuments = () => {
       const sharedDocs = JSON.parse(localStorage.getItem('cti_shared_documents') || '[]');
       const localDocs = JSON.parse(localStorage.getItem('cti_local_docs') || '[]');
 
-      // Merge and sanitize
-      let combined = [...sharedDocs, ...localDocs, ...apiDocs];
-      if (combined.length === 0) {
-        combined = DEFAULT_ENTERPRISE_DOCS;
-        localStorage.setItem('cti_shared_documents', JSON.stringify(DEFAULT_ENTERPRISE_DOCS));
-      }
+      // Filter out demo/mock documents so only genuine documents uploaded by employees appear
+      const realShared = sharedDocs.filter(d => d && !String(d._id).startsWith('doc-deepak-') && !String(d._id).startsWith('doc-policy-'));
+      const realLocal = localDocs.filter(d => d && !String(d._id).startsWith('doc-deepak-') && !String(d._id).startsWith('doc-policy-'));
+      localStorage.setItem('cti_shared_documents', JSON.stringify(realShared));
+      localStorage.setItem('cti_local_docs', JSON.stringify(realLocal));
+
+      const combined = [...realShared, ...realLocal, ...apiDocs];
 
       const map = new Map();
       combined.forEach(d => {
@@ -222,7 +103,7 @@ const AdminDocuments = () => {
       setDocuments(Array.from(map.values()));
     } catch (err) {
       console.error('Failed to fetch documents', err);
-      setDocuments(DEFAULT_ENTERPRISE_DOCS);
+      setDocuments([]);
     } finally {
       setLoading(false);
     }

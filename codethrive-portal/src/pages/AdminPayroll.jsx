@@ -658,17 +658,6 @@ const AdminPayroll = () => {
         }} />
 
         <div style={{ position: 'relative', zIndex: 1 }}>
-          <div style={{
-            display: 'inline-flex', alignItems: 'center', gap: '0.45rem',
-            background: 'rgba(16, 185, 129, 0.15)', border: '1px solid rgba(16, 185, 129, 0.35)',
-            padding: '0.28rem 0.8rem', borderRadius: '20px',
-            fontSize: '0.74rem', fontWeight: 700, color: '#a7f3d0',
-            letterSpacing: '0.06em', textTransform: 'uppercase', marginBottom: '0.75rem'
-          }}>
-            <Sparkles size={13} style={{ color: '#34d399' }} />
-            <span>Enterprise Salary & Payroll Console • Automated Disbursement</span>
-          </div>
-
           <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', marginBottom: '0.35rem' }}>
             <div style={{
               width: '46px', height: '46px', borderRadius: '14px',
