@@ -2930,21 +2930,11 @@ CodeThrive Infotech • Confidential Personnel Archive
                     return (
                       <div 
                         key={t._id} 
-                        className="item-row"
-                        style={{
-                          padding: '1.2rem 1.4rem',
-                          display: 'flex',
-                          justifyContent: 'space-between',
-                          alignItems: 'flex-start',
-                          gap: '1rem',
-                          borderRadius: '14px',
-                          background: 'rgba(30, 41, 59, 0.55)',
-                          border: '1px solid rgba(255, 255, 255, 0.08)'
-                        }}
+                        className="item-row emp-task-history-card"
                       >
-                        <div style={{ flex: 1 }}>
-                          <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem', flexWrap: 'wrap', marginBottom: '0.35rem' }}>
-                            <span style={{ fontSize: '0.74rem', background: 'rgba(99, 102, 241, 0.15)', color: '#a5b4fc', padding: '2px 8px', borderRadius: '6px', fontFamily: 'monospace', fontWeight: 700 }}>
+                        <div className="emp-task-card-main">
+                          <div className="emp-task-card-badges">
+                            <span className="emp-task-id-pill">
                               {t.taskId}
                             </span>
                             <span style={{
@@ -2959,55 +2949,45 @@ CodeThrive Infotech • Confidential Personnel Archive
                             </span>
                           </div>
 
-                          <h4 style={{ margin: '0.2rem 0 0.4rem 0', fontSize: '1.05rem', color: '#ffffff', fontWeight: 600 }}>
+                          <h4 className="emp-task-card-title">
                             {t.title}
                           </h4>
 
                           {t.description ? (
-                            <p style={{ margin: '0 0 0.6rem 0', fontSize: '0.86rem', color: '#cbd5e1', lineHeight: 1.55, background: 'rgba(255,255,255,0.02)', padding: '0.5rem 0.75rem', borderRadius: '8px', borderLeft: '3px solid #6366f1' }}>
+                            <p className="emp-task-card-desc">
                               {t.description}
                             </p>
                           ) : (
-                            <p style={{ margin: '0 0 0.6rem 0', fontSize: '0.82rem', color: '#64748b', fontStyle: 'italic' }}>
+                            <p className="emp-task-card-desc empty">
                               No detailed instructions specified for this task.
                             </p>
                           )}
 
                           {/* Exact Timestamp Details */}
-                          <div style={{ display: 'flex', alignItems: 'center', gap: '1.25rem', flexWrap: 'wrap', fontSize: '0.78rem', color: '#64748b', marginTop: '0.4rem' }}>
-                            <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.35rem', color: '#38bdf8' }}>
-                              <Calendar size={13} />
-                              <strong>Assigned On:</strong> {formattedAssignedTime}
+                          <div className="emp-task-card-meta">
+                            <span className="emp-task-meta-item" style={{ color: '#38bdf8' }}>
+                              <Calendar size={13} style={{ flexShrink: 0 }} />
+                              <span><strong>Assigned On:</strong> {formattedAssignedTime}</span>
                             </span>
-                            <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.35rem', color: '#fbbf24' }}>
-                              <Clock size={13} />
-                              <strong>Due Date:</strong> {formatDate(t.dueDate)}
+                            <span className="emp-task-meta-item" style={{ color: '#fbbf24' }}>
+                              <Clock size={13} style={{ flexShrink: 0 }} />
+                              <span><strong>Due Date:</strong> {formatDate(t.dueDate)}</span>
                             </span>
-                            <span style={{ color: '#94a3b8' }}>
-                              <strong>Assigned By:</strong> {assignedByDisplay}
+                            <span className="emp-task-meta-item" style={{ color: '#94a3b8' }}>
+                              <span><strong>Assigned By:</strong> {assignedByDisplay}</span>
                             </span>
                           </div>
                         </div>
 
-                        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: '0.65rem' }}>
-                          <StatusBadge status={t.status || 'Assigned'} />
-                          <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem', flexWrap: 'wrap', justifyContent: 'flex-end' }}>
+                        <div className="emp-task-card-actions">
+                          <div className="emp-task-status-wrap">
+                            <StatusBadge status={t.status || 'Assigned'} />
+                          </div>
+                          <div className="emp-task-btns-row">
                             <button 
                               type="button"
                               onClick={() => setSelectedTaskForModal(t)}
-                              style={{
-                                background: 'rgba(255, 255, 255, 0.05)',
-                                border: '1px solid rgba(255, 255, 255, 0.15)',
-                                color: '#e2e8f0',
-                                padding: '0.4rem 0.8rem',
-                                borderRadius: '8px',
-                                fontSize: '0.78rem',
-                                cursor: 'pointer',
-                                display: 'inline-flex',
-                                alignItems: 'center',
-                                gap: '0.35rem',
-                                transition: 'all 0.2s ease'
-                              }}
+                              className="emp-task-btn inspect"
                             >
                               <Eye size={13} /> Inspect Dossier
                             </button>
@@ -3015,20 +2995,7 @@ CodeThrive Infotech • Confidential Personnel Archive
                               type="button"
                               onClick={() => handleDeleteTask(t._id || t.taskId)}
                               title="Delete Task"
-                              style={{
-                                background: 'rgba(239, 68, 68, 0.12)',
-                                border: '1px solid rgba(239, 68, 68, 0.3)',
-                                color: '#f87171',
-                                padding: '0.4rem 0.8rem',
-                                borderRadius: '8px',
-                                fontSize: '0.78rem',
-                                fontWeight: 600,
-                                cursor: 'pointer',
-                                display: 'inline-flex',
-                                alignItems: 'center',
-                                gap: '0.35rem',
-                                transition: 'all 0.2s ease'
-                              }}
+                              className="emp-task-btn delete"
                             >
                               <Trash2 size={13} /> Delete
                             </button>

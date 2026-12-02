@@ -401,6 +401,142 @@ select.filter-select {
   transform: translateY(-1px);
 }
 
+/* Task History Card inside Employee Detail */
+.emp-task-history-card {
+  padding: 1.2rem 1.4rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 1.15rem;
+  border-radius: 14px;
+  background: rgba(30, 41, 59, 0.55);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  margin-bottom: 0;
+}
+
+.emp-task-card-main {
+  flex: 1;
+  min-width: 0;
+  width: 100%;
+}
+
+.emp-task-card-badges {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  flex-wrap: wrap;
+  margin-bottom: 0.4rem;
+}
+
+.emp-task-id-pill {
+  font-size: 0.74rem;
+  background: rgba(99, 102, 241, 0.15);
+  color: #a5b4fc;
+  padding: 2px 8px;
+  border-radius: 6px;
+  font-family: monospace;
+  font-weight: 700;
+}
+
+.emp-task-card-title {
+  margin: 0.25rem 0 0.5rem 0;
+  font-size: 1.05rem;
+  color: #ffffff;
+  font-weight: 600;
+  line-height: 1.35;
+  word-break: break-word;
+}
+
+.emp-task-card-desc {
+  margin: 0 0 0.7rem 0;
+  font-size: 0.86rem;
+  color: #cbd5e1;
+  line-height: 1.55;
+  background: rgba(255, 255, 255, 0.03);
+  padding: 0.6rem 0.85rem;
+  border-radius: 8px;
+  border-left: 3px solid #6366f1;
+  word-break: break-word;
+}
+
+.emp-task-card-desc.empty {
+  background: transparent;
+  padding: 0;
+  border-left: none;
+  font-size: 0.82rem;
+  color: #64748b;
+  font-style: italic;
+}
+
+.emp-task-card-meta {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem 1.25rem;
+  flex-wrap: wrap;
+  font-size: 0.78rem;
+  color: #64748b;
+  margin-top: 0.45rem;
+}
+
+.emp-task-meta-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  line-height: 1.4;
+}
+
+.emp-task-card-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.65rem;
+  flex-shrink: 0;
+}
+
+.emp-task-btns-row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+.emp-task-btn {
+  padding: 0.45rem 0.85rem;
+  border-radius: 8px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  transition: all 0.2s ease;
+  white-space: nowrap;
+}
+
+.emp-task-btn.inspect {
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  color: #e2e8f0;
+}
+
+.emp-task-btn.inspect:hover {
+  background: rgba(255, 255, 255, 0.12);
+  color: #ffffff;
+}
+
+.emp-task-btn.delete {
+  background: rgba(239, 68, 68, 0.12);
+  border: 1px solid rgba(239, 68, 68, 0.3);
+  color: #f87171;
+}
+
+.emp-task-btn.delete:hover {
+  background: rgba(239, 68, 68, 0.24);
+  color: #ffffff;
+}
+
 .report-deliverable-card {
   width: 100%;
   box-sizing: border-box;
@@ -754,6 +890,59 @@ select.filter-select {
     flex-shrink: 0 !important;
     padding: 0.5rem 0.85rem !important;
     font-size: 0.82rem !important;
+  }
+
+  .detail-grid-2,
+  .form-grid-2,
+  .task-assign-form {
+    grid-template-columns: 1fr !important;
+  }
+
+  .task-assign-form .btn-container {
+    grid-column: span 1 !important;
+  }
+
+  .form-panel {
+    padding: 1.05rem !important;
+  }
+
+  /* Neat Full-Width Task Card Layout on Mobile */
+  .emp-task-history-card {
+    flex-direction: column !important;
+    align-items: stretch !important;
+    padding: 1rem !important;
+    gap: 0.85rem !important;
+  }
+
+  .emp-task-card-meta {
+    flex-direction: column !important;
+    align-items: flex-start !important;
+    gap: 0.45rem !important;
+    background: rgba(15, 23, 42, 0.45);
+    padding: 0.65rem 0.75rem;
+    border-radius: 8px;
+    border: 1px solid rgba(255, 255, 255, 0.05);
+  }
+
+  .emp-task-card-actions {
+    width: 100% !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    flex-wrap: wrap !important;
+    gap: 0.65rem !important;
+    padding-top: 0.75rem;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+  }
+
+  .emp-task-btns-row {
+    justify-content: flex-end !important;
+    flex: 1;
+  }
+
+  .emp-task-btn {
+    padding: 0.45rem 0.75rem !important;
+    font-size: 0.76rem !important;
   }
 }
 
