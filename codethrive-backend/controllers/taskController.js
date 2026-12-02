@@ -19,18 +19,37 @@ const logActivity = async (taskId, userId, action, prev, next, comment = '') => 
 // @access  Private (Admin/HR/TeamLead)
 exports.createTask = async (req, res) => {
   try {
-    const count = await Task.countDocuments();
-    const taskId = `TSK-${String(count + 101).padStart(3, '0')}`;
-    
-    const task = await Task.create({
+    const existingTasks = await Task.find();
+    let maxNum = 100;
+    (existingTasks || []).forEach(t => {
+      const m = String(t.taskId || '').match(/^TSK-(\d+)$/i);
+      if (m) {
+        const n = parseInt(m[1], 10);
+        if (!isNaN(n) && n > maxNum) maxNum = n;
+      }
+    });
+    const taskId = `TSK-${String(maxNum + 1).padStart(3, '0')}`;
+
+    const taskPayload = {
       ...req.body,
       taskId,
       assignedBy: req.user._id
-    });
+    };
+    if (!taskPayload.dueDate || String(taskPayload.dueDate).trim() === '') {
+      delete taskPayload.dueDate;
+    }
 
-    await logActivity(task._id, req.user._id, 'Task Created & Assigned', null, task.status);
+    const task = await Task.create(taskPayload);
 
-    res.status(201).json({ success: true, data: task });
+    try {
+      await logActivity(task._id, req.user._id, 'Task Created & Assigned', null, task.status);
+    } catch (logErr) {
+      console.warn('Task activity log skipped:', logErr.message);
+    }
+
+    const populated = await Task.findById(task._id).populate('assignedTo', 'fullName employeeId department designation').catch(() => task);
+
+    res.status(201).json({ success: true, data: populated || task });
   } catch (err) {
     res.status(500).json({ success: false, message: err.message });
   }
@@ -48,7 +67,9 @@ exports.updateTaskProgress = async (req, res) => {
 
     // Ensure only assigned employee or admin can update
     const employee = await Employee.findOne({ user: req.user._id });
-    if (task.assignedTo.toString() !== employee?._id.toString() && !['admin', 'superadmin'].includes(req.user.role)) {
+    const assignedToIdStr = String(task.assignedTo?._id || task.assignedTo || '');
+    const empIdStr = String(employee?._id || '');
+    if (assignedToIdStr !== empIdStr && !['admin', 'superadmin', 'hr', 'teamlead'].includes(req.user.role)) {
       return res.status(403).json({ success: false, message: 'Not authorized to update this task' });
     }
 
@@ -57,16 +78,19 @@ exports.updateTaskProgress = async (req, res) => {
 
     if (progressPercentage !== undefined) task.progressPercentage = progressPercentage;
     if (status !== undefined) task.status = status;
-    if (links) task.links = { ...task.links, ...links };
 
     await task.save();
 
-    // Log the change
-    if (prevProgress !== progressPercentage) {
-      await logActivity(task._id, req.user._id, 'Progress Updated', `${prevProgress}%`, `${progressPercentage}%`, comment);
-    }
-    if (prevStatus !== status) {
-      await logActivity(task._id, req.user._id, 'Status Changed', prevStatus, status, comment);
+    // Log the change safely
+    try {
+      if (prevProgress !== progressPercentage) {
+        await logActivity(task._id, req.user._id, 'Progress Updated', `${prevProgress}%`, `${progressPercentage}%`, comment);
+      }
+      if (prevStatus !== status) {
+        await logActivity(task._id, req.user._id, 'Status Changed', prevStatus, status, comment);
+      }
+    } catch (logErr) {
+      console.warn('Task activity log skipped:', logErr.message);
     }
 
     res.status(200).json({ success: true, data: task });
@@ -75,14 +99,13 @@ exports.updateTaskProgress = async (req, res) => {
   }
 };
 
-// Helper to identify un-uploaded seed/dummy tasks
+// Helper to identify un-uploaded seed/dummy tasks by exact demo titles only
 const isSeedTask = (t) => {
-  const tid = t.taskId || '';
-  const title = t.title || '';
-  if (['TSK-101', 'TSK-102', 'TSK-103'].includes(tid)) return true;
+  const title = t?.title || '';
   if (title.includes('OAuth Authentication & JWT Refresh Tokens') ||
       title.includes('Glassmorphic Admin Dashboard Theme') ||
-      title.includes('End-to-End API Integration Testing')) {
+      title.includes('End-to-End API Integration Testing') ||
+      title.includes('Implement Neon PostgreSQL Migration')) {
     return true;
   }
   return false;
@@ -96,7 +119,7 @@ exports.getMyTasks = async (req, res) => {
     const employee = await Employee.findOne({ user: req.user._id });
     if (!employee) return res.status(200).json({ success: true, count: 0, data: [] });
     
-    const rawTasks = await Task.find({ assignedTo: employee._id }).sort('-createdAt');
+    const rawTasks = await Task.find({ assignedTo: employee._id }).populate('assignedTo', 'fullName employeeId department designation').sort('-createdAt');
     const tasks = (rawTasks || []).filter(t => !isSeedTask(t));
     res.status(200).json({ success: true, count: tasks.length, data: tasks });
   } catch (err) {
@@ -109,7 +132,7 @@ exports.getMyTasks = async (req, res) => {
 // @access  Private (Admin)
 exports.getAllTasks = async (req, res) => {
   try {
-    const rawTasks = await Task.find().populate('assignedTo', 'fullName employeeId').sort('-createdAt');
+    const rawTasks = await Task.find().populate('assignedTo', 'fullName employeeId department designation').sort('-createdAt');
     const tasks = (rawTasks || []).filter(t => !isSeedTask(t));
     res.status(200).json({ success: true, count: tasks.length, data: tasks });
   } catch (err) {
@@ -122,9 +145,15 @@ exports.getAllTasks = async (req, res) => {
 // @access  Private (Admin)
 exports.updateTask = async (req, res) => {
   try {
-    const task = await Task.findByIdAndUpdate(req.params.id, req.body, { new: true, runValidators: true });
+    const updateBody = { ...req.body };
+    delete updateBody._id;
+    delete updateBody.id;
+    if (updateBody.dueDate === '') updateBody.dueDate = null;
+
+    const task = await Task.findByIdAndUpdate(req.params.id, updateBody, { new: true, runValidators: true });
     if (!task) return res.status(404).json({ success: false, message: 'Task not found' });
-    res.status(200).json({ success: true, data: task });
+    const populated = await Task.findById(task._id).populate('assignedTo', 'fullName employeeId department designation').catch(() => task);
+    res.status(200).json({ success: true, data: populated || task });
   } catch (err) {
     res.status(500).json({ success: false, message: err.message });
   }
@@ -137,8 +166,7 @@ exports.deleteTask = async (req, res) => {
   try {
     const task = await Task.findById(req.params.id);
     if (!task) return res.status(404).json({ success: false, message: 'Task not found' });
-    await task.deleteOne();
-    await TaskActivity.deleteMany({ task: req.params.id });
+    await Task.findByIdAndDelete(req.params.id);
     res.status(200).json({ success: true, message: 'Task deleted' });
   } catch (err) {
     res.status(500).json({ success: false, message: err.message });

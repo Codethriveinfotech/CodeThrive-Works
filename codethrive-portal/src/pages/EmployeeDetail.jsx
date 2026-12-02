@@ -1046,8 +1046,14 @@ const EmployeeDetail = () => {
       const targetRaw = list.find(e => e._id === id || e.employeeId === id) || (employee || list[0] || {});
       const enrichedTarget = enrichEmployee(targetRaw);
 
-      // Helpers to exclude seed/dummy records
-      const isSeedT = (t) => ['TSK-101', 'TSK-102', 'TSK-103'].includes(t?.taskId) || (t?.title && t.title.includes('OAuth Authentication'));
+      // Helpers to exclude seed/dummy records by exact demo titles only
+      const isSeedT = (t) => {
+        const title = t?.title || '';
+        return title.includes('OAuth Authentication & JWT Refresh Tokens') ||
+               title.includes('Glassmorphic Admin Dashboard Theme') ||
+               title.includes('End-to-End API Integration Testing') ||
+               title.includes('Implement Neon PostgreSQL Migration');
+      };
       const isSeedR = (r) => (r?.tasksWorked && r.tasksWorked.includes('authentication API unit tests')) || (r?.srcFileName === 'CodeThrive_Audit_Engine_SRC.zip');
       const isSeedP = (p) => p?.payslipId === 'PAY-2026-09-001' || p?.month === 'September 2026' || p?._id === 'psl_demo_001';
 
@@ -1312,14 +1318,20 @@ const EmployeeDetail = () => {
       dueDate: taskDueDate || new Date(Date.now() + 86400000 * 3).toISOString().split('T')[0],
       createdAt: assignedTimestamp,
       assignedAtText: `${formattedCreatedDate}, ${formattedCreatedTime}`,
-      assignedBy: 'Admin / Management'
+      assignedBy: 'Admin / Management',
+      assignedTo: {
+        _id: employee._id || employee.id,
+        employeeId: employee.employeeId,
+        fullName: employee.fullName,
+        designation: employee.designation
+      }
     };
 
     try {
       const res = await api.post('/tasks', {
         title: taskTitle.trim(),
         description: newTask.description,
-        assignedTo: employee._id,
+        assignedTo: employee._id || employee.id,
         priority: taskPriority,
         dueDate: newTask.dueDate
       });
@@ -1335,11 +1347,15 @@ const EmployeeDetail = () => {
         ...prev,
         assignedByAdmin: { ...prev.assignedByAdmin, tasks: updatedTasks }
       }));
-      // Persist in localStorage for continuous persistence across refreshes
+      // Persist in localStorage & sync across portals
       try {
         const cachedTasksKey = `cti_tasks_${employee._id || employee.employeeId}`;
         const savedTasks = JSON.parse(localStorage.getItem(cachedTasksKey) || '[]');
         localStorage.setItem(cachedTasksKey, JSON.stringify([newTask, ...savedTasks]));
+
+        const sharedTasks = JSON.parse(localStorage.getItem('cti_shared_tasks') || '[]');
+        localStorage.setItem('cti_shared_tasks', JSON.stringify([newTask, ...sharedTasks.filter(st => st._id !== newTask._id)]));
+        window.dispatchEvent(new CustomEvent('cti_tasks_updated'));
       } catch (e) {}
 
       setTaskTitle('');
@@ -1376,6 +1392,10 @@ const EmployeeDetail = () => {
       const savedTasks = JSON.parse(localStorage.getItem(cachedTasksKey) || '[]');
       const filtered = savedTasks.filter(t => t._id !== taskId && t.taskId !== taskId);
       localStorage.setItem(cachedTasksKey, JSON.stringify(filtered));
+
+      const sharedTasks = JSON.parse(localStorage.getItem('cti_shared_tasks') || '[]');
+      localStorage.setItem('cti_shared_tasks', JSON.stringify(sharedTasks.filter(t => t._id !== taskId && t.taskId !== taskId)));
+      window.dispatchEvent(new CustomEvent('cti_tasks_updated'));
     } catch (e) {}
 
     if (selectedTaskForModal && (selectedTaskForModal._id === taskId || selectedTaskForModal.taskId === taskId)) {

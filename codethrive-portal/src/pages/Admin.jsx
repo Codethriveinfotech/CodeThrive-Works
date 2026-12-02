@@ -158,33 +158,56 @@ const Admin = () => {
     alert(`Report marked as ${newStatus}!`);
   };
 
-  const handleQuickAssignTask = (e) => {
+  const handleQuickAssignTask = async (e) => {
     e.preventDefault();
     if (!quickTaskTitle.trim() || !quickTaskAssignee) return;
 
     setIsTaskSubmitting(true);
     const targetEmp = liveMonitoring.find(e => e._id === quickTaskAssignee || e.id === quickTaskAssignee);
-    const newTask = {
+    const targetEmpId = targetEmp ? (targetEmp._id || targetEmp.id) : quickTaskAssignee;
+    const dueVal = quickTaskDueDate || new Date().toISOString().split('T')[0];
+
+    let newTask = {
       _id: 'task_' + Date.now(),
+      taskId: 'TSK-' + Math.floor(100 + Math.random() * 900),
       title: quickTaskTitle.trim(),
       description: 'Quick task assigned from Admin Console.',
       priority: quickTaskPriority,
-      dueDate: quickTaskDueDate || new Date().toISOString().split('T')[0],
-      assignedTo: targetEmp ? (targetEmp._id || targetEmp.id) : quickTaskAssignee,
-      assignedToDetails: targetEmp ? {
-        _id: targetEmp._id || targetEmp.id,
+      dueDate: dueVal,
+      assignedTo: targetEmp ? {
+        _id: targetEmpId,
         fullName: targetEmp.name,
-        employeeId: targetEmp.employeeId || 'CTI8272026',
+        employeeId: targetEmp.employeeId || '',
         role: targetEmp.role || 'Software Developer'
-      } : null,
-      status: 'Pending',
-      progress: 0,
+      } : targetEmpId,
+      status: 'Assigned',
+      progressPercentage: 0,
       createdAt: new Date().toISOString()
     };
 
     try {
+      const res = await api.post('/tasks', {
+        title: newTask.title,
+        description: newTask.description,
+        assignedTo: targetEmpId,
+        priority: quickTaskPriority,
+        dueDate: dueVal,
+        status: 'Assigned'
+      });
+      if (res?.data?.data) {
+        newTask = {
+          ...newTask,
+          ...res.data.data,
+          assignedTo: (typeof res.data.data.assignedTo === 'object' && res.data.data.assignedTo) ? res.data.data.assignedTo : newTask.assignedTo
+        };
+      }
+    } catch (err) {
+      console.warn('Quick task saved locally:', err);
+    }
+
+    try {
       const stored = JSON.parse(localStorage.getItem('cti_shared_tasks') || '[]');
-      const updated = [newTask, ...stored];
+      const updated = [newTask, ...stored.filter(st => st._id !== newTask._id)];
       localStorage.setItem('cti_shared_tasks', JSON.stringify(updated));
       window.dispatchEvent(new CustomEvent('cti_tasks_updated'));
     } catch (err) {}

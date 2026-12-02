@@ -128,8 +128,21 @@ const Dashboard = () => {
       let tasks = Array.isArray(tasksPayload) ? [...tasksPayload] : [];
       try {
         const sharedTasks = JSON.parse(localStorage.getItem('cti_shared_tasks') || '[]');
+        const myName = (user?.fullName || user?.name || '').toLowerCase();
+        const myEmpId = (user?.employeeId || '').toLowerCase();
+        const myUserId = (user?._id || user?.id || '').toLowerCase();
         if (Array.isArray(sharedTasks)) {
           sharedTasks.forEach(st => {
+            if (!st) return;
+            const assigneeObj = (st.assignedTo && typeof st.assignedTo === 'object') ? st.assignedTo : (st.assignedToDetails || {});
+            const assignedStrId = typeof st.assignedTo === 'string' ? st.assignedTo.toLowerCase() : '';
+            const assignedName = (assigneeObj.fullName || assigneeObj.name || '').toLowerCase();
+            const assignedId = (assigneeObj.employeeId || assigneeObj._id || assigneeObj.id || assignedStrId || '').toLowerCase();
+            const matchesMe = (assignedId && myEmpId && (assignedId === myEmpId || myEmpId.includes(assignedId))) ||
+                              (assignedId && myUserId && assignedId === myUserId) ||
+                              (assignedName && myName && (assignedName.includes(myName) || myName.includes(assignedName)));
+            if (!matchesMe) return;
+
             const idx = tasks.findIndex(t => t._id === st._id);
             if (idx !== -1) {
               tasks[idx] = { ...tasks[idx], ...st };

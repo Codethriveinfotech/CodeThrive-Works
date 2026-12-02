@@ -43,39 +43,23 @@ const AdminTasks = () => {
     fetchData();
 
     const handleTaskSync = () => {
-      try {
-        const shared = JSON.parse(localStorage.getItem('cti_shared_tasks') || '[]');
-        if (shared.length > 0) {
-          setTasks(prev => {
-            const map = new Map();
-            shared.forEach(t => {
-              if (t && (t._id || t.taskId) && !isSeedTask(t)) {
-                map.set(t._id || t.taskId, t);
-              }
-            });
-            prev.forEach(t => {
-              const k = t._id || t.taskId;
-              if (k && !map.has(k) && !isSeedTask(t)) {
-                map.set(k, t);
-              }
-            });
-            return Array.from(map.values());
-          });
-        }
-      } catch (e) {}
+      fetchData();
     };
 
     window.addEventListener('cti_tasks_updated', handleTaskSync);
-    return () => window.removeEventListener('cti_tasks_updated', handleTaskSync);
+    window.addEventListener('storage', handleTaskSync);
+    return () => {
+      window.removeEventListener('cti_tasks_updated', handleTaskSync);
+      window.removeEventListener('storage', handleTaskSync);
+    };
   }, []);
 
   const isSeedTask = (t) => {
-    const tid = t?.taskId || '';
     const title = t?.title || '';
-    if (['TSK-101', 'TSK-102', 'TSK-103'].includes(tid)) return true;
-    if (title.includes('OAuth Authentication') ||
-        title.includes('Glassmorphic Admin Dashboard') ||
-        title.includes('End-to-End API Integration')) {
+    if (title.includes('OAuth Authentication & JWT Refresh Tokens') ||
+        title.includes('Glassmorphic Admin Dashboard Theme') ||
+        title.includes('End-to-End API Integration Testing') ||
+        title.includes('Implement Neon PostgreSQL Migration')) {
       return true;
     }
     return false;
@@ -86,6 +70,7 @@ const AdminTasks = () => {
       setLoading(true);
       let tasksData = [];
       let empsData = [];
+      let apiSuccess = false;
       try {
         const [taskRes, empRes] = await Promise.all([
           api.get('/tasks'),
@@ -93,20 +78,32 @@ const AdminTasks = () => {
         ]);
         tasksData = (Array.isArray(taskRes.data?.data) ? taskRes.data.data : (Array.isArray(taskRes.data) ? taskRes.data : [])).filter(t => !isSeedTask(t));
         empsData = Array.isArray(empRes.data?.data) ? empRes.data.data : (Array.isArray(empRes.data) ? empRes.data : []);
+        apiSuccess = true;
       } catch (err) {
         console.warn('API error fetching tasks:', err);
       }
 
       const sharedTasks = JSON.parse(localStorage.getItem('cti_shared_tasks') || '[]');
-      const combined = [...sharedTasks, ...tasksData];
       const taskMap = new Map();
-      combined.forEach(t => {
+      // Backend tasks are authoritative
+      tasksData.forEach(t => {
         if (t && (t._id || t.taskId) && !isSeedTask(t)) {
           taskMap.set(t._id || t.taskId, t);
         }
       });
+      // Merge only offline/local tasks (or all if API offline)
+      sharedTasks.forEach(t => {
+        const key = t?._id || t?.taskId;
+        if (!key || isSeedTask(t) || taskMap.has(key)) return;
+        const isLocalOnly = String(t._id || '').startsWith('t_') || String(t._id || '').startsWith('task_');
+        if (!apiSuccess || isLocalOnly) {
+          taskMap.set(key, t);
+        }
+      });
+
       const finalTasks = Array.from(taskMap.values());
       setTasks(finalTasks);
+      localStorage.setItem('cti_shared_tasks', JSON.stringify(finalTasks));
       if (empsData.length > 0) {
         setEmployees(empsData);
       } else {
@@ -144,7 +141,7 @@ const AdminTasks = () => {
       _id: task._id,
       title: task.title,
       description: task.description || '',
-      assignedTo: task.assignedTo?._id || '',
+      assignedTo: typeof task.assignedTo === 'object' ? (task.assignedTo?._id || task.assignedTo?.id || '') : (task.assignedTo || ''),
       priority: task.priority || 'Medium',
       dueDate: task.dueDate ? new Date(task.dueDate).toISOString().split('T')[0] : '',
       status: task.status || 'Assigned'
@@ -178,21 +175,58 @@ const AdminTasks = () => {
     
     let updatedTasksList = [];
     if (isEditing) {
-      updatedTasksList = tasks.map(t => t._id === formData._id ? {
-        ...t,
+      let savedTask = {
         ...formData,
-        assignedTo: assignedEmp || t.assignedTo
-      } : t);
+        assignedTo: assignedEmp || formData.assignedTo
+      };
+      try {
+        const res = await api.put(`/tasks/${formData._id}`, {
+          title: formData.title,
+          description: formData.description,
+          assignedTo: formData.assignedTo,
+          priority: formData.priority,
+          dueDate: formData.dueDate || null,
+          status: formData.status
+        });
+        if (res?.data?.data) {
+          savedTask = {
+            ...res.data.data,
+            assignedTo: (typeof res.data.data.assignedTo === 'object' && res.data.data.assignedTo) ? res.data.data.assignedTo : (assignedEmp || formData.assignedTo)
+          };
+        }
+      } catch (err) {
+        console.warn('Task updated locally:', err);
+      }
+      updatedTasksList = tasks.map(t => t._id === formData._id ? { ...t, ...savedTask } : t);
       setTasks(updatedTasksList);
     } else {
-      const newTask = {
+      let newTask = {
         _id: 't_' + Date.now(),
         taskId: 'TSK-' + Math.floor(100 + Math.random() * 900),
         ...formData,
-        assignedTo: assignedEmp || { fullName: 'Deepakkumar M', employeeId: 'CTI8272026', designation: 'Software Developer' },
-        progressPercentage: 25,
+        assignedTo: assignedEmp || { _id: formData.assignedTo, fullName: 'Employee', employeeId: '', designation: 'Staff' },
+        progressPercentage: 0,
         createdAt: new Date().toISOString()
       };
+      try {
+        const res = await api.post('/tasks', {
+          title: formData.title,
+          description: formData.description,
+          assignedTo: formData.assignedTo,
+          priority: formData.priority,
+          dueDate: formData.dueDate || undefined,
+          status: formData.status || 'Assigned'
+        });
+        if (res?.data?.data) {
+          newTask = {
+            ...newTask,
+            ...res.data.data,
+            assignedTo: (typeof res.data.data.assignedTo === 'object' && res.data.data.assignedTo) ? res.data.data.assignedTo : (assignedEmp || newTask.assignedTo)
+          };
+        }
+      } catch (err) {
+        console.warn('Task saved locally:', err);
+      }
       updatedTasksList = [newTask, ...tasks];
       setTasks(updatedTasksList);
     }
@@ -205,18 +239,35 @@ const AdminTasks = () => {
     alert(`Task ${isEditing ? 'updated' : 'created'} successfully! Assigned employee will see this instantly.`);
   };
 
+  const resolveAssignee = (row) => {
+    if (row?.assignedTo && typeof row.assignedTo === 'object' && row.assignedTo.fullName) {
+      return row.assignedTo;
+    }
+    if (row?.assignedToDetails && row.assignedToDetails.fullName) {
+      return row.assignedToDetails;
+    }
+    const targetId = typeof row?.assignedTo === 'object' ? (row.assignedTo?._id || row.assignedTo?.id) : row?.assignedTo;
+    if (targetId) {
+      const found = employees.find(e => e._id === targetId || e.id === targetId || e.employeeId === targetId);
+      if (found) return found;
+    }
+    return null;
+  };
+
   const filteredTasks = useMemo(() => {
     if (!tasks) return [];
     return tasks.filter(t => {
+      const assignee = resolveAssignee(t);
       const q = searchTerm.toLowerCase();
       const matchesSearch = !q || 
         t.title?.toLowerCase().includes(q) || 
         t.taskId?.toLowerCase().includes(q) ||
-        t.assignedTo?.fullName?.toLowerCase().includes(q);
+        assignee?.fullName?.toLowerCase().includes(q) ||
+        assignee?.employeeId?.toLowerCase().includes(q);
       const matchesStatus = statusFilter === 'ALL' || t.status === statusFilter;
       return matchesSearch && matchesStatus;
     });
-  }, [tasks, searchTerm, statusFilter]);
+  }, [tasks, employees, searchTerm, statusFilter]);
 
   const totalTasks = tasks.length;
   const inProgressTasks = tasks.filter(t => t.status === 'In Progress').length;
@@ -242,17 +293,20 @@ const AdminTasks = () => {
     { 
       header: 'Assigned Employee', 
       accessor: 'assignedTo', 
-      render: (row) => (
-        <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', minWidth: '150px' }}>
-          <div className="emp-avatar-big" style={{ width: '32px', height: '32px', fontSize: '0.85rem' }}>
-            {row.assignedTo?.fullName ? row.assignedTo.fullName.charAt(0).toUpperCase() : 'E'}
+      render: (row) => {
+        const assignee = resolveAssignee(row);
+        return (
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', minWidth: '150px' }}>
+            <div className="emp-avatar-big" style={{ width: '32px', height: '32px', fontSize: '0.85rem' }}>
+              {assignee?.fullName ? assignee.fullName.charAt(0).toUpperCase() : 'E'}
+            </div>
+            <div>
+              <span style={{ fontWeight: 600, color: '#ffffff', display: 'block', fontSize: '0.88rem', whiteSpace: 'nowrap' }}>{assignee?.fullName || 'Unassigned'}</span>
+              <span style={{ fontSize: '0.72rem', color: '#818cf8', whiteSpace: 'nowrap' }}>{assignee?.employeeId || ''}</span>
+            </div>
           </div>
-          <div>
-            <span style={{ fontWeight: 600, color: '#ffffff', display: 'block', fontSize: '0.88rem', whiteSpace: 'nowrap' }}>{row.assignedTo?.fullName || 'Unassigned'}</span>
-            <span style={{ fontSize: '0.72rem', color: '#818cf8', whiteSpace: 'nowrap' }}>{row.assignedTo?.employeeId}</span>
-          </div>
-        </div>
-      )
+        );
+      }
     },
     { 
       header: 'Priority', 

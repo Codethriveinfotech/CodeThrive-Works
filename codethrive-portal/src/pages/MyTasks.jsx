@@ -68,12 +68,11 @@ const MyTasks = () => {
   }, [location.search]);
 
   const isSeedTask = (t) => {
-    const tid = t?.taskId || '';
     const title = t?.title || '';
-    if (['TSK-101', 'TSK-102', 'TSK-103'].includes(tid)) return true;
-    if (title.includes('OAuth Authentication') ||
-        title.includes('Glassmorphic Admin Dashboard') ||
-        title.includes('End-to-End API Integration')) {
+    if (title.includes('OAuth Authentication & JWT Refresh Tokens') ||
+        title.includes('Glassmorphic Admin Dashboard Theme') ||
+        title.includes('End-to-End API Integration Testing') ||
+        title.includes('Implement Neon PostgreSQL Migration')) {
       return true;
     }
     return false;
@@ -87,18 +86,21 @@ const MyTasks = () => {
       const res = await api.get('/tasks/my-tasks').catch(() => ({ data: { data: [] } }));
       let fetched = (res.data?.data || []).filter(t => !isSeedTask(t));
 
-      // Merge with shared enterprise tasks from Admin
+      // Merge with shared enterprise tasks from Admin (matching this employee)
       const sharedTasks = JSON.parse(localStorage.getItem('cti_shared_tasks') || '[]');
       const myName = (user?.fullName || user?.name || '').toLowerCase();
       const myEmpId = (user?.employeeId || '').toLowerCase();
+      const myUserId = (user?._id || user?.id || '').toLowerCase();
 
       const mySharedTasks = sharedTasks.filter(t => {
-        if (!t) return false;
-        const assignedName = (t.assignedTo?.fullName || t.assignedTo?.name || '').toLowerCase();
-        const assignedId = (t.assignedTo?.employeeId || t.assignedTo?._id || '').toLowerCase();
+        if (!t || isSeedTask(t)) return false;
+        const assigneeObj = (t.assignedTo && typeof t.assignedTo === 'object') ? t.assignedTo : (t.assignedToDetails || {});
+        const assignedStrId = typeof t.assignedTo === 'string' ? t.assignedTo.toLowerCase() : '';
+        const assignedName = (assigneeObj.fullName || assigneeObj.name || '').toLowerCase();
+        const assignedId = (assigneeObj.employeeId || assigneeObj._id || assigneeObj.id || assignedStrId || '').toLowerCase();
         if (assignedId && myEmpId && (assignedId === myEmpId || myEmpId.includes(assignedId))) return true;
+        if (assignedId && myUserId && assignedId === myUserId) return true;
         if (assignedName && myName && (assignedName.includes(myName) || myName.includes(assignedName))) return true;
-        // If employee is Deepak, match Deepak tasks
         if ((myName.includes('deepak') || myEmpId.includes('8272026')) && (assignedName.includes('deepak') || assignedId.includes('8272026'))) return true;
         return false;
       });
@@ -107,7 +109,7 @@ const MyTasks = () => {
       const empIdKey = user?._id || user?.id || user?.employeeId;
       const cached = empIdKey ? (JSON.parse(localStorage.getItem(`cti_tasks_${empIdKey}`) || '[]')).filter(t => !isSeedTask(t)) : [];
 
-      const allMerged = [...fetched, ...mySharedTasks, ...cached];
+      const allMerged = [...mySharedTasks, ...cached, ...fetched];
       const taskMap = new Map();
       allMerged.forEach(t => {
         if (t && (t._id || t.taskId) && !isSeedTask(t)) {
