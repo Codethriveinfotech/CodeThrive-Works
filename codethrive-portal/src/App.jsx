@@ -10,6 +10,7 @@ import SplashScreen from './components/SplashScreen';
 import PageTransition from './components/PageTransition';
 import TeamsCallWidget from './components/TeamsCallWidget';
 import ScrollToTop from './components/ScrollToTop';
+import PortalAlertHost from './components/common/PortalAlertHost';
 import { prefetchEmployeeRoutes, prefetchAdminRoutes } from './utils/fastCache';
 import './App.css';
 
@@ -369,6 +370,7 @@ function AppContent() {
       </Routes>
       <Toast message={toast.message} show={toast.show} />
       <TeamsCallWidget />
+      <PortalAlertHost />
     </Router>
   );
 }

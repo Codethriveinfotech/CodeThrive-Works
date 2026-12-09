@@ -1,0 +1,177 @@
+/* ==========================================================================
+   CodeThrive Portal - Custom Glassmorphic Alert Dialog
+   ========================================================================== */
+
+.ct-alert-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(3, 7, 18, 0.72);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 100000;
+  padding: 1.25rem;
+}
+
+.ct-alert-card {
+  position: relative;
+  width: 100%;
+  max-width: 430px;
+  background: linear-gradient(155deg, rgba(15, 23, 42, 0.98) 0%, rgba(8, 13, 25, 0.99) 100%);
+  border: 1.5px solid rgba(255, 255, 255, 0.14);
+  border-radius: 22px;
+  padding: 2rem 1.85rem 1.65rem;
+  text-align: center;
+  box-shadow:
+    0 25px 60px -10px rgba(0, 0, 0, 0.85),
+    0 0 38px rgba(99, 102, 241, 0.14);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.ct-alert-card.success {
+  border-color: rgba(16, 185, 129, 0.32);
+  box-shadow: 0 25px 60px -10px rgba(0, 0, 0, 0.85), 0 0 36px rgba(16, 185, 129, 0.14);
+}
+
+.ct-alert-card.danger {
+  border-color: rgba(239, 68, 68, 0.35);
+  box-shadow: 0 25px 60px -10px rgba(0, 0, 0, 0.85), 0 0 36px rgba(239, 68, 68, 0.14);
+}
+
+.ct-alert-card.warning {
+  border-color: rgba(245, 158, 11, 0.35);
+  box-shadow: 0 25px 60px -10px rgba(0, 0, 0, 0.85), 0 0 36px rgba(245, 158, 11, 0.14);
+}
+
+.ct-alert-close-btn {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  color: #94a3b8;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.ct-alert-close-btn:hover {
+  background: rgba(255, 255, 255, 0.12);
+  color: #ffffff;
+}
+
+.ct-alert-icon-ring {
+  width: 62px;
+  height: 62px;
+  border-radius: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 1rem;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4);
+}
+
+.ct-alert-icon-ring.success {
+  background: linear-gradient(135deg, rgba(16, 185, 129, 0.2) 0%, rgba(5, 150, 105, 0.35) 100%);
+  border: 1.5px solid rgba(52, 211, 153, 0.45);
+  color: #34d399;
+}
+
+.ct-alert-icon-ring.danger {
+  background: linear-gradient(135deg, rgba(239, 68, 68, 0.2) 0%, rgba(220, 38, 38, 0.35) 100%);
+  border: 1.5px solid rgba(248, 113, 113, 0.45);
+  color: #f87171;
+}
+
+.ct-alert-icon-ring.warning {
+  background: linear-gradient(135deg, rgba(245, 158, 11, 0.2) 0%, rgba(217, 119, 6, 0.35) 100%);
+  border: 1.5px solid rgba(251, 191, 36, 0.45);
+  color: #fbbf24;
+}
+
+.ct-alert-icon-ring.info {
+  background: linear-gradient(135deg, rgba(99, 102, 241, 0.22) 0%, rgba(59, 130, 246, 0.35) 100%);
+  border: 1.5px solid rgba(129, 140, 248, 0.45);
+  color: #818cf8;
+}
+
+.ct-alert-tag {
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #64748b;
+  margin-bottom: 0.35rem;
+}
+
+.ct-alert-title {
+  margin: 0 0 0.5rem;
+  font-size: 1.22rem;
+  font-weight: 800;
+  color: #ffffff;
+  letter-spacing: -0.01em;
+}
+
+.ct-alert-message {
+  margin: 0 0 1.55rem;
+  font-size: 0.92rem;
+  line-height: 1.55;
+  color: #cbd5e1;
+  max-width: 370px;
+  word-break: break-word;
+  white-space: pre-wrap;
+}
+
+.ct-alert-ok-btn {
+  width: 100%;
+  padding: 0.78rem 1.4rem;
+  border-radius: 12px;
+  font-size: 0.92rem;
+  font-weight: 700;
+  cursor: pointer;
+  border: none;
+  color: #ffffff;
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  outline: none;
+}
+
+.ct-alert-ok-btn.success {
+  background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+  box-shadow: 0 8px 20px rgba(16, 185, 129, 0.35);
+}
+
+.ct-alert-ok-btn.danger {
+  background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+  box-shadow: 0 8px 20px rgba(239, 68, 68, 0.35);
+}
+
+.ct-alert-ok-btn.warning {
+  background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+  box-shadow: 0 8px 20px rgba(245, 158, 11, 0.35);
+}
+
+.ct-alert-ok-btn.info {
+  background: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%);
+  box-shadow: 0 8px 20px rgba(99, 102, 241, 0.35);
+}
+
+.ct-alert-ok-btn:hover {
+  transform: translateY(-1px);
+  filter: brightness(1.08);
+}
+
+@media (max-width: 480px) {
+  .ct-alert-card {
+    padding: 1.55rem 1.25rem 1.35rem;
+    border-radius: 18px;
+  }
+}

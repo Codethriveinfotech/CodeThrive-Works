@@ -5030,10 +5030,10 @@ CodeThrive Infotech • Confidential Personnel Archive
 
                 <div style={{ 
                   display: 'grid', 
-                  gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', 
+                  gridTemplateColumns: 'repeat(auto-fit, minmax(215px, 1fr))', 
                   gap: '1rem' 
                 }}>
-                  {/* Card 1: Employee ID */}
+                  {/* Card 1: Employee Name & ID Together */}
                   <div style={{ 
                     background: 'rgba(255, 255, 255, 0.03)', 
                     border: '1px solid rgba(255, 255, 255, 0.08)', 
@@ -5041,17 +5041,32 @@ CodeThrive Infotech • Confidential Personnel Archive
                     padding: '1rem',
                     display: 'flex',
                     flexDirection: 'column',
-                    gap: '0.35rem'
+                    gap: '0.4rem'
                   }}>
                     <div style={{ fontSize: '0.74rem', color: '#94a3b8', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em' }}>
-                      Employee ID
+                      Employee Name &amp; ID
                     </div>
-                    <div style={{ fontSize: '1.05rem', fontWeight: 700, color: '#f8fafc', fontFamily: 'ui-monospace, monospace' }}>
-                      {employee.employeeId || 'N/A'}
+                    <div style={{ fontSize: '1rem', fontWeight: 700, color: '#f8fafc', lineHeight: 1.3 }}>
+                      {employee.fullName || 'N/A'}
+                    </div>
+                    <div>
+                      <span style={{
+                        display: 'inline-block',
+                        fontSize: '0.76rem',
+                        fontWeight: 700,
+                        color: '#818cf8',
+                        background: 'rgba(99, 102, 241, 0.14)',
+                        border: '1px solid rgba(99, 102, 241, 0.3)',
+                        padding: '2px 8px',
+                        borderRadius: '6px',
+                        fontFamily: 'ui-monospace, monospace'
+                      }}>
+                        {employee.employeeId || 'N/A'}
+                      </span>
                     </div>
                   </div>
 
-                  {/* Card 2: Portal Login Email (Wrapped so it never overlaps!) */}
+                  {/* Card 2: System Access Role */}
                   <div style={{ 
                     background: 'rgba(255, 255, 255, 0.03)', 
                     border: '1px solid rgba(255, 255, 255, 0.08)', 
@@ -5059,42 +5074,17 @@ CodeThrive Infotech • Confidential Personnel Archive
                     padding: '1rem',
                     display: 'flex',
                     flexDirection: 'column',
-                    gap: '0.35rem'
-                  }}>
-                    <div style={{ fontSize: '0.74rem', color: '#94a3b8', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em' }}>
-                      Portal Login Email
-                    </div>
-                    <div style={{ 
-                      fontSize: '0.92rem', 
-                      fontWeight: 600, 
-                      color: '#60a5fa', 
-                      wordBreak: 'break-all',
-                      overflowWrap: 'anywhere',
-                      lineHeight: 1.35
-                    }}>
-                      {employee.personalEmailAddress || employee.companyEmailAddress || 'N/A'}
-                    </div>
-                  </div>
-
-                  {/* Card 3: Current Access Role */}
-                  <div style={{ 
-                    background: 'rgba(255, 255, 255, 0.03)', 
-                    border: '1px solid rgba(255, 255, 255, 0.08)', 
-                    borderRadius: '12px', 
-                    padding: '1rem',
-                    display: 'flex',
-                    flexDirection: 'column',
-                    gap: '0.35rem'
+                    gap: '0.4rem'
                   }}>
                     <div style={{ fontSize: '0.74rem', color: '#94a3b8', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em' }}>
                       System Access Role
                     </div>
-                    <div style={{ fontSize: '0.95rem', fontWeight: 600, color: '#f8fafc', textTransform: 'capitalize' }}>
+                    <div style={{ fontSize: '0.96rem', fontWeight: 600, color: '#f8fafc', textTransform: 'capitalize' }}>
                       {employee.role === 'admin' ? 'System Administrator' : (employee.role === 'hr' ? 'HR Manager' : (employee.role === 'teamlead' ? 'Team Lead' : (employee.role === 'intern' ? 'Intern' : 'Software Employee')))}
                     </div>
                   </div>
 
-                  {/* Card 4: Account Status */}
+                  {/* Card 3: Account Status */}
                   <div style={{ 
                     background: 'rgba(255, 255, 255, 0.03)', 
                     border: '1px solid rgba(255, 255, 255, 0.08)', 
@@ -5112,7 +5102,7 @@ CodeThrive Infotech • Confidential Personnel Archive
                     </div>
                   </div>
 
-                  {/* Card 5: Wi-Fi Access Policy Badge */}
+                  {/* Card 4: Wi-Fi Security Policy */}
                   <div style={{ 
                     background: 'rgba(255, 255, 255, 0.03)', 
                     border: '1px solid rgba(255, 255, 255, 0.08)', 
