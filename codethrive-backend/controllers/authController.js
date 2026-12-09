@@ -1,6 +1,8 @@
 const User = require('../models/User');
 const Employee = require('../models/Employee');
 const Attendance = require('../models/Attendance');
+const { notifyAdminsAndHR } = require('./notificationController');
+const { sendMDWhatsappAlert } = require('../utils/whatsappAlert');
 
 // Helper to send token response
 const sendTokenResponse = async (user, statusCode, res, extraData = {}) => {
@@ -320,16 +322,46 @@ exports.login = async (req, res) => {
     // Check Account Login Status (Active vs Inactive/Suspended/Pending)
     const userSt = (user.status || '').toLowerCase();
     const empSt = (employee?.status || '').toLowerCase();
-    if (userSt === 'inactive' || userSt === 'suspended' || empSt === 'inactive' || empSt === 'suspended') {
+    const isInactive = ['inactive', 'suspended'].includes(userSt) || ['inactive', 'suspended'].includes(empSt);
+    const isPending = userSt === 'pending' || empSt === 'pending';
+
+    if (isInactive || isPending) {
+      const blockedStatus = isInactive ? 'Inactive / Suspended' : 'Pending Approval';
+      const rawIp = req.headers['x-forwarded-for'] || req.socket.remoteAddress || req.ip || '';
+      const clientIp = rawIp.split(',')[0].trim() || 'Unknown';
+      const attemptName = employee?.fullName || user.fullName || user.email || identifier;
+      const attemptEmpId = user.employeeId || employee?.employeeId || identifier;
+      const attemptEmail = user.email || employee?.email || identifier;
+      const attemptRole = employee?.designation || employee?.department || user.role || 'Employee';
+
+      try {
+        await Promise.allSettled([
+          notifyAdminsAndHR(
+            `Blocked Login Attempt (${blockedStatus})`,
+            `${attemptName} (${attemptEmpId}) tried to log in while account status is ${blockedStatus}. IP: ${clientIp}`,
+            'Security',
+            'High',
+            '/admin/employees'
+          ),
+          sendMDWhatsappAlert({
+            name: attemptName,
+            identifier,
+            employeeId: attemptEmpId,
+            email: attemptEmail,
+            role: attemptRole,
+            status: blockedStatus,
+            clientIp,
+          }),
+        ]);
+      } catch (alertErr) {
+        console.warn('Blocked login MD alert error:', alertErr.message);
+      }
+
       return res.status(403).json({
         success: false,
-        message: '🔒 Your portal account has been suspended or marked Inactive by Admin. Please contact HR/Admin to re-enable access.'
-      });
-    }
-    if (userSt === 'pending' || empSt === 'pending') {
-      return res.status(403).json({
-        success: false,
-        message: '⏳ Your account is currently Pending Approval from Admin. Please wait for verification.'
+        message: isInactive
+          ? '🔒 Your portal account has been suspended or marked Inactive by Admin. Please contact HR/Admin to re-enable access.'
+          : '⏳ Your account is currently Pending Approval from Admin. Please wait for verification.'
       });
     }
 

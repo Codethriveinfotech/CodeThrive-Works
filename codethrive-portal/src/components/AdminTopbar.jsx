@@ -2,7 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { 
   Search, Settings, ChevronDown, UserCheck, ChevronRight, User, RefreshCw, Menu,
   Bell, BellRing, Download, MessageCircle, FileText, CheckCircle2, Calendar, ShieldCheck,
-  Clock, CheckCheck, Sparkles, ArrowRight
+  ShieldAlert, Clock, CheckCheck, Sparkles, ArrowRight
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useNavigate } from 'react-router-dom';
@@ -118,6 +118,8 @@ const AdminTopbar = () => {
         return <FileText size={16} color="#a855f7" />;
       case 'Attendance':
         return <Clock size={16} color="#34d399" />;
+      case 'Security':
+        return <ShieldAlert size={16} color="#ef4444" />;
       default:
         return <Bell size={16} color="#38bdf8" />;
     }
@@ -700,8 +702,12 @@ const AdminTopbar = () => {
                           style={{
                             padding: '0.75rem 0.85rem',
                             borderRadius: '12px',
-                            background: notif.isRead ? 'rgba(255, 255, 255, 0.02)' : 'rgba(56, 189, 248, 0.09)',
-                            border: notif.isRead ? '1px solid rgba(255, 255, 255, 0.06)' : '1px solid rgba(56, 189, 248, 0.35)',
+                            background: notif.isRead
+                              ? 'rgba(255, 255, 255, 0.02)'
+                              : (notif.notificationType === 'Security' ? 'rgba(239, 68, 68, 0.1)' : 'rgba(56, 189, 248, 0.09)'),
+                            border: notif.isRead
+                              ? '1px solid rgba(255, 255, 255, 0.06)'
+                              : (notif.notificationType === 'Security' ? '1px solid rgba(239, 68, 68, 0.45)' : '1px solid rgba(56, 189, 248, 0.35)'),
                             cursor: 'pointer',
                             display: 'flex',
                             gap: '0.75rem',
@@ -751,12 +757,40 @@ const AdminTopbar = () => {
                             }}>
                               {notif.description}
                             </p>
-                            {notif.actionLink && (
-                              <div style={{ display: 'flex', alignItems: 'center', gap: '4px', marginTop: '4px', fontSize: '0.7rem', color: '#38bdf8', fontWeight: 600 }}>
-                                <span>Open module</span>
-                                <ArrowRight size={11} />
-                              </div>
-                            )}
+                            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap', marginTop: '4px' }}>
+                              {notif.actionLink && (
+                                <div style={{ display: 'flex', alignItems: 'center', gap: '4px', fontSize: '0.7rem', color: '#38bdf8', fontWeight: 600 }}>
+                                  <span>Open module</span>
+                                  <ArrowRight size={11} />
+                                </div>
+                              )}
+                              {notif.notificationType === 'Security' && (
+                                <button
+                                  type="button"
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    const waText = `SECURITY ALERT - CodeThrive HR Portal\n\n${notif.title}\n${notif.description}`;
+                                    window.open(`https://wa.me/917812864905?text=${encodeURIComponent(waText)}`, '_blank', 'noopener,noreferrer');
+                                  }}
+                                  style={{
+                                    background: 'rgba(37, 211, 102, 0.14)',
+                                    border: '1px solid rgba(37, 211, 102, 0.4)',
+                                    color: '#4ade80',
+                                    fontSize: '0.68rem',
+                                    fontWeight: 700,
+                                    padding: '2px 7px',
+                                    borderRadius: '6px',
+                                    cursor: 'pointer',
+                                    display: 'inline-flex',
+                                    alignItems: 'center',
+                                    gap: '4px'
+                                  }}
+                                >
+                                  <MessageCircle size={11} />
+                                  <span>Forward to MD WhatsApp</span>
+                                </button>
+                              )}
+                            </div>
                           </div>
                           {!notif.isRead && (
                             <span style={{

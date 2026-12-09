@@ -1,6 +1,12 @@
 const fs = require('fs');
 const path = require('path');
 const { pool } = require('../config/db');
+const {
+  DEFAULT_MD_WHATSAPP,
+  normalizePhoneDigits,
+  getMdWhatsappConfig,
+  sendMDWhatsappAlert,
+} = require('../utils/whatsappAlert');
 
 const BACKUP_FILE = path.join(__dirname, '..', 'data', 'company_profile.json');
 
@@ -24,6 +30,8 @@ const defaultCompanyData = {
   coreServicesDomain: 'Enterprise IT & Software',
   headquartersHub: 'Coimbatore Tech Park HQ',
   headquartersRegion: 'Tamil Nadu, India',
+  mdWhatsappNumber: '917812864905',
+  mdWhatsappApiKey: '',
   leadershipMembers: [
     { id: 1, name: 'Mahadhevan', title: 'Chief Executive Officer (CEO)', email: 'mahadhevancti@gmail.com', phone: '+91 97878 57769', role: 'CodeThrive Infotech' },
     { id: 2, name: 'Kirubakaran', title: 'Managing Director (MD)', email: 'kirubakarancti@gmail.com', phone: '+91 78128 64905', role: 'CodeThrive Infotech' },
@@ -83,7 +91,18 @@ exports.getCompanyProfile = async (req, res) => {
 exports.updateCompanyProfile = async (req, res) => {
   try {
     await ensureTable();
-    const updatedData = { ...defaultCompanyData, ...req.body };
+    let existingData = {};
+    const existingRes = await pool.query("SELECT value FROM system_settings WHERE key = 'company_profile' LIMIT 1");
+    if (existingRes.rows.length > 0 && existingRes.rows[0].value) {
+      existingData = typeof existingRes.rows[0].value === 'string'
+        ? JSON.parse(existingRes.rows[0].value)
+        : existingRes.rows[0].value;
+    }
+
+    const updatedData = { ...defaultCompanyData, ...existingData, ...req.body };
+    if (updatedData.mdWhatsappNumber !== undefined) {
+      updatedData.mdWhatsappNumber = normalizePhoneDigits(updatedData.mdWhatsappNumber || DEFAULT_MD_WHATSAPP);
+    }
 
     await pool.query(`
       INSERT INTO system_settings (key, value, updated_at)
@@ -140,5 +159,54 @@ exports.getClientNetworkInfo = async (req, res) => {
     });
   } catch (err) {
     res.status(200).json({ success: true, clientIp: 'unknown', officeWifiOnly: false, isAllowed: true });
+  }
+};
+
+// @desc    Test MD WhatsApp security alert delivery
+// @route   POST /api/v1/company/test-md-whatsapp
+// @access  Private (Admin / Authorized)
+exports.testMDWhatsappAlert = async (req, res) => {
+  try {
+    await ensureTable();
+    const savedConfig = await getMdWhatsappConfig();
+    const overrideNumber = req.body?.mdWhatsappNumber
+      ? normalizePhoneDigits(req.body.mdWhatsappNumber)
+      : savedConfig.mdNumber;
+    const overrideKey = req.body?.mdWhatsappApiKey !== undefined
+      ? String(req.body.mdWhatsappApiKey).trim()
+      : savedConfig.callmebotApiKey;
+
+    const rawIp = req.headers['x-forwarded-for'] || req.socket.remoteAddress || req.ip || '';
+    const clientIp = rawIp.split(',')[0].trim() || 'Admin Test';
+
+    const result = await sendMDWhatsappAlert(
+      {
+        name: 'System Test (Sample Blocked Account)',
+        identifier: 'CTI-TEST-001',
+        employeeId: 'CTI-TEST-001',
+        email: 'security-test@codethrive.com',
+        role: 'Software Employee',
+        status: 'Inactive (Test Alert)',
+        clientIp,
+      },
+      {
+        ...savedConfig,
+        mdNumber: overrideNumber,
+        callmebotApiKey: overrideKey,
+      }
+    );
+
+    return res.status(200).json({
+      success: result.sent,
+      data: result,
+      message: result.sent
+        ? `Test WhatsApp security alert delivered to +${result.mdNumber} via ${result.provider}.`
+        : result.reason || 'WhatsApp API key not configured yet.',
+    });
+  } catch (err) {
+    return res.status(500).json({
+      success: false,
+      message: 'Failed to test MD WhatsApp alert: ' + err.message,
+    });
   }
 };
