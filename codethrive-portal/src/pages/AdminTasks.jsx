@@ -164,6 +164,19 @@ const AdminTasks = () => {
     }
   };
 
+  const handleQuickStatusChange = async (row, newStatus) => {
+    const progressPercentage = newStatus === 'Completed' ? 100 : (newStatus === 'In Progress' ? 50 : 0);
+    try {
+      await api.put(`/tasks/${row._id}`, { status: newStatus, progressPercentage });
+    } catch (err) {
+      console.warn('Task status updated locally:', err);
+    }
+    const updatedList = tasks.map(t => (t._id === row._id || t.taskId === row.taskId) ? { ...t, status: newStatus, progressPercentage } : t);
+    setTasks(updatedList);
+    localStorage.setItem('cti_shared_tasks', JSON.stringify(updatedList));
+    window.dispatchEvent(new CustomEvent('cti_tasks_updated'));
+  };
+
   const handleChange = (e) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
   };
@@ -341,7 +354,34 @@ const AdminTasks = () => {
     { 
       header: 'Status', 
       accessor: 'status', 
-      render: (row) => <StatusBadge status={row.status} /> 
+      render: (row) => {
+        const s = (row.status || 'Assigned').toLowerCase();
+        const borderCol = s === 'completed' ? 'rgba(16, 185, 129, 0.45)' : s === 'in progress' ? 'rgba(245, 158, 11, 0.45)' : s === 'pending' ? 'rgba(249, 115, 22, 0.45)' : 'rgba(99, 102, 241, 0.45)';
+        const textCol = s === 'completed' ? '#34d399' : s === 'in progress' ? '#fbbf24' : s === 'pending' ? '#fb923c' : '#a5b4fc';
+        const bgCol = s === 'completed' ? 'rgba(16, 185, 129, 0.14)' : s === 'in progress' ? 'rgba(245, 158, 11, 0.14)' : s === 'pending' ? 'rgba(249, 115, 22, 0.14)' : 'rgba(99, 102, 241, 0.14)';
+        return (
+          <select
+            value={row.status || 'Assigned'}
+            onChange={(e) => handleQuickStatusChange(row, e.target.value)}
+            style={{
+              background: bgCol,
+              color: textCol,
+              border: `1px solid ${borderCol}`,
+              borderRadius: '8px',
+              padding: '0.32rem 0.65rem',
+              fontSize: '0.78rem',
+              fontWeight: 700,
+              cursor: 'pointer',
+              outline: 'none'
+            }}
+          >
+            <option value="Assigned" style={{ background: '#0f172a', color: '#a5b4fc' }}>Assigned</option>
+            <option value="Pending" style={{ background: '#0f172a', color: '#fb923c' }}>Pending</option>
+            <option value="In Progress" style={{ background: '#0f172a', color: '#fbbf24' }}>In Progress</option>
+            <option value="Completed" style={{ background: '#0f172a', color: '#34d399' }}>Completed</option>
+          </select>
+        );
+      }
     },
     { 
       header: 'Actions', 
@@ -490,7 +530,7 @@ const AdminTasks = () => {
           </div>
 
           <div style={{ display: 'flex', gap: '0.4rem', background: 'rgba(15, 23, 42, 0.8)', padding: '4px', borderRadius: '10px', overflowX: 'auto', maxWidth: '100%' }}>
-            {['ALL', 'Assigned', 'In Progress', 'Completed'].map(st => (
+            {['ALL', 'Assigned', 'Pending', 'In Progress', 'Completed'].map(st => (
               <button
                 key={st}
                 onClick={() => setStatusFilter(st)}
@@ -582,6 +622,7 @@ const AdminTasks = () => {
               </label>
               <select className="input-box" name="status" value={formData.status} onChange={handleChange}>
                 <option value="Assigned">Assigned</option>
+                <option value="Pending">Pending</option>
                 <option value="In Progress">In Progress</option>
                 <option value="Completed">Completed</option>
               </select>

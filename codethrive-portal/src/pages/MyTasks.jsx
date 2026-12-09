@@ -214,7 +214,7 @@ const MyTasks = () => {
     if (activeChip === 'In Progress') {
       matchesStatus = task?.status === 'In Progress' || task?.status === 'Ready for Review';
     } else if (activeChip === 'Pending') {
-      matchesStatus = task?.status === 'Not Started' || task?.status === 'Assigned' || task?.status === 'Blocked' || task?.status === 'On Hold';
+      matchesStatus = task?.status === 'Pending' || task?.status === 'Not Started' || task?.status === 'Assigned' || task?.status === 'Blocked' || task?.status === 'On Hold';
     } else if (activeChip === 'Completed') {
       matchesStatus = task?.status === 'Completed' || task?.status === 'Approved';
     } else if (activeChip === 'Urgent') {
@@ -232,7 +232,7 @@ const MyTasks = () => {
   const totalTasks = safeTasks.length;
   const completedTasks = safeTasks.filter(t => t?.status === 'Completed' || t?.status === 'Approved').length;
   const inProgressTasks = safeTasks.filter(t => t?.status === 'In Progress' || t?.status === 'Ready for Review').length;
-  const pendingTasks = safeTasks.filter(t => t?.status === 'Not Started' || t?.status === 'Assigned' || t?.status === 'Blocked' || t?.status === 'On Hold').length;
+  const pendingTasks = safeTasks.filter(t => t?.status === 'Pending' || t?.status === 'Not Started' || t?.status === 'Assigned' || t?.status === 'Blocked' || t?.status === 'On Hold').length;
   const urgentTasks = safeTasks.filter(t => (t?.priority === 'Urgent' || t?.priority === 'High') && t?.status !== 'Completed').length;
 
   // Framer Motion Animation Variants
@@ -459,6 +459,7 @@ const MyTasks = () => {
               <select value={statusFilter} onChange={(e) => { setStatusFilter(e.target.value); setActiveChip('All'); }}>
                 <option value="All">All Statuses</option>
                 <option value="Assigned">Assigned</option>
+                <option value="Pending">Pending</option>
                 <option value="Not Started">Not Started</option>
                 <option value="In Progress">In Progress</option>
                 <option value="Ready for Review">Ready for Review</option>
@@ -846,6 +847,7 @@ const MyTasks = () => {
                   required
                   style={{ background: 'rgba(15, 23, 42, 0.8)', color: '#fff', padding: '0.75rem', borderRadius: '10px' }}
                 >
+                  <option value="Pending">Pending</option>
                   <option value="Not Started">Not Started</option>
                   <option value="In Progress">In Progress</option>
                   <option value="On Hold">On Hold</option>

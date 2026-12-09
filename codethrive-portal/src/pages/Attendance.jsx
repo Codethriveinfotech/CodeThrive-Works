@@ -1165,6 +1165,10 @@ const Attendance = () => {
     const currentDay = today.getDate();
     const currentHour = today.getHours();
 
+    if (new Date(selectedYear, selectedMonth - 1, 1) > new Date(currentYear, currentMonth - 1, 1)) {
+      return [];
+    }
+
     const isCurrentMonth = selectedYear === currentYear && selectedMonth === currentMonth;
     const daysInMonth = new Date(selectedYear, selectedMonth, 0).getDate();
 

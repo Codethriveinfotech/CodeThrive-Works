@@ -410,8 +410,54 @@ const EmployeeDetail = () => {
   const [loading, setLoading] = useState(!initialEmp);
   const [contactModal, setContactModal] = useState({ isOpen: false, name: '', phone: '' });
 
-  // Month Audit Filter State: Default 'All' (All-Time Continuous History)
+  // Month Audit Filter State: Default 'All' (All-Time Continuous History for leaves/reports/tasks)
   const [selectedAuditMonth, setSelectedAuditMonth] = useState('All');
+
+  // Dedicated Attendance Month State: Always defaults automatically to Current Live Month (YYYY-MM)
+  const [selectedAttMonth, setSelectedAttMonth] = useState(() => {
+    const now = new Date();
+    return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+  });
+
+  useEffect(() => {
+    if (selectedAuditMonth && /^\d{4}-\d{2}$/.test(selectedAuditMonth)) {
+      setSelectedAttMonth(selectedAuditMonth);
+    }
+  }, [selectedAuditMonth]);
+
+  const attMonthOptions = useMemo(() => {
+    const options = [];
+    const startYear = 2026;
+    const startMonth = 11;
+    const now = new Date();
+    let y = now.getFullYear();
+    let m = now.getMonth() + 1;
+    while (y > startYear || (y === startYear && m >= startMonth)) {
+      const dt = new Date(y, m - 1, 1);
+      const label = dt.toLocaleString('en-US', { month: 'long', year: 'numeric' });
+      const value = `${y}-${String(m).padStart(2, '0')}`;
+      const isLive = y === now.getFullYear() && m === (now.getMonth() + 1);
+      options.push({ value, label: isLive ? `${label} (Live)` : label });
+      m--;
+      if (m < 1) { m = 12; y--; }
+    }
+    return options;
+  }, []);
+
+  const handleShiftAttMonth = (delta) => {
+    const [yStr, mStr] = (selectedAttMonth || '').split('-');
+    let y = parseInt(yStr, 10) || new Date().getFullYear();
+    let m = parseInt(mStr, 10) || (new Date().getMonth() + 1);
+    m += delta;
+    if (m < 1) { m = 12; y -= 1; }
+    if (m > 12) { m = 1; y += 1; }
+    const now = new Date();
+    const minDate = new Date(2026, 10, 1);
+    const maxDate = new Date(now.getFullYear(), now.getMonth(), 1);
+    const nextDate = new Date(y, m - 1, 1);
+    if (nextDate < minDate || nextDate > maxDate) return;
+    setSelectedAttMonth(`${y}-${String(m).padStart(2, '0')}`);
+  };
 
   // Dedicated Top-level Tabs synchronized with URL search params:
   // 'profile', 'tasks', 'reports', 'leaves', 'documents', 'attendance', 'management'
@@ -435,9 +481,21 @@ const EmployeeDetail = () => {
   const [editBank, setEditBank] = useState('');
   const [editAccNo, setEditAccNo] = useState('');
   const [editIfsc, setEditIfsc] = useState('');
+  const [customSalaryStructure, setCustomSalaryStructure] = useState(null);
+  const [isEditingStatutory, setIsEditingStatutory] = useState(false);
+  const [statutoryDraft, setStatutoryDraft] = useState({
+    basic: 0,
+    hra: 0,
+    allowances: 0,
+    pf: 0,
+    profTax: 0,
+    incomeTax: 0
+  });
 
   // Issue Payslip State
-  const [issuePayMonth, setIssuePayMonth] = useState('October 2026');
+  const [issuePayMonth, setIssuePayMonth] = useState(() =>
+    new Date().toLocaleString('en-US', { month: 'long', year: 'numeric' })
+  );
   const [issuePayDate, setIssuePayDate] = useState(new Date().toISOString().split('T')[0]);
   const [issuePayStatus, setIssuePayStatus] = useState('Paid');
   const [issueLeaveDeduction, setIssueLeaveDeduction] = useState(0);
@@ -1067,6 +1125,13 @@ const EmployeeDetail = () => {
             if (!allTasks.some(t => t._id === lt._id)) allTasks.push(lt);
           });
         }
+        const sharedTasks = JSON.parse(localStorage.getItem('cti_shared_tasks') || '[]');
+        if (Array.isArray(sharedTasks)) {
+          sharedTasks.forEach(st => {
+            const idx = allTasks.findIndex(t => t._id === st._id);
+            if (idx === -1) allTasks.push(st);
+          });
+        }
       } catch (e) {}
 
       if (allTasks.length > 0) {
@@ -1267,6 +1332,15 @@ const EmployeeDetail = () => {
     setEditBank(emp.bankName || 'Canara Bank');
     setEditAccNo(emp.accountNumber || '50200088991122');
     setEditIfsc(emp.ifscCode || 'CNRB0001234');
+    setIsEditingStatutory(false);
+    let savedStruct = emp.salaryStructure && typeof emp.salaryStructure === 'object' ? emp.salaryStructure : null;
+    if (!savedStruct) {
+      try {
+        const localStr = localStorage.getItem(`cti_salary_struct_${emp._id || emp.employeeId}`);
+        if (localStr) savedStruct = JSON.parse(localStr);
+      } catch (e) {}
+    }
+    setCustomSalaryStructure(savedStruct && savedStruct.isCustom ? savedStruct : null);
     fetchNetworkInfo();
   };
 
@@ -1405,6 +1479,47 @@ const EmployeeDetail = () => {
     alert(`Task "${taskTitleDisplay}" deleted successfully.`);
   };
 
+  const handleUpdateTaskStatus = async (taskObj, newStatus) => {
+    if (!taskObj || !employee) return;
+    const targetId = taskObj._id || taskObj.taskId;
+    const progressPercentage = newStatus === 'Completed' ? 100 : (newStatus === 'In Progress' ? 50 : 0);
+
+    try {
+      if (taskObj._id && !String(taskObj._id).startsWith('task_') && !String(taskObj._id).startsWith('t_')) {
+        await api.put(`/tasks/${taskObj._id}`, { status: newStatus, progressPercentage });
+      }
+    } catch (err) {
+      console.warn('Task status updated locally:', err);
+    }
+
+    const updatedTasks = (employee.assignedByAdmin?.tasks || []).map(t =>
+      (t._id === targetId || t.taskId === targetId) ? { ...t, status: newStatus, progressPercentage } : t
+    );
+    setEmployee(prev => ({
+      ...prev,
+      assignedByAdmin: { ...prev.assignedByAdmin, tasks: updatedTasks }
+    }));
+
+    if (selectedTaskForModal && (selectedTaskForModal._id === targetId || selectedTaskForModal.taskId === targetId)) {
+      setSelectedTaskForModal(prev => ({ ...prev, status: newStatus, progressPercentage }));
+    }
+
+    try {
+      const cachedTasksKey = `cti_tasks_${employee._id || employee.employeeId}`;
+      const savedTasks = JSON.parse(localStorage.getItem(cachedTasksKey) || '[]');
+      const nextSaved = savedTasks.map(t => (t._id === targetId || t.taskId === targetId) ? { ...t, status: newStatus, progressPercentage } : t);
+      localStorage.setItem(cachedTasksKey, JSON.stringify(nextSaved));
+
+      const sharedTasks = JSON.parse(localStorage.getItem('cti_shared_tasks') || '[]');
+      const existsInShared = sharedTasks.some(t => t._id === targetId || t.taskId === targetId);
+      const nextShared = existsInShared
+        ? sharedTasks.map(t => (t._id === targetId || t.taskId === targetId) ? { ...t, status: newStatus, progressPercentage } : t)
+        : [{ ...taskObj, status: newStatus, progressPercentage, assignedTo: { _id: employee._id, employeeId: employee.employeeId, fullName: employee.fullName } }, ...sharedTasks];
+      localStorage.setItem('cti_shared_tasks', JSON.stringify(nextShared));
+      window.dispatchEvent(new CustomEvent('cti_tasks_updated'));
+    } catch (e) {}
+  };
+
   const handleReportAction = async (reportId, newStatus) => {
     try {
       await api.put(`/daily-reports/${reportId}/status`, { status: newStatus });
@@ -1527,8 +1642,7 @@ CodeThrive Infotech • Confidential Personnel Archive
   const filteredPayslips = filterByMonth(employee?.sentByEmployee?.payslips, p => p.monthCode || p.month || p.createdAt || '');
   const completenessPct = calculateProfileCompleteness(employee);
 
-  // Comprehensive daily attendance register matching the employee portal
-  // Covers all days starting from 02/11/2026 onwards for November 2026 (descending)
+  // Comprehensive daily attendance register matching the employee portal dynamically for live/selected month
   const displayAttendanceRecords = useMemo(() => {
     const today = new Date();
     const currentYear = today.getFullYear();
@@ -1536,14 +1650,18 @@ CodeThrive Infotech • Confidential Personnel Archive
     const currentDay = today.getDate();
     const currentHour = today.getHours();
 
-    let targetYear = 2026;
-    let targetMonth = 11;
-    if (selectedAuditMonth && selectedAuditMonth !== 'All') {
-      const [y, m] = selectedAuditMonth.split('-').map(Number);
+    let targetYear = currentYear;
+    let targetMonth = currentMonth;
+    if (selectedAttMonth && /^\d{4}-\d{2}$/.test(selectedAttMonth)) {
+      const [y, m] = selectedAttMonth.split('-').map(Number);
       if (y && m) {
         targetYear = y;
         targetMonth = m;
       }
+    }
+
+    if (new Date(targetYear, targetMonth - 1, 1) > new Date(currentYear, currentMonth - 1, 1)) {
+      return [];
     }
 
     const isCurrentMonth = targetYear === currentYear && targetMonth === currentMonth;
@@ -1803,7 +1921,7 @@ CodeThrive Infotech • Confidential Personnel Archive
     }
 
     return rows;
-  }, [empAttendanceHistory, selectedAuditMonth, employee]);
+  }, [empAttendanceHistory, selectedAuditMonth, selectedAttMonth, employee]);
 
   const handleDownloadMonthlyAuditPDF = async () => {
     if (!employee) return;
@@ -1974,7 +2092,8 @@ CodeThrive Infotech • Confidential Personnel Archive
         salaryAmount: Number(editSalary),
         bankName: editBank,
         accountNumber: editAccNo,
-        ifscCode: editIfsc
+        ifscCode: editIfsc,
+        ...(customSalaryStructure ? { salaryStructure: customSalaryStructure } : {})
       });
     } catch (err) {
       console.warn('Salary updated locally');
@@ -1984,12 +2103,40 @@ CodeThrive Infotech • Confidential Personnel Archive
       salaryAmount: Number(editSalary),
       bankName: editBank,
       accountNumber: editAccNo,
-      ifscCode: editIfsc
+      ifscCode: editIfsc,
+      ...(customSalaryStructure ? { salaryStructure: customSalaryStructure } : {})
     }));
     alert(`Salary structure and bank details saved for ${employee.fullName}!`);
   };
 
-  const computeSalaryBreakdown = (monthlySalary) => {
+  const computeSalaryBreakdown = (monthlySalary, overrideStruct = customSalaryStructure) => {
+    if (overrideStruct && overrideStruct.isCustom) {
+      const basic = Math.max(0, Number(overrideStruct.basic) || 0);
+      const hra = Math.max(0, Number(overrideStruct.hra) || 0);
+      const allowances = Math.max(0, Number(overrideStruct.allowances) || 0);
+      const gross = basic + hra + allowances;
+      const pf = Math.max(0, Number(overrideStruct.pf) || 0);
+      const profTax = Math.max(0, Number(overrideStruct.profTax) || 0);
+      const incomeTax = Math.max(0, Number(overrideStruct.incomeTax) || 0);
+      const totalDeductions = pf + profTax + incomeTax;
+      const netPayable = gross - totalDeductions;
+      return {
+        basic,
+        hra,
+        travel: 0,
+        medical: 0,
+        other: allowances,
+        allowancesTotal: allowances,
+        gross,
+        pf,
+        profTax,
+        incomeTax,
+        totalDeductions,
+        netPayable,
+        isCustom: true
+      };
+    }
+
     const gross = Number(monthlySalary) || 0;
     if (gross <= 0) {
       return {
@@ -1998,20 +2145,23 @@ CodeThrive Infotech • Confidential Personnel Archive
         travel: 0,
         medical: 0,
         other: 0,
+        allowancesTotal: 0,
         gross: 0,
         pf: 0,
         profTax: 0,
         incomeTax: 0,
         totalDeductions: 0,
-        netPayable: 0
+        netPayable: 0,
+        isCustom: false
       };
     }
 
     const basic = Math.round(gross * 0.50);
-    const hra = Math.round(basic * 0.40);
-    const travel = gross > 30000 ? 3000 : 1600;
-    const medical = gross > 30000 ? 2000 : 1250;
-    const other = Math.max(0, gross - (basic + hra + travel + medical));
+    const hra = Math.round(gross * 0.20);
+    const totalAllowances = Math.max(0, gross - (basic + hra));
+    const travel = gross > 30000 ? Math.min(3000, totalAllowances) : Math.min(1600, totalAllowances);
+    const medical = gross > 30000 ? Math.min(2000, Math.max(0, totalAllowances - travel)) : Math.min(1250, Math.max(0, totalAllowances - travel));
+    const other = Math.max(0, totalAllowances - travel - medical);
 
     const pf = Math.round(basic * 0.12);
     const profTax = gross >= 15000 ? 200 : 0;
@@ -2025,13 +2175,80 @@ CodeThrive Infotech • Confidential Personnel Archive
       travel,
       medical,
       other,
+      allowancesTotal: totalAllowances,
       gross,
       pf,
       profTax,
       incomeTax,
       totalDeductions,
-      netPayable
+      netPayable,
+      isCustom: false
     };
+  };
+
+  const handleStartEditStatutory = () => {
+    const currentGross = Number(editSalary || employee?.salaryAmount || (employee?.fullName?.toLowerCase().includes('kirubakaran') ? 85000 : 75000));
+    const cur = computeSalaryBreakdown(currentGross);
+    setStatutoryDraft({
+      basic: cur.basic,
+      hra: cur.hra,
+      allowances: cur.allowancesTotal !== undefined ? cur.allowancesTotal : (cur.travel + cur.medical + cur.other),
+      pf: cur.pf,
+      profTax: cur.profTax,
+      incomeTax: cur.incomeTax
+    });
+    setIsEditingStatutory(true);
+  };
+
+  const handleSaveStatutory = async () => {
+    if (!employee) return;
+    const newStruct = {
+      basic: Math.max(0, Number(statutoryDraft.basic) || 0),
+      hra: Math.max(0, Number(statutoryDraft.hra) || 0),
+      allowances: Math.max(0, Number(statutoryDraft.allowances) || 0),
+      pf: Math.max(0, Number(statutoryDraft.pf) || 0),
+      profTax: Math.max(0, Number(statutoryDraft.profTax) || 0),
+      incomeTax: Math.max(0, Number(statutoryDraft.incomeTax) || 0),
+      isCustom: true
+    };
+    const newGross = newStruct.basic + newStruct.hra + newStruct.allowances;
+
+    setCustomSalaryStructure(newStruct);
+    setEditSalary(newGross);
+    setIsEditingStatutory(false);
+
+    try {
+      localStorage.setItem(`cti_salary_struct_${employee._id || employee.employeeId}`, JSON.stringify(newStruct));
+    } catch (e) {}
+
+    try {
+      await api.put(`/employees/${employee._id}`, {
+        salaryAmount: newGross,
+        salaryStructure: newStruct
+      });
+    } catch (err) {
+      console.warn('Statutory salary structure saved locally:', err);
+    }
+
+    setEmployee(prev => ({
+      ...prev,
+      salaryAmount: newGross,
+      salaryStructure: newStruct
+    }));
+    alert(`Custom statutory salary breakdown saved for ${employee.fullName}!`);
+  };
+
+  const handleResetAutoStatutory = async () => {
+    if (!employee) return;
+    setCustomSalaryStructure(null);
+    setIsEditingStatutory(false);
+    try {
+      localStorage.removeItem(`cti_salary_struct_${employee._id || employee.employeeId}`);
+    } catch (e) {}
+    try {
+      await api.put(`/employees/${employee._id}`, { salaryStructure: null });
+    } catch (err) {}
+    setEmployee(prev => ({ ...prev, salaryStructure: null }));
   };
 
   const handleGenerateAndIssuePayslip = async () => {
@@ -3000,8 +3217,29 @@ CodeThrive Infotech • Confidential Personnel Archive
                         </div>
 
                         <div className="emp-task-card-actions">
-                          <div className="emp-task-status-wrap">
+                          <div className="emp-task-status-wrap" style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap' }}>
                             <StatusBadge status={t.status || 'Assigned'} />
+                            <select
+                              value={t.status || 'Assigned'}
+                              onChange={(e) => handleUpdateTaskStatus(t, e.target.value)}
+                              aria-label="Update Task Status"
+                              style={{
+                                background: 'rgba(15, 23, 42, 0.9)',
+                                color: (t.status || '').toLowerCase() === 'completed' ? '#34d399' : (t.status || '').toLowerCase() === 'in progress' ? '#fbbf24' : (t.status || '').toLowerCase() === 'pending' ? '#fb923c' : '#a5b4fc',
+                                border: '1px solid rgba(255, 255, 255, 0.18)',
+                                borderRadius: '8px',
+                                padding: '0.32rem 0.6rem',
+                                fontSize: '0.78rem',
+                                fontWeight: 700,
+                                cursor: 'pointer',
+                                outline: 'none'
+                              }}
+                            >
+                              <option value="Assigned">Assigned</option>
+                              <option value="Pending">Pending</option>
+                              <option value="In Progress">In Progress</option>
+                              <option value="Completed">Completed</option>
+                            </select>
                           </div>
                           <div className="emp-task-btns-row">
                             <button 
@@ -3808,8 +4046,55 @@ CodeThrive Infotech • Confidential Personnel Archive
                 </span>
               </div>
 
-              {/* Action Buttons for downloading per-day report & manual edit */}
-              <div style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap' }}>
+              {/* Action Buttons & Live Month Switcher */}
+              <div style={{ display: 'flex', gap: '0.65rem', flexWrap: 'wrap', alignItems: 'center' }}>
+                <div style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '0.3rem',
+                  background: 'rgba(15, 23, 42, 0.85)',
+                  border: '1px solid rgba(99, 102, 241, 0.35)',
+                  borderRadius: '10px',
+                  padding: '0.25rem 0.45rem'
+                }}>
+                  <button
+                    type="button"
+                    onClick={() => handleShiftAttMonth(-1)}
+                    title="Previous Month"
+                    style={{ background: 'transparent', border: 'none', color: '#cbd5e1', cursor: 'pointer', padding: '0.25rem 0.4rem', fontWeight: 700 }}
+                  >
+                    ‹
+                  </button>
+                  <Calendar size={14} color="#818cf8" />
+                  <select
+                    value={selectedAttMonth}
+                    onChange={(e) => setSelectedAttMonth(e.target.value)}
+                    style={{
+                      background: 'transparent',
+                      border: 'none',
+                      color: '#f8fafc',
+                      fontSize: '0.84rem',
+                      fontWeight: 700,
+                      outline: 'none',
+                      cursor: 'pointer'
+                    }}
+                  >
+                    {attMonthOptions.map(opt => (
+                      <option key={opt.value} value={opt.value} style={{ background: '#0f172a', color: '#f8fafc' }}>
+                        {opt.label}
+                      </option>
+                    ))}
+                  </select>
+                  <button
+                    type="button"
+                    onClick={() => handleShiftAttMonth(1)}
+                    title="Next Month"
+                    style={{ background: 'transparent', border: 'none', color: '#cbd5e1', cursor: 'pointer', padding: '0.25rem 0.4rem', fontWeight: 700 }}
+                  >
+                    ›
+                  </button>
+                </div>
+
                 <button 
                   className="btn btn-primary" 
                   onClick={() => handleOpenRectifyModal(null)} 
@@ -4174,110 +4459,248 @@ CodeThrive Infotech • Confidential Personnel Archive
                   </div>
                 </Card>
 
-                {/* 1B. Computed Statutory Breakdown Preview Card */}
-                <Card title={<><CheckCircle2 size={16} style={{ marginRight: '0.5rem', color: '#10b981' }} /> Computed Statutory Benefits & Deductions</>}>
-                  <div style={{ marginBottom: '1rem', fontSize: '0.84rem', color: '#94a3b8', lineHeight: 1.5 }}>
-                    Live statutory breakdown calculated according to Indian Corporate Payroll norms based on <strong style={{ color: '#38bdf8' }}>₹{currentSalaryGross.toLocaleString()}</strong> monthly CTC:
-                  </div>
-
-                  <div style={{ 
-                    display: 'grid', 
-                    gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', 
-                    gap: '1.25rem', 
-                    background: 'rgba(15, 23, 42, 0.6)', 
-                    padding: '1.15rem', 
-                    borderRadius: '12px', 
-                    border: '1px solid rgba(255, 255, 255, 0.08)' 
-                  }}>
-                    {/* Column 1: Gross Earnings */}
-                    <div style={{ display: 'flex', flexDirection: 'column' }}>
-                      <div style={{ 
-                        display: 'flex', 
-                        justifyContent: 'space-between', 
-                        alignItems: 'center', 
-                        paddingBottom: '0.5rem', 
-                        marginBottom: '0.5rem', 
-                        borderBottom: '1px solid rgba(56, 189, 248, 0.2)' 
-                      }}>
-                        <span style={{ fontSize: '0.74rem', color: '#38bdf8', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.05em' }}>
-                          Gross Earnings
-                        </span>
-                        <span style={{ fontSize: '0.72rem', color: '#38bdf8', background: 'rgba(56, 189, 248, 0.12)', padding: '2px 6px', borderRadius: '4px', fontWeight: 600 }}>
-                          ₹{liveFinalGross.toLocaleString()}
-                        </span>
-                      </div>
-
-                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '0.45rem 0', borderBottom: '1px solid rgba(255, 255, 255, 0.04)', fontSize: '0.84rem' }}>
-                        <span style={{ color: '#cbd5e1' }}>Basic Pay (50%)</span>
-                        <strong style={{ color: '#ffffff', fontFamily: 'monospace', fontSize: '0.88rem' }}>₹{liveBreakdown.basic.toLocaleString()}</strong>
-                      </div>
-                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '0.45rem 0', borderBottom: '1px solid rgba(255, 255, 255, 0.04)', fontSize: '0.84rem' }}>
-                        <span style={{ color: '#cbd5e1' }}>HRA (20%)</span>
-                        <strong style={{ color: '#ffffff', fontFamily: 'monospace', fontSize: '0.88rem' }}>₹{liveBreakdown.hra.toLocaleString()}</strong>
-                      </div>
-                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '0.45rem 0', fontSize: '0.84rem' }}>
-                        <span style={{ color: '#cbd5e1' }}>Allowances (30%)</span>
-                        <strong style={{ color: '#ffffff', fontFamily: 'monospace', fontSize: '0.88rem' }}>₹{(liveBreakdown.travel + liveBreakdown.medical + liveBreakdown.other).toLocaleString()}</strong>
-                      </div>
-                    </div>
-
-                    {/* Column 2: Statutory Deductions */}
-                    <div style={{ display: 'flex', flexDirection: 'column' }}>
-                      <div style={{ 
-                        display: 'flex', 
-                        justifyContent: 'space-between', 
-                        alignItems: 'center', 
-                        paddingBottom: '0.5rem', 
-                        marginBottom: '0.5rem', 
-                        borderBottom: '1px solid rgba(248, 113, 113, 0.2)' 
-                      }}>
-                        <span style={{ fontSize: '0.74rem', color: '#f87171', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.05em' }}>
-                          Statutory Deductions
-                        </span>
-                        <span style={{ fontSize: '0.72rem', color: '#f87171', background: 'rgba(248, 113, 113, 0.12)', padding: '2px 6px', borderRadius: '4px', fontWeight: 600 }}>
-                          -₹{liveTotalDeductions.toLocaleString()}
-                        </span>
-                      </div>
-
-                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '0.45rem 0', borderBottom: '1px solid rgba(255, 255, 255, 0.04)', fontSize: '0.84rem' }}>
-                        <span style={{ color: '#cbd5e1' }}>PF (12% of Basic)</span>
-                        <strong style={{ color: '#f87171', fontFamily: 'monospace', fontSize: '0.88rem' }}>-₹{liveBreakdown.pf.toLocaleString()}</strong>
-                      </div>
-                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '0.45rem 0', borderBottom: liveBreakdown.incomeTax > 0 ? '1px solid rgba(255, 255, 255, 0.04)' : 'none', fontSize: '0.84rem' }}>
-                        <span style={{ color: '#cbd5e1' }}>Prof. Tax (PT)</span>
-                        <strong style={{ color: '#f87171', fontFamily: 'monospace', fontSize: '0.88rem' }}>-₹{liveBreakdown.profTax.toLocaleString()}</strong>
-                      </div>
-                      {liveBreakdown.incomeTax > 0 && (
-                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '0.45rem 0', fontSize: '0.84rem' }}>
-                          <span style={{ color: '#cbd5e1' }}>Income Tax (TDS)</span>
-                          <strong style={{ color: '#f87171', fontFamily: 'monospace', fontSize: '0.88rem' }}>-₹{liveBreakdown.incomeTax.toLocaleString()}</strong>
-                        </div>
+                {/* 1B. Computed Statutory Breakdown Preview & Editable Card */}
+                <Card title={
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', width: '100%', flexWrap: 'wrap', gap: '0.5rem' }}>
+                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.45rem' }}>
+                      <CheckCircle2 size={16} style={{ color: '#10b981' }} /> Computed Statutory Benefits & Deductions
+                    </span>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem' }}>
+                      {customSalaryStructure && !isEditingStatutory && (
+                        <button
+                          type="button"
+                          onClick={handleResetAutoStatutory}
+                          className="btn btn-outline"
+                          style={{ padding: '0.28rem 0.65rem', fontSize: '0.74rem', borderRadius: '7px' }}
+                          title="Reset back to automatic percentages"
+                        >
+                          Reset Auto
+                        </button>
+                      )}
+                      {!isEditingStatutory ? (
+                        <button
+                          type="button"
+                          onClick={handleStartEditStatutory}
+                          className="btn btn-outline"
+                          style={{ padding: '0.3rem 0.75rem', fontSize: '0.76rem', borderRadius: '7px', borderColor: 'rgba(56, 189, 248, 0.4)', color: '#38bdf8', background: 'rgba(56, 189, 248, 0.1)' }}
+                        >
+                          <Pencil size={12} /> Edit Breakdown
+                        </button>
+                      ) : (
+                        <>
+                          <button
+                            type="button"
+                            onClick={() => setIsEditingStatutory(false)}
+                            className="btn btn-outline"
+                            style={{ padding: '0.3rem 0.7rem', fontSize: '0.75rem', borderRadius: '7px' }}
+                          >
+                            Cancel
+                          </button>
+                          <button
+                            type="button"
+                            onClick={handleSaveStatutory}
+                            className="btn btn-primary"
+                            style={{ padding: '0.3rem 0.8rem', fontSize: '0.75rem', borderRadius: '7px' }}
+                          >
+                            <Save size={12} /> Save Changes
+                          </button>
+                        </>
                       )}
                     </div>
                   </div>
+                }>
+                  {(() => {
+                    const activeBasic = isEditingStatutory ? (Number(statutoryDraft.basic) || 0) : liveBreakdown.basic;
+                    const activeHra = isEditingStatutory ? (Number(statutoryDraft.hra) || 0) : liveBreakdown.hra;
+                    const activeAllowances = isEditingStatutory ? (Number(statutoryDraft.allowances) || 0) : (liveBreakdown.travel + liveBreakdown.medical + liveBreakdown.other);
+                    const activeGross = activeBasic + activeHra + activeAllowances;
+                    const activePf = isEditingStatutory ? (Number(statutoryDraft.pf) || 0) : liveBreakdown.pf;
+                    const activePt = isEditingStatutory ? (Number(statutoryDraft.profTax) || 0) : liveBreakdown.profTax;
+                    const activeTds = isEditingStatutory ? (Number(statutoryDraft.incomeTax) || 0) : liveBreakdown.incomeTax;
+                    const activeDed = activePf + activePt + activeTds;
+                    const activeNet = activeGross - activeDed;
 
-                  <div style={{
-                    marginTop: '1rem',
-                    padding: '0.85rem 1.15rem',
-                    background: 'rgba(16, 185, 129, 0.08)',
-                    border: '1px solid rgba(16, 185, 129, 0.25)',
-                    borderRadius: '10px',
-                    display: 'flex',
-                    justifyContent: 'space-between',
-                    alignItems: 'center',
-                    flexWrap: 'wrap',
-                    gap: '0.75rem'
-                  }}>
-                    <div>
-                      <span style={{ fontSize: '0.74rem', color: '#94a3b8', textTransform: 'uppercase', fontWeight: 700, letterSpacing: '0.04em' }}>Estimated In-Hand Salary</span>
-                      <div style={{ fontSize: '1.2rem', fontWeight: 800, color: '#34d399', fontFamily: 'monospace', marginTop: '2px' }}>
-                        ₹{liveBreakdown.netPayable.toLocaleString()} <span style={{ fontSize: '0.82rem', fontWeight: 500, color: '#6ee7b7' }}>/ month</span>
-                      </div>
-                    </div>
-                    <span style={{ fontSize: '0.76rem', background: 'rgba(16, 185, 129, 0.2)', color: '#34d399', padding: '5px 12px', borderRadius: '20px', fontWeight: 700, border: '1px solid rgba(16, 185, 129, 0.3)' }}>
-                      ✓ Structure Active
-                    </span>
-                  </div>
+                    const pct = (val) => activeGross > 0 ? Math.round((val / activeGross) * 100) : 0;
+
+                    return (
+                      <>
+                        <div style={{ marginBottom: '1rem', fontSize: '0.84rem', color: '#94a3b8', lineHeight: 1.5 }}>
+                          {isEditingStatutory
+                            ? 'Edit any earning or deduction amount below. Gross, Total Deductions, and In-Hand Salary will update live:'
+                            : <>Live statutory breakdown calculated based on <strong style={{ color: '#38bdf8' }}>₹{activeGross.toLocaleString()}</strong> monthly CTC:</>}
+                        </div>
+
+                        <div style={{ 
+                          display: 'grid', 
+                          gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', 
+                          gap: '1.25rem', 
+                          background: 'rgba(15, 23, 42, 0.6)', 
+                          padding: '1.15rem', 
+                          borderRadius: '12px', 
+                          border: isEditingStatutory ? '1px solid rgba(56, 189, 248, 0.35)' : '1px solid rgba(255, 255, 255, 0.08)' 
+                        }}>
+                          {/* Column 1: Gross Earnings */}
+                          <div style={{ display: 'flex', flexDirection: 'column' }}>
+                            <div style={{ 
+                              display: 'flex', 
+                              justifyContent: 'space-between', 
+                              alignItems: 'center', 
+                              paddingBottom: '0.5rem', 
+                              marginBottom: '0.5rem', 
+                              borderBottom: '1px solid rgba(56, 189, 248, 0.2)' 
+                            }}>
+                              <span style={{ fontSize: '0.74rem', color: '#38bdf8', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.05em' }}>
+                                Gross Earnings
+                              </span>
+                              <span style={{ fontSize: '0.72rem', color: '#38bdf8', background: 'rgba(56, 189, 248, 0.12)', padding: '2px 6px', borderRadius: '4px', fontWeight: 600 }}>
+                                ₹{activeGross.toLocaleString()}
+                              </span>
+                            </div>
+
+                            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '0.5rem', padding: '0.45rem 0', borderBottom: '1px solid rgba(255, 255, 255, 0.04)', fontSize: '0.84rem' }}>
+                              <span style={{ color: '#cbd5e1' }}>Basic Pay ({pct(activeBasic)}%)</span>
+                              {isEditingStatutory ? (
+                                <input
+                                  type="number"
+                                  min="0"
+                                  className="input-box"
+                                  value={statutoryDraft.basic}
+                                  onChange={e => setStatutoryDraft(prev => ({ ...prev, basic: e.target.value }))}
+                                  style={{ width: '115px', height: '32px', padding: '0.25rem 0.5rem', textAlign: 'right', fontFamily: 'monospace', fontSize: '0.86rem' }}
+                                />
+                              ) : (
+                                <strong style={{ color: '#ffffff', fontFamily: 'monospace', fontSize: '0.88rem' }}>₹{activeBasic.toLocaleString()}</strong>
+                              )}
+                            </div>
+
+                            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '0.5rem', padding: '0.45rem 0', borderBottom: '1px solid rgba(255, 255, 255, 0.04)', fontSize: '0.84rem' }}>
+                              <span style={{ color: '#cbd5e1' }}>HRA ({pct(activeHra)}%)</span>
+                              {isEditingStatutory ? (
+                                <input
+                                  type="number"
+                                  min="0"
+                                  className="input-box"
+                                  value={statutoryDraft.hra}
+                                  onChange={e => setStatutoryDraft(prev => ({ ...prev, hra: e.target.value }))}
+                                  style={{ width: '115px', height: '32px', padding: '0.25rem 0.5rem', textAlign: 'right', fontFamily: 'monospace', fontSize: '0.86rem' }}
+                                />
+                              ) : (
+                                <strong style={{ color: '#ffffff', fontFamily: 'monospace', fontSize: '0.88rem' }}>₹{activeHra.toLocaleString()}</strong>
+                              )}
+                            </div>
+
+                            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '0.5rem', padding: '0.45rem 0', fontSize: '0.84rem' }}>
+                              <span style={{ color: '#cbd5e1' }}>Allowances ({pct(activeAllowances)}%)</span>
+                              {isEditingStatutory ? (
+                                <input
+                                  type="number"
+                                  min="0"
+                                  className="input-box"
+                                  value={statutoryDraft.allowances}
+                                  onChange={e => setStatutoryDraft(prev => ({ ...prev, allowances: e.target.value }))}
+                                  style={{ width: '115px', height: '32px', padding: '0.25rem 0.5rem', textAlign: 'right', fontFamily: 'monospace', fontSize: '0.86rem' }}
+                                />
+                              ) : (
+                                <strong style={{ color: '#ffffff', fontFamily: 'monospace', fontSize: '0.88rem' }}>₹{activeAllowances.toLocaleString()}</strong>
+                              )}
+                            </div>
+                          </div>
+
+                          {/* Column 2: Statutory Deductions */}
+                          <div style={{ display: 'flex', flexDirection: 'column' }}>
+                            <div style={{ 
+                              display: 'flex', 
+                              justifyContent: 'space-between', 
+                              alignItems: 'center', 
+                              paddingBottom: '0.5rem', 
+                              marginBottom: '0.5rem', 
+                              borderBottom: '1px solid rgba(248, 113, 113, 0.2)' 
+                            }}>
+                              <span style={{ fontSize: '0.74rem', color: '#f87171', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.05em' }}>
+                                Statutory Deductions
+                              </span>
+                              <span style={{ fontSize: '0.72rem', color: '#f87171', background: 'rgba(248, 113, 113, 0.12)', padding: '2px 6px', borderRadius: '4px', fontWeight: 600 }}>
+                                -₹{activeDed.toLocaleString()}
+                              </span>
+                            </div>
+
+                            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '0.5rem', padding: '0.45rem 0', borderBottom: '1px solid rgba(255, 255, 255, 0.04)', fontSize: '0.84rem' }}>
+                              <span style={{ color: '#cbd5e1' }}>PF ({activeBasic > 0 ? Math.round((activePf / activeBasic) * 100) : 0}% of Basic)</span>
+                              {isEditingStatutory ? (
+                                <input
+                                  type="number"
+                                  min="0"
+                                  className="input-box"
+                                  value={statutoryDraft.pf}
+                                  onChange={e => setStatutoryDraft(prev => ({ ...prev, pf: e.target.value }))}
+                                  style={{ width: '115px', height: '32px', padding: '0.25rem 0.5rem', textAlign: 'right', fontFamily: 'monospace', fontSize: '0.86rem', color: '#f87171' }}
+                                />
+                              ) : (
+                                <strong style={{ color: '#f87171', fontFamily: 'monospace', fontSize: '0.88rem' }}>-₹{activePf.toLocaleString()}</strong>
+                              )}
+                            </div>
+
+                            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '0.5rem', padding: '0.45rem 0', borderBottom: (isEditingStatutory || activeTds > 0) ? '1px solid rgba(255, 255, 255, 0.04)' : 'none', fontSize: '0.84rem' }}>
+                              <span style={{ color: '#cbd5e1' }}>Prof. Tax (PT)</span>
+                              {isEditingStatutory ? (
+                                <input
+                                  type="number"
+                                  min="0"
+                                  className="input-box"
+                                  value={statutoryDraft.profTax}
+                                  onChange={e => setStatutoryDraft(prev => ({ ...prev, profTax: e.target.value }))}
+                                  style={{ width: '115px', height: '32px', padding: '0.25rem 0.5rem', textAlign: 'right', fontFamily: 'monospace', fontSize: '0.86rem', color: '#f87171' }}
+                                />
+                              ) : (
+                                <strong style={{ color: '#f87171', fontFamily: 'monospace', fontSize: '0.88rem' }}>-₹{activePt.toLocaleString()}</strong>
+                              )}
+                            </div>
+
+                            {(isEditingStatutory || activeTds > 0) && (
+                              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '0.5rem', padding: '0.45rem 0', fontSize: '0.84rem' }}>
+                                <span style={{ color: '#cbd5e1' }}>Income Tax (TDS)</span>
+                                {isEditingStatutory ? (
+                                  <input
+                                    type="number"
+                                    min="0"
+                                    className="input-box"
+                                    value={statutoryDraft.incomeTax}
+                                    onChange={e => setStatutoryDraft(prev => ({ ...prev, incomeTax: e.target.value }))}
+                                    style={{ width: '115px', height: '32px', padding: '0.25rem 0.5rem', textAlign: 'right', fontFamily: 'monospace', fontSize: '0.86rem', color: '#f87171' }}
+                                  />
+                                ) : (
+                                  <strong style={{ color: '#f87171', fontFamily: 'monospace', fontSize: '0.88rem' }}>-₹{activeTds.toLocaleString()}</strong>
+                                )}
+                              </div>
+                            )}
+                          </div>
+                        </div>
+
+                        <div style={{
+                          marginTop: '1rem',
+                          padding: '0.85rem 1.15rem',
+                          background: 'rgba(16, 185, 129, 0.08)',
+                          border: '1px solid rgba(16, 185, 129, 0.25)',
+                          borderRadius: '10px',
+                          display: 'flex',
+                          justifyContent: 'space-between',
+                          alignItems: 'center',
+                          flexWrap: 'wrap',
+                          gap: '0.75rem'
+                        }}>
+                          <div>
+                            <span style={{ fontSize: '0.74rem', color: '#94a3b8', textTransform: 'uppercase', fontWeight: 700, letterSpacing: '0.04em' }}>Estimated In-Hand Salary</span>
+                            <div style={{ fontSize: '1.2rem', fontWeight: 800, color: '#34d399', fontFamily: 'monospace', marginTop: '2px' }}>
+                              ₹{activeNet.toLocaleString()} <span style={{ fontSize: '0.82rem', fontWeight: 500, color: '#6ee7b7' }}>/ month</span>
+                            </div>
+                          </div>
+                          <span style={{ fontSize: '0.76rem', background: customSalaryStructure ? 'rgba(56, 189, 248, 0.2)' : 'rgba(16, 185, 129, 0.2)', color: customSalaryStructure ? '#38bdf8' : '#34d399', padding: '5px 12px', borderRadius: '20px', fontWeight: 700, border: `1px solid ${customSalaryStructure ? 'rgba(56, 189, 248, 0.35)' : 'rgba(16, 185, 129, 0.3)'}` }}>
+                            {customSalaryStructure ? '✎ Custom Breakdown Active' : '✓ Structure Active'}
+                          </span>
+                        </div>
+                      </>
+                    );
+                  })()}
                 </Card>
               </div>
 
@@ -5072,10 +5495,29 @@ CodeThrive Infotech • Confidential Personnel Archive
             </div>
 
             {/* Admin Task Actions Footer */}
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '0.5rem', paddingTop: '1rem', borderTop: '1px solid rgba(255, 255, 255, 0.08)' }}>
-              <span style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>
-                Status: <strong style={{ color: '#fff' }}>{selectedTaskForModal.status || 'Assigned'}</strong>
-              </span>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.75rem', marginTop: '0.5rem', paddingTop: '1rem', borderTop: '1px solid rgba(255, 255, 255, 0.08)' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '0.55rem' }}>
+                <span style={{ fontSize: '0.82rem', color: 'var(--text-muted)', fontWeight: 600 }}>Update Status:</span>
+                <select
+                  value={selectedTaskForModal.status || 'Assigned'}
+                  onChange={(e) => handleUpdateTaskStatus(selectedTaskForModal, e.target.value)}
+                  style={{
+                    background: 'rgba(15, 23, 42, 0.95)',
+                    color: '#fff',
+                    border: '1px solid rgba(99, 102, 241, 0.45)',
+                    borderRadius: '8px',
+                    padding: '0.4rem 0.75rem',
+                    fontSize: '0.82rem',
+                    fontWeight: 700,
+                    cursor: 'pointer'
+                  }}
+                >
+                  <option value="Assigned">Assigned</option>
+                  <option value="Pending">Pending</option>
+                  <option value="In Progress">In Progress</option>
+                  <option value="Completed">Completed</option>
+                </select>
+              </div>
 
               <button
                 type="button"

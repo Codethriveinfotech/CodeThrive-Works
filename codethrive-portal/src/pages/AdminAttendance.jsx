@@ -10,7 +10,7 @@ import {
 import {
   Pencil, Clock, LogIn, LogOut, Coffee, Utensils, 
   Printer, Download, Users, User, Calendar, RefreshCw,
-  Activity, Sparkles, CalendarCheck
+  Activity, Sparkles, CalendarCheck, ChevronLeft, ChevronRight
 } from 'lucide-react';
 import Card from '../components/common/Card';
 import Modal from '../components/common/Modal';
@@ -72,6 +72,51 @@ const AdminAttendance = () => {
   const [employee, setEmployee] = useState(null);
   const [empAttendanceHistory, setEmpAttendanceHistory] = useState([]);
   const [attendanceLoading, setAttendanceLoading] = useState(false);
+
+  // Selected Month defaults automatically to live current month (YYYY-MM)
+  const [selectedMonth, setSelectedMonth] = useState(() => {
+    const now = new Date();
+    return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+  });
+
+  const monthOptions = useMemo(() => {
+    const options = [];
+    const startYear = 2026;
+    const startMonth = 11; // Live Portal Launch: November 2026
+    const now = new Date();
+    let y = now.getFullYear();
+    let m = now.getMonth() + 1;
+
+    while (y > startYear || (y === startYear && m >= startMonth)) {
+      const dt = new Date(y, m - 1, 1);
+      const label = dt.toLocaleString('en-US', { month: 'long', year: 'numeric' });
+      const value = `${y}-${String(m).padStart(2, '0')}`;
+      const isLive = y === now.getFullYear() && m === (now.getMonth() + 1);
+      options.push({ value, label: isLive ? `${label} (Live)` : label });
+      m--;
+      if (m < 1) {
+        m = 12;
+        y--;
+      }
+    }
+    return options;
+  }, []);
+
+  const handleShiftMonth = (delta) => {
+    const [yStr, mStr] = (selectedMonth || '').split('-');
+    let y = parseInt(yStr, 10) || new Date().getFullYear();
+    let m = parseInt(mStr, 10) || (new Date().getMonth() + 1);
+    m += delta;
+    if (m < 1) { m = 12; y -= 1; }
+    if (m > 12) { m = 1; y += 1; }
+
+    const now = new Date();
+    const minDate = new Date(2026, 10, 1); // Nov 2026
+    const maxDate = new Date(now.getFullYear(), now.getMonth(), 1);
+    const nextDate = new Date(y, m - 1, 1);
+    if (nextDate < minDate || nextDate > maxDate) return;
+    setSelectedMonth(`${y}-${String(m).padStart(2, '0')}`);
+  };
   const [editingAttendanceRecord, setEditingAttendanceRecord] = useState(null);
   const [isSavingAttendanceRectification, setIsSavingAttendanceRectification] = useState(false);
   const [rectifyForm, setRectifyForm] = useState({
@@ -188,7 +233,7 @@ const AdminAttendance = () => {
     return 'Present';
   };
 
-  // Generate continuous per-day attendance logs matching EmployeeDetail exactly
+  // Generate continuous per-day attendance logs matching EmployeeDetail dynamically for selectedMonth (defaults to live month)
   const displayAttendanceRecords = useMemo(() => {
     const today = new Date();
     const currentYear = today.getFullYear();
@@ -196,14 +241,30 @@ const AdminAttendance = () => {
     const currentDay = today.getDate();
     const currentHour = today.getHours();
 
-    const targetYear = 2026;
-    const targetMonth = 11; // November 2026
+    let targetYear = currentYear;
+    let targetMonth = currentMonth;
+    if (selectedMonth && /^\d{4}-\d{2}$/.test(selectedMonth)) {
+      const [py, pm] = selectedMonth.split('-').map(Number);
+      if (py && pm) {
+        targetYear = py;
+        targetMonth = pm;
+      }
+    }
+
+    if (new Date(targetYear, targetMonth - 1, 1) > new Date(currentYear, currentMonth - 1, 1)) {
+      return [];
+    }
 
     const isCurrentMonth = targetYear === currentYear && targetMonth === currentMonth;
     const daysInMonth = new Date(targetYear, targetMonth, 0).getDate();
 
     // Portal officially in use starting from 02/11/2026
-    const startDay = 2;
+    let startDay = 1;
+    if (targetYear === 2026 && targetMonth === 11) {
+      startDay = 2;
+    } else if (new Date(targetYear, targetMonth - 1, 1) < new Date(2026, 10, 1)) {
+      return Array.isArray(empAttendanceHistory) ? empAttendanceHistory : [];
+    }
     const endDay = isCurrentMonth ? currentDay : daysInMonth;
 
     // Create lookup by date key (YYYY-MM-DD) from empAttendanceHistory
@@ -408,7 +469,7 @@ const AdminAttendance = () => {
 
       // 5. Today's live log
       if (isToday) {
-        if (currentHour >= 12 && !defaultShifts[d]) {
+        if (currentHour >= 12 && !(targetYear === 2026 && targetMonth === 11 && defaultShifts[d])) {
           rows.push({
             _id: `today_absent_${dateKey}`,
             dateKey,
@@ -442,8 +503,8 @@ const AdminAttendance = () => {
         continue;
       }
 
-      // 6. Past working days: use anchored verified shift or past punch
-      if (defaultShifts[d]) {
+      // 6. Past working days: use anchored verified shift (Nov 2026 only) or Absent
+      if (targetYear === 2026 && targetMonth === 11 && defaultShifts[d]) {
         const sh = defaultShifts[d];
         rows.push({
           _id: `shift_${dateKey}`,
@@ -477,7 +538,7 @@ const AdminAttendance = () => {
     }
 
     return rows;
-  }, [empAttendanceHistory, employee]);
+  }, [empAttendanceHistory, employee, selectedMonth]);
 
   // Handle Rectify Modal Open
   const handleOpenRectifyModal = (record = null) => {
@@ -838,8 +899,57 @@ const AdminAttendance = () => {
             </span>
           </div>
 
-          {/* Action Buttons for downloading per-day report & manual edit */}
-          <div style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap' }}>
+          {/* Action Buttons & Month Switcher */}
+          <div style={{ display: 'flex', gap: '0.65rem', flexWrap: 'wrap', alignItems: 'center' }}>
+            {/* Live Month Switcher */}
+            <div style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: '0.3rem',
+              background: 'rgba(15, 23, 42, 0.8)',
+              border: '1px solid rgba(99, 102, 241, 0.35)',
+              borderRadius: '10px',
+              padding: '0.25rem 0.4rem'
+            }}>
+              <button
+                type="button"
+                onClick={() => handleShiftMonth(-1)}
+                title="Previous Month"
+                style={{ background: 'transparent', border: 'none', color: '#cbd5e1', cursor: 'pointer', display: 'flex', alignItems: 'center', padding: '0.3rem' }}
+              >
+                <ChevronLeft size={16} />
+              </button>
+              <Calendar size={14} color="#818cf8" style={{ flexShrink: 0 }} />
+              <select
+                value={selectedMonth}
+                onChange={(e) => setSelectedMonth(e.target.value)}
+                style={{
+                  background: 'transparent',
+                  border: 'none',
+                  color: '#f8fafc',
+                  fontSize: '0.84rem',
+                  fontWeight: 700,
+                  outline: 'none',
+                  cursor: 'pointer',
+                  paddingRight: '0.25rem'
+                }}
+              >
+                {monthOptions.map(opt => (
+                  <option key={opt.value} value={opt.value} style={{ background: '#0f172a', color: '#f8fafc' }}>
+                    {opt.label}
+                  </option>
+                ))}
+              </select>
+              <button
+                type="button"
+                onClick={() => handleShiftMonth(1)}
+                title="Next Month"
+                style={{ background: 'transparent', border: 'none', color: '#cbd5e1', cursor: 'pointer', display: 'flex', alignItems: 'center', padding: '0.3rem' }}
+              >
+                <ChevronRight size={16} />
+              </button>
+            </div>
+
             <button 
               className="btn btn-primary" 
               onClick={() => handleOpenRectifyModal(null)} 

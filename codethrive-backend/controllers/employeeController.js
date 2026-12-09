@@ -217,6 +217,16 @@ exports.updateEmployee = async (req, res) => {
       }
     }
 
+    if (req.body.salaryStructure !== undefined) {
+      try {
+        const { pool } = require('../config/db');
+        if (pool) {
+          await pool.query('ALTER TABLE employees ADD COLUMN IF NOT EXISTS salary_structure JSONB;');
+          Employee._tableColumns = null;
+        }
+      } catch (e) {}
+    }
+
     employee = await Employee.findByIdAndUpdate(req.params.id, req.body, {
       new: true,
       runValidators: true
