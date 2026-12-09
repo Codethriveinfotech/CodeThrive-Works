@@ -347,7 +347,7 @@ const Attendance = () => {
       const lower = rawStatus.toLowerCase();
       if (lower === 'working' || lower === 'checked in' || lower === 'active') {
         resolvedStatus = row.isLate ? 'Late' : 'Present';
-      } else if (lower === 'absent' || (!row.firstLoginTime && lower !== 'present' && lower !== 'half day' && lower !== 'permission')) {
+      } else if (lower === 'absent' || (!row.firstLoginTime && lower !== 'present' && lower !== 'half day' && lower !== 'permission' && lower !== 'work from home' && lower !== 'wfh')) {
         resolvedStatus = 'Absent';
       }
     }

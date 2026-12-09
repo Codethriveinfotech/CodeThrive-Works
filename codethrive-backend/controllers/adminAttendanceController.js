@@ -115,7 +115,7 @@ exports.getAttendanceRegister = async (req, res) => {
             return att.status;
           }
           // 2. Explicit approved leave or holiday or status in DB
-          if (att && att.status && ['Permission', 'On Leave', 'Absent', 'Half Day', 'Office Holiday', 'Sunday Holiday', 'Government Holiday'].includes(att.status)) {
+          if (att && att.status && ['Permission', 'On Leave', 'Absent', 'Half Day', 'Work From Home', 'WFH', 'Office Holiday', 'Sunday Holiday', 'Government Holiday'].includes(att.status)) {
             return att.status;
           }
           // 3. Punched in with login time
@@ -149,7 +149,7 @@ exports.getAttendanceRegister = async (req, res) => {
     // Summary stats
     const summary = {
       total: register.length,
-      present: register.filter(r => ['Working', 'Checked Out', 'On Break', 'On Lunch', 'Present', 'Late'].includes(r.status)).length,
+      present: register.filter(r => ['Working', 'Checked Out', 'On Break', 'On Lunch', 'Present', 'Late', 'Work From Home', 'WFH'].includes(r.status)).length,
       absent: register.filter(r => r.status === 'Absent').length,
       permission: register.filter(r => r.status === 'Permission').length,
       onLeave: register.filter(r => r.status === 'On Leave').length,
@@ -197,7 +197,7 @@ exports.markAttendance = async (req, res) => {
     }
 
     const validStatuses = [
-      'Present', 'Absent', 'Permission', 'On Leave', 'Half Day',
+      'Present', 'Absent', 'Permission', 'On Leave', 'Half Day', 'Work From Home', 'WFH',
       'Late', 'Working', 'Checked Out', 'Office Holiday', 'Sunday Holiday', 'Government Holiday', 'Holiday',
     ];
     if (!validStatuses.includes(status)) {

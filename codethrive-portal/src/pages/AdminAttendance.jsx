@@ -670,6 +670,14 @@ const AdminAttendance = () => {
         lunchMinutes: 0,
         reason: prev.reason || 'Office Holiday Declared'
       }));
+    } else if (newStatus === 'Work From Home') {
+      setRectifyForm(prev => ({
+        ...prev,
+        status: newStatus,
+        inTime: prev.inTime || '09:30',
+        outTime: prev.outTime || '18:30',
+        reason: prev.reason || 'Work From Home (Approved)'
+      }));
     } else {
       setRectifyForm(prev => ({
         ...prev,
@@ -1329,6 +1337,7 @@ const AdminAttendance = () => {
                 style={{ height: '42px', fontSize: '0.86rem' }}
               >
                 <option value="Present">Present (Full Day Approved)</option>
+                <option value="Work From Home">Work From Home (WFH)</option>
                 <option value="Late">Late (Late Punch-In Recorded)</option>
                 <option value="Half Day">Half Day</option>
                 <option value="Permission">Permission (Official Permission)</option>
