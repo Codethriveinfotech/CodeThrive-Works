@@ -317,6 +317,22 @@ exports.login = async (req, res) => {
       return res.status(403).json({ success: false, message: 'Admin credentials cannot be used here. Please use the Admin Portal login.' });
     }
 
+    // Check Account Login Status (Active vs Inactive/Suspended/Pending)
+    const userSt = (user.status || '').toLowerCase();
+    const empSt = (employee?.status || '').toLowerCase();
+    if (userSt === 'inactive' || userSt === 'suspended' || empSt === 'inactive' || empSt === 'suspended') {
+      return res.status(403).json({
+        success: false,
+        message: '🔒 Your portal account has been suspended or marked Inactive by Admin. Please contact HR/Admin to re-enable access.'
+      });
+    }
+    if (userSt === 'pending' || empSt === 'pending') {
+      return res.status(403).json({
+        success: false,
+        message: '⏳ Your account is currently Pending Approval from Admin. Please wait for verification.'
+      });
+    }
+
     // Office Wi-Fi Network Check (Strictly for Employee Portal)
     try {
       const empWifiPolicy = user.wifiAccessPolicy || employee?.wifiAccessPolicy || 'any';
@@ -363,10 +379,6 @@ exports.login = async (req, res) => {
     }
     user.loginCount = (user.loginCount || 0) + 1;
     user.lastLogin = new Date();
-
-    if (user.status !== 'active') {
-      user.status = 'active';
-    }
     await user.save();
 
     await sendTokenResponse(user, 200, res, { isFirstLogin: isNewRegistered, isNewRegisteredUser: isNewRegistered });

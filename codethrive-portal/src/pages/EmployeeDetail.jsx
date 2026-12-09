@@ -2090,7 +2090,7 @@ CodeThrive Infotech • Confidential Personnel Archive
     };
     setEmployee(updated);
     setNewPassword('');
-    alert(`Access Role set to '${editRole}', Status to '${editStatus}', Wi-Fi Policy to '${editWifiPolicy === 'office' ? 'Office Wi-Fi Only' : 'Other Wi-Fi (Any Network)'}' for ${employee.fullName}!`);
+    alert(`Account Settings updated! Login Status set to '${editStatus}', Wi-Fi Policy to '${editWifiPolicy === 'office' ? 'Office Wi-Fi Only' : 'Other Wi-Fi (Any Network)'}' for ${employee.fullName}!`);
   };
 
   const handleSaveSalary = async () => {
@@ -5033,25 +5033,7 @@ CodeThrive Infotech • Confidential Personnel Archive
                     </div>
                   </div>
 
-                  {/* Card 2: System Access Role */}
-                  <div style={{ 
-                    background: 'rgba(255, 255, 255, 0.03)', 
-                    border: '1px solid rgba(255, 255, 255, 0.08)', 
-                    borderRadius: '12px', 
-                    padding: '1rem',
-                    display: 'flex',
-                    flexDirection: 'column',
-                    gap: '0.4rem'
-                  }}>
-                    <div style={{ fontSize: '0.74rem', color: '#94a3b8', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em' }}>
-                      System Access Role
-                    </div>
-                    <div style={{ fontSize: '0.96rem', fontWeight: 600, color: '#f8fafc', textTransform: 'capitalize' }}>
-                      {employee.role === 'admin' ? 'System Administrator' : (employee.role === 'hr' ? 'HR Manager' : (employee.role === 'teamlead' ? 'Team Lead' : (employee.role === 'intern' ? 'Intern' : 'Software Employee')))}
-                    </div>
-                  </div>
-
-                  {/* Card 3: Account Status */}
+                  {/* Card 2: Account Status */}
                   <div style={{ 
                     background: 'rgba(255, 255, 255, 0.03)', 
                     border: '1px solid rgba(255, 255, 255, 0.08)', 
@@ -5069,7 +5051,7 @@ CodeThrive Infotech • Confidential Personnel Archive
                     </div>
                   </div>
 
-                  {/* Card 4: Wi-Fi Security Policy */}
+                  {/* Card 3: Wi-Fi Security Policy */}
                   <div style={{ 
                     background: 'rgba(255, 255, 255, 0.03)', 
                     border: '1px solid rgba(255, 255, 255, 0.08)', 
@@ -5103,7 +5085,7 @@ CodeThrive Infotech • Confidential Personnel Archive
                 </div>
               </div>
 
-              {/* SECTION 2: Role Permissions & Account Status Form */}
+              {/* SECTION 2: Account Login Control */}
               <div style={{ 
                 background: 'rgba(255, 255, 255, 0.02)', 
                 border: '1px solid rgba(255, 255, 255, 0.06)', 
@@ -5112,43 +5094,25 @@ CodeThrive Infotech • Confidential Personnel Archive
                 marginBottom: '1.5rem'
               }}>
                 <div style={{ fontSize: '0.82rem', fontWeight: 700, color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: '1rem', display: 'flex', alignItems: 'center', gap: '0.45rem' }}>
-                  <ShieldCheck size={16} style={{ color: '#38bdf8' }} /> Permission Level & Login State
+                  <ShieldCheck size={16} style={{ color: '#38bdf8' }} /> Account Login State
                 </div>
 
-                <div className="form-grid-2">
-                  <div className="form-field">
-                    <label style={{ fontWeight: 600, color: '#e2e8f0', marginBottom: '8px', display: 'block', fontSize: '0.9rem' }}>
-                      System Access Role
-                    </label>
-                    <select className="input-box" value={editRole} onChange={e => setEditRole(e.target.value)} style={{ height: '42px', fontSize: '0.9rem' }}>
-                      <option value="employee">Software Employee (Standard Access - Dashboard, Tasks, Reports, Attendance, Payslips)</option>
-                      <option value="admin">System Administrator (Full Enterprise Control)</option>
-                      <option value="hr">HR Manager (Personnel Management & Payroll Audit)</option>
-                      <option value="teamlead">Team Lead (Team Task Oversight & Performance)</option>
-                      <option value="intern">Intern (Restricted Portal Trainee Access)</option>
-                    </select>
-                    <span style={{ fontSize: '0.78rem', color: '#94a3b8', marginTop: '6px', display: 'block', lineHeight: 1.4 }}>
-                      Controls which sidebar modules, navigation tabs, and actions this employee is permitted to view.
-                    </span>
-                  </div>
-
-                  <div className="form-field">
-                    <label style={{ fontWeight: 600, color: '#e2e8f0', marginBottom: '8px', display: 'block', fontSize: '0.9rem' }}>
-                      Account Login Status
-                    </label>
-                    <select className="input-box" value={editStatus} onChange={e => setEditStatus(e.target.value)} style={{ height: '42px', fontSize: '0.9rem' }}>
-                      <option value="Active">Active Account (Allowed to log in)</option>
-                      <option value="Inactive">Inactive / Suspended (Login strictly blocked)</option>
-                      <option value="Pending">Pending Approval (Registration under verification)</option>
-                    </select>
-                    <span style={{ fontSize: '0.78rem', color: '#94a3b8', marginTop: '6px', display: 'block', lineHeight: 1.4 }}>
-                      {editStatus === 'Active' ? (
-                        <span style={{ color: '#34d399' }}>✓ <strong>Active:</strong> Employee can authenticate and access their portal.</span>
-                      ) : (
-                        <span style={{ color: '#f87171' }}>⚠️ <strong>Suspended:</strong> Employee cannot log in; any active sessions will be rejected.</span>
-                      )}
-                    </span>
-                  </div>
+                <div className="form-field">
+                  <label style={{ fontWeight: 600, color: '#e2e8f0', marginBottom: '8px', display: 'block', fontSize: '0.9rem' }}>
+                    Account Login Status
+                  </label>
+                  <select className="input-box" value={editStatus} onChange={e => setEditStatus(e.target.value)} style={{ height: '42px', fontSize: '0.9rem' }}>
+                    <option value="Active">Active Account (Allowed to log in)</option>
+                    <option value="Inactive">Inactive / Suspended (Login strictly blocked)</option>
+                    <option value="Pending">Pending Approval (Registration under verification)</option>
+                  </select>
+                  <span style={{ fontSize: '0.78rem', color: '#94a3b8', marginTop: '6px', display: 'block', lineHeight: 1.4 }}>
+                    {editStatus === 'Active' ? (
+                      <span style={{ color: '#34d399' }}>✓ <strong>Active:</strong> Employee can authenticate and access their portal.</span>
+                    ) : (
+                      <span style={{ color: '#f87171' }}>⚠️ <strong>Suspended:</strong> Employee cannot log in; any active sessions will be rejected.</span>
+                    )}
+                  </span>
                 </div>
               </div>
 
