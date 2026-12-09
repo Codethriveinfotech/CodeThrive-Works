@@ -5001,27 +5001,6 @@ CodeThrive Infotech • Confidential Personnel Archive
         {activeTab === 'settings' && (
           <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
             <Card title={<><Settings size={19} style={{ marginRight: '0.6rem', color: 'var(--primary)' }} /> Employee Portal Security & Account Settings</>}>
-              
-              {/* Introduction Banner */}
-              <div style={{ 
-                marginBottom: '1.5rem', 
-                fontSize: '0.88rem', 
-                color: '#cbd5e1', 
-                lineHeight: 1.6, 
-                background: 'linear-gradient(135deg, rgba(99, 102, 241, 0.12) 0%, rgba(56, 189, 248, 0.08) 100%)', 
-                padding: '14px 18px', 
-                borderRadius: '12px', 
-                border: '1px solid rgba(99, 102, 241, 0.25)',
-                display: 'flex',
-                alignItems: 'center',
-                gap: '0.75rem'
-              }}>
-                <ShieldCheck size={22} style={{ color: '#38bdf8', flexShrink: 0 }} />
-                <span>
-                  This console manages portal authentication, permission levels, Wi-Fi security enforcement, and password credentials for <strong>{employee.fullName}</strong>.
-                </span>
-              </div>
-
               {/* SECTION 1: Current Account Identity Overview (Spacious, No Overlap!) */}
               <div style={{ marginBottom: '1.75rem' }}>
                 <div style={{ fontSize: '0.82rem', fontWeight: 700, color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: '0.85rem', display: 'flex', alignItems: 'center', gap: '0.45rem' }}>
@@ -5041,7 +5020,7 @@ CodeThrive Infotech • Confidential Personnel Archive
                     padding: '1rem',
                     display: 'flex',
                     flexDirection: 'column',
-                    gap: '0.4rem'
+                    gap: '0.35rem'
                   }}>
                     <div style={{ fontSize: '0.74rem', color: '#94a3b8', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em' }}>
                       Employee Name &amp; ID
@@ -5049,20 +5028,8 @@ CodeThrive Infotech • Confidential Personnel Archive
                     <div style={{ fontSize: '1rem', fontWeight: 700, color: '#f8fafc', lineHeight: 1.3 }}>
                       {employee.fullName || 'N/A'}
                     </div>
-                    <div>
-                      <span style={{
-                        display: 'inline-block',
-                        fontSize: '0.76rem',
-                        fontWeight: 700,
-                        color: '#818cf8',
-                        background: 'rgba(99, 102, 241, 0.14)',
-                        border: '1px solid rgba(99, 102, 241, 0.3)',
-                        padding: '2px 8px',
-                        borderRadius: '6px',
-                        fontFamily: 'ui-monospace, monospace'
-                      }}>
-                        {employee.employeeId || 'N/A'}
-                      </span>
+                    <div style={{ fontSize: '0.96rem', fontWeight: 700, color: '#f8fafc', lineHeight: 1.3 }}>
+                      {employee.employeeId || 'N/A'}
                     </div>
                   </div>
 
