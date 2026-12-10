@@ -3,25 +3,28 @@
  * Provides cross-platform handling for direct email compose and phone actions (WhatsApp & Calls)
  */
 
+const COMPANY_OFFICIAL_EMAIL = 'codethriveinfotech@gmail.com';
+
 /**
- * Directly opens email composer for the given address.
- * On desktop browsers, opens Gmail web composer in a new tab (bypassing unconfigured Outlook/Windows Mail errors).
+ * Directly opens email composer for the given address using the company's official Gmail account.
+ * On desktop browsers, opens Gmail web composer authenticated as codethriveinfotech@gmail.com.
  * On mobile devices, triggers native mail client via mailto: protocol.
  */
-export const openDirectEmail = (email, e) => {
+export const openDirectEmail = (email, e, fromEmail = COMPANY_OFFICIAL_EMAIL) => {
   if (e) {
     if (typeof e.preventDefault === 'function') e.preventDefault();
     if (typeof e.stopPropagation === 'function') e.stopPropagation();
   }
   if (!email || email === 'N/A' || email === 'No Email') return;
 
+  const sender = (fromEmail || COMPANY_OFFICIAL_EMAIL).trim();
   const isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
   
   if (isMobile) {
     window.location.href = `mailto:${email}`;
   } else {
-    // Open Gmail web compose in a new tab - works 100% reliably on desktop web browsers
-    const gmailUrl = `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(email)}`;
+    // Open Gmail web compose under the official company account (authuser targets that Gmail session)
+    const gmailUrl = `https://mail.google.com/mail/?view=cm&fs=1&authuser=${encodeURIComponent(sender)}&to=${encodeURIComponent(email)}`;
     const newTab = window.open(gmailUrl, '_blank', 'noopener,noreferrer');
     
     // In case popup blockers prevent opening new tab, fallback gracefully to mailto

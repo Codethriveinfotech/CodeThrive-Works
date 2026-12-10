@@ -2777,7 +2777,7 @@ CodeThrive Infotech • Confidential Personnel Archive
                 href={`mailto:${employee.personalEmailAddress || employee.email || ''}`}
                 onClick={(e) => openDirectEmail(employee.personalEmailAddress || employee.email, e)}
                 className="executive-contact-pill email-pill"
-                title="Directly open email to compose message"
+                title="Compose email from codethriveinfotech@gmail.com"
               >
                 <div className="pill-icon-box">
                   <Mail size={14} />
