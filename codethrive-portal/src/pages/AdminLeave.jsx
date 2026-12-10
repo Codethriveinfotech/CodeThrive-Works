@@ -3,6 +3,7 @@ import api from '../utils/api';
 import Card from '../components/common/Card';
 import StatusBadge from '../components/common/StatusBadge';
 import Modal from '../components/common/Modal';
+import PageHero from '../components/common/PageHero';
 import { motion, AnimatePresence } from 'framer-motion';
 import { 
   Search, CheckCircle, XCircle, Calendar, Clock, 
@@ -180,22 +181,12 @@ const AdminLeave = () => {
       </AnimatePresence>
 
       {/* Hero Header */}
-      <div className="ultra-premium-hero" style={{
-        background: 'linear-gradient(135deg, rgba(15, 23, 42, 0.92) 0%, rgba(45, 27, 75, 0.75) 50%, rgba(15, 23, 42, 0.92) 100%)',
-        border: '1px solid rgba(245, 158, 11, 0.35)',
-        display: 'flex',
-        justifyContent: 'space-between',
-        alignItems: 'center',
-        flexWrap: 'wrap',
-        gap: '1.25rem'
-      }}>
-        <div>
-          <h1 className="welcome-title-glowing" style={{ fontSize: '1.9rem', margin: '0 0 0.35rem 0' }}>Leave Management</h1>
-          <p style={{ color: '#94a3b8', margin: 0, fontSize: '0.88rem' }}>
-            Review pending leave requests, authorize staff time-off, and track real-time leave balances across departments.
-          </p>
-        </div>
-      </div>
+      <PageHero
+        icon={Calendar}
+        tone="amber"
+        title="Leave Management"
+        subtitle="Review pending leave requests, authorize staff time-off, and track real-time leave balances across departments."
+      />
 
       {/* KPI Stats Grid */}
       <div className="metrics-grid">

@@ -1198,10 +1198,7 @@ const Dashboard = () => {
           ) : (
             modalTasks.map(task => (
               <div key={task._id} className="task-breakdown-item">
-                <div className="breakdown-header">
-                  <span className="task-id-badge" style={{ background: 'rgba(56, 189, 248, 0.12)', color: '#38bdf8', border: '1px solid rgba(56, 189, 248, 0.25)', padding: '0.2rem 0.5rem', borderRadius: '6px', fontSize: '0.75rem', fontFamily: 'monospace' }}>
-                    {task.taskId || 'TSK-00'}
-                  </span>
+                <div className="breakdown-header" style={{ justifyContent: 'flex-end' }}>
                   <div style={{ display: 'flex', gap: '0.4rem' }}>
                     <StatusBadge status={task.priority} />
                     <StatusBadge status={task.status} />
@@ -1235,7 +1232,7 @@ const Dashboard = () => {
         <Modal 
           isOpen={isUpdateModalOpen} 
           onClose={() => setIsUpdateModalOpen(false)} 
-          title={`Update Progress: ${taskToUpdate.taskId || 'Task'}`}
+          title="Update Task Progress"
         >
           <div style={{ marginBottom: '1rem', padding: '0.85rem', background: 'rgba(15, 23, 42, 0.7)', borderRadius: '10px' }}>
             <h4 style={{ margin: '0 0 0.3rem 0', color: '#fff' }}>{taskToUpdate.title}</h4>

@@ -14,6 +14,7 @@ import DataTable from '../components/common/DataTable';
 import StatusBadge from '../components/common/StatusBadge';
 import { formatDate } from '../utils/dateUtils';
 import DateInput from '../components/common/DateInput';
+import PageHero from '../components/common/PageHero';
 import './Admin.css';
 import './Dashboard.css';
 
@@ -361,23 +362,22 @@ const Admin = () => {
   return (
     <div className="admin-dashboard" style={{ display: 'flex', flexDirection: 'column', gap: '2rem' }}>
       
-      {/* 1. EXECUTIVE HERO BANNER WITH GRADIENT SHIMMER */}
-      <div className="ultra-premium-hero">
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '1.5rem' }}>
-          <div>
-            <h1 className="welcome-title-glowing">Employee Attendance & Task Console</h1>
-            <p style={{ color: '#94a3b8', margin: '0.2rem 0 0 0', fontSize: '0.95rem' }}>
-              Real-Time Attendance Monitoring, Daily Reports Review & 360° Employee Workspace Control
-            </p>
-          </div>
-
-          <div style={{ display: 'flex', alignItems: 'center', gap: '0.85rem' }}>
-            <button className="btn btn-primary" onClick={() => navigate('/admin/employees')} style={{ display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
-              <Plus size={16} /> Register Employee
-            </button>
-          </div>
-        </div>
-      </div>
+      {/* 1. EXECUTIVE HERO BANNER */}
+      <PageHero
+        icon={ShieldCheck}
+        tone="indigo"
+        title="Employee Attendance & Task Console"
+        subtitle="Real-Time Attendance Monitoring, Daily Reports Review & 360° Employee Workspace Control"
+        actions={
+          <button
+            className="btn btn-primary"
+            onClick={() => navigate('/admin/employees')}
+            style={{ display: 'flex', alignItems: 'center', gap: '0.4rem' }}
+          >
+            <Plus size={16} /> Register Employee
+          </button>
+        }
+      />
 
       {/* 📅 MONTH-END MASTER AUDIT DOSSIER & WHATSAPP DISPATCH BANNER */}
       <div 

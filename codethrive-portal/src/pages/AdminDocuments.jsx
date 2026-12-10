@@ -3,6 +3,7 @@ import api from '../utils/api';
 import Card from '../components/common/Card';
 import StatusBadge from '../components/common/StatusBadge';
 import Modal from '../components/common/Modal';
+import PageHero from '../components/common/PageHero';
 import { motion, AnimatePresence } from 'framer-motion';
 import { 
   FolderOpen, Search, Download, Trash2, Globe, Plus, 
@@ -341,182 +342,124 @@ const AdminDocuments = () => {
       </AnimatePresence>
 
       {/* 1. HERO HEADER WITH EMPLOYEE SELECTOR */}
-      <div style={{
-        background: 'linear-gradient(135deg, rgba(30, 41, 59, 0.85) 0%, rgba(15, 23, 42, 0.95) 100%), radial-gradient(ellipse at 80% 20%, rgba(99, 102, 241, 0.18) 0%, transparent 60%)',
-        borderRadius: '20px', padding: '1.8rem 2.2rem',
-        border: '1px solid rgba(255, 255, 255, 0.12)', backdropFilter: 'blur(20px)',
-        boxShadow: '0 12px 32px -8px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.12)',
-        position: 'relative', overflow: 'hidden',
-        display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '1.5rem'
-      }}>
-        {/* Top Shimmer line */}
-        <div style={{
-          position: 'absolute', top: 0, left: 0, right: 0, height: '3px',
-          background: 'linear-gradient(90deg, #6366f1, #38bdf8, #a855f7, #34d399, #6366f1)'
-        }} />
-
-        <div style={{ position: 'relative', zIndex: 1 }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', marginBottom: '0.4rem' }}>
-            <div style={{
-              width: '48px', height: '48px', borderRadius: '14px',
-              background: 'linear-gradient(135deg, rgba(99, 102, 241, 0.25) 0%, rgba(168, 85, 247, 0.2) 100%)',
-              border: '1.5px solid rgba(99, 102, 241, 0.45)',
-              display: 'flex', alignItems: 'center', justifyContent: 'center',
-              boxShadow: '0 0 20px rgba(99, 102, 241, 0.35)', color: '#818cf8'
-            }}>
-              <FolderOpen size={26} />
-            </div>
-            <div>
-              <h1 style={{ fontSize: '1.9rem', fontWeight: 800, margin: 0, color: '#f8fafc', letterSpacing: '-0.02em' }}>
-                Document Vault
-              </h1>
-              <span style={{ fontSize: '0.85rem', color: '#94a3b8', fontWeight: 500 }}>
-                Enterprise Files, Employee Records & Policy Repository
-              </span>
-            </div>
-          </div>
-          <p style={{ color: '#94a3b8', margin: '0.35rem 0 0 0', fontSize: '0.88rem', maxWidth: '640px', lineHeight: 1.5 }}>
-            Centralized document hub for staff identity proofs, academic credentials, NDA agreements, and public company compliance policies.
-          </p>
-        </div>
-
-        {/* Header Right Actions */}
-        <div style={{ display: 'flex', gap: '0.9rem', alignItems: 'center', flexWrap: 'wrap', position: 'relative', zIndex: 1 }}>
-          <button 
+      <PageHero
+        icon={FolderOpen}
+        tone="indigo"
+        title="Document Vault"
+        subtitle="Centralized document hub for staff identity proofs, academic credentials, NDA agreements, and public company policies."
+        actions={
+          <button
             onClick={() => setIsUploadModalOpen(true)}
             style={{
-              padding: '0.75rem 1.4rem', borderRadius: '12px',
+              padding: '0.68rem 1.35rem', borderRadius: '11px',
               background: 'linear-gradient(135deg, #6366f1 0%, #4f46e5 100%)',
               color: '#fff', fontWeight: 700, border: 'none',
-              boxShadow: '0 4px 20px rgba(99, 102, 241, 0.45)',
-              display: 'flex', alignItems: 'center', gap: '0.55rem', cursor: 'pointer',
-              fontSize: '0.9rem', transition: 'all 0.25s ease'
+              boxShadow: '0 4px 18px rgba(99, 102, 241, 0.4)',
+              display: 'flex', alignItems: 'center', gap: '0.5rem', cursor: 'pointer',
+              fontSize: '0.88rem', transition: 'all 0.2s ease'
             }}
           >
-            <Upload size={17} />
+            <Upload size={16} />
             <span>Upload Document</span>
           </button>
-        </div>
-      </div>
+        }
+      />
 
-      {/* 2. DYNAMIC KPI STATS */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '1.25rem' }}>
+      {/* 2. COMPACT KPI STATS */}
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(230px, 1fr))', gap: '0.9rem' }}>
         {/* Card 1: Total Vault Files */}
-        <motion.div 
-          whileHover={{ y: -3 }} 
-          style={{ 
-            background: 'linear-gradient(135deg, rgba(30, 41, 59, 0.7) 0%, rgba(15, 23, 42, 0.9) 100%)', 
-            border: '1px solid rgba(99, 102, 241, 0.25)', 
-            padding: '1.25rem 1.4rem', 
-            borderRadius: '16px', 
-            backdropFilter: 'blur(16px)',
-            boxShadow: '0 8px 24px -6px rgba(0, 0, 0, 0.4)',
-            position: 'relative',
-            overflow: 'hidden',
+        <motion.div
+          whileHover={{ y: -2 }}
+          style={{
+            background: 'rgba(15, 23, 42, 0.88)',
+            border: '1px solid rgba(99, 102, 241, 0.25)',
+            padding: '0.82rem 1.05rem',
+            borderRadius: '12px',
             display: 'flex',
-            flexDirection: 'column',
+            alignItems: 'center',
+            justifyContent: 'space-between',
             gap: '0.85rem'
           }}
         >
-          <div style={{
-            position: 'absolute', top: '-25px', right: '-25px', width: '90px', height: '90px',
-            borderRadius: '50%', background: 'rgba(99, 102, 241, 0.35)', filter: 'blur(28px)', pointerEvents: 'none'
-          }} />
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', position: 'relative', zIndex: 1 }}>
-            <span style={{ color: '#94a3b8', fontSize: '0.74rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em' }}>Total Vault Files</span>
-            <div style={{ width: '34px', height: '34px', borderRadius: '10px', background: 'rgba(99, 102, 241, 0.15)', border: '1px solid rgba(99, 102, 241, 0.35)', color: '#818cf8', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-              <FileText size={17} />
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', minWidth: 0 }}>
+            <div style={{ width: '34px', height: '34px', borderRadius: '9px', background: 'rgba(99, 102, 241, 0.14)', border: '1px solid rgba(99, 102, 241, 0.3)', color: '#818cf8', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+              <FileText size={16} />
+            </div>
+            <div style={{ minWidth: 0 }}>
+              <div style={{ color: '#94a3b8', fontSize: '0.71rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.05em' }}>
+                Total Vault Files
+              </div>
+              <div style={{ fontSize: '0.78rem', fontWeight: 600, color: '#c7d2fe', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                {selectedEmployeeObj ? `${selectedEmployeeObj.fullName}'s Files` : 'Active Document Records'}
+              </div>
             </div>
           </div>
-          <div style={{ position: 'relative', zIndex: 1 }}>
-            <div style={{ fontSize: '1.8rem', fontWeight: 800, color: '#f8fafc', fontFamily: 'ui-monospace, monospace', lineHeight: 1 }}>
-              {stats.total}
-            </div>
-            <div style={{ fontSize: '0.88rem', fontWeight: 700, color: '#c7d2fe', marginTop: '0.35rem' }}>
-              {selectedEmployeeObj ? `${selectedEmployeeObj.fullName}'s Documents` : 'Active Document Records'}
-            </div>
-          </div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem', fontSize: '0.75rem', color: '#94a3b8', borderTop: '1px solid rgba(255, 255, 255, 0.08)', paddingTop: '0.65rem', position: 'relative', zIndex: 1 }}>
-            <span style={{ width: '6px', height: '6px', borderRadius: '50%', background: '#818cf8', display: 'inline-block' }} />
-            <span>Enterprise repository • Synced in Real Time</span>
+          <div style={{ fontSize: '1.45rem', fontWeight: 800, color: '#f8fafc', fontFamily: 'ui-monospace, monospace', lineHeight: 1 }}>
+            {stats.total}
           </div>
         </motion.div>
 
         {/* Card 2: Public Company Policies */}
-        <motion.div 
-          whileHover={{ y: -3 }} 
-          style={{ 
-            background: 'linear-gradient(135deg, rgba(30, 41, 59, 0.7) 0%, rgba(15, 23, 42, 0.9) 100%)', 
-            border: '1px solid rgba(16, 185, 129, 0.25)', 
-            padding: '1.25rem 1.4rem', 
-            borderRadius: '16px', 
-            backdropFilter: 'blur(16px)',
-            boxShadow: '0 8px 24px -6px rgba(0, 0, 0, 0.4)',
-            position: 'relative',
-            overflow: 'hidden',
+        <motion.div
+          whileHover={{ y: -2 }}
+          style={{
+            background: 'rgba(15, 23, 42, 0.88)',
+            border: '1px solid rgba(16, 185, 129, 0.25)',
+            padding: '0.82rem 1.05rem',
+            borderRadius: '12px',
             display: 'flex',
-            flexDirection: 'column',
+            alignItems: 'center',
+            justifyContent: 'space-between',
             gap: '0.85rem'
           }}
         >
-          <div style={{
-            position: 'absolute', top: '-25px', right: '-25px', width: '90px', height: '90px',
-            borderRadius: '50%', background: 'rgba(52, 211, 153, 0.35)', filter: 'blur(28px)', pointerEvents: 'none'
-          }} />
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', position: 'relative', zIndex: 1 }}>
-            <span style={{ color: '#94a3b8', fontSize: '0.74rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em' }}>Public Company Policies</span>
-            <div style={{ width: '34px', height: '34px', borderRadius: '10px', background: 'rgba(16, 185, 129, 0.15)', border: '1px solid rgba(16, 185, 129, 0.35)', color: '#34d399', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-              <Globe size={17} />
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', minWidth: 0 }}>
+            <div style={{ width: '34px', height: '34px', borderRadius: '9px', background: 'rgba(16, 185, 129, 0.14)', border: '1px solid rgba(16, 185, 129, 0.3)', color: '#34d399', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+              <Globe size={16} />
+            </div>
+            <div style={{ minWidth: 0 }}>
+              <div style={{ color: '#94a3b8', fontSize: '0.71rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.05em' }}>
+                Public Company Policies
+              </div>
+              <div style={{ fontSize: '0.78rem', fontWeight: 600, color: '#a7f3d0' }}>
+                Visible to All Staff
+              </div>
             </div>
           </div>
-          <div style={{ position: 'relative', zIndex: 1 }}>
-            <div style={{ fontSize: '1.8rem', fontWeight: 800, color: '#34d399', fontFamily: 'ui-monospace, monospace', lineHeight: 1 }}>
-              {stats.publicCount}
-            </div>
-            <div style={{ fontSize: '0.88rem', fontWeight: 700, color: '#a7f3d0', marginTop: '0.35rem' }}>Visible to All Staff</div>
-          </div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem', fontSize: '0.75rem', color: '#94a3b8', borderTop: '1px solid rgba(255, 255, 255, 0.08)', paddingTop: '0.65rem', position: 'relative', zIndex: 1 }}>
-            <span style={{ width: '6px', height: '6px', borderRadius: '50%', background: '#34d399', display: 'inline-block' }} />
-            <span>Open staff handbook & compliance</span>
+          <div style={{ fontSize: '1.45rem', fontWeight: 800, color: '#34d399', fontFamily: 'ui-monospace, monospace', lineHeight: 1 }}>
+            {stats.publicCount}
           </div>
         </motion.div>
 
-        {/* Card 3: Private Staff Contracts */}
-        <motion.div 
-          whileHover={{ y: -3 }} 
-          style={{ 
-            background: 'linear-gradient(135deg, rgba(30, 41, 59, 0.7) 0%, rgba(15, 23, 42, 0.9) 100%)', 
-            border: '1px solid rgba(245, 158, 11, 0.25)', 
-            padding: '1.25rem 1.4rem', 
-            borderRadius: '16px', 
-            backdropFilter: 'blur(16px)',
-            boxShadow: '0 8px 24px -6px rgba(0, 0, 0, 0.4)',
-            position: 'relative',
-            overflow: 'hidden',
+        {/* Card 3: Private Staff Records */}
+        <motion.div
+          whileHover={{ y: -2 }}
+          style={{
+            background: 'rgba(15, 23, 42, 0.88)',
+            border: '1px solid rgba(245, 158, 11, 0.25)',
+            padding: '0.82rem 1.05rem',
+            borderRadius: '12px',
             display: 'flex',
-            flexDirection: 'column',
+            alignItems: 'center',
+            justifyContent: 'space-between',
             gap: '0.85rem'
           }}
         >
-          <div style={{
-            position: 'absolute', top: '-25px', right: '-25px', width: '90px', height: '90px',
-            borderRadius: '50%', background: 'rgba(251, 191, 36, 0.35)', filter: 'blur(28px)', pointerEvents: 'none'
-          }} />
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', position: 'relative', zIndex: 1 }}>
-            <span style={{ color: '#94a3b8', fontSize: '0.74rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em' }}>Private Staff Records</span>
-            <div style={{ width: '34px', height: '34px', borderRadius: '10px', background: 'rgba(245, 158, 11, 0.15)', border: '1px solid rgba(245, 158, 11, 0.35)', color: '#fbbf24', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-              <Lock size={17} />
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', minWidth: 0 }}>
+            <div style={{ width: '34px', height: '34px', borderRadius: '9px', background: 'rgba(245, 158, 11, 0.14)', border: '1px solid rgba(245, 158, 11, 0.3)', color: '#fbbf24', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+              <Lock size={16} />
+            </div>
+            <div style={{ minWidth: 0 }}>
+              <div style={{ color: '#94a3b8', fontSize: '0.71rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.05em' }}>
+                Private Staff Records
+              </div>
+              <div style={{ fontSize: '0.78rem', fontWeight: 600, color: '#fde68a' }}>
+                Confidential Access Only
+              </div>
             </div>
           </div>
-          <div style={{ position: 'relative', zIndex: 1 }}>
-            <div style={{ fontSize: '1.8rem', fontWeight: 800, color: '#fbbf24', fontFamily: 'ui-monospace, monospace', lineHeight: 1 }}>
-              {stats.privateCount}
-            </div>
-            <div style={{ fontSize: '0.88rem', fontWeight: 700, color: '#fde68a', marginTop: '0.35rem' }}>Confidential Access Only</div>
-          </div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem', fontSize: '0.75rem', color: '#94a3b8', borderTop: '1px solid rgba(255, 255, 255, 0.08)', paddingTop: '0.65rem', position: 'relative', zIndex: 1 }}>
-            <span style={{ width: '6px', height: '6px', borderRadius: '50%', background: '#fbbf24', display: 'inline-block' }} />
-            <span>Encrypted employee credentials & ID proofs</span>
+          <div style={{ fontSize: '1.45rem', fontWeight: 800, color: '#fbbf24', fontFamily: 'ui-monospace, monospace', lineHeight: 1 }}>
+            {stats.privateCount}
           </div>
         </motion.div>
       </div>

@@ -2138,12 +2138,12 @@ CodeThrive Infotech • Confidential Personnel Archive
       doc.setTextColor(15, 23, 42);
       doc.text(`1. ASSIGNED TASKS & DELIVERABLES AUDIT (${filteredTasks.length})`, 14, currentY);
 
-      const taskRows = filteredTasks.map(t => [t.taskId || '-', t.title || '-', t.priority || 'Medium', t.status || 'Assigned', t.dueDate || '-']);
+      const taskRows = filteredTasks.map(t => [t.title || '-', t.priority || 'Medium', t.status || 'Assigned', t.dueDate || '-']);
       const autoTableFn = autoTable || doc.autoTable;
       autoTableFn(doc, {
         startY: currentY + 3,
-        head: [['Task ID', 'Task Title / Deliverable', 'Priority', 'Status', 'Due Date']],
-        body: taskRows.length > 0 ? taskRows : [['-', 'No tasks logged for this audit period.', '-', '-', '-']],
+        head: [['Task Title / Deliverable', 'Priority', 'Status', 'Due Date']],
+        body: taskRows.length > 0 ? taskRows : [['No tasks logged for this audit period.', '-', '-', '-']],
         ...getCorporateTableStyles()
       });
 
@@ -2219,7 +2219,7 @@ CodeThrive Infotech • Confidential Personnel Archive
       const monthObj = AUDIT_MONTH_OPTIONS.find(m => m.value === selectedAuditMonth);
       const selectedLabel = monthObj ? monthObj.label : 'All-Time Continuous History';
 
-      const taskRows = filteredTasks.map(t => [t.taskId || '-', t.title || '-', t.priority || 'Medium', t.status || 'Assigned', t.dueDate || '-']);
+      const taskRows = filteredTasks.map(t => [t.title || '-', t.priority || 'Medium', t.status || 'Assigned', t.dueDate || '-']);
       
       exportOfficialWordDoc({
         title: 'CONFIDENTIAL EMPLOYEE AUDIT DOSSIER',
@@ -2229,8 +2229,8 @@ CodeThrive Infotech • Confidential Personnel Archive
           { label: 'Department / Role', value: `${employee.department || 'N/A'} • ${employee.designation || 'N/A'}` },
           { label: 'Audit Scope Period', value: selectedLabel }
         ],
-        tableHeaders: ['Task ID', 'Task Title / Deliverable', 'Priority', 'Status', 'Due Date'],
-        tableRows: taskRows.length > 0 ? taskRows : [['-', 'No tasks logged for this audit period.', '-', '-', '-']],
+        tableHeaders: ['Task Title / Deliverable', 'Priority', 'Status', 'Due Date'],
+        tableRows: taskRows.length > 0 ? taskRows : [['No tasks logged for this audit period.', '-', '-', '-']],
         fileName: `CodeThrive_Audit_${employee.employeeId}_${selectedAuditMonth}.doc`
       });
     } catch (err) {
@@ -3088,9 +3088,6 @@ CodeThrive Infotech • Confidential Personnel Archive
                       >
                         <div className="emp-task-card-main">
                           <div className="emp-task-card-badges">
-                            <span className="emp-task-id-pill">
-                              {t.taskId}
-                            </span>
                             <span style={{
                               fontSize: '0.72rem',
                               fontWeight: 700,
@@ -5413,10 +5410,7 @@ CodeThrive Infotech • Confidential Personnel Archive
       >
         {selectedTaskForModal && (
           <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-              <span style={{ fontSize: '0.78rem', background: 'rgba(99, 102, 241, 0.2)', color: '#818cf8', padding: '3px 8px', borderRadius: '6px', fontFamily: 'monospace', fontWeight: 700 }}>
-                {selectedTaskForModal.taskId}
-              </span>
+            <div style={{ display: 'flex', justifyContent: 'flex-end', alignItems: 'center' }}>
               <StatusBadge status={selectedTaskForModal.status || 'Assigned'} />
             </div>
 

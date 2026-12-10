@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import Card from '../components/common/Card';
 import StatusBadge from '../components/common/StatusBadge';
 import Modal from '../components/common/Modal';
+import PageHero from '../components/common/PageHero';
 import { 
   FolderGit2, Plus, MoreVertical, LayoutGrid, List,
   Users, Calendar, CheckCircle2, Circle
@@ -48,30 +49,32 @@ const Projects = () => {
   );
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: '2rem' }}>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: '1rem' }}>
-        <div>
-          <h1 style={{ fontSize: '1.8rem', marginBottom: '0.5rem' }}>Project Portfolio</h1>
-          <p style={{ color: 'var(--text-muted)' }}>Manage client projects, timelines, and team allocations.</p>
-        </div>
-        <div style={{ display: 'flex', gap: '1rem' }}>
-          <div style={{ display: 'flex', background: 'var(--glass-bg)', border: '1px solid var(--border-color)', borderRadius: 'var(--radius-sm)', overflow: 'hidden' }}>
-            <button 
-              style={{ padding: '0.5rem 1rem', background: viewMode === 'grid' ? 'var(--primary-bg)' : 'transparent', border: 'none', color: viewMode === 'grid' ? 'var(--primary-light)' : 'var(--text-muted)', cursor: 'pointer' }}
-              onClick={() => setViewMode('grid')}
-            >
-              <LayoutGrid size={16} />
-            </button>
-            <button 
-              style={{ padding: '0.5rem 1rem', background: viewMode === 'list' ? 'var(--primary-bg)' : 'transparent', border: 'none', color: viewMode === 'list' ? 'var(--primary-light)' : 'var(--text-muted)', cursor: 'pointer' }}
-              onClick={() => setViewMode('list')}
-            >
-              <List size={16} />
-            </button>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
+      <PageHero
+        icon={FolderGit2}
+        tone="indigo"
+        title="Project Portfolio"
+        subtitle="Manage client projects, timelines, and team allocations."
+        actions={
+          <div style={{ display: 'flex', gap: '1rem' }}>
+            <div style={{ display: 'flex', background: 'var(--glass-bg)', border: '1px solid var(--border-color)', borderRadius: 'var(--radius-sm)', overflow: 'hidden' }}>
+              <button
+                style={{ padding: '0.5rem 1rem', background: viewMode === 'grid' ? 'var(--primary-bg)' : 'transparent', border: 'none', color: viewMode === 'grid' ? 'var(--primary-light)' : 'var(--text-muted)', cursor: 'pointer' }}
+                onClick={() => setViewMode('grid')}
+              >
+                <LayoutGrid size={16} />
+              </button>
+              <button
+                style={{ padding: '0.5rem 1rem', background: viewMode === 'list' ? 'var(--primary-bg)' : 'transparent', border: 'none', color: viewMode === 'list' ? 'var(--primary-light)' : 'var(--text-muted)', cursor: 'pointer' }}
+                onClick={() => setViewMode('list')}
+              >
+                <List size={16} />
+              </button>
+            </div>
+            <button className="btn btn-primary" onClick={() => setIsModalOpen(true)}><Plus size={16} /> New Project</button>
           </div>
-          <button className="btn btn-primary" onClick={() => setIsModalOpen(true)}><Plus size={16} /> New Project</button>
-        </div>
-      </div>
+        }
+      />
 
       {viewMode === 'grid' ? (
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(320px, 1fr))', gap: '1.5rem' }}>

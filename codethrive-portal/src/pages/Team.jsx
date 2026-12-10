@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import Card from '../components/common/Card';
 import StatusBadge from '../components/common/StatusBadge';
 import Modal from '../components/common/Modal';
+import PageHero from '../components/common/PageHero';
 import { 
   Plus, MoreVertical, MessageSquare, Paperclip, Calendar as CalIcon, 
   CheckCircle2, Clock, List, LayoutGrid 
@@ -54,30 +55,32 @@ const TeamTasks = () => {
   );
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: '2rem', height: '100%' }}>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: '1rem' }}>
-        <div>
-          <h1 style={{ fontSize: '1.8rem', marginBottom: '0.5rem' }}>Project Tasks</h1>
-          <p style={{ color: 'var(--text-muted)' }}>Manage workflow, assign tasks and track progress.</p>
-        </div>
-        <div style={{ display: 'flex', gap: '1rem' }}>
-          <div style={{ display: 'flex', background: 'var(--glass-bg)', border: '1px solid var(--border-color)', borderRadius: 'var(--radius-sm)', overflow: 'hidden' }}>
-            <button 
-              style={{ padding: '0.5rem 1rem', background: viewMode === 'kanban' ? 'var(--primary-bg)' : 'transparent', border: 'none', color: viewMode === 'kanban' ? 'var(--primary-light)' : 'var(--text-muted)', cursor: 'pointer' }}
-              onClick={() => setViewMode('kanban')}
-            >
-              <LayoutGrid size={16} />
-            </button>
-            <button 
-              style={{ padding: '0.5rem 1rem', background: viewMode === 'list' ? 'var(--primary-bg)' : 'transparent', border: 'none', color: viewMode === 'list' ? 'var(--primary-light)' : 'var(--text-muted)', cursor: 'pointer' }}
-              onClick={() => setViewMode('list')}
-            >
-              <List size={16} />
-            </button>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem', height: '100%' }}>
+      <PageHero
+        icon={CheckCircle2}
+        tone="emerald"
+        title="Project Tasks"
+        subtitle="Manage workflow, assign tasks and track progress."
+        actions={
+          <div style={{ display: 'flex', gap: '1rem' }}>
+            <div style={{ display: 'flex', background: 'var(--glass-bg)', border: '1px solid var(--border-color)', borderRadius: 'var(--radius-sm)', overflow: 'hidden' }}>
+              <button
+                style={{ padding: '0.5rem 1rem', background: viewMode === 'kanban' ? 'var(--primary-bg)' : 'transparent', border: 'none', color: viewMode === 'kanban' ? 'var(--primary-light)' : 'var(--text-muted)', cursor: 'pointer' }}
+                onClick={() => setViewMode('kanban')}
+              >
+                <LayoutGrid size={16} />
+              </button>
+              <button
+                style={{ padding: '0.5rem 1rem', background: viewMode === 'list' ? 'var(--primary-bg)' : 'transparent', border: 'none', color: viewMode === 'list' ? 'var(--primary-light)' : 'var(--text-muted)', cursor: 'pointer' }}
+                onClick={() => setViewMode('list')}
+              >
+                <List size={16} />
+              </button>
+            </div>
+            <button className="btn btn-primary" onClick={() => setIsModalOpen(true)}><Plus size={16} /> New Task</button>
           </div>
-          <button className="btn btn-primary" onClick={() => setIsModalOpen(true)}><Plus size={16} /> New Task</button>
-        </div>
-      </div>
+        }
+      />
 
       {viewMode === 'kanban' ? (
         <div style={{ display: 'flex', gap: '1.5rem', overflowX: 'auto', paddingBottom: '1rem', flex: 1 }}>
@@ -120,7 +123,6 @@ const TeamTasks = () => {
             <table className="ct-table">
               <thead>
                 <tr>
-                  <th>Task ID</th>
                   <th>Title</th>
                   <th>Status</th>
                   <th>Priority</th>
@@ -130,7 +132,6 @@ const TeamTasks = () => {
               <tbody>
                 {tasks.map(task => (
                   <tr key={task.id}>
-                    <td><span style={{ color: 'var(--text-muted)', fontSize: '0.85rem' }}>{task.id}</span></td>
                     <td style={{ fontWeight: 500 }}>{task.title}</td>
                     <td><StatusBadge status={task.status} /></td>
                     <td><span style={{ color: getPriorityColor(task.priority), fontSize: '0.85rem', fontWeight: 600 }}>{task.priority}</span></td>

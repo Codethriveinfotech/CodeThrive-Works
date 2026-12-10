@@ -10,6 +10,7 @@ import {
 } from 'lucide-react';
 import { formatDate } from '../utils/dateUtils';
 import DateInput from '../components/common/DateInput';
+import PageHero from '../components/common/PageHero';
 import './Admin.css';
 
 const DEFAULT_DEMO_TASKS = [];
@@ -274,7 +275,6 @@ const AdminTasks = () => {
       const q = searchTerm.toLowerCase();
       const matchesSearch = !q || 
         t.title?.toLowerCase().includes(q) || 
-        t.taskId?.toLowerCase().includes(q) ||
         assignee?.fullName?.toLowerCase().includes(q) ||
         assignee?.employeeId?.toLowerCase().includes(q);
       const matchesStatus = statusFilter === 'ALL' || t.status === statusFilter;
@@ -288,11 +288,6 @@ const AdminTasks = () => {
   const urgentTasks = tasks.filter(t => t.priority === 'Urgent' || t.priority === 'High').length;
 
   const columns = [
-    { 
-      header: 'Task ID', 
-      accessor: 'taskId', 
-      render: (row) => <span style={{ fontFamily: 'monospace', fontWeight: 700, color: '#818cf8', background: 'rgba(99, 102, 241, 0.15)', padding: '2px 8px', borderRadius: '6px', whiteSpace: 'nowrap' }}>{row.taskId}</span> 
-    },
     { 
       header: 'Task Objective', 
       accessor: 'title', 
@@ -408,20 +403,21 @@ const AdminTasks = () => {
     <div style={{ display: 'flex', flexDirection: 'column', gap: '1.75rem' }}>
       
       {/* 1. HERO HEADER */}
-      <div className="ultra-premium-hero">
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '1.25rem' }}>
-          <div>
-            <h1 className="welcome-title-glowing" style={{ fontSize: '1.9rem', margin: '0 0 0.35rem 0' }}>Task Management Console</h1>
-            <p style={{ color: '#94a3b8', margin: 0, fontSize: '0.88rem' }}>
-              Create, Assign & Audit Employee Tasks with Priority Status & Due Date Tracking
-            </p>
-          </div>
-
-          <button className="btn btn-primary" onClick={openCreateModal} style={{ display: 'flex', alignItems: 'center', gap: '0.45rem', padding: '0.65rem 1.25rem', borderRadius: '10px', fontWeight: 700, fontSize: '0.88rem', boxShadow: '0 4px 18px rgba(99, 102, 241, 0.45)' }}>
-            <Plus size={16} /> Create & Assign Task
+      <PageHero
+        icon={CheckSquare}
+        tone="indigo"
+        title="Task Management Console"
+        subtitle="Create, Assign & Audit Employee Tasks with Priority Status & Due Date Tracking"
+        actions={
+          <button
+            className="btn btn-primary"
+            onClick={openCreateModal}
+            style={{ display: 'flex', alignItems: 'center', gap: '0.45rem', padding: '0.65rem 1.25rem', borderRadius: '10px', fontWeight: 700, fontSize: '0.88rem', boxShadow: '0 4px 18px rgba(99, 102, 241, 0.45)' }}
+          >
+            <Plus size={16} /> Create &amp; Assign Task
           </button>
-        </div>
-      </div>
+        }
+      />
 
       {/* 2. METRICS CARDS GRID */}
       <div className="metrics-grid">
@@ -522,7 +518,7 @@ const AdminTasks = () => {
             <Search size={16} color="#64748b" />
             <input 
               type="text" 
-              placeholder="Search tasks by title, ID or assignee..." 
+              placeholder="Search tasks by title or assignee..." 
               style={{ background: 'transparent', border: 'none', color: '#fff', outline: 'none', fontSize: '0.9rem', width: '100%' }}
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}

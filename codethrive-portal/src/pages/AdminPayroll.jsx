@@ -3,6 +3,7 @@ import api from '../utils/api';
 import Card from '../components/common/Card';
 import StatusBadge from '../components/common/StatusBadge';
 import Modal from '../components/common/Modal';
+import PageHero from '../components/common/PageHero';
 import { motion } from 'framer-motion';
 import { jsPDF } from 'jspdf';
 import autoTable from 'jspdf-autotable';
@@ -680,49 +681,17 @@ const AdminPayroll = () => {
       style={{ display: 'flex', flexDirection: 'column', gap: '1.75rem', paddingBottom: '3rem' }}
     >
       {/* Hero Header */}
-      <div style={{
-        background: 'linear-gradient(135deg, rgba(30, 41, 59, 0.85) 0%, rgba(15, 23, 42, 0.95) 100%), radial-gradient(ellipse at 80% 20%, rgba(16, 185, 129, 0.18) 0%, transparent 60%)',
-        borderRadius: '20px', padding: '1.8rem 2.2rem',
-        border: '1px solid rgba(255, 255, 255, 0.12)', backdropFilter: 'blur(20px)',
-        boxShadow: '0 12px 32px -8px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.12)',
-        position: 'relative', overflow: 'hidden',
-        display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '1.5rem'
-      }}>
-        {/* Top Shimmer line */}
-        <div style={{
-          position: 'absolute', top: 0, left: 0, right: 0, height: '3px',
-          background: 'linear-gradient(90deg, #10b981, #38bdf8, #6366f1, #a855f7, #10b981)'
-        }} />
-
-        <div style={{ position: 'relative', zIndex: 1 }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', marginBottom: '0.35rem' }}>
-            <div style={{
-              width: '46px', height: '46px', borderRadius: '14px',
-              background: 'linear-gradient(135deg, rgba(16, 185, 129, 0.25) 0%, rgba(5, 150, 105, 0.2) 100%)',
-              border: '1.5px solid rgba(16, 185, 129, 0.45)',
-              display: 'flex', alignItems: 'center', justifyContent: 'center',
-              boxShadow: '0 0 20px rgba(16, 185, 129, 0.35)', color: '#34d399'
-            }}>
-              <Banknote size={24} />
-            </div>
-            <div>
-              <h1 style={{ fontSize: '1.9rem', fontWeight: 800, margin: 0, color: '#f8fafc', letterSpacing: '-0.02em' }}>
-                Payroll Management
-              </h1>
-              <span style={{ fontSize: '0.85rem', color: '#94a3b8', fontWeight: 500 }}>Automated Salary Disbursement & Digital Payslips</span>
-            </div>
-          </div>
-          <p style={{ color: '#94a3b8', margin: '0.4rem 0 0 0', fontSize: '0.88rem', maxWidth: '640px', lineHeight: 1.5 }}>
-            Issue monthly salary statements, process statutory PF & Tax deductions, and execute 1-click bulk disbursements.
-          </p>
-        </div>
-
-        <div style={{ display: 'flex', gap: '0.8rem', alignItems: 'center', flexWrap: 'wrap', position: 'relative', zIndex: 1 }}>
-          {viewMode === 'list' ? (
+      <PageHero
+        icon={Banknote}
+        tone="emerald"
+        title="Payroll Management"
+        subtitle="Issue monthly salary statements, process statutory PF & Tax deductions, and execute 1-click bulk disbursements."
+        actions={
+          viewMode === 'list' ? (
             <div style={{ display: 'flex', gap: '0.65rem', alignItems: 'center', flexWrap: 'wrap' }}>
               {/* Left Group */}
               <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
-                <button 
+                <button
                   onClick={() => setViewMode('individual')}
                   style={{
                     padding: '0.65rem 1.15rem', borderRadius: '10px',
@@ -736,7 +705,7 @@ const AdminPayroll = () => {
                   <Plus size={15} />
                   <span>Create Single Payslip</span>
                 </button>
-                <button 
+                <button
                   onClick={() => setViewMode('bulk')}
                   style={{
                     padding: '0.65rem 1.15rem', borderRadius: '10px',
@@ -754,7 +723,7 @@ const AdminPayroll = () => {
 
               {/* Right Group */}
               <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
-                <button 
+                <button
                   onClick={() => setViewMode(viewMode === 'claims' ? 'list' : 'claims')}
                   style={{
                     padding: '0.65rem 1.15rem', borderRadius: '10px',
@@ -776,7 +745,7 @@ const AdminPayroll = () => {
                     </span>
                   )}
                 </button>
-                <button 
+                <button
                   onClick={exportFullPayrollPDF}
                   title="Download Organization Master Payroll Statement PDF"
                   style={{
@@ -793,7 +762,7 @@ const AdminPayroll = () => {
               </div>
             </div>
           ) : (
-            <button 
+            <button
               onClick={() => setViewMode('list')}
               className="btn btn-outline"
               style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', borderRadius: '12px', padding: '0.7rem 1.2rem' }}
@@ -801,9 +770,9 @@ const AdminPayroll = () => {
               <X size={16} />
               <span>Back to Payroll Console</span>
             </button>
-          )}
-        </div>
-      </div>
+          )
+        }
+      />
 
       {/* KPI Stats (Elevated Executive Cards with Ambient Corner Glow) */}
       {viewMode === 'list' && (

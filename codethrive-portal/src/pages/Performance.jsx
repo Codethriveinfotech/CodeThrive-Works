@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import Card from '../components/common/Card';
+import PageHero from '../components/common/PageHero';
 import { 
   Target, TrendingUp, Award, CheckCircle2, AlertCircle, 
   ChevronUp, ChevronDown, Star
@@ -66,11 +67,13 @@ const Performance = () => {
   );
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: '2rem' }}>
-      <div>
-        <h1 style={{ fontSize: '1.8rem', marginBottom: '0.5rem' }}>Performance Module</h1>
-        <p style={{ color: 'var(--text-muted)' }}>Track KPIs, goals, and review feedback.</p>
-      </div>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
+      <PageHero
+        icon={TrendingUp}
+        tone="purple"
+        title="Performance Module"
+        subtitle="Track KPIs, goals, and review feedback."
+      />
 
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: '1.5rem' }}>
         

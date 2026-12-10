@@ -49,16 +49,16 @@
 .emp-metric-card {
   background: linear-gradient(135deg, rgba(24, 34, 52, 0.85) 0%, rgba(15, 23, 42, 0.95) 100%);
   border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 18px;
-  padding: 1.35rem 1.5rem;
+  border-radius: 14px;
+  padding: 0.95rem 1.15rem;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  gap: 0.9rem;
-  transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+  gap: 0.5rem;
+  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
   position: relative;
   overflow: hidden;
-  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.28);
   backdrop-filter: blur(14px);
 }
 
@@ -106,7 +106,7 @@
 }
 
 .metric-val {
-  font-size: 1.85rem;
+  font-size: 1.55rem;
   font-weight: 800;
   margin: 0;
   color: #ffffff;

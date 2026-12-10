@@ -437,7 +437,6 @@ const RegistrationHubModal = ({ isOpen, onClose }) => {
                         {selectedEmp.assignedByAdmin?.tasks?.map(t => (
                           <div key={t._id} className="task-card-row" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', padding: '1rem', background: 'rgba(30, 41, 59, 0.45)', borderRadius: '12px', border: '1px solid rgba(255,255,255,0.06)' }}>
                             <div style={{ flex: 1 }}>
-                              <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)', fontFamily: 'monospace' }}>{t.taskId}</span>
                               <h4 style={{ margin: '0.2rem 0', fontSize: '0.95rem', color: '#fff' }}>{t.title}</h4>
                               {t.description && (
                                 <p style={{ margin: '0.2rem 0 0.4rem 0', fontSize: '0.82rem', color: '#cbd5e1', lineHeight: 1.4 }}>{t.description}</p>

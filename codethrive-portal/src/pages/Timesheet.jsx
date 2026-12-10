@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import api from '../utils/api';
 import Card from '../components/common/Card';
 import DataTable from '../components/common/DataTable';
+import PageHero from '../components/common/PageHero';
 import { Clock, Plus, CheckCircle2, MoreVertical } from 'lucide-react';
 import { formatDate } from '../utils/dateUtils';
 import './Timesheet.css';
@@ -66,11 +67,13 @@ const Timesheet = () => {
   ];
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: '2rem' }}>
-      <div>
-        <h1 style={{ fontSize: '1.8rem', marginBottom: '0.5rem' }}>Timesheet</h1>
-        <p style={{ color: 'var(--text-muted)' }}>Log your daily tasks and working time for project tracking.</p>
-      </div>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
+      <PageHero
+        icon={Clock}
+        tone="sky"
+        title="Timesheet"
+        subtitle="Log your daily tasks and working time for project tracking."
+      />
 
       <div style={{ display: 'grid', gridTemplateColumns: '1fr 2fr', gap: '1.5rem' }}>
         <Card title="Log Working Time">

@@ -441,7 +441,7 @@ const MyTasks = () => {
             <Search size={18} className="search-icon" />
             <input 
               type="text"
-              placeholder="Search by Task Title, Task ID, or details..."
+              placeholder="Search by Task Title or details..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
             />
@@ -587,8 +587,7 @@ const MyTasks = () => {
                 transition={{ duration: 0.25 }}
               >
                 <div className="task-card-top">
-                  <div className="task-card-header">
-                    <span className="task-code-badge">{task.taskId || 'TSK-00'}</span>
+                  <div className="task-card-header" style={{ justifyContent: 'flex-end' }}>
                     <div className="task-badges-right">
                       <StatusBadge status={task.priority} />
                       <StatusBadge status={task.status} />
@@ -657,7 +656,6 @@ const MyTasks = () => {
                 <div className="task-row-left">
                   <div className="task-row-info">
                     <div className="task-row-header-meta">
-                      <span className="task-code-badge">{task.taskId}</span>
                       <StatusBadge status={task.priority} />
                       <StatusBadge status={task.status} />
                     </div>
@@ -736,8 +734,7 @@ const MyTasks = () => {
                   gap: '0.5rem' 
                 }}
               >
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                  <span className="task-code-badge">{task.taskId}</span>
+                <div style={{ display: 'flex', justifyContent: 'flex-end', alignItems: 'center' }}>
                   <div style={{ display: 'flex', gap: '0.4rem' }}>
                     <StatusBadge status={task.priority} />
                     <StatusBadge status={task.status} />
@@ -764,11 +761,10 @@ const MyTasks = () => {
         <Modal 
           isOpen={isDetailModalOpen} 
           onClose={() => setIsDetailModalOpen(false)} 
-          title={`Task Details • ${selectedTaskDetail.taskId}`}
+          title="Task Details"
         >
           <div style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.5rem' }}>
-              <span className="task-code-badge" style={{ fontSize: '0.9rem', padding: '0.3rem 0.75rem' }}>{selectedTaskDetail.taskId}</span>
+            <div style={{ display: 'flex', justifyContent: 'flex-end', alignItems: 'center', flexWrap: 'wrap', gap: '0.5rem' }}>
               <div style={{ display: 'flex', gap: '0.5rem' }}>
                 <StatusBadge status={selectedTaskDetail.priority} />
                 <StatusBadge status={selectedTaskDetail.status} />
@@ -827,7 +823,7 @@ const MyTasks = () => {
         <Modal 
           isOpen={isUpdateModalOpen} 
           onClose={() => setIsUpdateModalOpen(false)} 
-          title={`Update Task: ${selectedTask.taskId}`}
+          title="Update Task Progress"
         >
           <div className="task-modal-body">
             <div className="modal-task-summary">

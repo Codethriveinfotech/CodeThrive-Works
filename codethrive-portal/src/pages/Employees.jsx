@@ -13,6 +13,7 @@ import DataTable from '../components/common/DataTable';
 import ConfirmDialog from '../components/common/ConfirmDialog';
 import ContactActionModal, { openDirectEmail } from '../components/common/ContactActionModal';
 import { generateEmployeeMasterDossierPDF } from '../utils/employeeMasterDossierPdf';
+import PageHero from '../components/common/PageHero';
 import './Employees.css';
 
 const Employees = () => {
@@ -438,78 +439,78 @@ const Employees = () => {
   return (
     <div className="employees-page-container">
       {/* Header Banner */}
-      <div className="page-header-hero">
-        <div>
-          <h1 style={{ fontSize: '1.8rem', margin: '0 0 0.4rem 0', fontWeight: 700 }}>Registered Employees Directory</h1>
-          <p style={{ color: 'var(--text-muted)', margin: 0, fontSize: '0.9rem' }}>
-            Full Administrative Oversight of Registered Staff Profiles, Submissions, Tasks, Payroll & Account Access
-          </p>
-        </div>
-        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: '0.6rem' }}>
-          <button 
-            className="btn btn-primary" 
-            onClick={handleOpenAddModal} 
-            style={{ 
-              display: 'inline-flex', 
-              alignItems: 'center', 
-              justifyContent: 'center',
-              fontWeight: 600, 
-              padding: '0.68rem 1.5rem', 
-              borderRadius: '12px', 
-              fontSize: '0.92rem',
-              background: 'linear-gradient(135deg, #4f46e5 0%, #3b82f6 100%)',
-              boxShadow: '0 4px 18px rgba(79, 70, 229, 0.4)',
-              cursor: 'pointer',
-              minWidth: '225px'
-            }}
-          >
-            Register New Employee
-          </button>
+      <PageHero
+        icon={UserCheck}
+        tone="indigo"
+        title="Registered Employees Directory"
+        subtitle="Full Administrative Oversight of Registered Staff Profiles, Submissions, Tasks, Payroll & Account Access"
+        actions={
+          <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: '0.6rem' }}>
+            <button
+              className="btn btn-primary"
+              onClick={handleOpenAddModal}
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                fontWeight: 600,
+                padding: '0.68rem 1.5rem',
+                borderRadius: '12px',
+                fontSize: '0.92rem',
+                background: 'linear-gradient(135deg, #4f46e5 0%, #3b82f6 100%)',
+                boxShadow: '0 4px 18px rgba(79, 70, 229, 0.4)',
+                cursor: 'pointer',
+                minWidth: '225px'
+              }}
+            >
+              Register New Employee
+            </button>
 
-          <button
-            type="button"
-            onClick={() => setShowRequestsModal(true)}
-            style={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              gap: '0.5rem',
-              fontWeight: 700,
-              padding: '0.58rem 1.25rem',
-              borderRadius: '12px',
-              fontSize: '0.86rem',
-              cursor: 'pointer',
-              position: 'relative',
-              minWidth: '225px',
-              background: pendingRegistrations.length > 0
-                ? 'linear-gradient(135deg, rgba(245, 158, 11, 0.22) 0%, rgba(234, 88, 12, 0.22) 100%)'
-                : 'rgba(15, 23, 42, 0.7)',
-              border: pendingRegistrations.length > 0
-                ? '1.5px solid rgba(245, 158, 11, 0.65)'
-                : '1px solid rgba(255, 255, 255, 0.14)',
-              color: pendingRegistrations.length > 0 ? '#fbbf24' : '#cbd5e1',
-              boxShadow: pendingRegistrations.length > 0 ? '0 4px 16px rgba(245, 158, 11, 0.25)' : 'none',
-              transition: 'all 0.2s ease'
-            }}
-          >
-            <Bell size={15} />
-            <span>New Registration Request</span>
-            {pendingRegistrations.length > 0 && (
-              <span style={{
-                background: '#ef4444',
-                color: '#ffffff',
-                fontSize: '0.72rem',
-                fontWeight: 800,
-                padding: '1px 7px',
-                borderRadius: '999px',
-                boxShadow: '0 0 8px rgba(239, 68, 68, 0.8)'
-              }}>
-                {pendingRegistrations.length}
-              </span>
-            )}
-          </button>
-        </div>
-      </div>
+            <button
+              type="button"
+              onClick={() => setShowRequestsModal(true)}
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                gap: '0.5rem',
+                fontWeight: 700,
+                padding: '0.58rem 1.25rem',
+                borderRadius: '12px',
+                fontSize: '0.86rem',
+                cursor: 'pointer',
+                position: 'relative',
+                minWidth: '225px',
+                background: pendingRegistrations.length > 0
+                  ? 'linear-gradient(135deg, rgba(245, 158, 11, 0.22) 0%, rgba(234, 88, 12, 0.22) 100%)'
+                  : 'rgba(15, 23, 42, 0.7)',
+                border: pendingRegistrations.length > 0
+                  ? '1.5px solid rgba(245, 158, 11, 0.65)'
+                  : '1px solid rgba(255, 255, 255, 0.14)',
+                color: pendingRegistrations.length > 0 ? '#fbbf24' : '#cbd5e1',
+                boxShadow: pendingRegistrations.length > 0 ? '0 4px 16px rgba(245, 158, 11, 0.25)' : 'none',
+                transition: 'all 0.2s ease'
+              }}
+            >
+              <Bell size={15} />
+              <span>New Registration Request</span>
+              {pendingRegistrations.length > 0 && (
+                <span style={{
+                  background: '#ef4444',
+                  color: '#ffffff',
+                  fontSize: '0.72rem',
+                  fontWeight: 800,
+                  padding: '1px 7px',
+                  borderRadius: '999px',
+                  boxShadow: '0 0 8px rgba(239, 68, 68, 0.8)'
+                }}>
+                  {pendingRegistrations.length}
+                </span>
+              )}
+            </button>
+          </div>
+        }
+      />
 
       {/* Attractive 4 Metric Cards (Zero Empty Feel, Rich Detail) */}
       <div className="emp-metrics-grid">

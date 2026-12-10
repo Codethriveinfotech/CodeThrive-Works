@@ -3,6 +3,7 @@ import api from '../utils/api';
 import Card from '../components/common/Card';
 import StatusBadge from '../components/common/StatusBadge';
 import Modal from '../components/common/Modal';
+import PageHero from '../components/common/PageHero';
 import { 
   Briefcase, Calendar, Clock, Video, 
   MapPin, Users, PlusCircle, CheckCircle2 
@@ -131,16 +132,18 @@ const Meetings = () => {
   );
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: '2rem' }}>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: '1rem' }}>
-        <div>
-          <h1 style={{ fontSize: '1.8rem', marginBottom: '0.5rem' }}>Meetings & Schedule</h1>
-          <p style={{ color: 'var(--text-muted)' }}>Keep track of your online and offline meetings.</p>
-        </div>
-        <button className="btn btn-primary" onClick={() => setIsScheduleModalOpen(true)}>
-          <PlusCircle size={16} style={{marginRight: '0.5rem'}} /> Schedule Meeting
-        </button>
-      </div>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
+      <PageHero
+        icon={Video}
+        tone="sky"
+        title="Meetings & Schedule"
+        subtitle="Keep track of your online and offline meetings."
+        actions={
+          <button className="btn btn-primary" onClick={() => setIsScheduleModalOpen(true)}>
+            <PlusCircle size={16} style={{ marginRight: '0.5rem' }} /> Schedule Meeting
+          </button>
+        }
+      />
 
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: '2rem' }}>
         
