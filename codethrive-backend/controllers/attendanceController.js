@@ -747,14 +747,14 @@ exports.submitRegularization = async (req, res) => {
       status: 'Pending'
     });
 
-    // Notify admins of attendance correction request
+    // Notify admins of attendance correction request (direct link to employee's Attendance tab)
     const dateFormatted = date ? new Date(date).toLocaleDateString('en-IN') : 'Recent Date';
     await notifyAdminsAndHR(
       'Attendance Correction Request',
       `${employee.fullName} submitted attendance correction for ${dateFormatted}: "${typeLabel}".`,
       'Attendance',
       'High',
-      '/admin/attendance'
+      `/admin/employees/${employee._id || employee.employeeId}?tab=attendance`
     );
 
     res.status(201).json({ 

@@ -435,7 +435,7 @@ exports.getAttendanceCorrections = async (req, res) => {
 exports.updateCorrectionStatus = async (req, res) => {
   try {
     const { id } = req.params;
-    const { status } = req.body; // 'Approved' | 'Rejected'
+    const { status, skipAttendanceOverwrite } = req.body; // 'Approved' | 'Rejected'
 
     const correction = await AttendanceCorrection.findById(id);
     if (!correction) {
@@ -447,7 +447,7 @@ exports.updateCorrectionStatus = async (req, res) => {
     correction.approvedAt = new Date();
     await correction.save();
 
-    if (status === 'Approved') {
+    if (status === 'Approved' && !skipAttendanceOverwrite) {
       const { start, end } = getDayRange(correction.date);
       let attendance = await Attendance.findOne({
         employee: correction.employee,

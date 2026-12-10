@@ -15,7 +15,7 @@ import {
   User, X, Briefcase, FileText, Calendar, Clock, Banknote,
   KeyRound, Plus, Download, Save, ArrowLeft, Mail, Phone, MapPin, Check, FileCheck, Filter, ShieldCheck, Printer, LogIn, LogOut, Coffee, Utensils, CreditCard,
   GraduationCap, Sparkles, Landmark, CheckCircle2, Search, Eye, FileCode, CheckSquare, Layers, AlertCircle, FileArchive, FolderArchive,
-  Trash2, AlignLeft, Settings, Pencil, Wifi, EyeOff
+  Trash2, AlignLeft, Settings, Pencil, Wifi, EyeOff, Bell
 } from 'lucide-react';
 import Card from '../components/common/Card';
 import Modal from '../components/common/Modal';
@@ -391,13 +391,19 @@ const EmployeeDetail = () => {
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
 
+  const matchesEmpId = (emp, target) => {
+    if (!emp || target === undefined || target === null || target === '') return false;
+    const t = String(target).trim();
+    return String(emp._id || '') === t || String(emp.id || '') === t || String(emp.employeeId || '') === t;
+  };
+
   // Instant 0ms Paint: Read cached employee record immediately so page renders with zero spinner delay
   const getInitialEmployee = () => {
     try {
       const cached = sessionStorage.getItem('cti_cached_employees');
       if (cached) {
         const list = JSON.parse(cached);
-        const found = list.find(e => e._id === id || e.employeeId === id) || (id ? null : list[0]);
+        const found = list.find(e => matchesEmpId(e, id)) || (id ? null : list[0]);
         if (found) return enrichEmployee(found);
       }
     } catch {}
@@ -518,9 +524,12 @@ const EmployeeDetail = () => {
   const [reportViewMode, setReportViewMode] = useState('all'); // 'all' = Daily Reports, 'src' = SRC Deliverables only
   const [selectedReportForModal, setSelectedReportForModal] = useState(null);
 
-  // Per-Day Attendance Audit State
+  // Per-Day Attendance Audit & Correction Requests State
   const [empAttendanceHistory, setEmpAttendanceHistory] = useState([]);
   const [attendanceLoading, setAttendanceLoading] = useState(false);
+  const [empCorrections, setEmpCorrections] = useState([]);
+  const [activeCorrectionId, setActiveCorrectionId] = useState(null);
+  const [processingCorrectionId, setProcessingCorrectionId] = useState(null);
   const [editingAttendanceRecord, setEditingAttendanceRecord] = useState(null);
   const [isSavingAttendanceRectification, setIsSavingAttendanceRectification] = useState(false);
   const [rectifyForm, setRectifyForm] = useState({
@@ -534,14 +543,62 @@ const EmployeeDetail = () => {
   });
 
   useEffect(() => {
+    const matchedLocal = allEmployees.find(e => matchesEmpId(e, id));
+    if (matchedLocal) {
+      const enrichedLocal = enrichEmployee(matchedLocal);
+      setEmployee(enrichedLocal);
+      initFormState(enrichedLocal);
+    } else {
+      const cachedInitial = getInitialEmployee();
+      if (cachedInitial) {
+        setEmployee(cachedInitial);
+        initFormState(cachedInitial);
+      }
+    }
+    setEmpCorrections([]);
+    setActiveCorrectionId(null);
+    setEditingAttendanceRecord(null);
     fetchEmployeeData();
   }, [id]);
 
   useEffect(() => {
     if (employee?._id || employee?.employeeId) {
       fetchEmployeeAttendance(employee);
+      fetchEmployeeCorrections(employee);
     }
   }, [employee?._id, employee?.employeeId, selectedAuditMonth]);
+
+  const fetchEmployeeCorrections = async (emp) => {
+    if (!emp) return;
+    try {
+      const res = await api.get('/admin/attendance/corrections');
+      const allCorr = Array.isArray(res?.data?.data) ? res.data.data : [];
+      const targetEmail = (emp.personalEmailAddress || emp.email || '').toLowerCase();
+      const filtered = allCorr.filter(c => {
+        const cEmp = c.employee;
+        if (cEmp && typeof cEmp === 'object') {
+          if (matchesEmpId(emp, cEmp._id) || matchesEmpId(emp, cEmp.id) || matchesEmpId(emp, cEmp.employeeId)) return true;
+          if (targetEmail && (cEmp.email || '').toLowerCase() === targetEmail) return true;
+        }
+        return matchesEmpId(emp, c.employeeId || c.employee_id || cEmp);
+      });
+      filtered.sort((a, b) => {
+        const aPend = (a.status || '').toLowerCase() === 'pending' ? 0 : 1;
+        const bPend = (b.status || '').toLowerCase() === 'pending' ? 0 : 1;
+        if (aPend !== bPend) return aPend - bPend;
+        return new Date(b.createdAt || b.date || 0) - new Date(a.createdAt || a.date || 0);
+      });
+      setEmpCorrections(filtered);
+    } catch (err) {
+      console.warn('Could not fetch employee attendance corrections:', err);
+      setEmpCorrections([]);
+    }
+  };
+
+  const pendingCorrections = useMemo(
+    () => empCorrections.filter(c => (c.status || 'Pending').toLowerCase() === 'pending'),
+    [empCorrections]
+  );
 
   const fetchEmployeeAttendance = async (emp) => {
     try {
@@ -613,7 +670,83 @@ const EmployeeDetail = () => {
     return 'Present';
   };
 
+  const parseTime24h = (tStr, fallback = '') => {
+    if (!tStr) return fallback;
+    const match = String(tStr).trim().match(/(\d{1,2}):(\d{2})(?:\s*(AM|PM))?/i);
+    if (!match) return fallback;
+    let hh = parseInt(match[1], 10);
+    const mm = parseInt(match[2], 10);
+    const meridiem = match[3] ? match[3].toUpperCase() : '';
+    if (meridiem === 'PM' && hh < 12) hh += 12;
+    if (meridiem === 'AM' && hh === 12) hh = 0;
+    return `${String(Math.min(23, Math.max(0, hh))).padStart(2, '0')}:${String(Math.min(59, Math.max(0, mm))).padStart(2, '0')}`;
+  };
+
+  const parseCorrectionDetails = (corr) => {
+    const reasonStr = corr?.reason || '';
+    const dateStr = corr?.date
+      ? (typeof corr.date === 'string' ? corr.date.split('T')[0] : new Date(corr.date).toISOString().split('T')[0])
+      : new Date().toISOString().split('T')[0];
+
+    const inMatch = reasonStr.match(/Check-In:\s*([0-9:]+\s*(?:AM|PM)?)/i);
+    const outMatch = reasonStr.match(/Check-Out:\s*([0-9:]+\s*(?:AM|PM)?)/i);
+    const breakMatch = reasonStr.match(/Break:\s*(\d+)m/i);
+    const lunchMatch = reasonStr.match(/Lunch:\s*(\d+)m/i);
+
+    const inTime = parseTime24h(inMatch?.[1], '09:30');
+    const outTime = parseTime24h(outMatch?.[1] || corr?.requested_checkout_time, '18:30');
+    const breakMinutes = breakMatch ? parseInt(breakMatch[1], 10) : 0;
+    const lunchMinutes = lunchMatch ? parseInt(lunchMatch[1], 10) : 0;
+
+    const lower = reasonStr.toLowerCase();
+    let suggestedStatus = 'Present';
+    if (lower.includes('work from home') || lower.includes('wfh')) suggestedStatus = 'Work From Home';
+    else if (lower.includes('half day')) suggestedStatus = 'Half Day';
+    else if (lower.includes('permission')) suggestedStatus = 'Permission';
+
+    return { date: dateStr, inTime, outTime, breakMinutes, lunchMinutes, suggestedStatus, reasonStr };
+  };
+
+  const handleCheckAndEditCorrection = (corr) => {
+    const parsed = parseCorrectionDetails(corr);
+    const existing = empAttendanceHistory.find(r => {
+      const rd = typeof r.date === 'string' ? r.date.split('T')[0] : new Date(r.date).toISOString().split('T')[0];
+      return rd === parsed.date;
+    });
+    setActiveCorrectionId(corr._id || corr.id);
+    setRectifyForm({
+      date: parsed.date,
+      status: parsed.suggestedStatus,
+      inTime: parsed.inTime,
+      outTime: parsed.outTime,
+      breakMinutes: parsed.breakMinutes,
+      lunchMinutes: parsed.lunchMinutes,
+      reason: `Correction Request: ${parsed.reasonStr}`
+    });
+    setEditingAttendanceRecord(existing || { date: parsed.date, _id: 'corr_edit_' + (corr._id || Date.now()) });
+  };
+
+  const handleUpdateCorrectionStatus = async (corr, status) => {
+    const corrId = corr?._id || corr?.id;
+    if (!corrId) return;
+    try {
+      setProcessingCorrectionId(corrId);
+      await api.put(`/admin/attendance/corrections/${corrId}/status`, { status });
+      setEmpCorrections(prev => prev.map(c => (String(c._id || c.id) === String(corrId) ? { ...c, status } : c)));
+      await Promise.allSettled([
+        fetchEmployeeAttendance(employee),
+        fetchEmployeeCorrections(employee)
+      ]);
+      alert(`Attendance correction request marked as '${status}'.`);
+    } catch (err) {
+      alert('Failed to update correction status: ' + (err.response?.data?.message || err.message));
+    } finally {
+      setProcessingCorrectionId(null);
+    }
+  };
+
   const handleOpenRectifyModal = (record = null) => {
+    setActiveCorrectionId(null);
     if (record && record.date) {
       const recDate = typeof record.date === 'string' 
         ? record.date.split('T')[0] 
@@ -833,6 +966,29 @@ const EmployeeDetail = () => {
           return [updatedRec, ...prev];
         }
       });
+
+      const matchingCorrectionId = activeCorrectionId || (
+        empCorrections.find(c => {
+          if ((c.status || 'Pending').toLowerCase() !== 'pending') return false;
+          const cd = typeof c.date === 'string' ? c.date.split('T')[0] : new Date(c.date).toISOString().split('T')[0];
+          return cd === rectifyForm.date;
+        })?._id || null
+      );
+
+      if (matchingCorrectionId) {
+        try {
+          await api.put(`/admin/attendance/corrections/${matchingCorrectionId}/status`, {
+            status: 'Approved',
+            skipAttendanceOverwrite: true
+          });
+          setEmpCorrections(prev => prev.map(c =>
+            String(c._id || c.id) === String(matchingCorrectionId) ? { ...c, status: 'Approved' } : c
+          ));
+        } catch (corrErr) {
+          console.warn('Could not auto-approve linked correction request:', corrErr);
+        }
+        setActiveCorrectionId(null);
+      }
 
       alert(`Attendance for ${formatDate(rectifyForm.date)} successfully updated to '${rectifyForm.status}'!`);
       setEditingAttendanceRecord(null);
@@ -1109,7 +1265,7 @@ const EmployeeDetail = () => {
       }
       setAllEmployees(list);
 
-      const targetRaw = list.find(e => e._id === id || e.employeeId === id) || (employee || list[0] || {});
+      const targetRaw = list.find(e => matchesEmpId(e, id)) || (id ? list[0] : list[0]) || {};
       const enrichedTarget = enrichEmployee(targetRaw);
 
       // Helpers to exclude seed/dummy records by exact demo titles only
@@ -1321,7 +1477,7 @@ const EmployeeDetail = () => {
       initFormState(enrichedTarget);
     } catch (err) {
       console.warn('API error in employee details:', err);
-      const fallback = DEFAULT_DEMO_EMPLOYEES.find(e => e._id === id || e.employeeId === id) || DEFAULT_DEMO_EMPLOYEES[0];
+      const fallback = DEFAULT_DEMO_EMPLOYEES.find(e => matchesEmpId(e, id)) || DEFAULT_DEMO_EMPLOYEES[0];
       const enrichedFallback = enrichEmployee(fallback);
       setEmployee(enrichedFallback);
       initFormState(enrichedFallback);
@@ -2500,17 +2656,23 @@ CodeThrive Infotech • Confidential Personnel Archive
             <span style={{ fontSize: '0.82rem', color: 'var(--text-muted)', fontWeight: 600 }}>Employee:</span>
             <select 
               className="emp-switch-select"
-              value={employee._id}
+              value={String(employee?._id || employee?.id || employee?.employeeId || '')}
               onChange={(e) => {
-                const selected = allEmployees.find(item => item._id === e.target.value);
+                const selected = allEmployees.find(item => matchesEmpId(item, e.target.value));
                 if (selected) {
-                  navigate(`/admin/employees/${selected._id}`);
+                  const enriched = enrichEmployee(selected);
+                  setEmployee(enriched);
+                  initFormState(enriched);
+                  navigate(`/admin/employees/${selected._id || selected.id || selected.employeeId}?tab=profile`);
                 }
               }}
             >
-              {allEmployees.map(emp => (
-                <option key={emp._id} value={emp._id}>{emp.fullName} ({emp.employeeId})</option>
-              ))}
+              {allEmployees.map(emp => {
+                const optVal = String(emp._id || emp.id || emp.employeeId || '');
+                return (
+                  <option key={optVal} value={optVal}>{emp.fullName} ({emp.employeeId})</option>
+                );
+              })}
             </select>
           </div>
 
@@ -2707,6 +2869,24 @@ CodeThrive Infotech • Confidential Personnel Archive
           onClick={() => setActiveTab('attendance')}
         >
           <Clock size={15} /> Attendance
+          {pendingCorrections.length > 0 && (
+            <span
+              className="tab-count-badge"
+              title={`${pendingCorrections.length} Pending Attendance Correction Request(s)`}
+              style={{
+                background: 'linear-gradient(135deg, #f59e0b, #ef4444)',
+                color: '#ffffff',
+                border: '1px solid rgba(251, 191, 36, 0.6)',
+                boxShadow: '0 0 10px rgba(245, 158, 11, 0.5)',
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '3px',
+                fontWeight: 800
+              }}
+            >
+              <Bell size={10} /> {pendingCorrections.length}
+            </span>
+          )}
         </button>
 
         {/* 6. Documents */}
@@ -4149,6 +4329,171 @@ CodeThrive Infotech • Confidential Personnel Archive
               </div>
             </div>
 
+            {/* Attendance Correction Request Notifications (Employee Page -> Attendance only) */}
+            {empCorrections.length > 0 && (
+              <div style={{
+                background: pendingCorrections.length > 0
+                  ? 'linear-gradient(135deg, rgba(245, 158, 11, 0.12) 0%, rgba(239, 68, 68, 0.08) 100%)'
+                  : 'rgba(15, 23, 42, 0.55)',
+                border: pendingCorrections.length > 0
+                  ? '1px solid rgba(245, 158, 11, 0.45)'
+                  : '1px solid rgba(255, 255, 255, 0.08)',
+                borderRadius: '14px',
+                padding: '1.1rem 1.25rem',
+                display: 'flex',
+                flexDirection: 'column',
+                gap: '0.85rem'
+              }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.6rem' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem' }}>
+                    <div style={{
+                      width: '34px',
+                      height: '34px',
+                      borderRadius: '10px',
+                      background: pendingCorrections.length > 0 ? 'rgba(245, 158, 11, 0.2)' : 'rgba(56, 189, 248, 0.14)',
+                      border: pendingCorrections.length > 0 ? '1px solid rgba(245, 158, 11, 0.4)' : '1px solid rgba(56, 189, 248, 0.3)',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      color: pendingCorrections.length > 0 ? '#fbbf24' : '#38bdf8'
+                    }}>
+                      <Bell size={17} />
+                    </div>
+                    <div>
+                      <div style={{ fontWeight: 700, fontSize: '0.96rem', color: '#f8fafc', display: 'flex', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap' }}>
+                        <span>Attendance Correction Request Notification</span>
+                        {pendingCorrections.length > 0 && (
+                          <span style={{
+                            fontSize: '0.72rem',
+                            fontWeight: 800,
+                            padding: '2px 9px',
+                            borderRadius: '999px',
+                            background: 'rgba(239, 68, 68, 0.22)',
+                            color: '#fca5a5',
+                            border: '1px solid rgba(239, 68, 68, 0.45)'
+                          }}>
+                            {pendingCorrections.length} Pending Review
+                          </span>
+                        )}
+                      </div>
+                      <div style={{ fontSize: '0.78rem', color: '#94a3b8' }}>
+                        Review {employee.fullName}&apos;s submitted attendance correction request, inspect details, and edit or approve directly.
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '0.65rem' }}>
+                  {empCorrections.map(corr => {
+                    const st = (corr.status || 'Pending').trim();
+                    const isPending = st.toLowerCase() === 'pending';
+                    const isBusy = String(processingCorrectionId) === String(corr._id || corr.id);
+                    return (
+                      <div
+                        key={corr._id || corr.id}
+                        style={{
+                          background: 'rgba(15, 23, 42, 0.78)',
+                          border: isPending ? '1px solid rgba(245, 158, 11, 0.38)' : '1px solid rgba(255, 255, 255, 0.08)',
+                          borderRadius: '11px',
+                          padding: '0.85rem 1rem',
+                          display: 'flex',
+                          justifyContent: 'space-between',
+                          alignItems: 'center',
+                          flexWrap: 'wrap',
+                          gap: '0.85rem'
+                        }}
+                      >
+                        <div style={{ flex: 1, minWidth: '240px', display: 'flex', flexDirection: 'column', gap: '0.3rem' }}>
+                          <div style={{ display: 'flex', alignItems: 'center', gap: '0.55rem', flexWrap: 'wrap' }}>
+                            <span style={{ fontWeight: 700, fontSize: '0.88rem', color: '#f8fafc' }}>
+                              {formatDateWithDay(corr.date)}
+                            </span>
+                            <StatusBadge status={st} text={st} />
+                            {corr.createdAt && (
+                              <span style={{ fontSize: '0.72rem', color: '#94a3b8' }}>
+                                Requested on {formatDate(corr.createdAt)}
+                              </span>
+                            )}
+                          </div>
+                          <div style={{ fontSize: '0.82rem', color: '#cbd5e1', lineHeight: 1.45 }}>
+                            {corr.reason || 'Attendance timing/status correction requested'}
+                          </div>
+                        </div>
+
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap' }}>
+                          <button
+                            type="button"
+                            onClick={() => handleCheckAndEditCorrection(corr)}
+                            disabled={isBusy}
+                            style={{
+                              padding: '0.45rem 0.85rem',
+                              borderRadius: '8px',
+                              fontSize: '0.78rem',
+                              fontWeight: 700,
+                              cursor: 'pointer',
+                              display: 'inline-flex',
+                              alignItems: 'center',
+                              gap: '0.35rem',
+                              background: 'rgba(99, 102, 241, 0.18)',
+                              border: '1px solid rgba(99, 102, 241, 0.5)',
+                              color: '#a5b4fc'
+                            }}
+                          >
+                            <Pencil size={13} /> Check &amp; Change
+                          </button>
+
+                          {isPending && (
+                            <>
+                              <button
+                                type="button"
+                                onClick={() => handleUpdateCorrectionStatus(corr, 'Approved')}
+                                disabled={isBusy}
+                                style={{
+                                  padding: '0.45rem 0.85rem',
+                                  borderRadius: '8px',
+                                  fontSize: '0.78rem',
+                                  fontWeight: 700,
+                                  cursor: 'pointer',
+                                  display: 'inline-flex',
+                                  alignItems: 'center',
+                                  gap: '0.35rem',
+                                  background: 'rgba(16, 185, 129, 0.18)',
+                                  border: '1px solid rgba(16, 185, 129, 0.5)',
+                                  color: '#34d399'
+                                }}
+                              >
+                                <Check size={13} /> {isBusy ? 'Saving...' : 'Approve & Apply'}
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => handleUpdateCorrectionStatus(corr, 'Rejected')}
+                                disabled={isBusy}
+                                style={{
+                                  padding: '0.45rem 0.75rem',
+                                  borderRadius: '8px',
+                                  fontSize: '0.78rem',
+                                  fontWeight: 700,
+                                  cursor: 'pointer',
+                                  display: 'inline-flex',
+                                  alignItems: 'center',
+                                  gap: '0.3rem',
+                                  background: 'rgba(239, 68, 68, 0.15)',
+                                  border: '1px solid rgba(239, 68, 68, 0.45)',
+                                  color: '#fca5a5'
+                                }}
+                              >
+                                <X size={13} /> Reject
+                              </button>
+                            </>
+                          )}
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+
             {/* Detailed Per-Day Check-In / Check-Out History Table */}
             <Card title={`Per-Day Attendance Logs (${employee.fullName})`} className="card-table-wrap" style={{ padding: 0 }}>
               {attendanceLoading ? (
@@ -5248,41 +5593,6 @@ CodeThrive Infotech • Confidential Personnel Archive
                         {currentNetworkIp || 'Detecting network IP...'}
                       </div>
                     </div>
-                  </div>
-
-                  {/* Explanatory Policy Card - Ultra Clear */}
-                  <div style={{ 
-                    marginTop: '0.2rem', 
-                    padding: '1rem 1.15rem', 
-                    borderRadius: '10px', 
-                    background: editWifiPolicy === 'office' ? 'rgba(56, 189, 248, 0.08)' : 'rgba(52, 211, 153, 0.08)',
-                    border: `1px solid ${editWifiPolicy === 'office' ? 'rgba(56, 189, 248, 0.3)' : 'rgba(52, 211, 153, 0.3)'}`
-                  }}>
-                    {editWifiPolicy === 'office' ? (
-                      <div style={{ display: 'flex', flexDirection: 'column', gap: '0.35rem' }}>
-                        <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', color: '#38bdf8', fontWeight: 700, fontSize: '0.88rem' }}>
-                          <span>🔒 Office Wi-Fi Enforcement Active</span>
-                        </div>
-                        <div style={{ fontSize: '0.82rem', color: '#cbd5e1', lineHeight: 1.5 }}>
-                          • <strong>Rule:</strong> Employee is required to connect exclusively to the <strong>CodeThrive Office Wi-Fi</strong> network.
-                        </div>
-                        <div style={{ fontSize: '0.82rem', color: '#fca5a5', lineHeight: 1.5 }}>
-                          • <strong>Security Action:</strong> If employee attempts to login from any other network, home broadband, or mobile hotspot, access is instantly denied with message: <em>"🔒 CodeThrive Infotech Office Wi-Fi connect panuga."</em>
-                        </div>
-                      </div>
-                    ) : (
-                      <div style={{ display: 'flex', flexDirection: 'column', gap: '0.35rem' }}>
-                        <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', color: '#34d399', fontWeight: 700, fontSize: '0.88rem' }}>
-                          <span>🌐 Work From Anywhere / Other Wi-Fi Permitted</span>
-                        </div>
-                        <div style={{ fontSize: '0.82rem', color: '#cbd5e1', lineHeight: 1.5 }}>
-                          • <strong>Rule:</strong> Employee has full remote access freedom.
-                        </div>
-                        <div style={{ fontSize: '0.82rem', color: '#cbd5e1', lineHeight: 1.5 }}>
-                          • <strong>Permitted Networks:</strong> Home broadband, mobile hotspot, 4G/5G, or office Wi-Fi can be used to log in and work without restrictions.
-                        </div>
-                      </div>
-                    )}
                   </div>
                 </div>
               </div>
