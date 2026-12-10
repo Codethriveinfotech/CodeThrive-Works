@@ -94,14 +94,6 @@ const LoginGreetingSplash = ({ user, isFirstLogin, onFinish, customRedirectText,
 
         {isUserAdmin ? (
           <>
-            {/* Executive Badge for Admin */}
-            <div className="greeting-badge-row">
-              <span className="greeting-badge admin-badge">
-                <ShieldCheck size={14} className="greeting-icon-pulse" />
-                <span>ADMINISTRATOR VERIFIED • WORKSPACE ACCESS</span>
-              </span>
-            </div>
-
             {/* Executive Greeting for Admin */}
             <div className="greeting-title-container" style={{ margin: '0.6rem 0 0.35rem 0' }}>
               <h1 className="greeting-main-heading welcome-heading" style={{ fontSize: '2.15rem' }}>
@@ -110,20 +102,15 @@ const LoginGreetingSplash = ({ user, isFirstLogin, onFinish, customRedirectText,
             </div>
 
             {/* Admin Profile Pill */}
-            <div className="greeting-user-pill" style={{ margin: '0.4rem 0 1rem 0' }}>
+            <div className="greeting-user-pill" style={{ margin: '0.4rem 0 1.25rem 0' }}>
               <div className="user-avatar-mini" style={{ background: 'linear-gradient(135deg, #6366f1 0%, #38bdf8 100%)' }}>
                 <ShieldCheck size={16} color="#ffffff" />
               </div>
               <div className="user-info-text">
                 <span className="user-name-full">CodeThrive Infotech</span>
-                <span className="user-meta-sub">Enterprise Governance & Administration</span>
+                <span className="user-meta-sub">IT Services &amp; Software Solutions</span>
               </div>
             </div>
-
-            {/* Subtitle Message */}
-            <p className="greeting-subtitle" style={{ marginBottom: '1.25rem', fontSize: '0.88rem' }}>
-              Synchronizing enterprise records and launching workspace...
-            </p>
 
             {/* Progress Loading Indicator */}
             <div className="greeting-progress-container" style={{ marginTop: '0.25rem' }}>
