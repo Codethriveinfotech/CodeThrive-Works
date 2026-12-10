@@ -26,8 +26,6 @@ const Employees = () => {
   // Filters & Search
   const [searchQuery, setSearchQuery] = useState('');
   const [filterDept, setFilterDept] = useState('');
-  const [filterRole, setFilterRole] = useState('');
-  const [filterStatus, setFilterStatus] = useState('');
 
   // Register New Employee Modal (exact order & fields as Register.jsx)
   const [showAddModal, setShowAddModal] = useState(false);
@@ -192,8 +190,20 @@ const Employees = () => {
     }
   };
 
+  const registeredDepartments = Array.from(
+    new Set(
+      employees
+        .filter(e => (e.status || e.user?.status || '').toLowerCase() !== 'pending')
+        .map(e => (e.department || 'Engineering').trim())
+        .filter(Boolean)
+    )
+  ).sort((a, b) => a.localeCompare(b));
+
   const filteredEmployees = employees
     .filter(emp => {
+      const empStLower = (emp.status || emp.user?.status || '').toLowerCase();
+      if (empStLower === 'pending') return false;
+
       const q = searchQuery.toLowerCase();
       const matchesSearch = !q || 
         emp.fullName?.toLowerCase().includes(q) || 
@@ -203,14 +213,10 @@ const Employees = () => {
         emp.designation?.toLowerCase().includes(q) ||
         emp.role?.toLowerCase().includes(q);
 
-      const matchesDept = !filterDept || emp.department === filterDept;
-      const empStLower = (emp.status || emp.user?.status || '').toLowerCase();
-      const matchesStatus = filterStatus
-        ? emp.status === filterStatus
-        : empStLower !== 'pending';
-      const matchesRole = !filterRole || emp.user?.role === filterRole || emp.role === filterRole;
+      const empDept = (emp.department || 'Engineering').trim();
+      const matchesDept = !filterDept || empDept.toLowerCase() === filterDept.toLowerCase();
 
-      return matchesSearch && matchesDept && matchesStatus && matchesRole;
+      return matchesSearch && matchesDept;
     })
     .sort((a, b) => {
       const nameA = (a.fullName || a.name || '').trim().toLowerCase();
@@ -599,31 +605,9 @@ const Employees = () => {
               <Filter size={14} color="var(--text-muted)" />
               <select value={filterDept} onChange={e => setFilterDept(e.target.value)}>
                 <option value="">All Departments</option>
-                <option value="Engineering">Engineering</option>
-                <option value="UI/UX Design">UI/UX Design</option>
-                <option value="Management">Management</option>
-                <option value="HR">HR</option>
-                <option value="Marketing">Marketing</option>
-              </select>
-            </div>
-
-            <div className="filter-item">
-              <select value={filterRole} onChange={e => setFilterRole(e.target.value)}>
-                <option value="">All Roles</option>
-                <option value="admin">Admin</option>
-                <option value="hr">HR</option>
-                <option value="teamlead">Team Lead</option>
-                <option value="employee">Employee</option>
-                <option value="intern">Intern</option>
-              </select>
-            </div>
-
-            <div className="filter-item">
-              <select value={filterStatus} onChange={e => setFilterStatus(e.target.value)}>
-                <option value="">All Statuses</option>
-                <option value="Active">Active</option>
-                <option value="Inactive">Inactive</option>
-                <option value="Pending">Pending</option>
+                {registeredDepartments.map(dept => (
+                  <option key={dept} value={dept}>{dept}</option>
+                ))}
               </select>
             </div>
           </div>
