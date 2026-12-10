@@ -77,7 +77,7 @@ const Register = () => {
         const empIdUpper = formData.employeeId.trim().toUpperCase();
         localStorage.setItem(`cti_newly_registered_${empIdUpper}`, 'true');
       } catch (err) {}
-      setTimeout(() => navigate('/employee/login'), 2500);
+      setTimeout(() => navigate('/employee/login'), result.pendingApproval ? 4000 : 2500);
     } else {
       const msg = result.message || 'Registration failed. Please check your details and try again.';
       if (msg.toLowerCase().includes('password')) {

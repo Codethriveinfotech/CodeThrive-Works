@@ -23,6 +23,7 @@ import StatusBadge from '../components/common/StatusBadge';
 import DataTable from '../components/common/DataTable';
 import { formatDate, formatDateWithDay } from '../utils/dateUtils';
 import ContactActionModal, { openDirectEmail } from '../components/common/ContactActionModal';
+import ConfirmDialog from '../components/common/ConfirmDialog';
 import DateInput from '../components/common/DateInput';
 import './MyProfile.css';
 import './EmployeeDetail.css';
@@ -430,6 +431,8 @@ const EmployeeDetail = () => {
   const [employee, setEmployee] = useState(initialEmp);
   const [loading, setLoading] = useState(!initialEmp);
   const [contactModal, setContactModal] = useState({ isOpen: false, name: '', phone: '' });
+  const [rejectEmpConfirm, setRejectEmpConfirm] = useState(false);
+  const [isProcessingEmpApproval, setIsProcessingEmpApproval] = useState(false);
 
   // Month Audit Filter State: Default 'All' (All-Time Continuous History for leaves/reports/tasks)
   const [selectedAuditMonth, setSelectedAuditMonth] = useState('All');
@@ -2843,6 +2846,89 @@ CodeThrive Infotech • Confidential Personnel Archive
           </div>
         </div>
       </div>
+
+      {/* Pending Registration Approval Bar (if newly registered & awaiting approval) */}
+      {(employee.status || employee.user?.status || '').toLowerCase() === 'pending' && (
+        <div style={{
+          background: 'linear-gradient(135deg, rgba(245, 158, 11, 0.14) 0%, rgba(234, 88, 12, 0.08) 100%)',
+          border: '1px solid rgba(245, 158, 11, 0.45)',
+          borderRadius: '14px',
+          padding: '0.95rem 1.25rem',
+          marginBottom: '1.25rem',
+          display: 'flex',
+          justifyContent: 'space-between',
+          alignItems: 'center',
+          flexWrap: 'wrap',
+          gap: '0.85rem'
+        }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.7rem' }}>
+            <AlertCircle size={20} color="#fbbf24" />
+            <div>
+              <div style={{ fontWeight: 700, color: '#f8fafc', fontSize: '0.95rem' }}>
+                New Registration Awaiting Approval
+              </div>
+              <div style={{ fontSize: '0.78rem', color: '#cbd5e1' }}>
+                {employee.fullName} cannot log in until you approve this account.
+              </div>
+            </div>
+          </div>
+          <div style={{ display: 'flex', gap: '0.55rem', flexWrap: 'wrap' }}>
+            <button
+              type="button"
+              disabled={isProcessingEmpApproval}
+              onClick={async () => {
+                try {
+                  setIsProcessingEmpApproval(true);
+                  await api.put(`/employees/${employee._id}`, { status: 'Active', userStatus: 'active' });
+                  setEditStatus('Active');
+                  setEmployee(prev => prev ? { ...prev, status: 'Active', user: { ...(prev.user || {}), status: 'active' } } : prev);
+                  window.dispatchEvent(new CustomEvent('cti_global_refresh'));
+                  alert(`${employee.fullName} approved & activated! They can now log in.`);
+                } catch (err) {
+                  alert('Failed to approve account: ' + (err.response?.data?.message || err.message));
+                } finally {
+                  setIsProcessingEmpApproval(false);
+                }
+              }}
+              style={{
+                padding: '0.5rem 1.05rem',
+                borderRadius: '10px',
+                fontSize: '0.82rem',
+                fontWeight: 700,
+                cursor: 'pointer',
+                background: 'linear-gradient(135deg, #10b981, #059669)',
+                border: 'none',
+                color: '#ffffff',
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '0.4rem'
+              }}
+            >
+              <Check size={15} /> {isProcessingEmpApproval ? 'Approving...' : 'Approve Registration'}
+            </button>
+            <button
+              type="button"
+              disabled={isProcessingEmpApproval}
+              onClick={() => setRejectEmpConfirm(true)}
+              style={{
+                padding: '0.5rem 1.05rem',
+                borderRadius: '10px',
+                fontSize: '0.82rem',
+                fontWeight: 700,
+                cursor: 'pointer',
+                background: 'rgba(239, 68, 68, 0.16)',
+                border: '1px solid rgba(239, 68, 68, 0.45)',
+                color: '#fca5a5',
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '0.4rem'
+              }}
+            >
+              <X size={15} /> Reject Registration
+            </button>
+          </div>
+        </div>
+      )}
 
       {/* Dedicated Section Tabs for Selected Employee */}
       <div className="detail-tabs-nav">
@@ -6275,6 +6361,30 @@ CodeThrive Infotech • Confidential Personnel Archive
         onClose={() => setContactModal(prev => ({ ...prev, isOpen: false }))} 
         name={contactModal.name} 
         phone={contactModal.phone} 
+      />
+
+      <ConfirmDialog
+        isOpen={rejectEmpConfirm}
+        title="Reject New Registration?"
+        message={`Are you sure you want to reject and remove the registration request for ${employee.fullName} (${employee.employeeId})?`}
+        confirmText="Reject & Remove"
+        cancelText="Cancel"
+        confirmVariant="danger"
+        onConfirm={async () => {
+          setRejectEmpConfirm(false);
+          try {
+            setIsProcessingEmpApproval(true);
+            await api.delete(`/employees/${employee._id}`);
+            window.dispatchEvent(new CustomEvent('cti_global_refresh'));
+            alert(`Registration for ${employee.fullName} rejected and removed.`);
+            navigate('/admin/employees');
+          } catch (err) {
+            alert('Failed to reject registration: ' + (err.response?.data?.message || err.message));
+          } finally {
+            setIsProcessingEmpApproval(false);
+          }
+        }}
+        onCancel={() => setRejectEmpConfirm(false)}
       />
     </div>
   );

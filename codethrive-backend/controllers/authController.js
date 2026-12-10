@@ -1,6 +1,7 @@
 const User = require('../models/User');
 const Employee = require('../models/Employee');
 const Attendance = require('../models/Attendance');
+const { notifyAdminsAndHR } = require('./notificationController');
 
 // Helper to send token response
 const sendTokenResponse = async (user, statusCode, res, extraData = {}) => {
@@ -97,6 +98,10 @@ exports.registerEmployee = async (req, res) => {
       userRole = 'intern';
     }
 
+    const autoApprove = Boolean(req.body.autoApprove);
+    const targetUserStatus = autoApprove ? 'active' : 'pending';
+    const targetEmployeeStatus = autoApprove ? 'Active' : 'Pending';
+
     // Check if Employee ID or Email already registered
     let existingUser = await User.findOne({ email: emailId });
     let existingEmployee = await Employee.findOne({ 
@@ -107,11 +112,19 @@ exports.registerEmployee = async (req, res) => {
     });
 
     if (existingUser || existingEmployee) {
-      // Update existing record with new password & details in MongoDB
+      const existingEmpSt = String(existingEmployee?.status || existingUser?.status || '').toLowerCase();
+      if (!autoApprove && existingEmpSt && existingEmpSt !== 'pending') {
+        return res.status(400).json({
+          success: false,
+          message: 'An account with this Employee ID or Email already exists. Please sign in or contact Admin.'
+        });
+      }
+
+      // Update pending record or admin-triggered registration
       if (existingUser) {
         existingUser.password = password;
         existingUser.role = userRole;
-        existingUser.status = 'active';
+        existingUser.status = targetUserStatus;
         existingUser.isNewRegisteredUser = true;
         await existingUser.save();
       } else {
@@ -119,7 +132,7 @@ exports.registerEmployee = async (req, res) => {
           email: emailId,
           password: password,
           role: userRole,
-          status: 'active',
+          status: targetUserStatus,
           isNewRegisteredUser: true
         });
       }
@@ -132,7 +145,7 @@ exports.registerEmployee = async (req, res) => {
         existingEmployee.companyEmailAddress = emailId;
         existingEmployee.designation = customRoleText;
         existingEmployee.personalPhoneNumber = phoneNumber;
-        existingEmployee.status = 'Active';
+        existingEmployee.status = targetEmployeeStatus;
         await existingEmployee.save();
       } else {
         await Employee.create({
@@ -145,13 +158,30 @@ exports.registerEmployee = async (req, res) => {
           department: req.body.department || 'Engineering',
           designation: customRoleText,
           dateOfJoining: new Date(),
-          status: 'Active'
+          status: targetEmployeeStatus
         });
+      }
+
+      if (!autoApprove) {
+        try {
+          await notifyAdminsAndHR(
+            'New Employee Registration',
+            `${fullName} (${employeeId}) registered and is awaiting Admin approval.`,
+            'Registration',
+            'High',
+            '/admin/employees'
+          );
+        } catch (nErr) {
+          console.warn('Notify admin registration warning:', nErr.message);
+        }
       }
 
       return res.status(200).json({
         success: true,
-        message: 'Account updated & saved in database successfully. Please sign in to continue.'
+        pendingApproval: !autoApprove,
+        message: autoApprove
+          ? 'Employee account saved and activated successfully.'
+          : 'Registration submitted! Your account is Pending Admin Approval. Please wait until Admin approves your registration.'
       });
     }
 
@@ -160,11 +190,11 @@ exports.registerEmployee = async (req, res) => {
       email: emailId,
       password: password,
       role: userRole,
-      status: 'active',
+      status: targetUserStatus,
       isNewRegisteredUser: true
     });
 
-    // Create Employee record linked to User in MongoDB
+    // Create Employee record linked to User
     await Employee.create({
       user: user._id,
       fullName: fullName,
@@ -175,12 +205,29 @@ exports.registerEmployee = async (req, res) => {
       department: req.body.department || 'Engineering',
       designation: customRoleText,
       dateOfJoining: new Date(),
-      status: 'Active'
+      status: targetEmployeeStatus
     });
+
+    if (!autoApprove) {
+      try {
+        await notifyAdminsAndHR(
+          'New Employee Registration',
+          `${fullName} (${employeeId}) registered and is awaiting Admin approval.`,
+          'Registration',
+          'High',
+          '/admin/employees'
+        );
+      } catch (nErr) {
+        console.warn('Notify admin registration warning:', nErr.message);
+      }
+    }
 
     res.status(201).json({
       success: true,
-      message: 'Registration successful. Account saved in database! Please sign in to continue.'
+      pendingApproval: !autoApprove,
+      message: autoApprove
+        ? 'Employee registered & activated successfully!'
+        : 'Registration submitted! Your account is Pending Admin Approval. Please wait until Admin approves your account.'
     });
   } catch (err) {
     console.error('Registration Error:', err);

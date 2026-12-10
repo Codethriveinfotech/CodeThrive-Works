@@ -160,7 +160,8 @@ export const AuthProvider = ({ children }) => {
       const res = await axios.post('/auth/register-employee', formData);
       return { 
         success: true, 
-        message: res.data?.message || 'Employee Registered Successfully! Please sign in to continue.' 
+        pendingApproval: Boolean(res.data?.pendingApproval),
+        message: res.data?.message || 'Registration submitted successfully! Pending Admin Approval.' 
       };
     } catch (err) {
       if (isOfflineOrApiMissing(err)) {
@@ -176,7 +177,7 @@ export const AuthProvider = ({ children }) => {
           phoneNumber: formData.phoneNumber,
           role: formData.role || 'Employee',
           designation: formData.role || 'Employee',
-          status: 'Active',
+          status: formData.autoApprove ? 'Active' : 'Pending',
           password: formData.password
         };
         if (existingIdx >= 0) {
