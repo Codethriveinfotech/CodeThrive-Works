@@ -807,14 +807,14 @@
 .profile-field-tile {
   background: linear-gradient(145deg, rgba(30, 41, 59, 0.56) 0%, rgba(15, 23, 42, 0.78) 100%);
   border: 1px solid rgba(255, 255, 255, 0.09);
-  border-radius: 14px;
-  padding: 1.05rem 1.25rem;
+  border-radius: 13px;
+  padding: 0.88rem 1.15rem;
   display: flex;
   flex-direction: column;
   justify-content: flex-start;
-  gap: 0.2rem;
-  min-height: 78px;
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.28);
+  gap: 0.25rem;
+  min-height: 68px;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.24);
   transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
   position: relative;
   overflow: hidden;
@@ -866,35 +866,38 @@
 }
 
 .field-tile-label {
-  font-size: 0.72rem;
-  font-weight: 700;
+  font-size: 0.69rem;
+  font-weight: 600;
   text-transform: uppercase;
-  letter-spacing: 0.05em;
+  letter-spacing: 0.06em;
   color: #94a3b8;
-  margin-bottom: 0.3rem;
+  margin-bottom: 0.2rem;
   display: block;
 }
 
 .field-tile-val {
-  font-size: 0.98rem;
-  font-weight: 700;
-  color: #f8fafc;
-  line-height: 1.35;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: #e2e8f0;
+  line-height: 1.45;
   word-break: break-word;
 }
 
 .field-tile-val.mono {
   font-family: 'JetBrains Mono', 'Fira Code', monospace;
-  letter-spacing: 0.03em;
+  font-weight: 500;
+  letter-spacing: 0.02em;
 }
 
 .field-tile-val.highlight-blue {
   color: #38bdf8;
-  text-shadow: 0 0 12px rgba(56, 189, 248, 0.25);
+  font-weight: 600;
+  text-shadow: 0 0 10px rgba(56, 189, 248, 0.2);
 }
 
 .field-tile-val.highlight-emerald {
   color: #34d399;
+  font-weight: 600;
 }
 
 .val-not-set {
@@ -952,7 +955,7 @@
   gap: 0.45rem;
   color: #38bdf8;
   text-decoration: none;
-  font-weight: 700;
+  font-weight: 500;
   white-space: normal;
   word-break: break-word;
   max-width: 100%;
@@ -978,7 +981,7 @@
   padding: 0;
   color: #34d399;
   font: inherit;
-  font-weight: 700;
+  font-weight: 500;
   cursor: pointer;
   transition: all 0.2s ease;
 }
