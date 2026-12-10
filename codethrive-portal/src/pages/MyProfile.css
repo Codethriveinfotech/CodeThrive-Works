@@ -647,13 +647,284 @@
 }
 
 /* --------------------------------------------------------------------------
-   3. STRUCTURED PROFILE MAIN GRID & TILES
+   3. EXECUTIVE BENTO PROFILE GRID & HAIRLINE KEY-VALUE CARDS
    -------------------------------------------------------------------------- */
 .profile-main-grid {
   display: flex;
   flex-direction: column;
-  gap: 1.75rem;
+  gap: 1.35rem;
   width: 100%;
+}
+
+.profile-bento-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.38fr) minmax(0, 1fr);
+  gap: 1.35rem;
+  width: 100%;
+  align-items: start;
+}
+
+.profile-bento-col {
+  display: flex;
+  flex-direction: column;
+  gap: 1.35rem;
+  min-width: 0;
+}
+
+@media (max-width: 1080px) {
+  .profile-bento-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Executive Glass Card Accent Variants */
+.ct-card.exec-card {
+  background: linear-gradient(165deg, rgba(19, 27, 46, 0.92) 0%, rgba(11, 17, 32, 0.96) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 16px;
+  box-shadow: 0 10px 30px -12px rgba(0, 0, 0, 0.65);
+  overflow: hidden;
+}
+
+.ct-card.exec-card:hover {
+  transform: none;
+  border-color: rgba(148, 163, 184, 0.22);
+}
+
+.ct-card.exec-card.accent-indigo { border-top: 2px solid rgba(99, 102, 241, 0.7); }
+.ct-card.exec-card.accent-blue   { border-top: 2px solid rgba(56, 189, 248, 0.7); }
+.ct-card.exec-card.accent-amber  { border-top: 2px solid rgba(245, 158, 11, 0.7); }
+.ct-card.exec-card.accent-purple { border-top: 2px solid rgba(168, 85, 247, 0.7); }
+.ct-card.exec-card.accent-emerald{ border-top: 2px solid rgba(16, 185, 129, 0.7); }
+
+.ct-card.exec-card .ct-card-header {
+  padding: 0.95rem 1.35rem;
+  background: rgba(255, 255, 255, 0.018);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.065);
+}
+
+.ct-card.exec-card.flush-body .ct-card-body {
+  padding: 0;
+}
+
+/* Clean Hairlined Key-Value Grid (Zero Inner Box Clutter) */
+.kv-grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+@media (max-width: 640px) {
+  .kv-grid-2 {
+    grid-template-columns: 1fr;
+  }
+}
+
+.kv-item {
+  padding: 0.9rem 1.35rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.055);
+  border-right: 1px solid rgba(255, 255, 255, 0.055);
+  display: flex;
+  flex-direction: column;
+  gap: 0.28rem;
+  min-width: 0;
+  transition: background 0.2s ease;
+}
+
+.kv-item:hover {
+  background: rgba(56, 189, 248, 0.03);
+}
+
+.kv-item:nth-child(2n) {
+  border-right: none;
+}
+
+.kv-item.full-row {
+  grid-column: 1 / -1;
+  border-right: none;
+}
+
+.kv-grid-2 > .kv-item:last-child,
+.kv-grid-2 > .kv-item:nth-last-child(2):not(.full-row):nth-child(odd) {
+  border-bottom: none;
+}
+
+@media (max-width: 640px) {
+  .kv-item {
+    border-right: none;
+  }
+  .kv-grid-2 > .kv-item:nth-last-child(2) {
+    border-bottom: 1px solid rgba(255, 255, 255, 0.055);
+  }
+  .kv-grid-2 > .kv-item:last-child {
+    border-bottom: none;
+  }
+}
+
+.kv-label {
+  font-size: 0.68rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  color: #64748b;
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.kv-val {
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: #e2e8f0;
+  line-height: 1.45;
+  word-break: break-word;
+}
+
+.kv-val.mono {
+  font-family: 'JetBrains Mono', 'Fira Code', monospace;
+  font-size: 0.87rem;
+  letter-spacing: 0.02em;
+}
+
+.kv-val.accent-blue { color: #38bdf8; }
+.kv-val.accent-emerald { color: #34d399; }
+
+/* Banking / Ledger Split List (Left Label, Right Value) */
+.kv-ledger {
+  display: flex;
+  flex-direction: column;
+}
+
+.kv-ledger-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.82rem 1.35rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.055);
+  transition: background 0.2s ease;
+}
+
+.kv-ledger-row:last-child {
+  border-bottom: none;
+}
+
+.kv-ledger-row:hover {
+  background: rgba(16, 185, 129, 0.03);
+}
+
+.kv-ledger-label {
+  font-size: 0.76rem;
+  font-weight: 500;
+  color: #94a3b8;
+  flex-shrink: 0;
+}
+
+.kv-ledger-val {
+  font-size: 0.88rem;
+  font-weight: 500;
+  color: #f1f5f9;
+  text-align: right;
+  word-break: break-word;
+}
+
+.kv-ledger-val.mono {
+  font-family: 'JetBrains Mono', 'Fira Code', monospace;
+  letter-spacing: 0.03em;
+}
+
+/* Skills Footer Strip inside Flush Card */
+.exec-skills-strip {
+  padding: 1rem 1.35rem 1.2rem 1.35rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.065);
+  background: rgba(15, 23, 42, 0.35);
+}
+
+/* Emergency Contact Horizontal Strips */
+.emergency-strip-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.emergency-strip-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.85rem;
+  padding: 0.95rem 1.35rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.055);
+  flex-wrap: wrap;
+  transition: background 0.2s ease;
+}
+
+.emergency-strip-item:last-child {
+  border-bottom: none;
+}
+
+.emergency-strip-item:hover {
+  background: rgba(16, 185, 129, 0.03);
+}
+
+.emergency-strip-left {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  min-width: 0;
+}
+
+.emergency-strip-avatar {
+  width: 38px;
+  height: 38px;
+  border-radius: 11px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 0.95rem;
+  color: #fff;
+  background: linear-gradient(135deg, rgba(16, 185, 129, 0.28), rgba(5, 150, 105, 0.45));
+  border: 1px solid rgba(52, 211, 153, 0.35);
+  flex-shrink: 0;
+}
+
+.emergency-strip-avatar.secondary {
+  background: linear-gradient(135deg, rgba(56, 189, 248, 0.25), rgba(37, 99, 235, 0.4));
+  border-color: rgba(56, 189, 248, 0.35);
+}
+
+.emergency-strip-name {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: #f8fafc;
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  flex-wrap: wrap;
+}
+
+.emergency-strip-meta {
+  font-size: 0.74rem;
+  color: #94a3b8;
+  margin-top: 2px;
+}
+
+.emergency-phone-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.38rem 0.8rem;
+  border-radius: 999px;
+  background: rgba(16, 185, 129, 0.12);
+  border: 1px solid rgba(52, 211, 153, 0.35);
+  color: #34d399;
+  font-size: 0.82rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.emergency-phone-pill:hover {
+  background: rgba(16, 185, 129, 0.22);
+  transform: translateY(-1px);
 }
 
 /* Card Custom Header */
