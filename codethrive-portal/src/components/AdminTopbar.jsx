@@ -834,7 +834,7 @@ const AdminTopbar = () => {
             </div>
             <div className="profile-info" style={{ display: 'flex', flexDirection: 'column' }}>
               <span className="profile-name" style={{ fontWeight: '700', fontSize: '0.95rem', color: '#fff' }}>
-                Codethrive Infotech
+                CodeThrive Infotech
               </span>
               <span className="profile-role" style={{ fontSize: '0.8rem', color: '#94a3b8', textTransform: 'capitalize' }}>
                 {user?.role === 'superadmin' ? 'Superadmin' : (user?.role || 'Admin')}

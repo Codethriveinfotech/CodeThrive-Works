@@ -17,10 +17,15 @@ export const AuthProvider = ({ children }) => {
   // Normalize user object: ensure both name & fullName are always present
   const normalizeUser = (u) => {
     if (!u) return u;
+    const isAdminRole = ['admin', 'superadmin'].includes(String(u.role || '').toLowerCase());
+    const rawName = u.fullName || u.name || u.email?.split('@')[0] || 'Employee';
+    const fixedName = (isAdminRole && /^(codethrive\s*admin|codethrive\s*infotech\s*super\s*admin|admin)$/i.test(String(rawName).trim()))
+      ? 'CodeThrive Infotech'
+      : rawName;
     return {
       ...u,
-      name: u.name || u.fullName || u.email?.split('@')[0] || 'Employee',
-      fullName: u.fullName || u.name || u.email?.split('@')[0] || 'Employee'
+      name: fixedName,
+      fullName: fixedName
     };
   };
 
@@ -138,7 +143,7 @@ export const AuthProvider = ({ children }) => {
         const adminUser = {
           _id: 'admin_local',
           email: email || 'admin@codethrive.com',
-          fullName: 'CodeThrive Infotech Super Admin',
+          fullName: 'CodeThrive Infotech',
           role: 'superadmin',
           status: 'active'
         };

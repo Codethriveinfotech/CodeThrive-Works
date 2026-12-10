@@ -23,6 +23,12 @@ const sendTokenResponse = async (user, statusCode, res, extraData = {}) => {
     ? Boolean(extraData.isFirstLogin) 
     : Boolean(!user.lastLogin || user.loginCount <= 1);
 
+  const rawDisplayName = employee ? employee.fullName : user.email.split('@')[0];
+  const isAdminRole = ['admin', 'superadmin', 'hr'].includes(String(user.role || '').toLowerCase());
+  const normalizedDisplayName = (isAdminRole && (!rawDisplayName || /^(codethrive\s*admin|admin)$/i.test(String(rawDisplayName).trim())))
+    ? 'CodeThrive Infotech'
+    : rawDisplayName;
+
   res.status(statusCode)
     .cookie('token', token, options)
     .json({
@@ -33,8 +39,8 @@ const sendTokenResponse = async (user, statusCode, res, extraData = {}) => {
         email: user.email,
         role: user.role,
         status: user.status,
-        name: employee ? employee.fullName : user.email.split('@')[0],
-        fullName: employee ? employee.fullName : user.email.split('@')[0],
+        name: normalizedDisplayName,
+        fullName: normalizedDisplayName,
         employeeId: employee ? employee.employeeId : null,
         phoneNumber: employee ? employee.personalPhoneNumber : null,
         designation: employee ? employee.designation : null,

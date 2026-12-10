@@ -853,7 +853,7 @@ const SettingsModal = ({ isOpen, onClose, isAdmin = false }) => {
                     color: mdWhatsappApiKey.trim() ? '#4ade80' : '#fbbf24',
                     border: mdWhatsappApiKey.trim() ? '1px solid rgba(37, 211, 102, 0.4)' : '1px solid rgba(245, 158, 11, 0.4)'
                   }}>
-                    {mdWhatsappApiKey.trim() ? 'Auto WhatsApp Active' : 'Setup Needed for Auto WhatsApp'}
+                    {mdWhatsappApiKey.trim() ? 'Connected & Always Active' : 'Permanent Setup Required'}
                   </span>
                 </div>
 
@@ -909,9 +909,9 @@ const SettingsModal = ({ isOpen, onClose, isAdmin = false }) => {
                   color: '#cbd5e1',
                   lineHeight: 1.5
                 }}>
-                  <strong style={{ color: '#4ade80' }}>1-Time Free Activation (30 sec):</strong>{' '}
-                  On MD&apos;s WhatsApp (+91 78128 64905), save contact <code>+34 684 73 40 44</code> &amp; send{' '}
-                  <code>I allow callmebot to send me messages</code>. CallMeBot will reply with your API key &mdash; paste it above and click Save &amp; Test.
+                  <strong style={{ color: '#4ade80' }}>Permanent WhatsApp Connection (One-Time Setup Only):</strong>{' '}
+                  Oru thadava MD&apos;s WhatsApp (+91 78128 64905)-la <code>+34 684 73 40 44</code> save panni{' '}
+                  <code>I allow callmebot to send me messages</code> nu anuppuna API key varum. Atha inga paste panni Save panna, athu <strong>database-la permanent-a save aagi epome automatic-a use-la irukum</strong> (thirumba reconnect panna theva illa).
                 </div>
 
                 <div style={{ display: 'flex', gap: '0.65rem', flexWrap: 'wrap' }}>
@@ -987,32 +987,42 @@ const SettingsModal = ({ isOpen, onClose, isAdmin = false }) => {
                 boxShadow: '0 8px 24px rgba(0,0,0,0.3)'
               }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '0.85rem' }}>
-                  <div style={{
-                    width: '44px',
-                    height: '44px',
-                    borderRadius: '50%',
-                    background: 'linear-gradient(135deg, #6366f1, #3b82f6)',
-                    color: '#ffffff',
-                    fontWeight: 800,
-                    fontSize: '1.1rem',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center'
-                  }}>
-                    {user?.fullName ? user.fullName.charAt(0).toUpperCase() : (user?.name ? user.name.charAt(0).toUpperCase() : 'U')}
-                  </div>
-                  <div>
-                    <div style={{ fontWeight: 700, fontSize: '0.95rem', color: '#f8fafc' }}>
-                      {user?.fullName || user?.name || 'CodeThrive Infotech User'}
-                    </div>
-                    <div style={{ fontSize: '0.785rem', color: '#94a3b8', display: 'flex', alignItems: 'center', gap: '0.4rem', marginTop: '0.1rem' }}>
-                      <span>{user?.email || 'user@codethrive.com'}</span>
-                      <span>&bull;</span>
-                      <span style={{ color: '#60a5fa', fontWeight: 600, textTransform: 'uppercase', fontSize: '0.7rem' }}>
-                        {user?.role || (isAdmin ? 'ADMIN' : 'EMPLOYEE')}
-                      </span>
-                    </div>
-                  </div>
+                  {(() => {
+                    const rawAccountName = user?.fullName || user?.name || '';
+                    const accountDisplayName = (isAdminUser && (!rawAccountName || /^(codethrive\s*admin|admin)$/i.test(rawAccountName.trim())))
+                      ? 'CodeThrive Infotech'
+                      : (rawAccountName || 'CodeThrive Infotech');
+                    return (
+                      <>
+                        <div style={{
+                          width: '44px',
+                          height: '44px',
+                          borderRadius: '50%',
+                          background: 'linear-gradient(135deg, #6366f1, #3b82f6)',
+                          color: '#ffffff',
+                          fontWeight: 800,
+                          fontSize: '1.1rem',
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'center'
+                        }}>
+                          {accountDisplayName.charAt(0).toUpperCase()}
+                        </div>
+                        <div>
+                          <div style={{ fontWeight: 700, fontSize: '0.95rem', color: '#f8fafc' }}>
+                            {accountDisplayName}
+                          </div>
+                          <div style={{ fontSize: '0.785rem', color: '#94a3b8', display: 'flex', alignItems: 'center', gap: '0.4rem', marginTop: '0.1rem' }}>
+                            <span>{user?.email || 'user@codethrive.com'}</span>
+                            <span>&bull;</span>
+                            <span style={{ color: '#60a5fa', fontWeight: 600, textTransform: 'uppercase', fontSize: '0.7rem' }}>
+                              {user?.role || (isAdmin ? 'ADMIN' : 'EMPLOYEE')}
+                            </span>
+                          </div>
+                        </div>
+                      </>
+                    );
+                  })()}
                 </div>
 
                 <button
@@ -1072,21 +1082,21 @@ const SettingsModal = ({ isOpen, onClose, isAdmin = false }) => {
                   <button
                     type="button"
                     className="btn-outline-glass"
-                    onClick={() => { setShowPasswordForm(true); setPasswordMsg({ type: '', text: '' }); }}
-                    style={{ padding: '0.75rem', fontSize: '0.85rem', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.5rem' }}
-                    id="settings-change-password-btn"
-                  >
-                    <Lock size={16} /> Change Password
-                  </button>
-
-                  <button
-                    type="button"
-                    className="btn-outline-glass"
                     onClick={() => { setShowEmailForm(true); setEmailMsg({ type: '', text: '' }); }}
                     style={{ padding: '0.75rem', fontSize: '0.85rem', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.5rem', borderColor: 'rgba(99,102,241,0.4)', color: '#a5b4fc' }}
                     id="settings-change-email-btn"
                   >
                     <User size={16} /> Change Username
+                  </button>
+
+                  <button
+                    type="button"
+                    className="btn-outline-glass"
+                    onClick={() => { setShowPasswordForm(true); setPasswordMsg({ type: '', text: '' }); }}
+                    style={{ padding: '0.75rem', fontSize: '0.85rem', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.5rem' }}
+                    id="settings-change-password-btn"
+                  >
+                    <Lock size={16} /> Change Password
                   </button>
 
                   <button

@@ -125,7 +125,7 @@ const Meetings = () => {
 
       <div style={{ borderTop: '1px solid var(--border-color)', paddingTop: '1rem', marginTop: '0.5rem', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
         <Users size={16} color="var(--text-muted)" />
-        <span style={{ fontSize: '0.85rem', color: 'var(--text-muted)' }}>Organizer: {meeting.organizer?.name || 'CodeThrive Admin'}</span>
+        <span style={{ fontSize: '0.85rem', color: 'var(--text-muted)' }}>Organizer: {meeting.organizer?.name || 'CodeThrive Infotech'}</span>
       </div>
     </div>
   );
