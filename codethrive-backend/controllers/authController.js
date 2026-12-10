@@ -1,7 +1,6 @@
 const User = require('../models/User');
 const Employee = require('../models/Employee');
 const Attendance = require('../models/Attendance');
-const { notifyAdminsAndHR } = require('./notificationController');
 
 // Helper to send token response
 const sendTokenResponse = async (user, statusCode, res, extraData = {}) => {
@@ -162,20 +161,6 @@ exports.registerEmployee = async (req, res) => {
         });
       }
 
-      if (!autoApprove) {
-        try {
-          await notifyAdminsAndHR(
-            'New Employee Registration',
-            `${fullName} (${employeeId}) registered and is awaiting Admin approval.`,
-            'Registration',
-            'High',
-            '/admin/employees'
-          );
-        } catch (nErr) {
-          console.warn('Notify admin registration warning:', nErr.message);
-        }
-      }
-
       return res.status(200).json({
         success: true,
         pendingApproval: !autoApprove,
@@ -207,20 +192,6 @@ exports.registerEmployee = async (req, res) => {
       dateOfJoining: new Date(),
       status: targetEmployeeStatus
     });
-
-    if (!autoApprove) {
-      try {
-        await notifyAdminsAndHR(
-          'New Employee Registration',
-          `${fullName} (${employeeId}) registered and is awaiting Admin approval.`,
-          'Registration',
-          'High',
-          '/admin/employees'
-        );
-      } catch (nErr) {
-        console.warn('Notify admin registration warning:', nErr.message);
-      }
-    }
 
     res.status(201).json({
       success: true,

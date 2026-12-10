@@ -6,7 +6,7 @@ import {
   Search, Filter, User, Briefcase, Eye,
   UserCheck, X, UserPlus, Mail, Phone,
   ShieldCheck, KeyRound, EyeOff, Loader2, Download,
-  CheckCircle2, XCircle, Clock
+  CheckCircle2, XCircle, Bell
 } from 'lucide-react';
 import Card from '../components/common/Card';
 import DataTable from '../components/common/DataTable';
@@ -45,24 +45,29 @@ const Employees = () => {
   const [regError, setRegError] = useState('');
   const [regSuccess, setRegSuccess] = useState('');
   const [isAddingEmp, setIsAddingEmp] = useState(false);
+  const [showRequestsModal, setShowRequestsModal] = useState(false);
   const [processingApprovalId, setProcessingApprovalId] = useState(null);
   const [rejectConfirm, setRejectConfirm] = useState({ isOpen: false, employee: null });
 
   useEffect(() => {
     fetchEmployees();
 
-    const handleRefreshEvent = () => fetchEmployees();
+    const handleRefreshEvent = () => fetchEmployees(true);
+    const pollInterval = setInterval(() => fetchEmployees(true), 15000);
     window.addEventListener('cti_global_refresh', handleRefreshEvent);
     window.addEventListener('storage', handleRefreshEvent);
+    window.addEventListener('focus', handleRefreshEvent);
     return () => {
+      clearInterval(pollInterval);
       window.removeEventListener('cti_global_refresh', handleRefreshEvent);
       window.removeEventListener('storage', handleRefreshEvent);
+      window.removeEventListener('focus', handleRefreshEvent);
     };
   }, []);
 
-  const fetchEmployees = async () => {
+  const fetchEmployees = async (silent = false) => {
     try {
-      setLoading(true);
+      if (!silent) setLoading(true);
       const res = await api.get('/employees').catch(() => ({ data: { success: false, data: [] } }));
       let dbEmps = res.data && res.data.success && Array.isArray(res.data.data) ? res.data.data : [];
 
@@ -199,7 +204,10 @@ const Employees = () => {
         emp.role?.toLowerCase().includes(q);
 
       const matchesDept = !filterDept || emp.department === filterDept;
-      const matchesStatus = !filterStatus || emp.status === filterStatus;
+      const empStLower = (emp.status || emp.user?.status || '').toLowerCase();
+      const matchesStatus = filterStatus
+        ? emp.status === filterStatus
+        : empStLower !== 'pending';
       const matchesRole = !filterRole || emp.user?.role === filterRole || emp.role === filterRole;
 
       return matchesSearch && matchesDept && matchesStatus && matchesRole;
@@ -260,9 +268,11 @@ const Employees = () => {
     }
   };
 
-  const totalRegistered = employees.length;
+  const totalRegistered = employees.filter(
+    e => (e.status || e.user?.status || '').toLowerCase() !== 'pending'
+  ).length;
   const activeWorking = employees.filter(
-    e => !['inactive', 'pending', 'rejected'].includes((e.status || '').toLowerCase())
+    e => !['inactive', 'pending', 'rejected'].includes((e.status || e.user?.status || '').toLowerCase())
   ).length;
   const departmentsCovered = Math.max(5, new Set(employees.map(e => e.department).filter(Boolean)).size);
 
@@ -280,24 +290,9 @@ const Employees = () => {
           <div className="emp-avatar-circle" style={{ flexShrink: 0 }}>
             {row.fullName ? row.fullName.charAt(0).toUpperCase() : 'E'}
           </div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap' }}>
-            <span style={{ fontWeight: 600, color: '#f8fafc', fontSize: '0.94rem', whiteSpace: 'nowrap' }}>
-              {row.fullName}
-            </span>
-            {(row.status || '').toLowerCase() === 'pending' && (
-              <span style={{
-                fontSize: '0.68rem',
-                fontWeight: 800,
-                padding: '2px 8px',
-                borderRadius: '999px',
-                background: 'rgba(245, 158, 11, 0.18)',
-                border: '1px solid rgba(245, 158, 11, 0.45)',
-                color: '#fbbf24'
-              }}>
-                Pending Approval
-              </span>
-            )}
-          </div>
+          <span style={{ fontWeight: 600, color: '#f8fafc', fontSize: '0.94rem', whiteSpace: 'nowrap' }}>
+            {row.fullName}
+          </span>
         </div>
       )
     },
@@ -374,111 +369,56 @@ const Employees = () => {
     },
     {
       header: 'Action',
-      render: (row) => {
-        const isPending = (row.status || row.user?.status || '').toLowerCase() === 'pending';
-        const isBusy = String(processingApprovalId) === String(row._id || row.id);
-        return (
-          <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', whiteSpace: 'nowrap' }}>
-            {isPending && (
-              <>
-                <button
-                  type="button"
-                  disabled={isBusy}
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    handleApproveRegistration(row);
-                  }}
-                  style={{
-                    padding: '0.45rem 0.85rem',
-                    fontSize: '0.78rem',
-                    display: 'inline-flex',
-                    alignItems: 'center',
-                    gap: '0.35rem',
-                    borderRadius: '20px',
-                    fontWeight: 700,
-                    background: 'rgba(16, 185, 129, 0.2)',
-                    border: '1.5px solid rgba(16, 185, 129, 0.55)',
-                    color: '#34d399',
-                    cursor: 'pointer'
-                  }}
-                >
-                  <CheckCircle2 size={13} /> {isBusy ? '...' : 'Approve'}
-                </button>
-                <button
-                  type="button"
-                  disabled={isBusy}
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    setRejectConfirm({ isOpen: true, employee: row });
-                  }}
-                  style={{
-                    padding: '0.45rem 0.85rem',
-                    fontSize: '0.78rem',
-                    display: 'inline-flex',
-                    alignItems: 'center',
-                    gap: '0.35rem',
-                    borderRadius: '20px',
-                    fontWeight: 700,
-                    background: 'rgba(239, 68, 68, 0.16)',
-                    border: '1.5px solid rgba(239, 68, 68, 0.45)',
-                    color: '#f87171',
-                    cursor: 'pointer'
-                  }}
-                >
-                  <XCircle size={13} /> Reject
-                </button>
-              </>
-            )}
+      render: (row) => (
+        <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', whiteSpace: 'nowrap' }}>
+          <button 
+            onClick={() => handleOpenEmployeePage(row._id)}
+            className="btn btn-primary"
+            style={{ 
+              padding: '0.45rem 1rem', 
+              fontSize: '0.8rem', 
+              display: 'inline-flex', 
+              alignItems: 'center', 
+              gap: '0.4rem',
+              borderRadius: '20px',
+              fontWeight: 600,
+              background: 'linear-gradient(135deg, #4f46e5 0%, #3b82f6 100%)',
+              boxShadow: '0 4px 14px rgba(79, 70, 229, 0.4)',
+              cursor: 'pointer',
+              whiteSpace: 'nowrap'
+            }}
+          >
+            <Eye size={13} /> Open Page
+          </button>
 
-            <button 
-              onClick={() => handleOpenEmployeePage(row._id)}
-              className="btn btn-primary"
-              style={{ 
-                padding: '0.45rem 1rem', 
-                fontSize: '0.8rem', 
-                display: 'inline-flex', 
-                alignItems: 'center', 
-                gap: '0.4rem',
-                borderRadius: '20px',
-                fontWeight: 600,
-                background: 'linear-gradient(135deg, #4f46e5 0%, #3b82f6 100%)',
-                boxShadow: '0 4px 14px rgba(79, 70, 229, 0.4)',
-                cursor: 'pointer',
-                whiteSpace: 'nowrap'
-              }}
-            >
-              <Eye size={13} /> Open Page
-            </button>
-
-            <button 
-              type="button"
-              onClick={(e) => {
-                e.stopPropagation();
-                handleDownloadDossier(row);
-              }}
-              title={`Download ${row.fullName}'s Monthly Employee Full Pdf (All Database Records)`}
-              style={{ 
-                padding: '0.45rem 0.95rem', 
-                fontSize: '0.8rem', 
-                display: 'inline-flex', 
-                alignItems: 'center', 
-                gap: '0.4rem',
-                borderRadius: '20px',
-                fontWeight: 700,
-                background: 'linear-gradient(135deg, rgba(16, 185, 129, 0.22) 0%, rgba(5, 150, 105, 0.35) 100%)',
-                border: '1.5px solid rgba(52, 211, 153, 0.55)',
-                color: '#34d399',
-                boxShadow: '0 4px 14px rgba(16, 185, 129, 0.3)',
-                cursor: 'pointer',
-                whiteSpace: 'nowrap',
-                transition: 'all 0.2s ease'
-              }}
-            >
-              <Download size={13} /> Monthly Employee Full Pdf
-            </button>
-          </div>
-        );
-      }
+          <button 
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              handleDownloadDossier(row);
+            }}
+            title={`Download ${row.fullName}'s Monthly Employee Full Pdf (All Database Records)`}
+            style={{ 
+              padding: '0.45rem 0.95rem', 
+              fontSize: '0.8rem', 
+              display: 'inline-flex', 
+              alignItems: 'center', 
+              gap: '0.4rem',
+              borderRadius: '20px',
+              fontWeight: 700,
+              background: 'linear-gradient(135deg, rgba(16, 185, 129, 0.22) 0%, rgba(5, 150, 105, 0.35) 100%)',
+              border: '1.5px solid rgba(52, 211, 153, 0.55)',
+              color: '#34d399',
+              boxShadow: '0 4px 14px rgba(16, 185, 129, 0.3)',
+              cursor: 'pointer',
+              whiteSpace: 'nowrap',
+              transition: 'all 0.2s ease'
+            }}
+          >
+            <Download size={13} /> Monthly Employee Full Pdf
+          </button>
+        </div>
+      )
     }
   ];
 
@@ -499,23 +439,68 @@ const Employees = () => {
             Full Administrative Oversight of Registered Staff Profiles, Submissions, Tasks, Payroll & Account Access
           </p>
         </div>
-        <div style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap' }}>
+        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: '0.6rem' }}>
           <button 
             className="btn btn-primary" 
             onClick={handleOpenAddModal} 
             style={{ 
               display: 'inline-flex', 
               alignItems: 'center', 
+              justifyContent: 'center',
               fontWeight: 600, 
               padding: '0.68rem 1.5rem', 
               borderRadius: '12px', 
               fontSize: '0.92rem',
               background: 'linear-gradient(135deg, #4f46e5 0%, #3b82f6 100%)',
               boxShadow: '0 4px 18px rgba(79, 70, 229, 0.4)',
-              cursor: 'pointer'
+              cursor: 'pointer',
+              minWidth: '225px'
             }}
           >
             Register New Employee
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setShowRequestsModal(true)}
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              gap: '0.5rem',
+              fontWeight: 700,
+              padding: '0.58rem 1.25rem',
+              borderRadius: '12px',
+              fontSize: '0.86rem',
+              cursor: 'pointer',
+              position: 'relative',
+              minWidth: '225px',
+              background: pendingRegistrations.length > 0
+                ? 'linear-gradient(135deg, rgba(245, 158, 11, 0.22) 0%, rgba(234, 88, 12, 0.22) 100%)'
+                : 'rgba(15, 23, 42, 0.7)',
+              border: pendingRegistrations.length > 0
+                ? '1.5px solid rgba(245, 158, 11, 0.65)'
+                : '1px solid rgba(255, 255, 255, 0.14)',
+              color: pendingRegistrations.length > 0 ? '#fbbf24' : '#cbd5e1',
+              boxShadow: pendingRegistrations.length > 0 ? '0 4px 16px rgba(245, 158, 11, 0.25)' : 'none',
+              transition: 'all 0.2s ease'
+            }}
+          >
+            <Bell size={15} />
+            <span>New Registration Request</span>
+            {pendingRegistrations.length > 0 && (
+              <span style={{
+                background: '#ef4444',
+                color: '#ffffff',
+                fontSize: '0.72rem',
+                fontWeight: 800,
+                padding: '1px 7px',
+                borderRadius: '999px',
+                boxShadow: '0 0 8px rgba(239, 68, 68, 0.8)'
+              }}>
+                {pendingRegistrations.length}
+              </span>
+            )}
           </button>
         </div>
       </div>
@@ -594,170 +579,6 @@ const Employees = () => {
           </div>
         </div>
       </div>
-
-      {/* Pending Registration Approvals Panel (New Employee Registrations) */}
-      {pendingRegistrations.length > 0 && (
-        <div style={{
-          background: 'linear-gradient(135deg, rgba(245, 158, 11, 0.12) 0%, rgba(234, 88, 12, 0.08) 100%)',
-          border: '1px solid rgba(245, 158, 11, 0.45)',
-          borderRadius: '16px',
-          padding: '1.15rem 1.35rem',
-          marginBottom: '1.5rem',
-          display: 'flex',
-          flexDirection: 'column',
-          gap: '0.9rem'
-        }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.75rem' }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '0.7rem' }}>
-              <div style={{
-                width: '38px',
-                height: '38px',
-                borderRadius: '11px',
-                background: 'rgba(245, 158, 11, 0.2)',
-                border: '1px solid rgba(245, 158, 11, 0.45)',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                color: '#fbbf24'
-              }}>
-                <Clock size={19} />
-              </div>
-              <div>
-                <div style={{ fontWeight: 700, fontSize: '1.02rem', color: '#f8fafc', display: 'flex', alignItems: 'center', gap: '0.55rem', flexWrap: 'wrap' }}>
-                  <span>Pending Employee Registration Approvals</span>
-                  <span style={{
-                    fontSize: '0.74rem',
-                    fontWeight: 800,
-                    padding: '2px 10px',
-                    borderRadius: '999px',
-                    background: 'rgba(245, 158, 11, 0.22)',
-                    color: '#fbbf24',
-                    border: '1px solid rgba(245, 158, 11, 0.5)'
-                  }}>
-                    {pendingRegistrations.length} Awaiting Approval
-                  </span>
-                </div>
-                <div style={{ fontSize: '0.8rem', color: '#cbd5e1', marginTop: '2px' }}>
-                  Newly registered employees cannot log in until you approve their account here.
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '0.65rem' }}>
-            {pendingRegistrations.map(emp => {
-              const empId = emp._id || emp.id;
-              const isBusy = String(processingApprovalId) === String(empId);
-              return (
-                <div
-                  key={empId}
-                  style={{
-                    background: 'rgba(15, 23, 42, 0.78)',
-                    border: '1px solid rgba(245, 158, 11, 0.35)',
-                    borderRadius: '12px',
-                    padding: '0.85rem 1.05rem',
-                    display: 'flex',
-                    justifyContent: 'space-between',
-                    alignItems: 'center',
-                    flexWrap: 'wrap',
-                    gap: '0.85rem'
-                  }}
-                >
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.85rem', flexWrap: 'wrap' }}>
-                    <div className="emp-avatar-circle" style={{ flexShrink: 0, background: 'linear-gradient(135deg, #f59e0b, #d97706)' }}>
-                      {emp.fullName ? emp.fullName.charAt(0).toUpperCase() : 'E'}
-                    </div>
-                    <div>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '0.55rem', flexWrap: 'wrap' }}>
-                        <span style={{ fontWeight: 700, color: '#f8fafc', fontSize: '0.94rem' }}>
-                          {emp.fullName}
-                        </span>
-                        <span style={{
-                          fontSize: '0.75rem',
-                          fontWeight: 700,
-                          color: '#a5b4fc',
-                          background: 'rgba(99, 102, 241, 0.16)',
-                          border: '1px solid rgba(99, 102, 241, 0.3)',
-                          padding: '1px 8px',
-                          borderRadius: '6px'
-                        }}>
-                          {emp.employeeId}
-                        </span>
-                      </div>
-                      <div style={{ fontSize: '0.78rem', color: '#94a3b8', marginTop: '3px' }}>
-                        {emp.designation || 'Employee'} &bull; {emp.personalEmailAddress || emp.email || '-'} &bull; {emp.personalPhoneNumber || emp.phoneNumber || '-'}
-                      </div>
-                    </div>
-                  </div>
-
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.55rem', flexWrap: 'wrap' }}>
-                    <button
-                      type="button"
-                      disabled={isBusy}
-                      onClick={() => handleApproveRegistration(emp)}
-                      style={{
-                        padding: '0.48rem 0.95rem',
-                        borderRadius: '10px',
-                        fontSize: '0.8rem',
-                        fontWeight: 700,
-                        cursor: 'pointer',
-                        display: 'inline-flex',
-                        alignItems: 'center',
-                        gap: '0.4rem',
-                        background: 'linear-gradient(135deg, #10b981, #059669)',
-                        border: 'none',
-                        color: '#ffffff',
-                        boxShadow: '0 4px 12px rgba(16, 185, 129, 0.35)'
-                      }}
-                    >
-                      <CheckCircle2 size={14} /> {isBusy ? 'Approving...' : 'Approve'}
-                    </button>
-                    <button
-                      type="button"
-                      disabled={isBusy}
-                      onClick={() => setRejectConfirm({ isOpen: true, employee: emp })}
-                      style={{
-                        padding: '0.48rem 0.95rem',
-                        borderRadius: '10px',
-                        fontSize: '0.8rem',
-                        fontWeight: 700,
-                        cursor: 'pointer',
-                        display: 'inline-flex',
-                        alignItems: 'center',
-                        gap: '0.4rem',
-                        background: 'rgba(239, 68, 68, 0.16)',
-                        border: '1px solid rgba(239, 68, 68, 0.45)',
-                        color: '#fca5a5'
-                      }}
-                    >
-                      <XCircle size={14} /> Reject
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => handleOpenEmployeePage(emp._id)}
-                      style={{
-                        padding: '0.48rem 0.85rem',
-                        borderRadius: '10px',
-                        fontSize: '0.78rem',
-                        fontWeight: 600,
-                        cursor: 'pointer',
-                        display: 'inline-flex',
-                        alignItems: 'center',
-                        gap: '0.35rem',
-                        background: 'rgba(99, 102, 241, 0.16)',
-                        border: '1px solid rgba(99, 102, 241, 0.4)',
-                        color: '#a5b4fc'
-                      }}
-                    >
-                      <Eye size={13} /> Open Page
-                    </button>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        </div>
-      )}
 
       {/* Employee Directory Card */}
       <Card style={{ padding: 0 }}>
@@ -1029,6 +850,141 @@ const Employees = () => {
                 </button>
               </div>
             </form>
+          </div>
+        </div>
+      )}
+
+      {/* New Registration Requests Modal */}
+      {showRequestsModal && (
+        <div className="workspace-360-overlay" onClick={() => setShowRequestsModal(false)}>
+          <div className="admin-modal-box" onClick={e => e.stopPropagation()} style={{ maxWidth: '680px', width: '92%' }}>
+            <div className="admin-modal-header">
+              <div className="admin-modal-title-group">
+                <div className="admin-modal-icon-badge" style={{ background: 'rgba(245, 158, 11, 0.18)', color: '#fbbf24' }}>
+                  <Bell size={20} />
+                </div>
+                <div>
+                  <h2 style={{ margin: 0, fontSize: '1.15rem', color: '#f8fafc' }}>
+                    New Employee Registration Requests
+                  </h2>
+                  <p style={{ margin: '2px 0 0 0', fontSize: '0.8rem', color: '#94a3b8' }}>
+                    Review newly registered employee accounts and approve or reject portal access.
+                  </p>
+                </div>
+              </div>
+              <button type="button" className="admin-modal-close" onClick={() => setShowRequestsModal(false)}>
+                <X size={20} />
+              </button>
+            </div>
+
+            <div style={{ padding: '1.25rem', maxHeight: '65vh', overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
+              {pendingRegistrations.length === 0 ? (
+                <div style={{
+                  padding: '2.5rem 1rem',
+                  textAlign: 'center',
+                  color: '#94a3b8',
+                  background: 'rgba(15, 23, 42, 0.45)',
+                  borderRadius: '14px',
+                  border: '1px solid rgba(255, 255, 255, 0.06)'
+                }}>
+                  <CheckCircle2 size={34} color="#10b981" style={{ margin: '0 auto 0.6rem auto', display: 'block', opacity: 0.85 }} />
+                  <div style={{ fontWeight: 700, fontSize: '0.96rem', color: '#f1f5f9' }}>No Pending Registration Requests</div>
+                  <div style={{ fontSize: '0.8rem', marginTop: '4px' }}>All employee registration requests have been reviewed.</div>
+                </div>
+              ) : (
+                pendingRegistrations.map(emp => {
+                  const empId = emp._id || emp.id;
+                  const isBusy = String(processingApprovalId) === String(empId);
+                  return (
+                    <div
+                      key={empId}
+                      style={{
+                        background: 'rgba(15, 23, 42, 0.78)',
+                        border: '1px solid rgba(245, 158, 11, 0.35)',
+                        borderRadius: '12px',
+                        padding: '0.95rem 1.1rem',
+                        display: 'flex',
+                        justifyContent: 'space-between',
+                        alignItems: 'center',
+                        flexWrap: 'wrap',
+                        gap: '0.9rem'
+                      }}
+                    >
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '0.85rem', flexWrap: 'wrap' }}>
+                        <div className="emp-avatar-circle" style={{ flexShrink: 0, background: 'linear-gradient(135deg, #f59e0b, #d97706)' }}>
+                          {emp.fullName ? emp.fullName.charAt(0).toUpperCase() : 'E'}
+                        </div>
+                        <div>
+                          <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap' }}>
+                            <span style={{ fontWeight: 700, color: '#f8fafc', fontSize: '0.95rem' }}>
+                              {emp.fullName}
+                            </span>
+                            <span style={{
+                              fontSize: '0.74rem',
+                              fontWeight: 700,
+                              color: '#a5b4fc',
+                              background: 'rgba(99, 102, 241, 0.16)',
+                              border: '1px solid rgba(99, 102, 241, 0.3)',
+                              padding: '1px 8px',
+                              borderRadius: '6px'
+                            }}>
+                              {emp.employeeId}
+                            </span>
+                          </div>
+                          <div style={{ fontSize: '0.78rem', color: '#94a3b8', marginTop: '3px' }}>
+                            {emp.designation || 'Employee'} &bull; {emp.personalEmailAddress || emp.email || '-'} &bull; {emp.personalPhoneNumber || emp.phoneNumber || '-'}
+                          </div>
+                        </div>
+                      </div>
+
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '0.55rem', flexWrap: 'wrap' }}>
+                        <button
+                          type="button"
+                          disabled={isBusy}
+                          onClick={() => handleApproveRegistration(emp)}
+                          style={{
+                            padding: '0.48rem 0.95rem',
+                            borderRadius: '10px',
+                            fontSize: '0.8rem',
+                            fontWeight: 700,
+                            cursor: 'pointer',
+                            display: 'inline-flex',
+                            alignItems: 'center',
+                            gap: '0.4rem',
+                            background: 'linear-gradient(135deg, #10b981, #059669)',
+                            border: 'none',
+                            color: '#ffffff',
+                            boxShadow: '0 4px 12px rgba(16, 185, 129, 0.35)'
+                          }}
+                        >
+                          <CheckCircle2 size={14} /> {isBusy ? 'Approving...' : 'Approve'}
+                        </button>
+                        <button
+                          type="button"
+                          disabled={isBusy}
+                          onClick={() => setRejectConfirm({ isOpen: true, employee: emp })}
+                          style={{
+                            padding: '0.48rem 0.95rem',
+                            borderRadius: '10px',
+                            fontSize: '0.8rem',
+                            fontWeight: 700,
+                            cursor: 'pointer',
+                            display: 'inline-flex',
+                            alignItems: 'center',
+                            gap: '0.4rem',
+                            background: 'rgba(239, 68, 68, 0.16)',
+                            border: '1px solid rgba(239, 68, 68, 0.45)',
+                            color: '#fca5a5'
+                          }}
+                        >
+                          <XCircle size={14} /> Reject
+                        </button>
+                      </div>
+                    </div>
+                  );
+                })
+              )}
+            </div>
           </div>
         </div>
       )}
