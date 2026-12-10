@@ -1,8 +1,6 @@
 const User = require('../models/User');
 const Employee = require('../models/Employee');
 const Attendance = require('../models/Attendance');
-const { notifyAdminsAndHR } = require('./notificationController');
-const { sendMDWhatsappAlert } = require('../utils/whatsappAlert');
 
 // Helper to send token response
 const sendTokenResponse = async (user, statusCode, res, extraData = {}) => {
@@ -332,37 +330,6 @@ exports.login = async (req, res) => {
     const isPending = userSt === 'pending' || empSt === 'pending';
 
     if (isInactive || isPending) {
-      const blockedStatus = isInactive ? 'Inactive / Suspended' : 'Pending Approval';
-      const rawIp = req.headers['x-forwarded-for'] || req.socket.remoteAddress || req.ip || '';
-      const clientIp = rawIp.split(',')[0].trim() || 'Unknown';
-      const attemptName = employee?.fullName || user.fullName || user.email || identifier;
-      const attemptEmpId = user.employeeId || employee?.employeeId || identifier;
-      const attemptEmail = user.email || employee?.email || identifier;
-      const attemptRole = employee?.designation || employee?.department || user.role || 'Employee';
-
-      try {
-        await Promise.allSettled([
-          notifyAdminsAndHR(
-            `Blocked Login Attempt (${blockedStatus})`,
-            `${attemptName} (${attemptEmpId}) tried to log in while account status is ${blockedStatus}. IP: ${clientIp}`,
-            'Security',
-            'High',
-            '/admin/employees'
-          ),
-          sendMDWhatsappAlert({
-            name: attemptName,
-            identifier,
-            employeeId: attemptEmpId,
-            email: attemptEmail,
-            role: attemptRole,
-            status: blockedStatus,
-            clientIp,
-          }),
-        ]);
-      } catch (alertErr) {
-        console.warn('Blocked login MD alert error:', alertErr.message);
-      }
-
       return res.status(403).json({
         success: false,
         message: isInactive

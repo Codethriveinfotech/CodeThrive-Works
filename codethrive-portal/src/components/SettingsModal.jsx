@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import Modal from './common/Modal';
-import { Shield, User, RefreshCw, LogOut, Check, Save, Lock, ArrowLeft, Key, Wifi, Building2, Users, Search, MessageCircle, Send } from 'lucide-react';
+import { Shield, User, RefreshCw, LogOut, Check, Save, Lock, ArrowLeft, Key, Wifi, Building2, Users, Search } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import api from '../utils/api';
@@ -23,14 +23,6 @@ const SettingsModal = ({ isOpen, onClose, isAdmin = false }) => {
   const [isUpdatingNetwork, setIsUpdatingNetwork] = useState(false);
   const [networkSuccessMsg, setNetworkSuccessMsg] = useState('');
   const [networkErrorMsg, setNetworkErrorMsg] = useState('');
-
-  // MD WhatsApp Security Alert State (Inactive / Pending login alerts)
-  const [mdWhatsappNumber, setMdWhatsappNumber] = useState('917812864905');
-  const [mdWhatsappProvider, setMdWhatsappProvider] = useState('callmebot');
-  const [mdWhatsappApiKey, setMdWhatsappApiKey] = useState('');
-  const [isSavingMdWa, setIsSavingMdWa] = useState(false);
-  const [isTestingMdWa, setIsTestingMdWa] = useState(false);
-  const [mdWaFeedback, setMdWaFeedback] = useState({ type: '', text: '' });
 
   // Change Password state
   const [showPasswordForm, setShowPasswordForm] = useState(false);
@@ -61,15 +53,6 @@ const SettingsModal = ({ isOpen, onClose, isAdmin = false }) => {
       if (compRes?.data?.data?.officeWifiIp) {
         setOfficeWifiIp(compRes.data.data.officeWifiIp);
       }
-      if (compRes?.data?.data?.mdWhatsappNumber) {
-        setMdWhatsappNumber(compRes.data.data.mdWhatsappNumber);
-      }
-      if (compRes?.data?.data?.mdWhatsappProvider) {
-        setMdWhatsappProvider(compRes.data.data.mdWhatsappProvider);
-      }
-      if (compRes?.data?.data?.mdWhatsappApiKey !== undefined) {
-        setMdWhatsappApiKey(compRes.data.data.mdWhatsappApiKey || '');
-      }
       if (netRes?.data?.clientIp) {
         setCurrentNetworkIp(netRes.data.clientIp);
       }
@@ -96,59 +79,6 @@ const SettingsModal = ({ isOpen, onClose, isAdmin = false }) => {
       setTimeout(() => setNetworkErrorMsg(''), 3000);
     } finally {
       setIsUpdatingNetwork(false);
-    }
-  };
-
-  const handleSaveMdWhatsappConfig = async () => {
-    setIsSavingMdWa(true);
-    setMdWaFeedback({ type: '', text: '' });
-    try {
-      await api.put('/company', {
-        mdWhatsappNumber: mdWhatsappNumber.trim() || '917812864905',
-        mdWhatsappProvider,
-        mdWhatsappApiKey: mdWhatsappApiKey.trim(),
-      });
-      setMdWaFeedback({
-        type: 'success',
-        text: 'MD WhatsApp Security Alert settings saved successfully!',
-      });
-    } catch (err) {
-      setMdWaFeedback({
-        type: 'error',
-        text: 'Failed to save MD WhatsApp settings: ' + (err.response?.data?.message || err.message),
-      });
-    } finally {
-      setIsSavingMdWa(false);
-    }
-  };
-
-  const handleTestMdWhatsappAlert = async () => {
-    setIsTestingMdWa(true);
-    setMdWaFeedback({ type: '', text: '' });
-    try {
-      const res = await api.post('/company/test-md-whatsapp', {
-        mdWhatsappNumber: mdWhatsappNumber.trim() || '917812864905',
-        mdWhatsappProvider,
-        mdWhatsappApiKey: mdWhatsappApiKey.trim(),
-      });
-      if (res?.data?.success) {
-        setMdWaFeedback({
-          type: 'success',
-          text: res.data.message || 'Test security alert delivered to MD WhatsApp!',
-        });
-      } else {
-        setMdWaFeedback({
-          type: 'error',
-          text: res?.data?.message || 'CallMeBot API key is not configured yet. Follow the 3-step setup below.',
-        });
-      }
-    } catch (err) {
-      setMdWaFeedback({
-        type: 'error',
-        text: 'Test failed: ' + (err.response?.data?.message || err.message),
-      });
-    } finally {
-      setIsTestingMdWa(false);
     }
   };
 
@@ -537,7 +467,7 @@ const SettingsModal = ({ isOpen, onClose, isAdmin = false }) => {
                   transition: 'all 0.2s ease'
                 }}
               >
-                <Wifi size={15} /> Security, Wi-Fi & MD Alerts
+                <Wifi size={15} /> Office Wi-Fi & Employee Network Security
               </button>
             </div>
           )}
@@ -825,158 +755,6 @@ const SettingsModal = ({ isOpen, onClose, isAdmin = false }) => {
                       );
                     })
                   )}
-                </div>
-              </div>
-
-              {/* ── Section C: MD WhatsApp Security Alerts (Inactive & Pending Login) ── */}
-              <div style={{
-                background: 'rgba(15, 23, 42, 0.5)',
-                border: '1px solid rgba(37, 211, 102, 0.3)',
-                borderRadius: '14px',
-                padding: '1.1rem',
-                display: 'flex',
-                flexDirection: 'column',
-                gap: '0.85rem'
-              }}>
-                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '0.5rem' }}>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.55rem' }}>
-                    <MessageCircle size={18} color="#25d366" />
-                    <div>
-                      <div style={{ fontWeight: 700, fontSize: '0.92rem', color: '#f8fafc' }}>
-                        MD WhatsApp Auto-Alerts (Inactive & Pending Login Attempts)
-                      </div>
-                      <div style={{ fontSize: '0.76rem', color: '#94a3b8' }}>
-                        Automatically sends a WhatsApp security message to MD whenever an Inactive or Pending account tries to log in.
-                      </div>
-                    </div>
-                  </div>
-                  <span style={{
-                    fontSize: '0.72rem',
-                    fontWeight: 700,
-                    padding: '3px 10px',
-                    borderRadius: '12px',
-                    background: mdWhatsappApiKey.trim() ? 'rgba(37, 211, 102, 0.16)' : 'rgba(245, 158, 11, 0.16)',
-                    color: mdWhatsappApiKey.trim() ? '#4ade80' : '#fbbf24',
-                    border: mdWhatsappApiKey.trim() ? '1px solid rgba(37, 211, 102, 0.4)' : '1px solid rgba(245, 158, 11, 0.4)'
-                  }}>
-                    {mdWhatsappApiKey.trim() ? 'Connected & Always Active' : 'Permanent Setup Required'}
-                  </span>
-                </div>
-
-                {mdWaFeedback.text && (
-                  <div style={{
-                    padding: '0.65rem 0.9rem',
-                    borderRadius: '10px',
-                    fontSize: '0.82rem',
-                    fontWeight: 600,
-                    background: mdWaFeedback.type === 'success' ? 'rgba(16, 185, 129, 0.15)' : 'rgba(239, 68, 68, 0.15)',
-                    border: `1px solid ${mdWaFeedback.type === 'success' ? '#10b981' : '#ef4444'}`,
-                    color: mdWaFeedback.type === 'success' ? '#34d399' : '#f87171',
-                  }}>
-                    {mdWaFeedback.text}
-                  </div>
-                )}
-
-                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '0.75rem' }}>
-                  <div>
-                    <label style={{ display: 'block', fontSize: '0.74rem', fontWeight: 700, color: '#cbd5e1', marginBottom: '0.35rem' }}>
-                      WhatsApp Gateway Provider
-                    </label>
-                    <select
-                      className="input-field"
-                      value={mdWhatsappProvider}
-                      onChange={(e) => setMdWhatsappProvider(e.target.value)}
-                      style={{ fontSize: '0.86rem' }}
-                    >
-                      <option value="callmebot" style={{ background: '#0f172a', color: '#f8fafc' }}>CallMeBot (Free)</option>
-                      <option value="textmebot" style={{ background: '#0f172a', color: '#f8fafc' }}>TextMeBot (Free Backup)</option>
-                    </select>
-                  </div>
-                  <div>
-                    <label style={{ display: 'block', fontSize: '0.74rem', fontWeight: 700, color: '#cbd5e1', marginBottom: '0.35rem' }}>
-                      MD WhatsApp Number (with country code)
-                    </label>
-                    <input
-                      type="text"
-                      className="input-field"
-                      placeholder="917812864905"
-                      value={mdWhatsappNumber}
-                      onChange={(e) => setMdWhatsappNumber(e.target.value)}
-                      style={{ fontFamily: 'monospace', fontSize: '0.88rem' }}
-                    />
-                  </div>
-                  <div>
-                    <label style={{ display: 'block', fontSize: '0.74rem', fontWeight: 700, color: '#cbd5e1', marginBottom: '0.35rem' }}>
-                      {mdWhatsappProvider === 'textmebot' ? 'TextMeBot API Key' : 'CallMeBot API Key'}
-                    </label>
-                    <input
-                      type="text"
-                      className="input-field"
-                      placeholder={mdWhatsappProvider === 'textmebot' ? 'Paste TextMeBot API key' : 'Paste CallMeBot API key'}
-                      value={mdWhatsappApiKey}
-                      onChange={(e) => setMdWhatsappApiKey(e.target.value)}
-                      style={{ fontFamily: 'monospace', fontSize: '0.88rem' }}
-                    />
-                  </div>
-                </div>
-
-                <div style={{
-                  background: 'rgba(15, 23, 42, 0.7)',
-                  border: '1px solid rgba(255,255,255,0.08)',
-                  borderRadius: '10px',
-                  padding: '0.7rem 0.9rem',
-                  fontSize: '0.75rem',
-                  color: '#cbd5e1',
-                  lineHeight: 1.55
-                }}>
-                  {mdWhatsappProvider === 'textmebot' ? (
-                    <>
-                      <strong style={{ color: '#4ade80' }}>Permanent TextMeBot Setup (Alternative):</strong>{' '}
-                      Visit{' '}
-                      <a href="https://textmebot.com/" target="_blank" rel="noreferrer" style={{ color: '#38bdf8', textDecoration: 'underline' }}>
-                        textmebot.com
-                      </a>{' '}
-                      to request your free API key by email &amp; activate MD&apos;s WhatsApp (+91 78128 64905). Paste the API key above and click Save &amp; Test.
-                    </>
-                  ) : (
-                    <>
-                      <strong style={{ color: '#4ade80' }}>Permanent CallMeBot Setup (One-Time Only):</strong>{' '}
-                      CallMeBot rotates its <code>+34</code> bot number periodically (e.g. <code>+34 663 59 48 46</code>). Check the latest active number on{' '}
-                      <a href="https://www.callmebot.com/blog/free-api-whatsapp-messages/" target="_blank" rel="noreferrer" style={{ color: '#38bdf8', textDecoration: 'underline' }}>
-                        callmebot.com
-                      </a>
-                      , save it on MD&apos;s phone (+91 78128 64905), and send <code>I allow callmebot to send me messages</code>. Once you save the API key above, it stays permanently connected. (If CallMeBot doesn&apos;t reply, switch provider above to <strong>TextMeBot</strong>.)
-                    </>
-                  )}
-                </div>
-
-                <div style={{ display: 'flex', gap: '0.65rem', flexWrap: 'wrap' }}>
-                  <button
-                    type="button"
-                    onClick={handleSaveMdWhatsappConfig}
-                    disabled={isSavingMdWa}
-                    className="btn-primary-glow"
-                    style={{ padding: '0.5rem 1rem', fontSize: '0.8rem', display: 'flex', alignItems: 'center', gap: '0.4rem' }}
-                  >
-                    <Save size={14} /> {isSavingMdWa ? 'Saving...' : 'Save Alert Config'}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={handleTestMdWhatsappAlert}
-                    disabled={isTestingMdWa}
-                    className="btn-outline-glass"
-                    style={{
-                      padding: '0.5rem 1rem',
-                      fontSize: '0.8rem',
-                      display: 'flex',
-                      alignItems: 'center',
-                      gap: '0.4rem',
-                      borderColor: 'rgba(37, 211, 102, 0.45)',
-                      color: '#4ade80'
-                    }}
-                  >
-                    <Send size={14} /> {isTestingMdWa ? 'Sending Test...' : 'Send Test WhatsApp Alert'}
-                  </button>
                 </div>
               </div>
 

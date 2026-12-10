@@ -757,40 +757,12 @@ const AdminTopbar = () => {
                             }}>
                               {notif.description}
                             </p>
-                            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap', marginTop: '4px' }}>
-                              {notif.actionLink && (
-                                <div style={{ display: 'flex', alignItems: 'center', gap: '4px', fontSize: '0.7rem', color: '#38bdf8', fontWeight: 600 }}>
-                                  <span>Open module</span>
-                                  <ArrowRight size={11} />
-                                </div>
-                              )}
-                              {notif.notificationType === 'Security' && (
-                                <button
-                                  type="button"
-                                  onClick={(e) => {
-                                    e.stopPropagation();
-                                    const waText = `SECURITY ALERT - CodeThrive HR Portal\n\n${notif.title}\n${notif.description}`;
-                                    window.open(`https://wa.me/917812864905?text=${encodeURIComponent(waText)}`, '_blank', 'noopener,noreferrer');
-                                  }}
-                                  style={{
-                                    background: 'rgba(37, 211, 102, 0.14)',
-                                    border: '1px solid rgba(37, 211, 102, 0.4)',
-                                    color: '#4ade80',
-                                    fontSize: '0.68rem',
-                                    fontWeight: 700,
-                                    padding: '2px 7px',
-                                    borderRadius: '6px',
-                                    cursor: 'pointer',
-                                    display: 'inline-flex',
-                                    alignItems: 'center',
-                                    gap: '4px'
-                                  }}
-                                >
-                                  <MessageCircle size={11} />
-                                  <span>Forward to MD WhatsApp</span>
-                                </button>
-                              )}
-                            </div>
+                            {notif.actionLink && (
+                              <div style={{ display: 'flex', alignItems: 'center', gap: '4px', marginTop: '4px', fontSize: '0.7rem', color: '#38bdf8', fontWeight: 600 }}>
+                                <span>Open module</span>
+                                <ArrowRight size={11} />
+                              </div>
+                            )}
                           </div>
                           {!notif.isRead && (
                             <span style={{
