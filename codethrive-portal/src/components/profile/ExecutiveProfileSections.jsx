@@ -23,7 +23,7 @@ const computeDisplayAge = (dob, explicitAge) => {
 
 const NotSet = () => <span className="val-not-set">Not Provided</span>;
 
-const SectionHeader = ({ icon: Icon, title, subtitle, meta }) => (
+const SectionHeader = ({ icon: Icon, title }) => (
   <div className="exec-card-head-row">
     <div className="exec-card-head-left">
       <div className="exec-card-icon-chip">
@@ -31,10 +31,8 @@ const SectionHeader = ({ icon: Icon, title, subtitle, meta }) => (
       </div>
       <div className="exec-card-title-wrap">
         <span className="exec-card-title">{title}</span>
-        {subtitle && <span className="exec-card-subtitle">· {subtitle}</span>}
       </div>
     </div>
-    {meta && <span className="exec-card-meta-tag">{meta}</span>}
   </div>
 );
 
@@ -104,16 +102,14 @@ const ExecutiveProfileSections = ({
 
       {/* Sequential One-By-One Executive Cards */}
       <div className="profile-bento-grid">
-        {/* 1. Work & Corporate Employment (7 fields) */}
+        {/* 1. Employment Details (7 fields) */}
         {showEmployment && (
           <Card
             className="exec-card flush-body"
             title={
               <SectionHeader
                 icon={Briefcase}
-                title="Work & Corporate Employment"
-                subtitle="Role, department & communication"
-                meta={person.department || 'IT'}
+                title="Employment Details"
               />
             }
           >
@@ -200,7 +196,6 @@ const ExecutiveProfileSections = ({
               <SectionHeader
                 icon={User}
                 title="Personal Details"
-                subtitle="Identity & residential information"
               />
             }
           >
@@ -262,16 +257,14 @@ const ExecutiveProfileSections = ({
           </Card>
         )}
 
-        {/* 3. Educational & Technical Credentials (Prior Organization removed) */}
+        {/* 3. Educational & Technical Details (Prior Organization removed) */}
         {showEducation && (
           <Card
             className="exec-card flush-body"
             title={
               <SectionHeader
                 icon={GraduationCap}
-                title="Educational & Technical Credentials"
-                subtitle="Academic records & core skills"
-                meta={person.graduationYear || '2024'}
+                title="Educational & Technical Details"
               />
             }
           >
@@ -340,8 +333,6 @@ const ExecutiveProfileSections = ({
               <SectionHeader
                 icon={CreditCard}
                 title="Identity & Statutory Tax Proofs"
-                subtitle="Government identification & tax compliance"
-                meta={aadhaarValue && panValue ? 'Verified' : 'KYC'}
               />
             }
           >
@@ -385,8 +376,6 @@ const ExecutiveProfileSections = ({
               <SectionHeader
                 icon={Landmark}
                 title="Bank Account & Financial Credentials"
-                subtitle="Payroll disbursement & salary account"
-                meta="Payroll"
               />
             }
           >
@@ -440,8 +429,6 @@ const ExecutiveProfileSections = ({
               <SectionHeader
                 icon={ShieldCheck}
                 title="Emergency Contacts"
-                subtitle="Primary & secondary safety contacts"
-                meta="2 Contacts"
               />
             }
           >
