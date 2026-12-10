@@ -21,13 +21,13 @@ const computeDisplayAge = (dob, explicitAge) => {
   return ag >= 0 ? `${ag} Years` : null;
 };
 
-const NotSet = () => <span className="val-not-set">— Not provided</span>;
+const NotSet = () => <span className="val-not-set">Not Provided</span>;
 
 const SectionHeader = ({ icon: Icon, title, subtitle, meta }) => (
   <div className="exec-card-head-row">
     <div className="exec-card-head-left">
       <div className="exec-card-icon-chip">
-        <Icon size={15} />
+        <Icon size={17} />
       </div>
       <div className="exec-card-title-wrap">
         <span className="exec-card-title">{title}</span>
@@ -84,7 +84,7 @@ const ExecutiveProfileSections = ({
 
   return (
     <>
-      {/* Compact Section Filter Switcher */}
+      {/* Section Filter Switcher */}
       <div className="exec-section-filter-bar">
         <div className="exec-filter-pills" role="tablist" aria-label="Profile Sections">
           {FILTER_TABS.map((tab) => (
@@ -102,7 +102,7 @@ const ExecutiveProfileSections = ({
         </div>
       </div>
 
-      {/* Sequential One-By-One Compact Enterprise Cards */}
+      {/* Sequential One-By-One Executive Cards */}
       <div className="profile-bento-grid">
         {/* 1. Work & Corporate Employment (7 fields) */}
         {showEmployment && (
@@ -153,7 +153,7 @@ const ExecutiveProfileSections = ({
                         className="exec-action-link"
                         title="Compose email from codethriveinfotech@gmail.com"
                       >
-                        <Mail size={13} />
+                        <Mail size={14} />
                         <span>{emailValue}</span>
                       </a>
                     ) : (
@@ -172,7 +172,7 @@ const ExecutiveProfileSections = ({
                         onClick={() => onContactClick(person.fullName || 'Employee', person.personalPhoneNumber)}
                         title="Connect on WhatsApp or Phone Call"
                       >
-                        <Phone size={13} />
+                        <Phone size={14} />
                         <span>{person.personalPhoneNumber}</span>
                       </button>
                     ) : (
@@ -262,7 +262,7 @@ const ExecutiveProfileSections = ({
           </Card>
         )}
 
-        {/* 3. Educational & Technical Credentials */}
+        {/* 3. Educational & Technical Credentials (Prior Organization removed) */}
         {showEducation && (
           <Card
             className="exec-card flush-body"
@@ -293,7 +293,7 @@ const ExecutiveProfileSections = ({
                 </div>
               </div>
 
-              <div className="exec-row-3">
+              <div className={isEmployeeSelf ? 'exec-row-3' : 'exec-row-2'}>
                 <div className="exec-kv-pill">
                   <span className="exec-spec-label">Graduation Year</span>
                   <span className="exec-spec-val">{person.graduationYear || '2024'}</span>
@@ -306,20 +306,20 @@ const ExecutiveProfileSections = ({
                   </span>
                 </div>
 
-                <div className="exec-kv-pill">
-                  <span className="exec-spec-label">{isEmployeeSelf ? 'Specialization' : 'Prior Organization'}</span>
-                  <span className="exec-spec-val">
-                    {isEmployeeSelf
-                      ? (person.specialization || 'Computer Science & Software')
-                      : (person.previousCompany || 'CodeThrive Infotech')}
-                  </span>
-                </div>
+                {isEmployeeSelf && (
+                  <div className="exec-kv-pill">
+                    <span className="exec-spec-label">Specialization</span>
+                    <span className="exec-spec-val">
+                      {person.specialization || 'Computer Science & Software'}
+                    </span>
+                  </div>
+                )}
               </div>
             </div>
 
             <div className="exec-skills-strip">
               <span className="exec-spec-label" style={{ display: 'inline-flex', alignItems: 'center', gap: '0.35rem', color: '#7dd3fc' }}>
-                <Sparkles size={12} /> Tech Stack
+                <Sparkles size={13} /> Tech Stack
               </span>
               <div className="skills-tags-wrap">
                 {skillsList.map((skill, i) => (
@@ -377,7 +377,7 @@ const ExecutiveProfileSections = ({
           </Card>
         )}
 
-        {/* 5. Bank Account & Financial Credentials */}
+        {/* 5. Bank Account & Financial Credentials (Exact Order: Holder Name, Bank Name, Account No, IFSC, Branch, UPI ID) */}
         {showFinancial && (
           <Card
             className="exec-card flush-body"
@@ -390,29 +390,38 @@ const ExecutiveProfileSections = ({
               />
             }
           >
-            <div className="exec-bank-split">
-              <div className="exec-bank-summary">
-                <div className="exec-bank-top">
-                  <span className="exec-bank-name">{bankNameDisplay || 'Bank Account Not Linked'}</span>
-                  {ifscDisplay && <span className="exec-ifsc-pill">{ifscDisplay}</span>}
-                </div>
-                <div className="exec-bank-acct-num">
-                  {accountNoDisplay || <NotSet />}
-                </div>
-              </div>
-
-              <div className="exec-bank-split-details">
-                <div className="exec-kv-block">
+            <div className="exec-card-compact-body">
+              <div className="exec-row-3">
+                <div className="exec-kv-pill">
                   <span className="exec-spec-label">Account Holder</span>
                   <span className="exec-spec-val">{person.bankAccountHolderName || person.fullName || <NotSet />}</span>
                 </div>
 
-                <div className="exec-kv-block">
+                <div className="exec-kv-pill">
+                  <span className="exec-spec-label">Bank Name</span>
+                  <span className="exec-spec-val">{bankNameDisplay || <NotSet />}</span>
+                </div>
+
+                <div className="exec-kv-pill">
+                  <span className="exec-spec-label">Account Number</span>
+                  <span className="exec-spec-val mono" style={{ color: accountNoDisplay ? '#7dd3fc' : undefined }}>
+                    {accountNoDisplay || <NotSet />}
+                  </span>
+                </div>
+              </div>
+
+              <div className="exec-row-3">
+                <div className="exec-kv-pill">
+                  <span className="exec-spec-label">IFSC Code</span>
+                  <span className="exec-spec-val mono">{ifscDisplay || <NotSet />}</span>
+                </div>
+
+                <div className="exec-kv-pill">
                   <span className="exec-spec-label">Branch Name</span>
                   <span className="exec-spec-val">{branchDisplay || <NotSet />}</span>
                 </div>
 
-                <div className="exec-kv-block">
+                <div className="exec-kv-pill">
                   <span className="exec-spec-label">UPI ID</span>
                   <span className="exec-spec-val" style={{ color: upiDisplay ? '#6ee7b7' : undefined }}>
                     {upiDisplay || <NotSet />}
@@ -450,7 +459,7 @@ const ExecutiveProfileSections = ({
                         <span className="emergency-contact-badge">Primary</span>
                       </div>
                       <div className="emergency-strip-meta">
-                        Relationship: {emergency.relationship || 'Not provided'}
+                        Relationship: {emergency.relationship || 'Not Provided'}
                       </div>
                     </div>
                   </div>
@@ -461,7 +470,7 @@ const ExecutiveProfileSections = ({
                       onClick={() => onContactClick(emergency.name || 'Emergency Contact 1', emergency.phone)}
                       title="WhatsApp or Direct Call"
                     >
-                      <Phone size={13} />
+                      <Phone size={14} />
                       <span>{emergency.phone}</span>
                     </button>
                   ) : (
@@ -481,7 +490,7 @@ const ExecutiveProfileSections = ({
                         <span className="emergency-contact-badge secondary">Secondary</span>
                       </div>
                       <div className="emergency-strip-meta">
-                        Relationship: {emergency.relationship2 || 'Not provided'}
+                        Relationship: {emergency.relationship2 || 'Not Provided'}
                       </div>
                     </div>
                   </div>
@@ -492,7 +501,7 @@ const ExecutiveProfileSections = ({
                       onClick={() => onContactClick(emergency.name2 || 'Emergency Contact 2', emergency.phone2)}
                       title="WhatsApp or Direct Call"
                     >
-                      <Phone size={13} />
+                      <Phone size={14} />
                       <span>{emergency.phone2}</span>
                     </button>
                   ) : (
