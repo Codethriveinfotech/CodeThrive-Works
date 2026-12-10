@@ -46,21 +46,64 @@ const AdminSidebar = () => {
     return () => window.removeEventListener('click', handleOutsideClick);
   }, []);
 
-  // Update active employee banner from sessionStorage if viewing an employee
+  // Update active employee banner from sessionStorage & live switcher events
   useEffect(() => {
-    if (isEmployeeDetail) {
+    if (!isEmployeeDetail || !empIdMatch) {
+      setActiveEmployeeInfo(null);
+      return;
+    }
+
+    const matchesTarget = (emp) => {
+      if (!emp) return false;
+      const t = String(empIdMatch).trim();
+      return String(emp.id || '') === t || String(emp._id || '') === t || String(emp.employeeId || '') === t;
+    };
+
+    const syncFromStorage = (explicitEmp = null) => {
       try {
+        if (explicitEmp && matchesTarget(explicitEmp)) {
+          setActiveEmployeeInfo(explicitEmp);
+          return;
+        }
         const cached = sessionStorage.getItem('cti_current_viewed_emp');
         if (cached) {
           const parsed = JSON.parse(cached);
-          if (parsed && (parsed.id === empIdMatch || parsed._id === empIdMatch)) {
+          if (matchesTarget(parsed)) {
             setActiveEmployeeInfo(parsed);
+            return;
           }
         }
+        const cachedListRaw = sessionStorage.getItem('cti_cached_employees');
+        if (cachedListRaw) {
+          const cachedList = JSON.parse(cachedListRaw);
+          if (Array.isArray(cachedList)) {
+            const found = cachedList.find(matchesTarget);
+            if (found) {
+              setActiveEmployeeInfo({
+                id: String(found._id || found.id || found.employeeId || ''),
+                _id: String(found._id || found.id || ''),
+                employeeId: found.employeeId || '',
+                fullName: found.fullName || ''
+              });
+              return;
+            }
+          }
+        }
+        setActiveEmployeeInfo(null);
       } catch (err) {}
-    } else {
-      setActiveEmployeeInfo(null);
-    }
+    };
+
+    syncFromStorage();
+
+    const handleCustomEvent = (e) => syncFromStorage(e?.detail || null);
+    const handleStorageEvent = () => syncFromStorage();
+
+    window.addEventListener('cti_viewed_emp_changed', handleCustomEvent);
+    window.addEventListener('storage', handleStorageEvent);
+    return () => {
+      window.removeEventListener('cti_viewed_emp_changed', handleCustomEvent);
+      window.removeEventListener('storage', handleStorageEvent);
+    };
   }, [isEmployeeDetail, empIdMatch]);
 
   const handleNavClick = () => {

@@ -397,6 +397,21 @@ const EmployeeDetail = () => {
     return String(emp._id || '') === t || String(emp.id || '') === t || String(emp.employeeId || '') === t;
   };
 
+  const syncViewedEmployeeSidebar = (emp) => {
+    if (!emp) return;
+    const payload = {
+      id: String(emp._id || emp.id || emp.employeeId || ''),
+      _id: String(emp._id || emp.id || ''),
+      employeeId: emp.employeeId || '',
+      fullName: emp.fullName || ''
+    };
+    try {
+      sessionStorage.setItem('cti_current_viewed_emp', JSON.stringify(payload));
+      window.dispatchEvent(new CustomEvent('cti_viewed_emp_changed', { detail: payload }));
+      window.dispatchEvent(new Event('storage'));
+    } catch {}
+  };
+
   // Instant 0ms Paint: Read cached employee record immediately so page renders with zero spinner delay
   const getInitialEmployee = () => {
     try {
@@ -547,11 +562,13 @@ const EmployeeDetail = () => {
     if (matchedLocal) {
       const enrichedLocal = enrichEmployee(matchedLocal);
       setEmployee(enrichedLocal);
+      syncViewedEmployeeSidebar(enrichedLocal);
       initFormState(enrichedLocal);
     } else {
       const cachedInitial = getInitialEmployee();
       if (cachedInitial) {
         setEmployee(cachedInitial);
+        syncViewedEmployeeSidebar(cachedInitial);
         initFormState(cachedInitial);
       }
     }
@@ -1465,21 +1482,14 @@ const EmployeeDetail = () => {
       } catch (e) {}
 
       setEmployee(enrichedTarget);
-      if (enrichedTarget) {
-        sessionStorage.setItem('cti_current_viewed_emp', JSON.stringify({
-          id: enrichedTarget._id || enrichedTarget.employeeId,
-          _id: enrichedTarget._id,
-          employeeId: enrichedTarget.employeeId,
-          fullName: enrichedTarget.fullName
-        }));
-        window.dispatchEvent(new Event('storage'));
-      }
+      syncViewedEmployeeSidebar(enrichedTarget);
       initFormState(enrichedTarget);
     } catch (err) {
       console.warn('API error in employee details:', err);
       const fallback = DEFAULT_DEMO_EMPLOYEES.find(e => matchesEmpId(e, id)) || DEFAULT_DEMO_EMPLOYEES[0];
       const enrichedFallback = enrichEmployee(fallback);
       setEmployee(enrichedFallback);
+      syncViewedEmployeeSidebar(enrichedFallback);
       initFormState(enrichedFallback);
     } finally {
       setLoading(false);
@@ -2662,6 +2672,7 @@ CodeThrive Infotech • Confidential Personnel Archive
                 if (selected) {
                   const enriched = enrichEmployee(selected);
                   setEmployee(enriched);
+                  syncViewedEmployeeSidebar(enriched);
                   initFormState(enriched);
                   navigate(`/admin/employees/${selected._id || selected.id || selected.employeeId}?tab=profile`);
                 }
