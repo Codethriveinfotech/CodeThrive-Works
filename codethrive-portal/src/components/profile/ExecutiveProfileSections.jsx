@@ -27,11 +27,11 @@ const SectionHeader = ({ icon: Icon, title, subtitle, meta }) => (
   <div className="exec-card-head-row">
     <div className="exec-card-head-left">
       <div className="exec-card-icon-chip">
-        <Icon size={16} />
+        <Icon size={15} />
       </div>
-      <div>
+      <div className="exec-card-title-wrap">
         <span className="exec-card-title">{title}</span>
-        <span className="exec-card-subtitle">{subtitle}</span>
+        {subtitle && <span className="exec-card-subtitle">· {subtitle}</span>}
       </div>
     </div>
     {meta && <span className="exec-card-meta-tag">{meta}</span>}
@@ -84,7 +84,7 @@ const ExecutiveProfileSections = ({
 
   return (
     <>
-      {/* Sleek Section Filter Switcher */}
+      {/* Compact Section Filter Switcher */}
       <div className="exec-section-filter-bar">
         <div className="exec-filter-pills" role="tablist" aria-label="Profile Sections">
           {FILTER_TABS.map((tab) => (
@@ -102,7 +102,7 @@ const ExecutiveProfileSections = ({
         </div>
       </div>
 
-      {/* Sequential One-By-One Full-Width Executive Cards */}
+      {/* Sequential One-By-One Compact Enterprise Cards */}
       <div className="profile-bento-grid">
         {/* 1. Work & Corporate Employment (7 fields) */}
         {showEmployment && (
@@ -112,80 +112,80 @@ const ExecutiveProfileSections = ({
               <SectionHeader
                 icon={Briefcase}
                 title="Work & Corporate Employment"
-                subtitle="Enterprise role, department & communication"
+                subtitle="Role, department & communication"
                 meta={person.department || 'IT'}
               />
             }
           >
-            <div className="exec-work-row-top">
-              <div className="exec-spec-field">
-                <span className="exec-spec-label">Name</span>
-                <div className="exec-spec-val">{person.fullName || <NotSet />}</div>
-              </div>
+            <div className="exec-card-compact-body">
+              <div className="exec-row-4">
+                <div className="exec-kv-pill">
+                  <span className="exec-spec-label">Name</span>
+                  <span className="exec-spec-val">{person.fullName || <NotSet />}</span>
+                </div>
 
-              <div className="exec-spec-field">
-                <span className="exec-spec-label">Employee ID</span>
-                <div className="exec-spec-val">
+                <div className="exec-kv-pill">
+                  <span className="exec-spec-label">Employee ID</span>
                   <span className="exec-id-chip">{person.employeeId || 'CTI-EMP-001'}</span>
                 </div>
-              </div>
 
-              <div className="exec-spec-field">
-                <span className="exec-spec-label">Department</span>
-                <div className="exec-spec-val">{person.department || 'IT'}</div>
-              </div>
-
-              <div className="exec-spec-field">
-                <span className="exec-spec-label">Designation</span>
-                <div className="exec-spec-val" style={{ color: '#93c5fd' }}>
-                  {person.designation || 'Software Developer'}
+                <div className="exec-kv-pill">
+                  <span className="exec-spec-label">Department</span>
+                  <span className="exec-spec-val">{person.department || 'IT'}</span>
                 </div>
-              </div>
-            </div>
 
-            <div className="exec-work-row-bottom">
-              <div className="exec-spec-field">
-                <span className="exec-spec-label">Mail</span>
-                <div className="exec-spec-val">
-                  {emailValue ? (
-                    <a
-                      href={`mailto:${emailValue}`}
-                      onClick={(e) => openDirectEmail(emailValue, e)}
-                      className="exec-action-chip mail"
-                      title="Compose email from codethriveinfotech@gmail.com"
-                    >
-                      <Mail size={14} />
-                      <span>{emailValue}</span>
-                    </a>
-                  ) : (
-                    <NotSet />
-                  )}
+                <div className="exec-kv-pill">
+                  <span className="exec-spec-label">Designation</span>
+                  <span className="exec-spec-val" style={{ color: '#93c5fd' }}>
+                    {person.designation || 'Software Developer'}
+                  </span>
                 </div>
               </div>
 
-              <div className="exec-spec-field">
-                <span className="exec-spec-label">Contact</span>
-                <div className="exec-spec-val">
-                  {person.personalPhoneNumber ? (
-                    <button
-                      type="button"
-                      className="exec-action-chip phone"
-                      onClick={() => onContactClick(person.fullName || 'Employee', person.personalPhoneNumber)}
-                      title="Connect on WhatsApp or Phone Call"
-                    >
-                      <Phone size={13} />
-                      <span>{person.personalPhoneNumber}</span>
-                    </button>
-                  ) : (
-                    <NotSet />
-                  )}
+              <div className="exec-row-work-bottom">
+                <div className="exec-kv-pill">
+                  <span className="exec-spec-label">Mail</span>
+                  <span className="exec-spec-val">
+                    {emailValue ? (
+                      <a
+                        href={`mailto:${emailValue}`}
+                        onClick={(e) => openDirectEmail(emailValue, e)}
+                        className="exec-action-link"
+                        title="Compose email from codethriveinfotech@gmail.com"
+                      >
+                        <Mail size={13} />
+                        <span>{emailValue}</span>
+                      </a>
+                    ) : (
+                      <NotSet />
+                    )}
+                  </span>
                 </div>
-              </div>
 
-              <div className="exec-spec-field">
-                <span className="exec-spec-label">Date of Joining</span>
-                <div className="exec-spec-val">
-                  {person.dateOfJoining ? formatDate(person.dateOfJoining) : (isEmployeeSelf ? '24/08/2026' : '15/01/25')}
+                <div className="exec-kv-pill">
+                  <span className="exec-spec-label">Contact</span>
+                  <span className="exec-spec-val">
+                    {person.personalPhoneNumber ? (
+                      <button
+                        type="button"
+                        className="exec-action-link phone"
+                        onClick={() => onContactClick(person.fullName || 'Employee', person.personalPhoneNumber)}
+                        title="Connect on WhatsApp or Phone Call"
+                      >
+                        <Phone size={13} />
+                        <span>{person.personalPhoneNumber}</span>
+                      </button>
+                    ) : (
+                      <NotSet />
+                    )}
+                  </span>
+                </div>
+
+                <div className="exec-kv-pill">
+                  <span className="exec-spec-label">Date of Joining</span>
+                  <span className="exec-spec-val">
+                    {person.dateOfJoining ? formatDate(person.dateOfJoining) : (isEmployeeSelf ? '24/08/2026' : '15/01/25')}
+                  </span>
                 </div>
               </div>
             </div>
@@ -200,59 +200,63 @@ const ExecutiveProfileSections = ({
               <SectionHeader
                 icon={User}
                 title="Personal Details"
-                subtitle="Verified identity & residential records"
+                subtitle="Identity & residential information"
               />
             }
           >
-            <div className="exec-personal-row-top">
-              <div className="exec-spec-field">
-                <span className="exec-spec-label">Name</span>
-                <div className="exec-spec-val">{person.fullName || <NotSet />}</div>
-              </div>
+            <div className="exec-card-compact-body">
+              <div className="exec-row-2">
+                <div className="exec-kv-pill">
+                  <span className="exec-spec-label">Name</span>
+                  <span className="exec-spec-val">{person.fullName || <NotSet />}</span>
+                </div>
 
-              <div className="exec-spec-field">
-                <span className="exec-spec-label">Father Name</span>
-                <div className="exec-spec-val">{person.fatherName || <NotSet />}</div>
-              </div>
-
-              <div className="exec-spec-field">
-                <span className="exec-spec-label">Permanent Address</span>
-                <div className="exec-spec-val">{person.permanentAddress || <NotSet />}</div>
-              </div>
-
-              <div className="exec-spec-field">
-                <span className="exec-spec-label">Current Address</span>
-                <div className="exec-spec-val">{person.currentAddress || <NotSet />}</div>
-              </div>
-            </div>
-
-            <div className="exec-vitals-strip">
-              <div className="exec-spec-field">
-                <span className="exec-spec-label">Age</span>
-                <div className="exec-spec-val">{ageDisplay || <NotSet />}</div>
-              </div>
-
-              <div className="exec-spec-field">
-                <span className="exec-spec-label">Gender</span>
-                <div className="exec-spec-val">{person.gender || (isEmployeeSelf ? 'Prefer not to say' : 'Male')}</div>
-              </div>
-
-              <div className="exec-spec-field">
-                <span className="exec-spec-label">Blood Group</span>
-                <div className="exec-spec-val">
-                  {person.bloodGroup ? (
-                    <span className="blood-group-badge">{person.bloodGroup}</span>
-                  ) : isEmployeeSelf ? (
-                    <NotSet />
-                  ) : (
-                    <span className="blood-group-badge">O+</span>
-                  )}
+                <div className="exec-kv-pill">
+                  <span className="exec-spec-label">Father Name</span>
+                  <span className="exec-spec-val">{person.fatherName || <NotSet />}</span>
                 </div>
               </div>
 
-              <div className="exec-spec-field">
-                <span className="exec-spec-label">Marital Status</span>
-                <div className="exec-spec-val">{person.maritalStatus || 'Single'}</div>
+              <div className="exec-row-2">
+                <div className="exec-kv-block">
+                  <span className="exec-spec-label">Permanent Address</span>
+                  <span className="exec-spec-val">{person.permanentAddress || <NotSet />}</span>
+                </div>
+
+                <div className="exec-kv-block">
+                  <span className="exec-spec-label">Current Address</span>
+                  <span className="exec-spec-val">{person.currentAddress || <NotSet />}</span>
+                </div>
+              </div>
+
+              <div className="exec-row-4">
+                <div className="exec-kv-pill">
+                  <span className="exec-spec-label">Age</span>
+                  <span className="exec-spec-val">{ageDisplay || <NotSet />}</span>
+                </div>
+
+                <div className="exec-kv-pill">
+                  <span className="exec-spec-label">Gender</span>
+                  <span className="exec-spec-val">{person.gender || (isEmployeeSelf ? 'Prefer not to say' : 'Male')}</span>
+                </div>
+
+                <div className="exec-kv-pill">
+                  <span className="exec-spec-label">Blood Group</span>
+                  <span className="exec-spec-val">
+                    {person.bloodGroup ? (
+                      <span className="blood-group-badge">{person.bloodGroup}</span>
+                    ) : isEmployeeSelf ? (
+                      <NotSet />
+                    ) : (
+                      <span className="blood-group-badge">O+</span>
+                    )}
+                  </span>
+                </div>
+
+                <div className="exec-kv-pill">
+                  <span className="exec-spec-label">Marital Status</span>
+                  <span className="exec-spec-val">{person.maritalStatus || 'Single'}</span>
+                </div>
               </div>
             </div>
           </Card>
@@ -266,58 +270,57 @@ const ExecutiveProfileSections = ({
               <SectionHeader
                 icon={GraduationCap}
                 title="Educational & Technical Credentials"
-                subtitle="Academic background & core competencies"
+                subtitle="Academic records & core skills"
                 meta={person.graduationYear || '2024'}
               />
             }
           >
-            <div className="exec-spec-grid-3">
-              <div className="exec-spec-field">
-                <span className="exec-spec-label">Highest Qualification</span>
-                <div className="exec-spec-val">{person.qualification || 'Bachelor of Engineering (B.E.)'}</div>
-              </div>
+            <div className="exec-card-compact-body">
+              <div className="exec-row-3">
+                <div className="exec-kv-block">
+                  <span className="exec-spec-label">Highest Qualification</span>
+                  <span className="exec-spec-val">{person.qualification || 'Bachelor of Engineering (B.E.)'}</span>
+                </div>
 
-              <div className="exec-spec-field">
-                <span className="exec-spec-label">College / Institute</span>
-                <div className="exec-spec-val">{person.collegeName || 'SRM Institute of Science & Technology'}</div>
-              </div>
+                <div className="exec-kv-block">
+                  <span className="exec-spec-label">College / Institute</span>
+                  <span className="exec-spec-val">{person.collegeName || 'SRM Institute of Science & Technology'}</span>
+                </div>
 
-              <div className="exec-spec-field">
-                <span className="exec-spec-label">University</span>
-                <div className="exec-spec-val">{person.universityName || 'Anna University'}</div>
-              </div>
-
-              <div className="exec-spec-field">
-                <span className="exec-spec-label">Graduation Year</span>
-                <div className="exec-spec-val">{person.graduationYear || '2024'}</div>
-              </div>
-
-              <div className="exec-spec-field">
-                <span className="exec-spec-label">CGPA / Percentage</span>
-                <div className="exec-spec-val" style={{ color: '#34d399' }}>
-                  {person.cgpaOrPercentage || (isEmployeeSelf ? '8.5 CGPA' : '8.8 CGPA')}
+                <div className="exec-kv-block">
+                  <span className="exec-spec-label">University</span>
+                  <span className="exec-spec-val">{person.universityName || 'Anna University'}</span>
                 </div>
               </div>
 
-              <div className="exec-spec-field">
-                <span className="exec-spec-label">{isEmployeeSelf ? 'Specialization / Stream' : 'Prior Organization'}</span>
-                <div className="exec-spec-val">
-                  {isEmployeeSelf
-                    ? (person.specialization || 'Computer Science & Software')
-                    : (person.previousCompany || 'CodeThrive Infotech')}
+              <div className="exec-row-3">
+                <div className="exec-kv-pill">
+                  <span className="exec-spec-label">Graduation Year</span>
+                  <span className="exec-spec-val">{person.graduationYear || '2024'}</span>
+                </div>
+
+                <div className="exec-kv-pill">
+                  <span className="exec-spec-label">CGPA / Percentage</span>
+                  <span className="exec-spec-val" style={{ color: '#34d399' }}>
+                    {person.cgpaOrPercentage || (isEmployeeSelf ? '8.5 CGPA' : '8.8 CGPA')}
+                  </span>
+                </div>
+
+                <div className="exec-kv-pill">
+                  <span className="exec-spec-label">{isEmployeeSelf ? 'Specialization' : 'Prior Organization'}</span>
+                  <span className="exec-spec-val">
+                    {isEmployeeSelf
+                      ? (person.specialization || 'Computer Science & Software')
+                      : (person.previousCompany || 'CodeThrive Infotech')}
+                  </span>
                 </div>
               </div>
             </div>
 
             <div className="exec-skills-strip">
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.65rem' }}>
-                <span className="exec-spec-label" style={{ textTransform: 'uppercase', letterSpacing: '0.06em' }}>
-                  Verified Technical Skills &amp; Competencies
-                </span>
-                <span style={{ fontSize: '0.72rem', color: '#7dd3fc', fontWeight: 500, display: 'inline-flex', alignItems: 'center', gap: '0.3rem' }}>
-                  <Sparkles size={12} /> Tech Stack
-                </span>
-              </div>
+              <span className="exec-spec-label" style={{ display: 'inline-flex', alignItems: 'center', gap: '0.35rem', color: '#7dd3fc' }}>
+                <Sparkles size={12} /> Tech Stack
+              </span>
               <div className="skills-tags-wrap">
                 {skillsList.map((skill, i) => (
                   <span key={i} className="skill-pill-tag">
@@ -342,31 +345,33 @@ const ExecutiveProfileSections = ({
               />
             }
           >
-            <div className="exec-kyc-grid-2">
-              <div className="exec-kyc-row">
-                <div className="exec-kyc-left">
-                  <span className="exec-spec-label">Aadhaar Number</span>
-                  <span className="exec-spec-val mono" style={{ color: aadhaarValue ? '#7dd3fc' : undefined }}>
-                    {aadhaarValue || <NotSet />}
+            <div className="exec-card-compact-body">
+              <div className="exec-row-2">
+                <div className="exec-kyc-row">
+                  <div className="exec-kyc-left">
+                    <span className="exec-spec-label">Aadhaar Number</span>
+                    <span className="exec-spec-val mono" style={{ color: aadhaarValue ? '#7dd3fc' : undefined }}>
+                      {aadhaarValue || <NotSet />}
+                    </span>
+                  </div>
+                  <span className={`exec-kyc-status ${aadhaarValue ? 'verified' : 'pending'}`}>
+                    <span className="exec-kyc-dot" />
+                    {aadhaarValue ? 'On File' : 'Pending'}
                   </span>
                 </div>
-                <span className={`exec-kyc-status ${aadhaarValue ? 'verified' : 'pending'}`}>
-                  <span className="exec-kyc-dot" />
-                  {aadhaarValue ? 'On File' : 'Pending'}
-                </span>
-              </div>
 
-              <div className="exec-kyc-row">
-                <div className="exec-kyc-left">
-                  <span className="exec-spec-label">Permanent Account Number (PAN)</span>
-                  <span className="exec-spec-val mono">
-                    {panValue || <NotSet />}
+                <div className="exec-kyc-row">
+                  <div className="exec-kyc-left">
+                    <span className="exec-spec-label">Permanent Account Number (PAN)</span>
+                    <span className="exec-spec-val mono">
+                      {panValue || <NotSet />}
+                    </span>
+                  </div>
+                  <span className={`exec-kyc-status ${panValue ? 'verified' : 'pending'}`}>
+                    <span className="exec-kyc-dot" />
+                    {panValue ? 'On File' : 'Pending'}
                   </span>
                 </div>
-                <span className={`exec-kyc-status ${panValue ? 'verified' : 'pending'}`}>
-                  <span className="exec-kyc-dot" />
-                  {panValue ? 'On File' : 'Pending'}
-                </span>
               </div>
             </div>
           </Card>
@@ -397,21 +402,21 @@ const ExecutiveProfileSections = ({
               </div>
 
               <div className="exec-bank-split-details">
-                <div className="exec-spec-field">
+                <div className="exec-kv-block">
                   <span className="exec-spec-label">Account Holder</span>
-                  <div className="exec-spec-val">{person.bankAccountHolderName || person.fullName || <NotSet />}</div>
+                  <span className="exec-spec-val">{person.bankAccountHolderName || person.fullName || <NotSet />}</span>
                 </div>
 
-                <div className="exec-spec-field">
+                <div className="exec-kv-block">
                   <span className="exec-spec-label">Branch Name</span>
-                  <div className="exec-spec-val">{branchDisplay || <NotSet />}</div>
+                  <span className="exec-spec-val">{branchDisplay || <NotSet />}</span>
                 </div>
 
-                <div className="exec-spec-field">
+                <div className="exec-kv-block">
                   <span className="exec-spec-label">UPI ID</span>
-                  <div className="exec-spec-val" style={{ color: upiDisplay ? '#6ee7b7' : undefined }}>
+                  <span className="exec-spec-val" style={{ color: upiDisplay ? '#6ee7b7' : undefined }}>
                     {upiDisplay || <NotSet />}
-                  </div>
+                  </span>
                 </div>
               </div>
             </div>
@@ -431,67 +436,69 @@ const ExecutiveProfileSections = ({
               />
             }
           >
-            <div className="emergency-grid-2">
-              {/* Contact 1 */}
-              <div className="emergency-card-tile">
-                <div className="emergency-strip-left">
-                  <div className="emergency-strip-avatar">
-                    {emergency.name ? emergency.name.charAt(0).toUpperCase() : '1'}
-                  </div>
-                  <div>
-                    <div className="emergency-strip-name">
-                      <span>{emergency.name || <NotSet />}</span>
-                      <span className="emergency-contact-badge">Primary</span>
+            <div className="exec-card-compact-body">
+              <div className="exec-row-2">
+                {/* Contact 1 */}
+                <div className="emergency-card-tile">
+                  <div className="emergency-strip-left">
+                    <div className="emergency-strip-avatar">
+                      {emergency.name ? emergency.name.charAt(0).toUpperCase() : '1'}
                     </div>
-                    <div className="emergency-strip-meta">
-                      Relationship: {emergency.relationship || 'Not provided'}
+                    <div>
+                      <div className="emergency-strip-name">
+                        <span>{emergency.name || <NotSet />}</span>
+                        <span className="emergency-contact-badge">Primary</span>
+                      </div>
+                      <div className="emergency-strip-meta">
+                        Relationship: {emergency.relationship || 'Not provided'}
+                      </div>
                     </div>
                   </div>
+                  {emergency.phone ? (
+                    <button
+                      type="button"
+                      className="emergency-phone-pill"
+                      onClick={() => onContactClick(emergency.name || 'Emergency Contact 1', emergency.phone)}
+                      title="WhatsApp or Direct Call"
+                    >
+                      <Phone size={13} />
+                      <span>{emergency.phone}</span>
+                    </button>
+                  ) : (
+                    <NotSet />
+                  )}
                 </div>
-                {emergency.phone ? (
-                  <button
-                    type="button"
-                    className="emergency-phone-pill"
-                    onClick={() => onContactClick(emergency.name || 'Emergency Contact 1', emergency.phone)}
-                    title="WhatsApp or Direct Call"
-                  >
-                    <Phone size={13} />
-                    <span>{emergency.phone}</span>
-                  </button>
-                ) : (
-                  <NotSet />
-                )}
-              </div>
 
-              {/* Contact 2 */}
-              <div className="emergency-card-tile">
-                <div className="emergency-strip-left">
-                  <div className="emergency-strip-avatar">
-                    {emergency.name2 ? emergency.name2.charAt(0).toUpperCase() : '2'}
-                  </div>
-                  <div>
-                    <div className="emergency-strip-name">
-                      <span>{emergency.name2 || <NotSet />}</span>
-                      <span className="emergency-contact-badge secondary">Secondary</span>
+                {/* Contact 2 */}
+                <div className="emergency-card-tile">
+                  <div className="emergency-strip-left">
+                    <div className="emergency-strip-avatar">
+                      {emergency.name2 ? emergency.name2.charAt(0).toUpperCase() : '2'}
                     </div>
-                    <div className="emergency-strip-meta">
-                      Relationship: {emergency.relationship2 || 'Not provided'}
+                    <div>
+                      <div className="emergency-strip-name">
+                        <span>{emergency.name2 || <NotSet />}</span>
+                        <span className="emergency-contact-badge secondary">Secondary</span>
+                      </div>
+                      <div className="emergency-strip-meta">
+                        Relationship: {emergency.relationship2 || 'Not provided'}
+                      </div>
                     </div>
                   </div>
+                  {emergency.phone2 ? (
+                    <button
+                      type="button"
+                      className="emergency-phone-pill"
+                      onClick={() => onContactClick(emergency.name2 || 'Emergency Contact 2', emergency.phone2)}
+                      title="WhatsApp or Direct Call"
+                    >
+                      <Phone size={13} />
+                      <span>{emergency.phone2}</span>
+                    </button>
+                  ) : (
+                    <NotSet />
+                  )}
                 </div>
-                {emergency.phone2 ? (
-                  <button
-                    type="button"
-                    className="emergency-phone-pill"
-                    onClick={() => onContactClick(emergency.name2 || 'Emergency Contact 2', emergency.phone2)}
-                    title="WhatsApp or Direct Call"
-                  >
-                    <Phone size={13} />
-                    <span>{emergency.phone2}</span>
-                  </button>
-                ) : (
-                  <NotSet />
-                )}
               </div>
             </div>
           </Card>
