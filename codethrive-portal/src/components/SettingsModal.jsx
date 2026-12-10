@@ -26,6 +26,7 @@ const SettingsModal = ({ isOpen, onClose, isAdmin = false }) => {
 
   // MD WhatsApp Security Alert State (Inactive / Pending login alerts)
   const [mdWhatsappNumber, setMdWhatsappNumber] = useState('917812864905');
+  const [mdWhatsappProvider, setMdWhatsappProvider] = useState('callmebot');
   const [mdWhatsappApiKey, setMdWhatsappApiKey] = useState('');
   const [isSavingMdWa, setIsSavingMdWa] = useState(false);
   const [isTestingMdWa, setIsTestingMdWa] = useState(false);
@@ -62,6 +63,9 @@ const SettingsModal = ({ isOpen, onClose, isAdmin = false }) => {
       }
       if (compRes?.data?.data?.mdWhatsappNumber) {
         setMdWhatsappNumber(compRes.data.data.mdWhatsappNumber);
+      }
+      if (compRes?.data?.data?.mdWhatsappProvider) {
+        setMdWhatsappProvider(compRes.data.data.mdWhatsappProvider);
       }
       if (compRes?.data?.data?.mdWhatsappApiKey !== undefined) {
         setMdWhatsappApiKey(compRes.data.data.mdWhatsappApiKey || '');
@@ -101,6 +105,7 @@ const SettingsModal = ({ isOpen, onClose, isAdmin = false }) => {
     try {
       await api.put('/company', {
         mdWhatsappNumber: mdWhatsappNumber.trim() || '917812864905',
+        mdWhatsappProvider,
         mdWhatsappApiKey: mdWhatsappApiKey.trim(),
       });
       setMdWaFeedback({
@@ -123,6 +128,7 @@ const SettingsModal = ({ isOpen, onClose, isAdmin = false }) => {
     try {
       const res = await api.post('/company/test-md-whatsapp', {
         mdWhatsappNumber: mdWhatsappNumber.trim() || '917812864905',
+        mdWhatsappProvider,
         mdWhatsappApiKey: mdWhatsappApiKey.trim(),
       });
       if (res?.data?.success) {
@@ -871,7 +877,21 @@ const SettingsModal = ({ isOpen, onClose, isAdmin = false }) => {
                   </div>
                 )}
 
-                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(210px, 1fr))', gap: '0.75rem' }}>
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '0.75rem' }}>
+                  <div>
+                    <label style={{ display: 'block', fontSize: '0.74rem', fontWeight: 700, color: '#cbd5e1', marginBottom: '0.35rem' }}>
+                      WhatsApp Gateway Provider
+                    </label>
+                    <select
+                      className="input-field"
+                      value={mdWhatsappProvider}
+                      onChange={(e) => setMdWhatsappProvider(e.target.value)}
+                      style={{ fontSize: '0.86rem' }}
+                    >
+                      <option value="callmebot" style={{ background: '#0f172a', color: '#f8fafc' }}>CallMeBot (Free)</option>
+                      <option value="textmebot" style={{ background: '#0f172a', color: '#f8fafc' }}>TextMeBot (Free Backup)</option>
+                    </select>
+                  </div>
                   <div>
                     <label style={{ display: 'block', fontSize: '0.74rem', fontWeight: 700, color: '#cbd5e1', marginBottom: '0.35rem' }}>
                       MD WhatsApp Number (with country code)
@@ -887,12 +907,12 @@ const SettingsModal = ({ isOpen, onClose, isAdmin = false }) => {
                   </div>
                   <div>
                     <label style={{ display: 'block', fontSize: '0.74rem', fontWeight: 700, color: '#cbd5e1', marginBottom: '0.35rem' }}>
-                      CallMeBot API Key (for Auto Server Push)
+                      {mdWhatsappProvider === 'textmebot' ? 'TextMeBot API Key' : 'CallMeBot API Key'}
                     </label>
                     <input
                       type="text"
                       className="input-field"
-                      placeholder="Paste API key from CallMeBot"
+                      placeholder={mdWhatsappProvider === 'textmebot' ? 'Paste TextMeBot API key' : 'Paste CallMeBot API key'}
                       value={mdWhatsappApiKey}
                       onChange={(e) => setMdWhatsappApiKey(e.target.value)}
                       style={{ fontFamily: 'monospace', fontSize: '0.88rem' }}
@@ -907,11 +927,27 @@ const SettingsModal = ({ isOpen, onClose, isAdmin = false }) => {
                   padding: '0.7rem 0.9rem',
                   fontSize: '0.75rem',
                   color: '#cbd5e1',
-                  lineHeight: 1.5
+                  lineHeight: 1.55
                 }}>
-                  <strong style={{ color: '#4ade80' }}>Permanent WhatsApp Connection (One-Time Setup Only):</strong>{' '}
-                  Oru thadava MD&apos;s WhatsApp (+91 78128 64905)-la <code>+34 684 73 40 44</code> save panni{' '}
-                  <code>I allow callmebot to send me messages</code> nu anuppuna API key varum. Atha inga paste panni Save panna, athu <strong>database-la permanent-a save aagi epome automatic-a use-la irukum</strong> (thirumba reconnect panna theva illa).
+                  {mdWhatsappProvider === 'textmebot' ? (
+                    <>
+                      <strong style={{ color: '#4ade80' }}>Permanent TextMeBot Setup (Alternative):</strong>{' '}
+                      Visit{' '}
+                      <a href="https://textmebot.com/" target="_blank" rel="noreferrer" style={{ color: '#38bdf8', textDecoration: 'underline' }}>
+                        textmebot.com
+                      </a>{' '}
+                      to request your free API key by email &amp; activate MD&apos;s WhatsApp (+91 78128 64905). Paste the API key above and click Save &amp; Test.
+                    </>
+                  ) : (
+                    <>
+                      <strong style={{ color: '#4ade80' }}>Permanent CallMeBot Setup (One-Time Only):</strong>{' '}
+                      CallMeBot rotates its <code>+34</code> bot number periodically (e.g. <code>+34 663 59 48 46</code>). Check the latest active number on{' '}
+                      <a href="https://www.callmebot.com/blog/free-api-whatsapp-messages/" target="_blank" rel="noreferrer" style={{ color: '#38bdf8', textDecoration: 'underline' }}>
+                        callmebot.com
+                      </a>
+                      , save it on MD&apos;s phone (+91 78128 64905), and send <code>I allow callmebot to send me messages</code>. Once you save the API key above, it stays permanently connected. (If CallMeBot doesn&apos;t reply, switch provider above to <strong>TextMeBot</strong>.)
+                    </>
+                  )}
                 </div>
 
                 <div style={{ display: 'flex', gap: '0.65rem', flexWrap: 'wrap' }}>

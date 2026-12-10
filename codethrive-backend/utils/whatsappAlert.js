@@ -31,6 +31,7 @@ const getMdWhatsappConfig = async () => {
   const callmebotApiKey = String(
     profile.mdWhatsappApiKey || process.env.MD_CALLMEBOT_APIKEY || ''
   ).trim();
+  const mdWhatsappProvider = String(profile.mdWhatsappProvider || 'callmebot').toLowerCase();
 
   const metaToken = String(process.env.WHATSAPP_CLOUD_TOKEN || '').trim();
   const metaPhoneNumberId = String(process.env.WHATSAPP_PHONE_NUMBER_ID || '').trim();
@@ -38,6 +39,7 @@ const getMdWhatsappConfig = async () => {
   return {
     mdNumber,
     callmebotApiKey,
+    mdWhatsappProvider,
     metaToken,
     metaPhoneNumberId,
     mdName: profile.mdName || 'Kirubakaran (MD)',
@@ -118,6 +120,20 @@ const sendWhatsappViaCallMeBot = async (phoneDigits, apiKey, text) => {
   };
 };
 
+const sendWhatsappViaTextMeBot = async (phoneDigits, apiKey, text) => {
+  const cleanPhone = `+${normalizePhoneDigits(phoneDigits)}`;
+  const url = `https://api.textmebot.com/send.php?recipient=${encodeURIComponent(cleanPhone)}&apikey=${encodeURIComponent(apiKey)}&text=${encodeURIComponent(text)}`;
+  const result = await httpsRequest(url, { method: 'GET' });
+  if (result.statusCode >= 200 && result.statusCode < 300) {
+    return { sent: true, provider: 'textmebot', response: result.body.slice(0, 200) };
+  }
+  return {
+    sent: false,
+    provider: 'textmebot',
+    reason: `HTTP ${result.statusCode}: ${result.body.slice(0, 160)}`,
+  };
+};
+
 const sendWhatsappViaMetaCloud = async (phoneDigits, metaPhoneNumberId, metaToken, text) => {
   const cleanPhone = normalizePhoneDigits(phoneDigits);
   const url = `https://graph.facebook.com/v19.0/${encodeURIComponent(metaPhoneNumberId)}/messages`;
@@ -172,14 +188,17 @@ const sendMDWhatsappAlert = async (payload, overrideConfig = null) => {
   }
 
   if (config.callmebotApiKey) {
+    const chosenProvider = (config.mdWhatsappProvider || 'callmebot').toLowerCase();
     try {
-      const res = await sendWhatsappViaCallMeBot(mdNumber, config.callmebotApiKey, text);
+      const res = chosenProvider === 'textmebot'
+        ? await sendWhatsappViaTextMeBot(mdNumber, config.callmebotApiKey, text)
+        : await sendWhatsappViaCallMeBot(mdNumber, config.callmebotApiKey, text);
       return { ...res, mdNumber, previewText: text, waMeUrl };
     } catch (err) {
-      console.error('CallMeBot WhatsApp delivery error:', err.message);
+      console.error(`${chosenProvider} WhatsApp delivery error:`, err.message);
       return {
         sent: false,
-        provider: 'callmebot',
+        provider: chosenProvider,
         reason: err.message,
         mdNumber,
         previewText: text,
@@ -204,5 +223,6 @@ module.exports = {
   getMdWhatsappConfig,
   formatBlockedLoginMessage,
   sendWhatsappViaCallMeBot,
+  sendWhatsappViaTextMeBot,
   sendMDWhatsappAlert,
 };

@@ -31,6 +31,7 @@ const defaultCompanyData = {
   headquartersHub: 'Coimbatore Tech Park HQ',
   headquartersRegion: 'Tamil Nadu, India',
   mdWhatsappNumber: '917812864905',
+  mdWhatsappProvider: 'callmebot',
   mdWhatsappApiKey: '',
   leadershipMembers: [
     { id: 1, name: 'Mahadhevan', title: 'Chief Executive Officer (CEO)', email: 'mahadhevancti@gmail.com', phone: '+91 97878 57769', role: 'CodeThrive Infotech' },
@@ -175,6 +176,9 @@ exports.testMDWhatsappAlert = async (req, res) => {
     const overrideKey = req.body?.mdWhatsappApiKey !== undefined
       ? String(req.body.mdWhatsappApiKey).trim()
       : savedConfig.callmebotApiKey;
+    const overrideProvider = req.body?.mdWhatsappProvider
+      ? String(req.body.mdWhatsappProvider).toLowerCase()
+      : savedConfig.mdWhatsappProvider;
 
     const rawIp = req.headers['x-forwarded-for'] || req.socket.remoteAddress || req.ip || '';
     const clientIp = rawIp.split(',')[0].trim() || 'Admin Test';
@@ -192,6 +196,7 @@ exports.testMDWhatsappAlert = async (req, res) => {
       {
         ...savedConfig,
         mdNumber: overrideNumber,
+        mdWhatsappProvider: overrideProvider,
         callmebotApiKey: overrideKey,
       }
     );
