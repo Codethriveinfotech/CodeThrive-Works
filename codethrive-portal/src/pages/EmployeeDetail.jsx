@@ -2936,7 +2936,7 @@ CodeThrive Infotech • Confidential Personnel Archive
           className={`tab-btn ${activeTab === 'profile' ? 'active' : ''}`}
           onClick={() => setActiveTab('profile')}
         >
-          <User size={15} /> Profile & HR
+          <User size={15} /> Profile
         </button>
 
         <button 
@@ -3211,7 +3211,7 @@ CodeThrive Infotech • Confidential Personnel Archive
                 </div>
               </div>
             }>
-              <div className="profile-tiles-grid" style={{ marginBottom: '1.25rem' }}>
+              <div className="profile-tiles-grid grid-cols-3" style={{ marginBottom: '1.25rem' }}>
                 <div className="profile-field-tile">
                   <span className="field-tile-label">Highest Qualification</span>
                   <div className="field-tile-val">{employee.qualification || 'Bachelor of Engineering (B.E. Computer Science)'}</div>
@@ -3241,20 +3241,6 @@ CodeThrive Infotech • Confidential Personnel Archive
                   <span className="field-tile-label">Prior Organization</span>
                   <div className="field-tile-val">{employee.previousCompany || 'CodeThrive Infotech'}</div>
                 </div>
-
-                <div className="profile-field-tile">
-                  <span className="field-tile-label">Education Mode</span>
-                  <div className="field-tile-val">{employee.educationMode || 'Full-Time Regular'}</div>
-                </div>
-
-                <div className="profile-field-tile">
-                  <span className="field-tile-label">Academic Verification</span>
-                  <div className="field-tile-val">
-                    <span className="account-status-pill" style={{ background: 'rgba(16, 185, 129, 0.12)', borderColor: 'rgba(16, 185, 129, 0.35)', color: '#34d399' }}>
-                      <CheckCircle2 size={13} /> Verified Degree
-                    </span>
-                  </div>
-                </div>
               </div>
 
               <div className="skills-container-box">
@@ -3281,7 +3267,7 @@ CodeThrive Infotech • Confidential Personnel Archive
                 </div>
               </div>
             }>
-              <div className="profile-tiles-grid">
+              <div className="profile-tiles-grid grid-cols-3">
                 <div className="profile-field-tile">
                   <span className="field-tile-label">Account Holder Name</span>
                   <div className="field-tile-val">{employee.bankAccountHolderName || employee.fullName}</div>
@@ -3316,7 +3302,7 @@ CodeThrive Infotech • Confidential Personnel Archive
               </div>
             </Card>
 
-            {/* Section 5: Identity & Statutory Proofs */}
+            {/* Section 5: Identity & Statutory Proofs (Aadhaar First) */}
             <Card title={
               <div className="card-custom-header">
                 <div className="card-header-icon-bubble purple">
@@ -3328,67 +3314,116 @@ CodeThrive Infotech • Confidential Personnel Archive
                 </div>
               </div>
             }>
-              <div className="profile-tiles-grid">
+              <div className="profile-tiles-grid grid-cols-2">
                 <div className="profile-field-tile">
-                  <span className="field-tile-label">Permanent Account Number (PAN)</span>
+                  <span className="field-tile-label">Aadhaar Number</span>
                   <div className="field-tile-val mono highlight-blue">
-                    {employee.panNumber || <span className="val-not-set">Not Provided</span>}
+                    {employee.aadhaarOrIdentityProofNumber || <span className="val-not-set">Not Provided</span>}
                   </div>
                 </div>
 
                 <div className="profile-field-tile">
-                  <span className="field-tile-label">Aadhaar Number</span>
+                  <span className="field-tile-label">Permanent Account Number (PAN)</span>
                   <div className="field-tile-val mono">
-                    {employee.aadhaarOrIdentityProofNumber || <span className="val-not-set">Not Provided</span>}
+                    {employee.panNumber || <span className="val-not-set">Not Provided</span>}
                   </div>
                 </div>
               </div>
             </Card>
 
-            {/* Section 6: Emergency Safety Contact */}
+            {/* Section 6: Emergency Safety Contacts (2 Contacts) */}
             <Card title={
               <div className="card-custom-header">
                 <div className="card-header-icon-bubble emerald">
                   <Phone size={20} />
                 </div>
                 <div>
-                  <span className="card-header-title">Emergency Contact</span>
-                  <span className="card-header-subtitle">Immediate Safety Contact Details</span>
+                  <span className="card-header-title">Emergency Contacts</span>
+                  <span className="card-header-subtitle">Primary & Secondary Safety Contact Details</span>
                 </div>
               </div>
             }>
-              <div className="profile-tiles-grid">
-                <div className="profile-field-tile">
-                  <span className="field-tile-label">Contact Person</span>
-                  <div className="field-tile-val">{employee.emergencyContact?.name || <span className="val-not-set">Not Provided</span>}</div>
-                </div>
+              <div className="emergency-contacts-grid">
+                {/* Emergency Contact 1 */}
+                <div className="emergency-contact-card">
+                  <div className="emergency-contact-card-head">
+                    <span className="emergency-contact-badge">Emergency Contact 1 • Primary</span>
+                  </div>
+                  <div className="profile-tiles-grid grid-cols-2" style={{ gap: '0.85rem' }}>
+                    <div className="profile-field-tile">
+                      <span className="field-tile-label">Contact Person</span>
+                      <div className="field-tile-val">{employee.emergencyContact?.name || <span className="val-not-set">Not Provided</span>}</div>
+                    </div>
 
-                <div className="profile-field-tile">
-                  <span className="field-tile-label">Emergency Phone</span>
-                  <div className="field-tile-val">
-                    {employee.emergencyContact?.phone ? (
-                      <button 
-                        type="button"
-                        className="field-tile-action-btn phone"
-                        onClick={() => setContactModal({
-                          isOpen: true,
-                          name: employee.emergencyContact?.name || 'Emergency Contact',
-                          phone: employee.emergencyContact?.phone
-                        })}
-                        title="WhatsApp or Direct Call"
-                      >
-                        <Phone size={13} />
-                        <span>{employee.emergencyContact?.phone}</span>
-                      </button>
-                    ) : (
-                      <span className="val-not-set">Not Provided</span>
-                    )}
+                    <div className="profile-field-tile">
+                      <span className="field-tile-label">Relationship</span>
+                      <div className="field-tile-val">{employee.emergencyContact?.relationship || <span className="val-not-set">Not Provided</span>}</div>
+                    </div>
+
+                    <div className="profile-field-tile" style={{ gridColumn: '1 / -1' }}>
+                      <span className="field-tile-label">Emergency Phone</span>
+                      <div className="field-tile-val">
+                        {employee.emergencyContact?.phone ? (
+                          <button 
+                            type="button"
+                            className="field-tile-action-btn phone"
+                            onClick={() => setContactModal({
+                              isOpen: true,
+                              name: employee.emergencyContact?.name || 'Emergency Contact 1',
+                              phone: employee.emergencyContact?.phone
+                            })}
+                            title="WhatsApp or Direct Call"
+                          >
+                            <Phone size={13} />
+                            <span>{employee.emergencyContact?.phone}</span>
+                          </button>
+                        ) : (
+                          <span className="val-not-set">Not Provided</span>
+                        )}
+                      </div>
+                    </div>
                   </div>
                 </div>
 
-                <div className="profile-field-tile">
-                  <span className="field-tile-label">Relationship</span>
-                  <div className="field-tile-val">{employee.emergencyContact?.relationship || <span className="val-not-set">Not Provided</span>}</div>
+                {/* Emergency Contact 2 */}
+                <div className="emergency-contact-card">
+                  <div className="emergency-contact-card-head">
+                    <span className="emergency-contact-badge secondary">Emergency Contact 2 • Secondary</span>
+                  </div>
+                  <div className="profile-tiles-grid grid-cols-2" style={{ gap: '0.85rem' }}>
+                    <div className="profile-field-tile">
+                      <span className="field-tile-label">Contact Person</span>
+                      <div className="field-tile-val">{employee.emergencyContact?.name2 || <span className="val-not-set">Not Provided</span>}</div>
+                    </div>
+
+                    <div className="profile-field-tile">
+                      <span className="field-tile-label">Relationship</span>
+                      <div className="field-tile-val">{employee.emergencyContact?.relationship2 || <span className="val-not-set">Not Provided</span>}</div>
+                    </div>
+
+                    <div className="profile-field-tile" style={{ gridColumn: '1 / -1' }}>
+                      <span className="field-tile-label">Emergency Phone</span>
+                      <div className="field-tile-val">
+                        {employee.emergencyContact?.phone2 ? (
+                          <button 
+                            type="button"
+                            className="field-tile-action-btn phone"
+                            onClick={() => setContactModal({
+                              isOpen: true,
+                              name: employee.emergencyContact?.name2 || 'Emergency Contact 2',
+                              phone: employee.emergencyContact?.phone2
+                            })}
+                            title="WhatsApp or Direct Call"
+                          >
+                            <Phone size={13} />
+                            <span>{employee.emergencyContact?.phone2}</span>
+                          </button>
+                        ) : (
+                          <span className="val-not-set">Not Provided</span>
+                        )}
+                      </div>
+                    </div>
+                  </div>
                 </div>
               </div>
             </Card>

@@ -124,7 +124,7 @@ const AdminSidebar = () => {
 
   // Specific Sub-pages for the currently opened employee (standard font & icons matching main nav)
   const employeeSubPages = [
-    { id: 'profile', name: 'Profile & HR', icon: <UserCircle size={20} /> },
+    { id: 'profile', name: 'Profile', icon: <UserCircle size={20} /> },
     { id: 'tasks', name: 'Tasks', icon: <CheckSquare size={20} /> },
     { id: 'reports', name: 'Daily Reports', icon: <FileText size={20} /> },
     { id: 'leaves', name: 'Leave Applications', icon: <CalendarOff size={20} /> },

@@ -725,28 +725,95 @@
   gap: 1.15rem;
 }
 
+.profile-tiles-grid.grid-cols-3 {
+  grid-template-columns: repeat(3, 1fr);
+}
+
+.profile-tiles-grid.grid-cols-2 {
+  grid-template-columns: repeat(2, 1fr);
+}
+
+.emergency-contacts-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 1.25rem;
+}
+
+.emergency-contact-card {
+  background: linear-gradient(145deg, rgba(30, 41, 59, 0.55) 0%, rgba(15, 23, 42, 0.78) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-radius: 16px;
+  padding: 1.15rem 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
+  transition: all 0.25s ease;
+}
+
+.emergency-contact-card:hover {
+  border-color: rgba(52, 211, 153, 0.45);
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.35), 0 0 16px rgba(16, 185, 129, 0.12);
+}
+
+.emergency-contact-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 0.6rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.emergency-contact-badge {
+  font-size: 0.72rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  padding: 0.25rem 0.7rem;
+  border-radius: 999px;
+  background: rgba(16, 185, 129, 0.14);
+  border: 1px solid rgba(16, 185, 129, 0.35);
+  color: #34d399;
+}
+
+.emergency-contact-badge.secondary {
+  background: rgba(56, 189, 248, 0.14);
+  border-color: rgba(56, 189, 248, 0.35);
+  color: #38bdf8;
+}
+
 @media (max-width: 1200px) {
-  .profile-tiles-grid {
+  .profile-tiles-grid,
+  .profile-tiles-grid.grid-cols-3 {
     grid-template-columns: repeat(2, 1fr);
   }
 }
 
+@media (max-width: 768px) {
+  .emergency-contacts-grid,
+  .profile-tiles-grid.grid-cols-2 {
+    grid-template-columns: 1fr;
+  }
+}
+
 @media (max-width: 640px) {
-  .profile-tiles-grid {
+  .profile-tiles-grid,
+  .profile-tiles-grid.grid-cols-3,
+  .profile-tiles-grid.grid-cols-2 {
     grid-template-columns: 1fr;
   }
 }
 
 .profile-field-tile {
-  background: linear-gradient(135deg, rgba(30, 41, 59, 0.45) 0%, rgba(15, 23, 42, 0.65) 100%);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: linear-gradient(145deg, rgba(30, 41, 59, 0.52) 0%, rgba(15, 23, 42, 0.74) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.09);
   border-radius: 14px;
-  padding: 0.95rem 1.25rem;
+  padding: 1rem 1.25rem;
   display: flex;
   flex-direction: column;
   justify-content: center;
-  min-height: 74px;
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
+  min-height: 78px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.28);
   transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
   position: relative;
   overflow: hidden;

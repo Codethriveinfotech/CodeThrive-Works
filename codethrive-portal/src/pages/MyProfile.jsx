@@ -250,6 +250,9 @@ const MyProfile = () => {
     emergencyContactName: '',
     emergencyContactPhone: '',
     emergencyContactRelation: '',
+    emergencyContactName2: '',
+    emergencyContactPhone2: '',
+    emergencyContactRelation2: '',
     qualification: '',
     collegeName: '',
     universityName: '',
@@ -379,6 +382,9 @@ const MyProfile = () => {
         emergencyContactName: data.emergencyContact?.name || '',
         emergencyContactPhone: data.emergencyContact?.phone || '',
         emergencyContactRelation: data.emergencyContact?.relationship || '',
+        emergencyContactName2: data.emergencyContact?.name2 || '',
+        emergencyContactPhone2: data.emergencyContact?.phone2 || '',
+        emergencyContactRelation2: data.emergencyContact?.relationship2 || '',
         qualification: data.qualification || '',
         collegeName: data.collegeName || '',
         universityName: data.universityName || '',
@@ -508,7 +514,10 @@ const MyProfile = () => {
       const emergencyObj = {
         name: formData.emergencyContactName?.trim() || '',
         phone: formData.emergencyContactPhone?.trim() || '',
-        relationship: formData.emergencyContactRelation?.trim() || ''
+        relationship: formData.emergencyContactRelation?.trim() || '',
+        name2: formData.emergencyContactName2?.trim() || '',
+        phone2: formData.emergencyContactPhone2?.trim() || '',
+        relationship2: formData.emergencyContactRelation2?.trim() || ''
       };
 
       const updatePayload = {
@@ -1474,7 +1483,7 @@ const MyProfile = () => {
             </div>
           </div>
         }>
-          <div className="profile-tiles-grid" style={{ marginBottom: '1.25rem' }}>
+          <div className="profile-tiles-grid grid-cols-3" style={{ marginBottom: '1.25rem' }}>
             <div className="profile-field-tile">
               <span className="field-tile-label">Highest Qualification</span>
               <div className="field-tile-val">{profile.qualification || 'Bachelor of Engineering (B.E.)'}</div>
@@ -1503,20 +1512,6 @@ const MyProfile = () => {
             <div className="profile-field-tile">
               <span className="field-tile-label">Specialization / Stream</span>
               <div className="field-tile-val highlight-blue">{profile.specialization || 'Computer Science & Software'}</div>
-            </div>
-
-            <div className="profile-field-tile">
-              <span className="field-tile-label">Education Mode</span>
-              <div className="field-tile-val">{profile.educationMode || 'Full-Time Regular'}</div>
-            </div>
-
-            <div className="profile-field-tile">
-              <span className="field-tile-label">Academic Verification</span>
-              <div className="field-tile-val">
-                <span className="account-status-pill" style={{ background: 'rgba(16, 185, 129, 0.12)', borderColor: 'rgba(16, 185, 129, 0.35)', color: '#34d399' }}>
-                  <CheckCircle2 size={13} /> Verified Degree
-                </span>
-              </div>
             </div>
           </div>
 
@@ -1590,65 +1585,112 @@ const MyProfile = () => {
             </div>
 
             <div className="profile-field-tile">
-              <span className="field-tile-label">Permanent Account Number (PAN)</span>
+              <span className="field-tile-label">Aadhaar Number</span>
               <div className="field-tile-val mono highlight-blue">
-                {profile.panNumber || <span className="val-not-set">Not Provided</span>}
+                {profile.aadhaarOrIdentityProofNumber || <span className="val-not-set">Not Provided</span>}
               </div>
             </div>
 
             <div className="profile-field-tile">
-              <span className="field-tile-label">Aadhaar Number</span>
+              <span className="field-tile-label">Permanent Account Number (PAN)</span>
               <div className="field-tile-val mono">
-                {profile.aadhaarOrIdentityProofNumber || <span className="val-not-set">Not Provided</span>}
+                {profile.panNumber || <span className="val-not-set">Not Provided</span>}
               </div>
             </div>
           </div>
         </Card>
 
-        {/* Card 6: Emergency Contact */}
+        {/* Card 6: Emergency Contacts (2 Contacts) */}
         <Card title={
           <div className="card-custom-header">
             <div className="card-header-icon-bubble emerald">
               <Phone size={20} />
             </div>
             <div>
-              <span className="card-header-title">Emergency Contact</span>
-              <span className="card-header-subtitle">Immediate Safety Contact Details</span>
+              <span className="card-header-title">Emergency Contacts</span>
+              <span className="card-header-subtitle">Primary & Secondary Safety Contact Details</span>
             </div>
           </div>
         }>
-          <div className="profile-tiles-grid">
-            <div className="profile-field-tile">
-              <span className="field-tile-label">Contact Person</span>
-              <div className="field-tile-val">{profile.emergencyContact?.name || <span className="val-not-set">Not Provided</span>}</div>
-            </div>
+          <div className="emergency-contacts-grid">
+            <div className="emergency-contact-card">
+              <div className="emergency-contact-card-head">
+                <span className="emergency-contact-badge">Emergency Contact 1 • Primary</span>
+              </div>
+              <div className="profile-tiles-grid grid-cols-2" style={{ gap: '0.85rem' }}>
+                <div className="profile-field-tile">
+                  <span className="field-tile-label">Contact Person</span>
+                  <div className="field-tile-val">{profile.emergencyContact?.name || <span className="val-not-set">Not Provided</span>}</div>
+                </div>
 
-            <div className="profile-field-tile">
-              <span className="field-tile-label">Emergency Phone</span>
-              <div className="field-tile-val">
-                {profile.emergencyContact?.phone ? (
-                  <button 
-                    type="button"
-                    className="field-tile-action-btn phone"
-                    onClick={() => setContactModal({
-                      isOpen: true,
-                      name: profile.emergencyContact?.name || 'Emergency Contact',
-                      phone: profile.emergencyContact?.phone
-                    })}
-                    title="WhatsApp or Direct Call"
-                  >
-                    <Phone size={13} />
-                    <span>{profile.emergencyContact?.phone}</span>
-                  </button>
-                ) : (
-                  <span className="val-not-set">Not Provided</span>
-                )}
+                <div className="profile-field-tile">
+                  <span className="field-tile-label">Relationship</span>
+                  <div className="field-tile-val">{profile.emergencyContact?.relationship || <span className="val-not-set">Not Provided</span>}</div>
+                </div>
+
+                <div className="profile-field-tile" style={{ gridColumn: '1 / -1' }}>
+                  <span className="field-tile-label">Emergency Phone</span>
+                  <div className="field-tile-val">
+                    {profile.emergencyContact?.phone ? (
+                      <button 
+                        type="button"
+                        className="field-tile-action-btn phone"
+                        onClick={() => setContactModal({
+                          isOpen: true,
+                          name: profile.emergencyContact?.name || 'Emergency Contact 1',
+                          phone: profile.emergencyContact?.phone
+                        })}
+                        title="WhatsApp or Direct Call"
+                      >
+                        <Phone size={13} />
+                        <span>{profile.emergencyContact?.phone}</span>
+                      </button>
+                    ) : (
+                      <span className="val-not-set">Not Provided</span>
+                    )}
+                  </div>
+                </div>
               </div>
             </div>
 
-            <div className="profile-field-tile">
-              <span className="field-tile-label">Relationship</span>
-              <div className="field-tile-val">{profile.emergencyContact?.relationship || <span className="val-not-set">Not Provided</span>}</div>
+            <div className="emergency-contact-card">
+              <div className="emergency-contact-card-head">
+                <span className="emergency-contact-badge secondary">Emergency Contact 2 • Secondary</span>
+              </div>
+              <div className="profile-tiles-grid grid-cols-2" style={{ gap: '0.85rem' }}>
+                <div className="profile-field-tile">
+                  <span className="field-tile-label">Contact Person</span>
+                  <div className="field-tile-val">{profile.emergencyContact?.name2 || <span className="val-not-set">Not Provided</span>}</div>
+                </div>
+
+                <div className="profile-field-tile">
+                  <span className="field-tile-label">Relationship</span>
+                  <div className="field-tile-val">{profile.emergencyContact?.relationship2 || <span className="val-not-set">Not Provided</span>}</div>
+                </div>
+
+                <div className="profile-field-tile" style={{ gridColumn: '1 / -1' }}>
+                  <span className="field-tile-label">Emergency Phone</span>
+                  <div className="field-tile-val">
+                    {profile.emergencyContact?.phone2 ? (
+                      <button 
+                        type="button"
+                        className="field-tile-action-btn phone"
+                        onClick={() => setContactModal({
+                          isOpen: true,
+                          name: profile.emergencyContact?.name2 || 'Emergency Contact 2',
+                          phone: profile.emergencyContact?.phone2
+                        })}
+                        title="WhatsApp or Direct Call"
+                      >
+                        <Phone size={13} />
+                        <span>{profile.emergencyContact?.phone2}</span>
+                      </button>
+                    ) : (
+                      <span className="val-not-set">Not Provided</span>
+                    )}
+                  </div>
+                </div>
+              </div>
             </div>
           </div>
         </Card>
@@ -1960,17 +2002,6 @@ const MyProfile = () => {
               </div>
 
               <div className="form-group">
-                <label>Permanent Account Number (PAN)</label>
-                <input 
-                  type="text" 
-                  className="input-field" 
-                  placeholder="e.g. ABCDE1234F" 
-                  value={formData.panNumber} 
-                  onChange={e => setFormData({ ...formData, panNumber: e.target.value.toUpperCase() })} 
-                />
-              </div>
-
-              <div className="form-group">
                 <label>Aadhaar Number</label>
                 <input 
                   type="text" 
@@ -1978,6 +2009,17 @@ const MyProfile = () => {
                   placeholder="Enter full number (e.g. 1234 5678 9012)" 
                   value={formData.aadhaarOrIdentityProofNumber} 
                   onChange={e => setFormData({ ...formData, aadhaarOrIdentityProofNumber: e.target.value })} 
+                />
+              </div>
+
+              <div className="form-group">
+                <label>Permanent Account Number (PAN)</label>
+                <input 
+                  type="text" 
+                  className="input-field" 
+                  placeholder="e.g. ABCDE1234F" 
+                  value={formData.panNumber} 
+                  onChange={e => setFormData({ ...formData, panNumber: e.target.value.toUpperCase() })} 
                 />
               </div>
             </div>
@@ -1996,19 +2038,35 @@ const MyProfile = () => {
                 <textarea className="input-field" rows="2" placeholder="House/Flat No, Street, City, State, Pincode" value={formData.permanentAddress} onChange={e => setFormData({ ...formData, permanentAddress: e.target.value })}></textarea>
               </div>
               
-              <h4 style={{ margin: '0.5rem 0 0 0', borderBottom: '1px solid rgba(255,255,255,0.08)', paddingBottom: '0.5rem', color: '#60a5fa' }}>Emergency Contact</h4>
+              <h4 style={{ margin: '0.5rem 0 0 0', borderBottom: '1px solid rgba(255,255,255,0.08)', paddingBottom: '0.5rem', color: '#34d399' }}>Emergency Contact 1 (Primary)</h4>
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
                 <div className="form-group">
-                  <label>Emergency Contact Name *</label>
+                  <label>Contact 1 Name *</label>
                   <input type="text" className="input-field" placeholder="Contact Person Name" value={formData.emergencyContactName} onChange={e => setFormData({ ...formData, emergencyContactName: e.target.value })} />
                 </div>
                 <div className="form-group">
-                  <label>Emergency Contact Phone *</label>
+                  <label>Contact 1 Phone *</label>
                   <input type="tel" className="input-field" placeholder="Emergency Phone" value={formData.emergencyContactPhone} onChange={e => setFormData({ ...formData, emergencyContactPhone: e.target.value })} />
                 </div>
                 <div className="form-group" style={{ gridColumn: 'span 2' }}>
-                  <label>Relationship *</label>
+                  <label>Contact 1 Relationship *</label>
                   <input type="text" className="input-field" placeholder="e.g. Father, Mother, Spouse, Guardian" value={formData.emergencyContactRelation} onChange={e => setFormData({ ...formData, emergencyContactRelation: e.target.value })} />
+                </div>
+              </div>
+
+              <h4 style={{ margin: '0.5rem 0 0 0', borderBottom: '1px solid rgba(255,255,255,0.08)', paddingBottom: '0.5rem', color: '#38bdf8' }}>Emergency Contact 2 (Secondary)</h4>
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
+                <div className="form-group">
+                  <label>Contact 2 Name</label>
+                  <input type="text" className="input-field" placeholder="Secondary Contact Name" value={formData.emergencyContactName2} onChange={e => setFormData({ ...formData, emergencyContactName2: e.target.value })} />
+                </div>
+                <div className="form-group">
+                  <label>Contact 2 Phone</label>
+                  <input type="tel" className="input-field" placeholder="Secondary Phone" value={formData.emergencyContactPhone2} onChange={e => setFormData({ ...formData, emergencyContactPhone2: e.target.value })} />
+                </div>
+                <div className="form-group" style={{ gridColumn: 'span 2' }}>
+                  <label>Contact 2 Relationship</label>
+                  <input type="text" className="input-field" placeholder="e.g. Sibling, Relative, Friend" value={formData.emergencyContactRelation2} onChange={e => setFormData({ ...formData, emergencyContactRelation2: e.target.value })} />
                 </div>
               </div>
             </>
@@ -2023,42 +2081,81 @@ const MyProfile = () => {
 
 
       {/* QUICK EMERGENCY CONTACT MODAL */}
-      <Modal isOpen={isEmergencyModalOpen} onClose={() => setIsEmergencyModalOpen(false)} title="Edit Emergency Contact Details">
-        <form onSubmit={handleUpdateProfile} style={{ display: 'flex', flexDirection: 'column', gap: '1.2rem' }}>
-          <div className="form-group">
-            <label>Emergency Contact Person Name *</label>
-            <input 
-              type="text" 
-              className="input-field" 
-              placeholder="e.g. S. Ramanathan / Parent / Spouse" 
-              value={formData.emergencyContactName} 
-              onChange={e => setFormData({ ...formData, emergencyContactName: e.target.value })} 
-              required 
-            />
+      <Modal isOpen={isEmergencyModalOpen} onClose={() => setIsEmergencyModalOpen(false)} title="Edit Emergency Contacts (Primary & Secondary)">
+        <form onSubmit={handleUpdateProfile} style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+          <h4 style={{ margin: 0, color: '#34d399', fontSize: '0.88rem' }}>Emergency Contact 1 (Primary)</h4>
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.85rem' }}>
+            <div className="form-group">
+              <label>Contact 1 Name *</label>
+              <input 
+                type="text" 
+                className="input-field" 
+                placeholder="e.g. S. Ramanathan / Parent / Spouse" 
+                value={formData.emergencyContactName} 
+                onChange={e => setFormData({ ...formData, emergencyContactName: e.target.value })} 
+                required 
+              />
+            </div>
+
+            <div className="form-group">
+              <label>Contact 1 Phone *</label>
+              <input 
+                type="tel" 
+                className="input-field" 
+                placeholder="e.g. 9876543210" 
+                value={formData.emergencyContactPhone} 
+                onChange={e => setFormData({ ...formData, emergencyContactPhone: e.target.value })} 
+                required 
+              />
+            </div>
+
+            <div className="form-group" style={{ gridColumn: 'span 2' }}>
+              <label>Contact 1 Relationship *</label>
+              <input 
+                type="text" 
+                className="input-field" 
+                placeholder="e.g. Father, Mother, Spouse, Guardian" 
+                value={formData.emergencyContactRelation} 
+                onChange={e => setFormData({ ...formData, emergencyContactRelation: e.target.value })} 
+                required 
+              />
+            </div>
           </div>
 
-          <div className="form-group">
-            <label>Emergency Contact Phone Number *</label>
-            <input 
-              type="tel" 
-              className="input-field" 
-              placeholder="e.g. 9876543210" 
-              value={formData.emergencyContactPhone} 
-              onChange={e => setFormData({ ...formData, emergencyContactPhone: e.target.value })} 
-              required 
-            />
-          </div>
+          <h4 style={{ margin: '0.25rem 0 0 0', color: '#38bdf8', fontSize: '0.88rem' }}>Emergency Contact 2 (Secondary)</h4>
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.85rem' }}>
+            <div className="form-group">
+              <label>Contact 2 Name</label>
+              <input 
+                type="text" 
+                className="input-field" 
+                placeholder="Secondary contact name" 
+                value={formData.emergencyContactName2} 
+                onChange={e => setFormData({ ...formData, emergencyContactName2: e.target.value })} 
+              />
+            </div>
 
-          <div className="form-group">
-            <label>Relationship *</label>
-            <input 
-              type="text" 
-              className="input-field" 
-              placeholder="e.g. Father, Mother, Spouse, Guardian" 
-              value={formData.emergencyContactRelation} 
-              onChange={e => setFormData({ ...formData, emergencyContactRelation: e.target.value })} 
-              required 
-            />
+            <div className="form-group">
+              <label>Contact 2 Phone</label>
+              <input 
+                type="tel" 
+                className="input-field" 
+                placeholder="Secondary phone number" 
+                value={formData.emergencyContactPhone2} 
+                onChange={e => setFormData({ ...formData, emergencyContactPhone2: e.target.value })} 
+              />
+            </div>
+
+            <div className="form-group" style={{ gridColumn: 'span 2' }}>
+              <label>Contact 2 Relationship</label>
+              <input 
+                type="text" 
+                className="input-field" 
+                placeholder="e.g. Sibling, Relative, Friend" 
+                value={formData.emergencyContactRelation2} 
+                onChange={e => setFormData({ ...formData, emergencyContactRelation2: e.target.value })} 
+              />
+            </div>
           </div>
 
           <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '0.8rem', marginTop: '1rem', borderTop: '1px solid rgba(255,255,255,0.08)', paddingTop: '1rem' }}>
