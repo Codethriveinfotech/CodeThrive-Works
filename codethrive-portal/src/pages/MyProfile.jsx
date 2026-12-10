@@ -1155,13 +1155,11 @@ const MyProfile = () => {
             </div>
 
             <div className="profile-executive-title-row">
-              <span className="profile-designation-serif">{profile.designation || 'Managing Director'}</span>
-              <span className="title-sep">|</span>
               <span className="profile-emp-id-tag" title="Official Employee Identification">
                 <CreditCard size={14} /> {profile.employeeId || (isAdmin ? 'CTI-ADM-001' : 'CTI-EMP-001')}
               </span>
               <span className="title-sep">|</span>
-              <span className="profile-company-name">CodeThrive Infotech</span>
+              <span className="profile-designation-serif">{profile.designation || 'Managing Director'}</span>
             </div>
 
             {/* Direct Communication & Tenure Bar */}
@@ -1201,16 +1199,6 @@ const MyProfile = () => {
                 </div>
                 <span className="pill-arrow">↗</span>
               </button>
-
-              <div className="executive-contact-pill tenure-pill">
-                <div className="pill-icon-box">
-                  <Calendar size={14} />
-                </div>
-                <div className="pill-text-col">
-                  <span className="pill-label">Date of Joining</span>
-                  <span className="pill-val">{profile.dateOfJoining ? formatDate(profile.dateOfJoining) : '23/10/2026'}</span>
-                </div>
-              </div>
             </div>
           </div>
 
@@ -1342,7 +1330,7 @@ const MyProfile = () => {
               <div className="field-tile-val highlight-blue">{profile.designation || 'Software Developer'}</div>
             </div>
 
-            <div className="profile-field-tile">
+            <div className="profile-field-tile span-2">
               <span className="field-tile-label">Mail</span>
               <div className="field-tile-val">
                 {profile.personalEmailAddress || user?.email ? (

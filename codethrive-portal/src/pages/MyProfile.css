@@ -805,18 +805,29 @@
 }
 
 .profile-field-tile {
-  background: linear-gradient(145deg, rgba(30, 41, 59, 0.52) 0%, rgba(15, 23, 42, 0.74) 100%);
+  background: linear-gradient(145deg, rgba(30, 41, 59, 0.56) 0%, rgba(15, 23, 42, 0.78) 100%);
   border: 1px solid rgba(255, 255, 255, 0.09);
   border-radius: 14px;
-  padding: 1rem 1.25rem;
+  padding: 1.05rem 1.25rem;
   display: flex;
   flex-direction: column;
-  justify-content: center;
+  justify-content: flex-start;
+  gap: 0.2rem;
   min-height: 78px;
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.28);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.28);
   transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
   position: relative;
   overflow: hidden;
+}
+
+.profile-field-tile.span-2 {
+  grid-column: span 2;
+}
+
+@media (max-width: 640px) {
+  .profile-field-tile.span-2 {
+    grid-column: span 1;
+  }
 }
 
 .profile-field-tile::before {
@@ -942,19 +953,15 @@
   color: #38bdf8;
   text-decoration: none;
   font-weight: 700;
-  white-space: nowrap !important;
-  word-break: keep-all !important;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  white-space: normal;
+  word-break: break-word;
   max-width: 100%;
   transition: all 0.2s ease;
 }
 
 .field-tile-action-link.email span {
-  white-space: nowrap !important;
-  word-break: keep-all !important;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  white-space: normal;
+  word-break: break-word;
 }
 
 .field-tile-action-link.email:hover {

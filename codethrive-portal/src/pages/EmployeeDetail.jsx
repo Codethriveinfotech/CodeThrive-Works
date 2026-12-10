@@ -2762,13 +2762,11 @@ CodeThrive Infotech • Confidential Personnel Archive
             </div>
 
             <div className="profile-executive-title-row">
-              <span className="profile-designation-serif">{employee.designation || 'Software Engineer'}</span>
-              <span className="title-sep">|</span>
               <span className="profile-emp-id-tag" title="Official Employee Identification">
                 <CreditCard size={14} /> {employee.employeeId || 'CTI-EMP-001'}
               </span>
               <span className="title-sep">|</span>
-              <span className="profile-company-name">CodeThrive Infotech</span>
+              <span className="profile-designation-serif">{employee.designation || 'Software Engineer'}</span>
             </div>
 
             {/* Direct Communication & Tenure Bar */}
@@ -2810,16 +2808,6 @@ CodeThrive Infotech • Confidential Personnel Archive
                   <span className="pill-arrow">↗</span>
                 </button>
               )}
-
-              <div className="executive-contact-pill tenure-pill">
-                <div className="pill-icon-box">
-                  <Calendar size={14} />
-                </div>
-                <div className="pill-text-col">
-                  <span className="pill-label">Date of Joining</span>
-                  <span className="pill-val">{employee.dateOfJoining ? formatDate(employee.dateOfJoining) : 'Active Roster'}</span>
-                </div>
-              </div>
 
               <button 
                 type="button"
@@ -3074,7 +3062,7 @@ CodeThrive Infotech • Confidential Personnel Archive
                   <div className="field-tile-val highlight-blue">{employee.designation || 'Software Developer'}</div>
                 </div>
 
-                <div className="profile-field-tile">
+                <div className="profile-field-tile span-2">
                   <span className="field-tile-label">Mail</span>
                   <div className="field-tile-val">
                     {employee.personalEmailAddress || employee.email ? (
