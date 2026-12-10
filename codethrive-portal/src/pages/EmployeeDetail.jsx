@@ -3041,53 +3041,60 @@ CodeThrive Infotech • Confidential Personnel Archive
               </div>
             </div>
 
-            {/* Section 1: Personal & Identity Details */}
+            {/* Section 1: Work & Corporate Employment (Moved First) */}
             <Card title={
               <div className="card-custom-header">
-                <div className="card-header-icon-bubble blue">
-                  <User size={20} />
+                <div className="card-header-icon-bubble indigo">
+                  <Briefcase size={20} />
                 </div>
                 <div>
-                  <span className="card-header-title">Personal & Identity Details</span>
-                  <span className="card-header-subtitle">Verified Primary Identity Information</span>
+                  <span className="card-header-title">Work & Corporate Employment</span>
+                  <span className="card-header-subtitle">Enterprise Role & Designation Records</span>
                 </div>
               </div>
             }>
               <div className="profile-tiles-grid">
                 <div className="profile-field-tile">
-                  <span className="field-tile-label">Full Legal Name</span>
-                  <div className="field-tile-val">{employee.fullName}</div>
+                  <span className="field-tile-label">Name</span>
+                  <div className="field-tile-val">{employee.fullName || <span className="val-not-set">Not Provided</span>}</div>
                 </div>
 
                 <div className="profile-field-tile">
-                  <span className="field-tile-label">Date of Birth</span>
-                  <div className="field-tile-val">{employee.dateOfBirth ? formatDate(employee.dateOfBirth) : '15/08/01'}</div>
+                  <span className="field-tile-label">Employee ID</span>
+                  <div className="field-tile-val mono highlight-blue">{employee.employeeId || 'CTI-EMP-001'}</div>
                 </div>
 
                 <div className="profile-field-tile">
-                  <span className="field-tile-label">Gender</span>
-                  <div className="field-tile-val">{employee.gender || 'Male'}</div>
+                  <span className="field-tile-label">Department</span>
+                  <div className="field-tile-val">{employee.department || 'IT'}</div>
                 </div>
 
                 <div className="profile-field-tile">
-                  <span className="field-tile-label">Blood Group</span>
+                  <span className="field-tile-label">Designation</span>
+                  <div className="field-tile-val highlight-blue">{employee.designation || 'Software Developer'}</div>
+                </div>
+
+                <div className="profile-field-tile">
+                  <span className="field-tile-label">Mail</span>
                   <div className="field-tile-val">
-                    <span className="blood-group-badge">{employee.bloodGroup || 'O+'}</span>
+                    {employee.personalEmailAddress || employee.email ? (
+                      <a 
+                        href={`mailto:${employee.personalEmailAddress || employee.email}`}
+                        onClick={(e) => openDirectEmail(employee.personalEmailAddress || employee.email, e)}
+                        className="field-tile-action-link email"
+                        title="Compose email from codethriveinfotech@gmail.com"
+                      >
+                        <Mail size={13} />
+                        <span>{employee.personalEmailAddress || employee.email}</span>
+                      </a>
+                    ) : (
+                      <span className="val-not-set">Not Provided</span>
+                    )}
                   </div>
                 </div>
 
                 <div className="profile-field-tile">
-                  <span className="field-tile-label">Marital Status</span>
-                  <div className="field-tile-val">{employee.maritalStatus || 'Single'}</div>
-                </div>
-
-                <div className="profile-field-tile">
-                  <span className="field-tile-label">Nationality</span>
-                  <div className="field-tile-val">{employee.nationality || 'Indian'}</div>
-                </div>
-
-                <div className="profile-field-tile">
-                  <span className="field-tile-label">Phone Number</span>
+                  <span className="field-tile-label">Contact</span>
                   <div className="field-tile-val">
                     {employee.personalPhoneNumber ? (
                       <button 
@@ -3110,81 +3117,84 @@ CodeThrive Infotech • Confidential Personnel Archive
                 </div>
 
                 <div className="profile-field-tile">
-                  <span className="field-tile-label">Personal Email</span>
-                  <div className="field-tile-val">
-                    <a 
-                      href={`mailto:${employee.personalEmailAddress || ''}`}
-                      onClick={(e) => openDirectEmail(employee.personalEmailAddress, e)}
-                      className="field-tile-action-link email"
-                      title="Open email composer directly"
-                    >
-                      <Mail size={13} />
-                      <span>{employee.personalEmailAddress || 'N/A'}</span>
-                    </a>
-                  </div>
+                  <span className="field-tile-label">Date of Joining</span>
+                  <div className="field-tile-val">{employee.dateOfJoining ? formatDate(employee.dateOfJoining) : '15/01/25'}</div>
                 </div>
               </div>
             </Card>
 
-            {/* Section 2: Work & Corporate Employment */}
+            {/* Section 2: Personal Details */}
             <Card title={
               <div className="card-custom-header">
-                <div className="card-header-icon-bubble indigo">
-                  <Briefcase size={20} />
+                <div className="card-header-icon-bubble blue">
+                  <User size={20} />
                 </div>
                 <div>
-                  <span className="card-header-title">Work & Corporate Employment</span>
-                  <span className="card-header-subtitle">Enterprise Role & Designation Records</span>
+                  <span className="card-header-title">Personal Details</span>
+                  <span className="card-header-subtitle">Verified Primary Identity Information</span>
                 </div>
               </div>
             }>
               <div className="profile-tiles-grid">
                 <div className="profile-field-tile">
-                  <span className="field-tile-label">Employee ID</span>
-                  <div className="field-tile-val mono highlight-blue">{employee.employeeId || 'CTI-EMP-001'}</div>
+                  <span className="field-tile-label">Name</span>
+                  <div className="field-tile-val">{employee.fullName || <span className="val-not-set">Not Provided</span>}</div>
                 </div>
 
                 <div className="profile-field-tile">
-                  <span className="field-tile-label">Department</span>
-                  <div className="field-tile-val">{employee.department}</div>
+                  <span className="field-tile-label">Father Name</span>
+                  <div className="field-tile-val">{employee.fatherName || <span className="val-not-set">Not Provided</span>}</div>
                 </div>
 
                 <div className="profile-field-tile">
-                  <span className="field-tile-label">Designation</span>
-                  <div className="field-tile-val highlight-blue">{employee.designation}</div>
+                  <span className="field-tile-label">Permanent Address</span>
+                  <div className="field-tile-val" style={{ whiteSpace: 'normal', lineHeight: 1.4 }}>
+                    {employee.permanentAddress || <span className="val-not-set">Not Provided</span>}
+                  </div>
                 </div>
 
                 <div className="profile-field-tile">
-                  <span className="field-tile-label">Employment Type</span>
+                  <span className="field-tile-label">Current Address</span>
+                  <div className="field-tile-val" style={{ whiteSpace: 'normal', lineHeight: 1.4 }}>
+                    {employee.currentAddress || <span className="val-not-set">Not Provided</span>}
+                  </div>
+                </div>
+
+                <div className="profile-field-tile">
+                  <span className="field-tile-label">Age</span>
                   <div className="field-tile-val">
-                    <span className="employment-type-pill">{employee.employmentType || 'Full-Time'}</span>
+                    {(() => {
+                      if (employee.age) return `${employee.age} Years`;
+                      if (employee.dateOfBirth) {
+                        const b = new Date(employee.dateOfBirth);
+                        if (!isNaN(b.getTime())) {
+                          const t = new Date();
+                          let ag = t.getFullYear() - b.getFullYear();
+                          const m = t.getMonth() - b.getMonth();
+                          if (m < 0 || (m === 0 && t.getDate() < b.getDate())) ag--;
+                          if (ag >= 0) return `${ag} Years`;
+                        }
+                      }
+                      return <span className="val-not-set">Not Provided</span>;
+                    })()}
                   </div>
                 </div>
 
                 <div className="profile-field-tile">
-                  <span className="field-tile-label">Date of Joining</span>
-                  <div className="field-tile-val">{employee.dateOfJoining ? formatDate(employee.dateOfJoining) : '15/01/25'}</div>
+                  <span className="field-tile-label">Gender</span>
+                  <div className="field-tile-val">{employee.gender || 'Male'}</div>
                 </div>
 
                 <div className="profile-field-tile">
-                  <span className="field-tile-label">Work Location</span>
-                  <div className="field-tile-val">{employee.workLocation || 'Tech Park HQ'}</div>
-                </div>
-
-                <div className="profile-field-tile">
-                  <span className="field-tile-label">System Role & Access</span>
-                  <div className="field-tile-val" style={{ textTransform: 'uppercase', fontWeight: 700, color: '#818cf8' }}>
-                    {employee.user?.role || 'EMPLOYEE'}
-                  </div>
-                </div>
-
-                <div className="profile-field-tile">
-                  <span className="field-tile-label">Account Status</span>
+                  <span className="field-tile-label">Blood Group</span>
                   <div className="field-tile-val">
-                    <span className="account-status-pill">
-                      <CheckCircle2 size={14} /> Active Verified (100%)
-                    </span>
+                    <span className="blood-group-badge">{employee.bloodGroup || 'O+'}</span>
                   </div>
+                </div>
+
+                <div className="profile-field-tile">
+                  <span className="field-tile-label">Marital Status</span>
+                  <div className="field-tile-val">{employee.maritalStatus || 'Single'}</div>
                 </div>
               </div>
             </Card>
@@ -3335,71 +3345,50 @@ CodeThrive Infotech • Confidential Personnel Archive
               </div>
             </Card>
 
-            {/* Section 6: Addresses & Emergency Safety Contacts */}
+            {/* Section 6: Emergency Safety Contact */}
             <Card title={
               <div className="card-custom-header">
                 <div className="card-header-icon-bubble emerald">
-                  <MapPin size={20} />
+                  <Phone size={20} />
                 </div>
                 <div>
-                  <span className="card-header-title">Residential Addresses & Emergency Contact</span>
-                  <span className="card-header-subtitle">Location Coordinates & Immediate Safety Contact</span>
+                  <span className="card-header-title">Emergency Contact</span>
+                  <span className="card-header-subtitle">Immediate Safety Contact Details</span>
                 </div>
               </div>
             }>
-              <div className="addresses-split-grid">
-                <div className="address-column">
-                  <h4 className="section-subheading">
-                    <MapPin size={16} /> Residential Addresses
-                  </h4>
-                  <div className="address-box">
-                    <span className="field-tile-label">Current Residential Address</span>
-                    <div className="address-text">{employee.currentAddress || '12, Tech Park Avenue, Coimbatore, Tamil Nadu - 641035'}</div>
-                  </div>
-                  <div className="address-box" style={{ marginTop: '0.9rem' }}>
-                    <span className="field-tile-label">Permanent Address</span>
-                    <div className="address-text">{employee.permanentAddress || '45, Main Street, Trichy, Tamil Nadu - 620001'}</div>
+              <div className="profile-tiles-grid">
+                <div className="profile-field-tile">
+                  <span className="field-tile-label">Contact Person</span>
+                  <div className="field-tile-val">{employee.emergencyContact?.name || <span className="val-not-set">Not Provided</span>}</div>
+                </div>
+
+                <div className="profile-field-tile">
+                  <span className="field-tile-label">Emergency Phone</span>
+                  <div className="field-tile-val">
+                    {employee.emergencyContact?.phone ? (
+                      <button 
+                        type="button"
+                        className="field-tile-action-btn phone"
+                        onClick={() => setContactModal({
+                          isOpen: true,
+                          name: employee.emergencyContact?.name || 'Emergency Contact',
+                          phone: employee.emergencyContact?.phone
+                        })}
+                        title="WhatsApp or Direct Call"
+                      >
+                        <Phone size={13} />
+                        <span>{employee.emergencyContact?.phone}</span>
+                      </button>
+                    ) : (
+                      <span className="val-not-set">Not Provided</span>
+                    )}
                   </div>
                 </div>
 
-                <div className="emergency-column">
-                  <h4 className="section-subheading">
-                    <User size={16} /> Emergency Contact
-                  </h4>
-                  <div className="profile-tiles-grid" style={{ gridTemplateColumns: '1fr' }}>
-                    <div className="profile-field-tile">
-                      <span className="field-tile-label">Contact Person</span>
-                      <div className="field-tile-val">{employee.emergencyContact?.name || <span className="val-not-set">Not Provided</span>}</div>
-                    </div>
-
-                    <div className="profile-field-tile">
-                      <span className="field-tile-label">Emergency Phone</span>
-                      <div className="field-tile-val">
-                        {employee.emergencyContact?.phone ? (
-                          <button 
-                            type="button"
-                            className="field-tile-action-btn phone"
-                            onClick={() => setContactModal({
-                              isOpen: true,
-                              name: employee.emergencyContact?.name || 'Emergency Contact',
-                              phone: employee.emergencyContact?.phone
-                            })}
-                            title="WhatsApp or Direct Call"
-                          >
-                            <Phone size={13} />
-                            <span>{employee.emergencyContact?.phone}</span>
-                          </button>
-                        ) : (
-                          <span className="val-not-set">Not Provided</span>
-                        )}
-                      </div>
-                    </div>
-
-                    <div className="profile-field-tile">
-                      <span className="field-tile-label">Relationship</span>
-                      <div className="field-tile-val">{employee.emergencyContact?.relationship || <span className="val-not-set">Not Provided</span>}</div>
-                    </div>
-                  </div>
+                <div className="profile-field-tile">
+                  <span className="field-tile-label">Relationship</span>
+                  <div className="field-tile-val">{employee.emergencyContact?.relationship || <span className="val-not-set">Not Provided</span>}</div>
                 </div>
               </div>
             </Card>

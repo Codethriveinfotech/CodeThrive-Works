@@ -217,11 +217,13 @@ exports.updateEmployee = async (req, res) => {
       }
     }
 
-    if (req.body.salaryStructure !== undefined) {
+    if (req.body.salaryStructure !== undefined || req.body.fatherName !== undefined || req.body.age !== undefined) {
       try {
         const { pool } = require('../config/db');
         if (pool) {
-          await pool.query('ALTER TABLE employees ADD COLUMN IF NOT EXISTS salary_structure JSONB;');
+          await pool.query(
+            'ALTER TABLE employees ADD COLUMN IF NOT EXISTS salary_structure JSONB, ADD COLUMN IF NOT EXISTS father_name VARCHAR(255), ADD COLUMN IF NOT EXISTS age INTEGER;'
+          );
           Employee._tableColumns = null;
         }
       } catch (e) {}
@@ -282,7 +284,7 @@ exports.updateMe = async (req, res) => {
     }
 
     const updateFields = [
-      'fullName', 'profilePhoto', 'dateOfBirth', 'gender', 'bloodGroup', 'maritalStatus', 'nationality',
+      'fullName', 'fatherName', 'age', 'profilePhoto', 'dateOfBirth', 'gender', 'bloodGroup', 'maritalStatus', 'nationality',
       'personalPhoneNumber', 'personalEmailAddress', 'currentAddress', 'permanentAddress',
       'emergencyContact', 'department', 'designation', 'employmentType', 'dateOfJoining',
       'workLocation', 'reportingManager', 'qualification', 'collegeName', 'graduationYear',
@@ -290,6 +292,18 @@ exports.updateMe = async (req, res) => {
       'bankAccountHolderName', 'bankName', 'accountNumber', 'ifscCode', 'branchName',
       'panNumber', 'aadhaarOrIdentityProofNumber', 'upiId'
     ];
+
+    if (req.body.fatherName !== undefined || req.body.age !== undefined) {
+      try {
+        const { pool } = require('../config/db');
+        if (pool) {
+          await pool.query(
+            'ALTER TABLE employees ADD COLUMN IF NOT EXISTS father_name VARCHAR(255), ADD COLUMN IF NOT EXISTS age INTEGER;'
+          );
+          Employee._tableColumns = null;
+        }
+      } catch (e) {}
+    }
 
     const updateData = {};
     updateFields.forEach(field => {

@@ -222,6 +222,8 @@ const MyProfile = () => {
 
   const [formData, setFormData] = useState({
     fullName: '',
+    fatherName: '',
+    age: '',
     profilePhoto: '',
     dateOfBirth: '',
     gender: 'Prefer not to say',
@@ -349,6 +351,8 @@ const MyProfile = () => {
 
       setFormData({
         fullName: data.fullName || '',
+        fatherName: data.fatherName || '',
+        age: data.age || '',
         profilePhoto: data.profilePhoto || '',
         dateOfBirth: safeSubstring(data.dateOfBirth),
         gender: data.gender || 'Prefer not to say',
@@ -509,6 +513,8 @@ const MyProfile = () => {
 
       const updatePayload = {
         fullName: formData.fullName,
+        fatherName: formData.fatherName,
+        age: formData.age ? parseInt(formData.age, 10) : null,
         profilePhoto: formData.profilePhoto,
         dateOfBirth: formData.dateOfBirth || null,
         gender: formData.gender,
@@ -1294,39 +1300,52 @@ const MyProfile = () => {
           </Card>
         )}
 
-        {/* Card 1: Personal Details & Identity */}
+        {/* Card 1: Work & Corporate Employment (Moved First) */}
         <Card title={
           <div className="card-custom-header">
-            <div className="card-header-icon-bubble blue">
-              <UserCircle size={20} />
+            <div className="card-header-icon-bubble indigo">
+              <Briefcase size={20} />
             </div>
             <div>
-              <span className="card-header-title">Personal & Identity Details</span>
-              <span className="card-header-subtitle">Verified Primary Identity Information</span>
+              <span className="card-header-title">Work & Corporate Employment</span>
+              <span className="card-header-subtitle">Enterprise Role & Designation Records</span>
             </div>
           </div>
         }>
           <div className="profile-tiles-grid">
             <div className="profile-field-tile">
-              <span className="field-tile-label">Full Legal Name</span>
+              <span className="field-tile-label">Name</span>
               <div className="field-tile-val">{profile.fullName || <span className="val-not-set">Not Provided</span>}</div>
             </div>
 
             <div className="profile-field-tile">
-              <span className="field-tile-label">Date of Birth</span>
-              <div className="field-tile-val">{profile.dateOfBirth ? formatDate(profile.dateOfBirth) : <span className="val-not-set">Not Provided</span>}</div>
+              <span className="field-tile-label">Employee ID</span>
+              <div className="field-tile-val mono highlight-blue">{profile.employeeId || 'CTI-EMP-001'}</div>
             </div>
 
             <div className="profile-field-tile">
-              <span className="field-tile-label">Gender</span>
-              <div className="field-tile-val">{profile.gender || 'Prefer not to say'}</div>
+              <span className="field-tile-label">Department</span>
+              <div className="field-tile-val">{profile.department || 'IT'}</div>
             </div>
 
             <div className="profile-field-tile">
-              <span className="field-tile-label">Blood Group</span>
+              <span className="field-tile-label">Designation</span>
+              <div className="field-tile-val highlight-blue">{profile.designation || 'Software Developer'}</div>
+            </div>
+
+            <div className="profile-field-tile">
+              <span className="field-tile-label">Mail</span>
               <div className="field-tile-val">
-                {profile.bloodGroup ? (
-                  <span className="blood-group-badge">{profile.bloodGroup}</span>
+                {profile.personalEmailAddress || user?.email ? (
+                  <a 
+                    href={`mailto:${profile.personalEmailAddress || user?.email}`}
+                    onClick={(e) => openDirectEmail(profile.personalEmailAddress || user?.email, e)}
+                    className="field-tile-action-link email"
+                    title="Compose email from codethriveinfotech@gmail.com"
+                  >
+                    <Mail size={13} />
+                    <span>{profile.personalEmailAddress || user?.email}</span>
+                  </a>
                 ) : (
                   <span className="val-not-set">Not Provided</span>
                 )}
@@ -1334,17 +1353,7 @@ const MyProfile = () => {
             </div>
 
             <div className="profile-field-tile">
-              <span className="field-tile-label">Marital Status</span>
-              <div className="field-tile-val">{profile.maritalStatus || 'Single'}</div>
-            </div>
-
-            <div className="profile-field-tile">
-              <span className="field-tile-label">Nationality</span>
-              <div className="field-tile-val">{profile.nationality || 'Indian'}</div>
-            </div>
-
-            <div className="profile-field-tile">
-              <span className="field-tile-label">Phone Number</span>
+              <span className="field-tile-label">Contact</span>
               <div className="field-tile-val">
                 {profile.personalPhoneNumber ? (
                   <button 
@@ -1367,97 +1376,88 @@ const MyProfile = () => {
             </div>
 
             <div className="profile-field-tile">
-              <span className="field-tile-label">Personal Email</span>
-              <div className="field-tile-val">
-                {profile.personalEmailAddress || user?.email ? (
-                  <a 
-                    href={`mailto:${profile.personalEmailAddress || user?.email}`}
-                    onClick={(e) => openDirectEmail(profile.personalEmailAddress || user?.email, e)}
-                    className="field-tile-action-link email"
-                    title="Open email composer directly"
-                  >
-                    <Mail size={13} />
-                    <span>{profile.personalEmailAddress || user?.email}</span>
-                  </a>
-                ) : (
-                  <span className="val-not-set">Not Provided</span>
-                )}
-              </div>
+              <span className="field-tile-label">Date of Joining</span>
+              <div className="field-tile-val">{profile.dateOfJoining ? formatDate(profile.dateOfJoining) : '24/08/2026'}</div>
             </div>
           </div>
         </Card>
 
-        {/* Card 2: Work & Corporate Employment */}
+        {/* Card 2: Personal Details */}
         <Card title={
           <div className="card-custom-header">
-            <div className="card-header-icon-bubble indigo">
-              <Briefcase size={20} />
+            <div className="card-header-icon-bubble blue">
+              <UserCircle size={20} />
             </div>
             <div>
-              <span className="card-header-title">Work & Corporate Employment</span>
-              <span className="card-header-subtitle">Enterprise Role & Designation Records</span>
+              <span className="card-header-title">Personal Details</span>
+              <span className="card-header-subtitle">Verified Primary Identity Information</span>
             </div>
           </div>
         }>
           <div className="profile-tiles-grid">
             <div className="profile-field-tile">
-              <span className="field-tile-label">Department</span>
-              <div className="field-tile-val">{profile.department || 'IT'}</div>
+              <span className="field-tile-label">Name</span>
+              <div className="field-tile-val">{profile.fullName || <span className="val-not-set">Not Provided</span>}</div>
             </div>
 
             <div className="profile-field-tile">
-              <span className="field-tile-label">Designation</span>
-              <div className="field-tile-val highlight-blue">{profile.designation || 'Software Developer'}</div>
+              <span className="field-tile-label">Father Name</span>
+              <div className="field-tile-val">{profile.fatherName || <span className="val-not-set">Not Provided</span>}</div>
             </div>
 
             <div className="profile-field-tile">
-              <span className="field-tile-label">Employment Type</span>
-              <div className="field-tile-val">
-                <span className="employment-type-pill">{profile.employmentType || 'Full-Time'}</span>
+              <span className="field-tile-label">Permanent Address</span>
+              <div className="field-tile-val" style={{ whiteSpace: 'normal', lineHeight: 1.4 }}>
+                {profile.permanentAddress || <span className="val-not-set">Not Provided</span>}
               </div>
             </div>
 
             <div className="profile-field-tile">
-              <span className="field-tile-label">Date of Joining</span>
-              <div className="field-tile-val">{profile.dateOfJoining ? formatDate(profile.dateOfJoining) : '24/08/2026'}</div>
-            </div>
-
-            <div className="profile-field-tile">
-              <span className="field-tile-label">Work Location</span>
-              <div className="field-tile-val">{profile.workLocation || 'Office / Tech Park HQ'}</div>
-            </div>
-
-            <div className="profile-field-tile">
-              <span className="field-tile-label">Work Shift & Timings</span>
-              <div className="field-tile-val">
-                <span style={{ fontSize: '0.84rem', color: '#c084fc', fontWeight: 700 }}>
-                  {profile.workShift || '09:30 AM - 06:30 PM'}
-                </span>
+              <span className="field-tile-label">Current Address</span>
+              <div className="field-tile-val" style={{ whiteSpace: 'normal', lineHeight: 1.4 }}>
+                {profile.currentAddress || <span className="val-not-set">Not Provided</span>}
               </div>
             </div>
 
             <div className="profile-field-tile">
-              <span className="field-tile-label">Official Work Email</span>
+              <span className="field-tile-label">Age</span>
               <div className="field-tile-val">
-                <a 
-                  href={`mailto:${profile.officialEmailAddress || (profile.fullName ? `${profile.fullName.toLowerCase().replace(/\s+/g, '')}cti@gmail.com` : 'employee@codethrive.com')}`}
-                  onClick={(e) => openDirectEmail(profile.officialEmailAddress || (profile.fullName ? `${profile.fullName.toLowerCase().replace(/\s+/g, '')}cti@gmail.com` : 'employee@codethrive.com'), e)}
-                  className="field-tile-action-link email"
-                  title="Official company correspondence email"
-                >
-                  <Mail size={13} />
-                  <span>{profile.officialEmailAddress || (profile.fullName ? `${profile.fullName.toLowerCase().replace(/\s+/g, '')}cti@gmail.com` : 'employee@codethrive.com')}</span>
-                </a>
+                {(() => {
+                  if (profile.age) return `${profile.age} Years`;
+                  if (profile.dateOfBirth) {
+                    const b = new Date(profile.dateOfBirth);
+                    if (!isNaN(b.getTime())) {
+                      const t = new Date();
+                      let ag = t.getFullYear() - b.getFullYear();
+                      const m = t.getMonth() - b.getMonth();
+                      if (m < 0 || (m === 0 && t.getDate() < b.getDate())) ag--;
+                      if (ag >= 0) return `${ag} Years`;
+                    }
+                  }
+                  return <span className="val-not-set">Not Provided</span>;
+                })()}
               </div>
             </div>
 
             <div className="profile-field-tile">
-              <span className="field-tile-label">Account Status</span>
+              <span className="field-tile-label">Gender</span>
+              <div className="field-tile-val">{profile.gender || 'Prefer not to say'}</div>
+            </div>
+
+            <div className="profile-field-tile">
+              <span className="field-tile-label">Blood Group</span>
               <div className="field-tile-val">
-                <span className="account-status-pill">
-                  <CheckCircle2 size={14} /> Active Verified (100%)
-                </span>
+                {profile.bloodGroup ? (
+                  <span className="blood-group-badge">{profile.bloodGroup}</span>
+                ) : (
+                  <span className="val-not-set">Not Provided</span>
+                )}
               </div>
+            </div>
+
+            <div className="profile-field-tile">
+              <span className="field-tile-label">Marital Status</span>
+              <div className="field-tile-val">{profile.maritalStatus || 'Single'}</div>
             </div>
           </div>
         </Card>
@@ -1605,73 +1605,50 @@ const MyProfile = () => {
           </div>
         </Card>
 
-        {/* Card 6: Addresses & Emergency Contacts */}
+        {/* Card 6: Emergency Contact */}
         <Card title={
           <div className="card-custom-header">
             <div className="card-header-icon-bubble emerald">
-              <MapPin size={20} />
+              <Phone size={20} />
             </div>
             <div>
-              <span className="card-header-title">Addresses & Emergency Contact</span>
-              <span className="card-header-subtitle">Residential Location & Safety Contact</span>
+              <span className="card-header-title">Emergency Contact</span>
+              <span className="card-header-subtitle">Immediate Safety Contact Details</span>
             </div>
           </div>
         }>
-          <div className="addresses-split-grid">
-            <div className="address-column">
-              <h4 className="section-subheading">
-                <MapPin size={16} /> Residential Addresses
-              </h4>
-              <div className="address-box">
-                <span className="field-tile-label">Current Residential Address</span>
-                <div className="address-text">{profile.currentAddress || <span className="val-not-set">Not Provided</span>}</div>
-              </div>
-              <div className="address-box" style={{ marginTop: '0.9rem' }}>
-                <span className="field-tile-label">Permanent Address</span>
-                <div className="address-text">{profile.permanentAddress || <span className="val-not-set">Not Provided</span>}</div>
+          <div className="profile-tiles-grid">
+            <div className="profile-field-tile">
+              <span className="field-tile-label">Contact Person</span>
+              <div className="field-tile-val">{profile.emergencyContact?.name || <span className="val-not-set">Not Provided</span>}</div>
+            </div>
+
+            <div className="profile-field-tile">
+              <span className="field-tile-label">Emergency Phone</span>
+              <div className="field-tile-val">
+                {profile.emergencyContact?.phone ? (
+                  <button 
+                    type="button"
+                    className="field-tile-action-btn phone"
+                    onClick={() => setContactModal({
+                      isOpen: true,
+                      name: profile.emergencyContact?.name || 'Emergency Contact',
+                      phone: profile.emergencyContact?.phone
+                    })}
+                    title="WhatsApp or Direct Call"
+                  >
+                    <Phone size={13} />
+                    <span>{profile.emergencyContact?.phone}</span>
+                  </button>
+                ) : (
+                  <span className="val-not-set">Not Provided</span>
+                )}
               </div>
             </div>
 
-            <div className="emergency-column">
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.8rem' }}>
-                <h4 className="section-subheading" style={{ margin: 0 }}>
-                  <UserCircle size={16} /> Emergency Contact
-                </h4>
-              </div>
-              <div className="profile-tiles-grid" style={{ gridTemplateColumns: '1fr' }}>
-                <div className="profile-field-tile">
-                  <span className="field-tile-label">Contact Person</span>
-                  <div className="field-tile-val">{profile.emergencyContact?.name || <span className="val-not-set">Not Provided</span>}</div>
-                </div>
-
-                <div className="profile-field-tile">
-                  <span className="field-tile-label">Emergency Phone</span>
-                  <div className="field-tile-val">
-                    {profile.emergencyContact?.phone ? (
-                      <button 
-                        type="button"
-                        className="field-tile-action-btn phone"
-                        onClick={() => setContactModal({
-                          isOpen: true,
-                          name: profile.emergencyContact?.name || 'Emergency Contact',
-                          phone: profile.emergencyContact?.phone
-                        })}
-                        title="WhatsApp or Direct Call"
-                      >
-                        <Phone size={13} />
-                        <span>{profile.emergencyContact?.phone}</span>
-                      </button>
-                    ) : (
-                      <span className="val-not-set">Not Provided</span>
-                    )}
-                  </div>
-                </div>
-
-                <div className="profile-field-tile">
-                  <span className="field-tile-label">Relationship</span>
-                  <div className="field-tile-val">{profile.emergencyContact?.relationship || <span className="val-not-set">Not Provided</span>}</div>
-                </div>
-              </div>
+            <div className="profile-field-tile">
+              <span className="field-tile-label">Relationship</span>
+              <div className="field-tile-val">{profile.emergencyContact?.relationship || <span className="val-not-set">Not Provided</span>}</div>
             </div>
           </div>
         </Card>
@@ -1794,6 +1771,16 @@ const MyProfile = () => {
               <div className="form-group" style={{ gridColumn: 'span 2' }}>
                 <label>Full Legal Name *</label>
                 <input type="text" className="input-field" value={formData.fullName} onChange={e => setFormData({ ...formData, fullName: e.target.value })} required />
+              </div>
+
+              <div className="form-group">
+                <label>Father Name</label>
+                <input type="text" className="input-field" placeholder="Father's full name" value={formData.fatherName} onChange={e => setFormData({ ...formData, fatherName: e.target.value })} />
+              </div>
+
+              <div className="form-group">
+                <label>Age</label>
+                <input type="number" min="16" max="99" className="input-field" placeholder="e.g. 22" value={formData.age} onChange={e => setFormData({ ...formData, age: e.target.value })} />
               </div>
 
               <div className="form-group" style={{ gridColumn: 'span 2' }}>
