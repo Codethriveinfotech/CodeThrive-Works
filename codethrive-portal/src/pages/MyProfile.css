@@ -2,40 +2,38 @@
    MY PROFILE & DIGITAL VAULT - EXECUTIVE STYLES
    ========================================================================== */
 
-/* Header explicitly styled with Times New Roman as requested */
+/* Clean Modern Enterprise Typography */
 .profile-executive-header,
 .profile-executive-header * {
-  font-family: 'Times New Roman', Times, Georgia, serif !important;
+  font-family: inherit;
 }
 
 .profile-workspace-container {
   display: flex;
   flex-direction: column;
-  gap: 1.75rem;
-  padding-bottom: 1rem;
+  gap: 1.35rem;
+  padding-bottom: 4.5rem;
   color: var(--text-main, #f8fafc);
   max-width: 1400px;
   margin: 0 auto;
 }
 
 /* --------------------------------------------------------------------------
-   1. SLEEK EXECUTIVE HEADER CARD - CORPORATE BOARDROOM IDENTITY (COMPACT SLEEK)
+   1. SLEEK EXECUTIVE HEADER CARD - MODERN ENTERPRISE DOSSIER
    -------------------------------------------------------------------------- */
 .profile-executive-header {
   position: relative;
   border-radius: 16px;
-  background: radial-gradient(circle at 10% 20%, rgba(30, 58, 138, 0.22) 0%, transparent 45%),
-              radial-gradient(circle at 90% 80%, rgba(88, 28, 135, 0.18) 0%, transparent 45%),
-              linear-gradient(135deg, rgba(24, 32, 47, 0.95) 0%, rgba(13, 19, 33, 0.98) 100%);
-  backdrop-filter: blur(28px);
-  -webkit-backdrop-filter: blur(28px);
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  border-top: 2px solid rgba(147, 197, 253, 0.5);
-  box-shadow: 0 14px 36px -10px rgba(0, 0, 0, 0.6), 0 0 25px rgba(59, 130, 246, 0.08);
+  background: radial-gradient(circle at 92% 12%, rgba(56, 189, 248, 0.08) 0%, transparent 45%),
+              linear-gradient(180deg, rgba(17, 24, 39, 0.94) 0%, rgba(11, 17, 30, 0.98) 100%);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  border: 1px solid rgba(255, 255, 255, 0.085);
+  box-shadow: 0 12px 32px -12px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.04);
   display: flex;
   flex-direction: column;
-  gap: 0.85rem;
-  padding: 1.1rem 1.6rem 1.25rem 1.6rem;
+  gap: 0.95rem;
+  padding: 1.25rem 1.65rem 1.35rem 1.65rem;
   overflow: hidden;
 }
 
@@ -548,126 +546,171 @@
 }
 
 /* --------------------------------------------------------------------------
-   2. PROFILE STRENGTH PROGRESS BAR (EXECUTIVE MILESTONE CARD)
+   2. PROFILE COMPLETION STRENGTH BAR (SLIM ENTERPRISE STRIP)
    -------------------------------------------------------------------------- */
 .profile-strength-bar-card {
-  background: radial-gradient(circle at 10% 50%, rgba(56, 189, 248, 0.08) 0%, transparent 40%),
-              linear-gradient(135deg, rgba(30, 41, 59, 0.75) 0%, rgba(15, 23, 42, 0.9) 100%);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  border-radius: 20px;
-  padding: 1.25rem 1.75rem;
+  background: rgba(15, 22, 37, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.075);
+  border-radius: 12px;
+  padding: 0.85rem 1.35rem;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 1.75rem;
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
-  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.35);
+  gap: 1.5rem;
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
 }
 
 .strength-info {
   display: flex;
   align-items: center;
-  gap: 1.1rem;
+  gap: 0.85rem;
   flex: 1;
 }
 
 .strength-icon-box {
-  width: 44px;
-  height: 44px;
-  border-radius: 12px;
-  background: linear-gradient(135deg, rgba(56, 189, 248, 0.2) 0%, rgba(99, 102, 241, 0.2) 100%);
-  border: 1px solid rgba(56, 189, 248, 0.35);
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+  background: rgba(56, 189, 248, 0.1);
+  border: 1px solid rgba(56, 189, 248, 0.22);
   color: #38bdf8;
   display: flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  box-shadow: 0 0 16px rgba(56, 189, 248, 0.2);
 }
 
 .strength-title-row {
   display: flex;
   align-items: center;
-  gap: 0.75rem;
-  margin-bottom: 0.25rem;
+  gap: 0.65rem;
+  margin-bottom: 0.15rem;
 }
 
 .strength-title {
-  font-size: 0.95rem;
-  font-weight: 800;
-  color: #ffffff;
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: #f8fafc;
   letter-spacing: -0.01em;
 }
 
 .strength-pct {
-  font-size: 0.8rem;
-  font-weight: 800;
+  font-size: 0.74rem;
+  font-weight: 700;
   font-family: 'JetBrains Mono', 'Fira Code', monospace;
-  padding: 2px 8px;
-  border-radius: 6px;
-  background: rgba(56, 189, 248, 0.15);
-  border: 1px solid rgba(56, 189, 248, 0.35);
-  color: #38bdf8;
+  padding: 1px 7px;
+  border-radius: 5px;
+  background: rgba(56, 189, 248, 0.12);
+  border: 1px solid rgba(56, 189, 248, 0.25);
+  color: #7dd3fc;
 }
 
 .strength-pct.done {
-  background: rgba(16, 185, 129, 0.15);
-  border-color: rgba(52, 211, 153, 0.35);
+  background: rgba(16, 185, 129, 0.12);
+  border-color: rgba(52, 211, 153, 0.28);
   color: #34d399;
 }
 
 .strength-sub {
-  font-size: 0.8rem;
-  color: #94a3b8;
+  font-size: 0.77rem;
+  color: #8494a7;
   display: block;
 }
 
 .strength-track-wrapper {
-  width: 280px;
+  width: 240px;
   flex-shrink: 0;
 }
 
 .strength-track {
   width: 100%;
-  height: 9px;
-  background: rgba(15, 23, 42, 0.8);
+  height: 7px;
+  background: rgba(15, 23, 42, 0.85);
   border-radius: 99px;
   overflow: hidden;
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.5);
+  border: 1px solid rgba(255, 255, 255, 0.08);
 }
 
 .strength-fill {
   height: 100%;
-  background: linear-gradient(90deg, #38bdf8 0%, #6366f1 50%, #10b981 100%);
+  background: linear-gradient(90deg, #38bdf8 0%, #6366f1 100%);
   border-radius: 99px;
-  box-shadow: 0 0 12px rgba(56, 189, 248, 0.5);
   transition: width 0.6s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 /* --------------------------------------------------------------------------
-   3. EXECUTIVE BENTO PROFILE GRID & HAIRLINE KEY-VALUE CARDS
+   3. EXECUTIVE DOSSIER SECTION TOOLBAR & COHESIVE BENTO PANELS
    -------------------------------------------------------------------------- */
 .profile-main-grid {
   display: flex;
   flex-direction: column;
-  gap: 1.35rem;
+  gap: 1.25rem;
   width: 100%;
+  padding-bottom: 3rem;
+}
+
+.exec-section-filter-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.exec-filter-pills {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.28rem;
+  border-radius: 11px;
+  background: rgba(15, 22, 37, 0.78);
+  border: 1px solid rgba(255, 255, 255, 0.075);
+  flex-wrap: wrap;
+}
+
+.exec-filter-pill {
+  border: none;
+  background: transparent;
+  color: #8494a7;
+  font-size: 0.78rem;
+  font-weight: 500;
+  padding: 0.42rem 0.85rem;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.18s ease;
+  white-space: nowrap;
+}
+
+.exec-filter-pill:hover {
+  color: #e2e8f0;
+  background: rgba(255, 255, 255, 0.045);
+}
+
+.exec-filter-pill.active {
+  background: rgba(56, 189, 248, 0.14);
+  color: #f8fafc;
+  font-weight: 600;
+  box-shadow: inset 0 0 0 1px rgba(56, 189, 248, 0.28);
 }
 
 .profile-bento-grid {
   display: grid;
-  grid-template-columns: minmax(0, 1.38fr) minmax(0, 1fr);
-  gap: 1.35rem;
+  grid-template-columns: minmax(0, 1.42fr) minmax(0, 1fr);
+  gap: 1.25rem;
   width: 100%;
   align-items: start;
+}
+
+.profile-bento-grid.single-focus {
+  grid-template-columns: 1fr;
+  max-width: 960px;
 }
 
 .profile-bento-col {
   display: flex;
   flex-direction: column;
-  gap: 1.35rem;
+  gap: 1.25rem;
   min-width: 0;
 }
 
@@ -677,121 +720,300 @@
   }
 }
 
-/* Executive Glass Card Accent Variants */
+/* Unified Minimalist Obsidian Card (Zero Neon Borders / Zero Table Cross-Hatching) */
 .ct-card.exec-card {
-  background: linear-gradient(165deg, rgba(19, 27, 46, 0.92) 0%, rgba(11, 17, 32, 0.96) 100%);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 16px;
-  box-shadow: 0 10px 30px -12px rgba(0, 0, 0, 0.65);
+  background: rgba(14, 21, 36, 0.84);
+  border: 1px solid rgba(255, 255, 255, 0.075);
+  border-radius: 14px;
+  box-shadow: 0 8px 28px -12px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.035);
   overflow: hidden;
+  transition: border-color 0.2s ease;
 }
 
 .ct-card.exec-card:hover {
   transform: none;
-  border-color: rgba(148, 163, 184, 0.22);
+  border-color: rgba(148, 163, 184, 0.16);
 }
 
-.ct-card.exec-card.accent-indigo { border-top: 2px solid rgba(99, 102, 241, 0.7); }
-.ct-card.exec-card.accent-blue   { border-top: 2px solid rgba(56, 189, 248, 0.7); }
-.ct-card.exec-card.accent-amber  { border-top: 2px solid rgba(245, 158, 11, 0.7); }
-.ct-card.exec-card.accent-purple { border-top: 2px solid rgba(168, 85, 247, 0.7); }
-.ct-card.exec-card.accent-emerald{ border-top: 2px solid rgba(16, 185, 129, 0.7); }
-
 .ct-card.exec-card .ct-card-header {
-  padding: 0.95rem 1.35rem;
-  background: rgba(255, 255, 255, 0.018);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.065);
+  padding: 0.9rem 1.35rem;
+  background: rgba(255, 255, 255, 0.014);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.055);
 }
 
 .ct-card.exec-card.flush-body .ct-card-body {
   padding: 0;
 }
 
-/* Clean Hairlined Key-Value Grid (Zero Inner Box Clutter) */
-.kv-grid-2 {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-}
-
-@media (max-width: 640px) {
-  .kv-grid-2 {
-    grid-template-columns: 1fr;
-  }
-}
-
-.kv-item {
-  padding: 0.9rem 1.35rem;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.055);
-  border-right: 1px solid rgba(255, 255, 255, 0.055);
-  display: flex;
-  flex-direction: column;
-  gap: 0.28rem;
-  min-width: 0;
-  transition: background 0.2s ease;
-}
-
-.kv-item:hover {
-  background: rgba(56, 189, 248, 0.03);
-}
-
-.kv-item:nth-child(2n) {
-  border-right: none;
-}
-
-.kv-item.full-row {
-  grid-column: 1 / -1;
-  border-right: none;
-}
-
-.kv-grid-2 > .kv-item:last-child,
-.kv-grid-2 > .kv-item:nth-last-child(2):not(.full-row):nth-child(odd) {
-  border-bottom: none;
-}
-
-@media (max-width: 640px) {
-  .kv-item {
-    border-right: none;
-  }
-  .kv-grid-2 > .kv-item:nth-last-child(2) {
-    border-bottom: 1px solid rgba(255, 255, 255, 0.055);
-  }
-  .kv-grid-2 > .kv-item:last-child {
-    border-bottom: none;
-  }
-}
-
-.kv-label {
-  font-size: 0.68rem;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.07em;
-  color: #64748b;
+/* Refined Quiet Section Header */
+.exec-card-head-row {
   display: flex;
   align-items: center;
-  gap: 0.35rem;
+  justify-content: space-between;
+  gap: 0.75rem;
+  width: 100%;
 }
 
-.kv-val {
-  font-size: 0.9rem;
+.exec-card-head-left {
+  display: flex;
+  align-items: center;
+  gap: 0.72rem;
+}
+
+.exec-card-icon-chip {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  background: rgba(148, 163, 184, 0.09);
+  border: 1px solid rgba(148, 163, 184, 0.16);
+  color: #cbd5e1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.exec-card-title {
+  font-size: 0.94rem;
+  font-weight: 600;
+  color: #f8fafc;
+  letter-spacing: -0.01em;
+  display: block;
+}
+
+.exec-card-subtitle {
+  font-size: 0.73rem;
+  color: #7c8da5;
+  display: block;
+  margin-top: 1px;
+}
+
+.exec-card-meta-tag {
+  font-size: 0.7rem;
   font-weight: 500;
-  color: #e2e8f0;
+  color: #8494a7;
+  background: rgba(255, 255, 255, 0.035);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  padding: 0.22rem 0.6rem;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+/* Airy Open Spec Grid (NO vertical table lines or box borders) */
+.exec-spec-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.05rem 1.75rem;
+  padding: 1.2rem 1.4rem;
+}
+
+@media (max-width: 640px) {
+  .exec-spec-grid {
+    grid-template-columns: 1fr;
+    gap: 0.9rem;
+    padding: 1rem 1.15rem;
+  }
+}
+
+.exec-spec-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.24rem;
+  min-width: 0;
+}
+
+.exec-spec-field.full-row {
+  grid-column: 1 / -1;
+}
+
+.exec-spec-label {
+  font-size: 0.72rem;
+  font-weight: 500;
+  color: #7c8da5;
+  letter-spacing: 0.01em;
+}
+
+.exec-spec-val {
+  font-size: 0.89rem;
+  font-weight: 500;
+  color: #f1f5f9;
   line-height: 1.45;
   word-break: break-word;
 }
 
-.kv-val.mono {
+.exec-spec-val.mono {
   font-family: 'JetBrains Mono', 'Fira Code', monospace;
-  font-size: 0.87rem;
+  font-size: 0.85rem;
   letter-spacing: 0.02em;
 }
 
-.kv-val.accent-blue { color: #38bdf8; }
-.kv-val.accent-emerald { color: #34d399; }
+.exec-id-chip {
+  display: inline-flex;
+  align-items: center;
+  font-family: 'JetBrains Mono', 'Fira Code', monospace;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: #93c5fd;
+  background: rgba(59, 130, 246, 0.1);
+  border: 1px solid rgba(59, 130, 246, 0.22);
+  padding: 0.18rem 0.6rem;
+  border-radius: 6px;
+}
 
-/* Banking / Ledger Split List (Left Label, Right Value) */
+.exec-action-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.34rem 0.72rem;
+  border-radius: 8px;
+  font-size: 0.85rem;
+  font-weight: 500;
+  text-decoration: none;
+  cursor: pointer;
+  transition: all 0.18s ease;
+  max-width: 100%;
+  word-break: break-word;
+}
+
+.exec-action-chip.mail {
+  background: rgba(56, 189, 248, 0.08);
+  border: 1px solid rgba(56, 189, 248, 0.2);
+  color: #7dd3fc;
+}
+
+.exec-action-chip.mail:hover {
+  background: rgba(56, 189, 248, 0.14);
+  border-color: rgba(56, 189, 248, 0.38);
+  color: #e0f2fe;
+}
+
+.exec-action-chip.phone {
+  background: rgba(16, 185, 129, 0.08);
+  border: 1px solid rgba(16, 185, 129, 0.2);
+  color: #6ee7b7;
+  font-family: inherit;
+}
+
+.exec-action-chip.phone:hover {
+  background: rgba(16, 185, 129, 0.15);
+  border-color: rgba(16, 185, 129, 0.38);
+  color: #d1fae5;
+}
+
+/* 4-Column Compact Personal Vitals Strip */
+.exec-vitals-strip {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.85rem;
+  padding: 0.95rem 1.4rem 1.15rem 1.4rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.055);
+  background: rgba(255, 255, 255, 0.012);
+}
+
+@media (max-width: 680px) {
+  .exec-vitals-strip {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* KYC Document Verification Rows */
+.exec-kyc-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  padding: 1.05rem 1.25rem;
+}
+
+.exec-kyc-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.85rem;
+  padding: 0.82rem 1rem;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.02);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.exec-kyc-left {
+  display: flex;
+  flex-direction: column;
+  gap: 0.16rem;
+  min-width: 0;
+}
+
+.exec-kyc-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.72rem;
+  font-weight: 500;
+  flex-shrink: 0;
+}
+
+.exec-kyc-status.verified {
+  color: #34d399;
+}
+
+.exec-kyc-status.pending {
+  color: #64748b;
+}
+
+.exec-kyc-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+/* Fintech-Style Bank Vault Banner + Clean Ledger Rows */
+.exec-bank-summary {
+  margin: 1.05rem 1.25rem 0.45rem 1.25rem;
+  padding: 1rem 1.15rem;
+  border-radius: 12px;
+  background: linear-gradient(135deg, rgba(30, 41, 59, 0.7) 0%, rgba(15, 23, 42, 0.85) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.exec-bank-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.exec-bank-name {
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: #f8fafc;
+}
+
+.exec-ifsc-pill {
+  font-family: 'JetBrains Mono', 'Fira Code', monospace;
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: #cbd5e1;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  padding: 0.15rem 0.5rem;
+  border-radius: 5px;
+}
+
+.exec-bank-acct-num {
+  font-family: 'JetBrains Mono', 'Fira Code', monospace;
+  font-size: 1.05rem;
+  font-weight: 600;
+  color: #7dd3fc;
+  letter-spacing: 0.06em;
+}
+
 .kv-ledger {
   display: flex;
   flex-direction: column;
+  padding: 0.25rem 0 0.4rem 0;
 }
 
 .kv-ledger-row {
@@ -799,50 +1021,46 @@
   align-items: center;
   justify-content: space-between;
   gap: 1rem;
-  padding: 0.82rem 1.35rem;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.055);
-  transition: background 0.2s ease;
+  padding: 0.72rem 1.25rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.045);
 }
 
 .kv-ledger-row:last-child {
   border-bottom: none;
 }
 
-.kv-ledger-row:hover {
-  background: rgba(16, 185, 129, 0.03);
-}
-
 .kv-ledger-label {
-  font-size: 0.76rem;
+  font-size: 0.77rem;
   font-weight: 500;
-  color: #94a3b8;
+  color: #7c8da5;
   flex-shrink: 0;
 }
 
 .kv-ledger-val {
-  font-size: 0.88rem;
+  font-size: 0.86rem;
   font-weight: 500;
-  color: #f1f5f9;
+  color: #e2e8f0;
   text-align: right;
   word-break: break-word;
 }
 
 .kv-ledger-val.mono {
   font-family: 'JetBrains Mono', 'Fira Code', monospace;
-  letter-spacing: 0.03em;
+  letter-spacing: 0.02em;
 }
 
 /* Skills Footer Strip inside Flush Card */
 .exec-skills-strip {
-  padding: 1rem 1.35rem 1.2rem 1.35rem;
-  border-top: 1px solid rgba(255, 255, 255, 0.065);
-  background: rgba(15, 23, 42, 0.35);
+  padding: 1rem 1.4rem 1.2rem 1.4rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.055);
+  background: rgba(255, 255, 255, 0.012);
 }
 
 /* Emergency Contact Horizontal Strips */
 .emergency-strip-list {
   display: flex;
   flex-direction: column;
+  padding: 0.25rem 0;
 }
 
 .emergency-strip-item {
@@ -850,50 +1068,40 @@
   align-items: center;
   justify-content: space-between;
   gap: 0.85rem;
-  padding: 0.95rem 1.35rem;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.055);
+  padding: 0.9rem 1.25rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.045);
   flex-wrap: wrap;
-  transition: background 0.2s ease;
 }
 
 .emergency-strip-item:last-child {
   border-bottom: none;
 }
 
-.emergency-strip-item:hover {
-  background: rgba(16, 185, 129, 0.03);
-}
-
 .emergency-strip-left {
   display: flex;
   align-items: center;
-  gap: 0.8rem;
+  gap: 0.78rem;
   min-width: 0;
 }
 
 .emergency-strip-avatar {
-  width: 38px;
-  height: 38px;
-  border-radius: 11px;
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-weight: 700;
-  font-size: 0.95rem;
-  color: #fff;
-  background: linear-gradient(135deg, rgba(16, 185, 129, 0.28), rgba(5, 150, 105, 0.45));
-  border: 1px solid rgba(52, 211, 153, 0.35);
+  font-weight: 600;
+  font-size: 0.88rem;
+  color: #e2e8f0;
+  background: rgba(148, 163, 184, 0.12);
+  border: 1px solid rgba(148, 163, 184, 0.2);
   flex-shrink: 0;
 }
 
-.emergency-strip-avatar.secondary {
-  background: linear-gradient(135deg, rgba(56, 189, 248, 0.25), rgba(37, 99, 235, 0.4));
-  border-color: rgba(56, 189, 248, 0.35);
-}
-
 .emergency-strip-name {
-  font-size: 0.9rem;
-  font-weight: 600;
+  font-size: 0.88rem;
+  font-weight: 500;
   color: #f8fafc;
   display: flex;
   align-items: center;
@@ -902,29 +1110,29 @@
 }
 
 .emergency-strip-meta {
-  font-size: 0.74rem;
-  color: #94a3b8;
+  font-size: 0.73rem;
+  color: #7c8da5;
   margin-top: 2px;
 }
 
 .emergency-phone-pill {
   display: inline-flex;
   align-items: center;
-  gap: 0.4rem;
-  padding: 0.38rem 0.8rem;
-  border-radius: 999px;
-  background: rgba(16, 185, 129, 0.12);
-  border: 1px solid rgba(52, 211, 153, 0.35);
-  color: #34d399;
-  font-size: 0.82rem;
+  gap: 0.38rem;
+  padding: 0.34rem 0.75rem;
+  border-radius: 8px;
+  background: rgba(16, 185, 129, 0.09);
+  border: 1px solid rgba(16, 185, 129, 0.22);
+  color: #6ee7b7;
+  font-size: 0.81rem;
   font-weight: 500;
   cursor: pointer;
-  transition: all 0.2s ease;
+  transition: all 0.18s ease;
 }
 
 .emergency-phone-pill:hover {
-  background: rgba(16, 185, 129, 0.22);
-  transform: translateY(-1px);
+  background: rgba(16, 185, 129, 0.16);
+  border-color: rgba(16, 185, 129, 0.38);
 }
 
 /* Card Custom Header */
@@ -1172,14 +1380,10 @@
 }
 
 .val-not-set {
-  font-size: 0.76rem;
-  font-weight: 600;
-  color: #64748b;
-  background: rgba(255, 255, 255, 0.04);
-  border: 1px solid rgba(255, 255, 255, 0.06);
-  padding: 2px 8px;
-  border-radius: 6px;
-  display: inline-block;
+  font-size: 0.82rem;
+  font-weight: 400;
+  color: #52627a;
+  font-style: italic;
 }
 
 .blood-group-badge {
