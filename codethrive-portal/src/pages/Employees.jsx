@@ -872,8 +872,13 @@ const Employees = () => {
                   </p>
                 </div>
               </div>
-              <button type="button" className="admin-modal-close" onClick={() => setShowRequestsModal(false)}>
-                <X size={20} />
+              <button
+                type="button"
+                className="admin-modal-close-btn"
+                onClick={() => setShowRequestsModal(false)}
+                title="Close modal"
+              >
+                <X size={18} />
               </button>
             </div>
 
