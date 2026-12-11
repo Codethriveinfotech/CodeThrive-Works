@@ -52,15 +52,26 @@ const Employees = () => {
     fetchEmployees();
 
     const handleRefreshEvent = () => fetchEmployees(true);
+    const handleViewAllEmployees = () => {
+      setSearchQuery('');
+      setFilterDept('');
+      setTimeout(() => {
+        const el = document.getElementById('employees-directory-section');
+        if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }, 60);
+    };
+
     const pollInterval = setInterval(() => fetchEmployees(true), 15000);
     window.addEventListener('cti_global_refresh', handleRefreshEvent);
     window.addEventListener('storage', handleRefreshEvent);
     window.addEventListener('focus', handleRefreshEvent);
+    window.addEventListener('cti_view_all_employees', handleViewAllEmployees);
     return () => {
       clearInterval(pollInterval);
       window.removeEventListener('cti_global_refresh', handleRefreshEvent);
       window.removeEventListener('storage', handleRefreshEvent);
       window.removeEventListener('focus', handleRefreshEvent);
+      window.removeEventListener('cti_view_all_employees', handleViewAllEmployees);
     };
   }, []);
 
@@ -588,7 +599,8 @@ const Employees = () => {
       </div>
 
       {/* Employee Directory Card */}
-      <Card style={{ padding: 0 }}>
+      <div id="employees-directory-section">
+        <Card style={{ padding: 0 }}>
         {/* Filters Toolbar */}
         <div className="emp-toolbar">
           <div className="emp-search-box">
@@ -621,7 +633,8 @@ const Employees = () => {
           searchable={false}
           itemsPerPage={10} 
         />
-      </Card>
+        </Card>
+      </div>
 
       {/* Register New Employee Modal - Exact same fields & order as Register.jsx */}
       {showAddModal && (

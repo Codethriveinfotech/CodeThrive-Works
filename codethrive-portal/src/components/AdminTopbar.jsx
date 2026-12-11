@@ -225,6 +225,15 @@ const AdminTopbar = () => {
     navigate(`/admin/employees/${empId}`);
   };
 
+  const handleViewAllEmployees = () => {
+    setShowRegDropdown(false);
+    setShowNotifDropdown(false);
+    navigate('/admin/employees');
+    setTimeout(() => {
+      window.dispatchEvent(new CustomEvent('cti_view_all_employees'));
+    }, 80);
+  };
+
   const handleGlobalRefresh = () => {
     setIsRefreshing(true);
     fetchRegisteredStaff();
@@ -402,7 +411,32 @@ const AdminTopbar = () => {
               >
                 <div style={{ padding: '0.85rem 1rem', background: 'rgba(30, 41, 59, 0.8)', borderBottom: '1px solid var(--border-color)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                   <span style={{ fontWeight: 600, fontSize: '0.88rem', color: 'var(--primary-light)' }}>Registered Employees</span>
-                  <button onClick={() => navigate('/admin/employees')} style={{ background: 'transparent', border: 'none', color: 'var(--text-muted)', cursor: 'pointer', fontSize: '0.75rem' }}>
+                  <button
+                    type="button"
+                    onClick={handleViewAllEmployees}
+                    style={{
+                      background: 'rgba(99, 102, 241, 0.14)',
+                      border: '1px solid rgba(99, 102, 241, 0.32)',
+                      color: '#a5b4fc',
+                      cursor: 'pointer',
+                      fontSize: '0.75rem',
+                      fontWeight: 600,
+                      padding: '0.26rem 0.65rem',
+                      borderRadius: '6px',
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: '0.25rem',
+                      transition: 'all 0.2s ease'
+                    }}
+                    onMouseOver={(e) => {
+                      e.currentTarget.style.background = 'rgba(99, 102, 241, 0.28)';
+                      e.currentTarget.style.color = '#ffffff';
+                    }}
+                    onMouseOut={(e) => {
+                      e.currentTarget.style.background = 'rgba(99, 102, 241, 0.14)';
+                      e.currentTarget.style.color = '#a5b4fc';
+                    }}
+                  >
                     View All &rarr;
                   </button>
                 </div>
