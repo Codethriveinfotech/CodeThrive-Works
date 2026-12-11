@@ -496,7 +496,7 @@ const Leave = () => {
                             }}>
                               {req.reason}
                             </span>
-                            {req.reason && (
+                            {req.reason && (req.reason.length > 26 || req.reason.includes('\n')) && (
                               <button
                                 type="button"
                                 onClick={() => setReadingReasonModal(req)}

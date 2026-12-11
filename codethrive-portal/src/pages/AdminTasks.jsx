@@ -6,7 +6,7 @@ import DataTable from '../components/common/DataTable';
 import Modal from '../components/common/Modal';
 import { 
   CheckSquare, Plus, Search, Edit, Trash2, Calendar, Clock, 
-  Briefcase, AlertCircle, CheckCircle2, TrendingUp, Sparkles, Filter, FileText, AlignLeft, UserCheck 
+  Briefcase, AlertCircle, CheckCircle2, TrendingUp, Sparkles, Filter, FileText, AlignLeft, UserCheck, Eye 
 } from 'lucide-react';
 import { formatDate } from '../utils/dateUtils';
 import DateInput from '../components/common/DateInput';
@@ -29,6 +29,7 @@ const AdminTasks = () => {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+  const [readingTaskModal, setReadingTaskModal] = useState(null);
   
   const [formData, setFormData] = useState({
     _id: '',
@@ -291,12 +292,49 @@ const AdminTasks = () => {
     { 
       header: 'Task Objective', 
       accessor: 'title', 
-      render: (row) => (
-        <div style={{ minWidth: '220px' }}>
-          <span style={{ fontWeight: 700, color: '#ffffff', fontSize: '0.92rem', display: 'block' }}>{row.title}</span>
-          {row.description && <span style={{ fontSize: '0.75rem', color: '#94a3b8' }}>{row.description}</span>}
-        </div>
-      )
+      render: (row) => {
+        const fullTitle = row.title || '';
+        const fullDesc = row.description || '';
+        const isLongTitle = fullTitle.length > 65;
+        const isLongDesc = fullDesc.length > 135 || fullDesc.includes('\n');
+        const isLongContent = isLongTitle || isLongDesc;
+        const displayTitle = isLongTitle ? `${fullTitle.slice(0, 62)}...` : fullTitle;
+        const displayDesc = isLongDesc ? `${fullDesc.slice(0, 130)}...` : fullDesc;
+
+        return (
+          <div style={{ minWidth: '220px', maxWidth: '380px' }}>
+            <span style={{ fontWeight: 700, color: '#ffffff', fontSize: '0.92rem', display: 'block' }}>{displayTitle}</span>
+            {displayDesc && (
+              <span style={{ fontSize: '0.75rem', color: '#94a3b8', display: 'block', marginTop: '2px', lineHeight: 1.45 }}>
+                {displayDesc}
+              </span>
+            )}
+            {isLongContent && (
+              <button
+                type="button"
+                onClick={() => setReadingTaskModal(row)}
+                style={{
+                  marginTop: '0.35rem',
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '0.3rem',
+                  padding: '0.2rem 0.55rem',
+                  borderRadius: '6px',
+                  background: 'rgba(56, 189, 248, 0.12)',
+                  border: '1px solid rgba(56, 189, 248, 0.35)',
+                  color: '#38bdf8',
+                  fontSize: '0.72rem',
+                  fontWeight: 700,
+                  cursor: 'pointer'
+                }}
+              >
+                <Eye size={12} />
+                <span>Read More</span>
+              </button>
+            )}
+          </div>
+        );
+      }
     },
     { 
       header: 'Assigned Employee', 
@@ -666,6 +704,48 @@ const AdminTasks = () => {
           </div>
         </form>
       </Modal>
+
+      {/* Read Full Task Objective Modal */}
+      {readingTaskModal && (
+        <Modal
+          isOpen={!!readingTaskModal}
+          onClose={() => setReadingTaskModal(null)}
+          title="Task Objective Details"
+        >
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '1.1rem' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.5rem' }}>
+              <span style={{ fontSize: '0.84rem', color: '#cbd5e1', fontWeight: 600 }}>
+                Assigned To: <strong style={{ color: '#ffffff' }}>{resolveAssignee(readingTaskModal)?.fullName || 'Employee'}</strong>
+              </span>
+              <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center' }}>
+                <StatusBadge status={readingTaskModal.priority || 'Medium'} />
+                <StatusBadge status={readingTaskModal.status || 'Assigned'} />
+              </div>
+            </div>
+
+            <div style={{ background: 'rgba(15, 23, 42, 0.78)', border: '1px solid rgba(255, 255, 255, 0.08)', borderRadius: '12px', padding: '1.1rem' }}>
+              <h3 style={{ margin: '0 0 0.6rem 0', fontSize: '1.08rem', color: '#ffffff', lineHeight: 1.4 }}>
+                {readingTaskModal.title}
+              </h3>
+              <p style={{ margin: 0, fontSize: '0.9rem', color: '#cbd5e1', lineHeight: 1.65, whiteSpace: 'pre-wrap' }}>
+                {readingTaskModal.description || 'No additional task description provided.'}
+              </p>
+            </div>
+
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '0.82rem', color: '#94a3b8' }}>
+              <span>Due Date: <strong style={{ color: '#fbbf24' }}>{readingTaskModal.dueDate ? formatDate(readingTaskModal.dueDate) : 'No Date'}</strong></span>
+              <button
+                type="button"
+                className="btn btn-outline"
+                onClick={() => setReadingTaskModal(null)}
+                style={{ padding: '0.45rem 1rem', borderRadius: '8px' }}
+              >
+                Close
+              </button>
+            </div>
+          </div>
+        </Modal>
+      )}
     </div>
   );
 };

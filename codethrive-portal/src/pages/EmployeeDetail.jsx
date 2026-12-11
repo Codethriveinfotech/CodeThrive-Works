@@ -536,6 +536,7 @@ const EmployeeDetail = () => {
   const [taskSearchTerm, setTaskSearchTerm] = useState('');
   const [taskStatusFilter, setTaskStatusFilter] = useState('All');
   const [selectedTaskForModal, setSelectedTaskForModal] = useState(null);
+  const [readingLeaveReasonModal, setReadingLeaveReasonModal] = useState(null);
 
   // Daily Reports State
   const [reportDateFilter, setReportDateFilter] = useState('All');
@@ -3105,9 +3106,40 @@ CodeThrive Infotech • Confidential Personnel Archive
                           </h4>
 
                           {t.description ? (
-                            <p className="emp-task-card-desc">
-                              {t.description}
-                            </p>
+                            (() => {
+                              const isLongTaskDesc = t.description.length > 140 || t.description.includes('\n');
+                              return (
+                                <div>
+                                  <p className="emp-task-card-desc">
+                                    {isLongTaskDesc ? `${t.description.slice(0, 135)}...` : t.description}
+                                  </p>
+                                  {isLongTaskDesc && (
+                                    <button
+                                      type="button"
+                                      onClick={() => setSelectedTaskForModal(t)}
+                                      style={{
+                                        marginTop: '0.25rem',
+                                        marginBottom: '0.45rem',
+                                        display: 'inline-flex',
+                                        alignItems: 'center',
+                                        gap: '0.3rem',
+                                        padding: '0.2rem 0.55rem',
+                                        borderRadius: '6px',
+                                        background: 'rgba(56, 189, 248, 0.12)',
+                                        border: '1px solid rgba(56, 189, 248, 0.35)',
+                                        color: '#38bdf8',
+                                        fontSize: '0.73rem',
+                                        fontWeight: 700,
+                                        cursor: 'pointer'
+                                      }}
+                                    >
+                                      <Eye size={12} />
+                                      <span>Read More</span>
+                                    </button>
+                                  )}
+                                </div>
+                              );
+                            })()
                           ) : (
                             <p className="emp-task-card-desc empty">
                               No detailed instructions specified for this task.
@@ -3851,11 +3883,41 @@ CodeThrive Infotech • Confidential Personnel Archive
                         )}
                       </div>
 
-                      <div style={{ background: 'rgba(0,0,0,0.22)', padding: '0.6rem 0.85rem', borderRadius: '8px', borderLeft: '3px solid #6366f1' }}>
-                        <span style={{ fontSize: '0.84rem', color: '#e2e8f0', lineHeight: 1.5 }}>
-                          <strong style={{ color: '#94a3b8' }}>Reason:</strong> {l.reason || 'No detailed reason provided.'}
-                        </span>
-                      </div>
+                      {(() => {
+                        const reasonText = l.reason || 'No detailed reason provided.';
+                        const isLongReason = reasonText.length > 115 || reasonText.includes('\n');
+                        return (
+                          <div style={{ background: 'rgba(0,0,0,0.22)', padding: '0.6rem 0.85rem', borderRadius: '8px', borderLeft: '3px solid #6366f1', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.75rem', flexWrap: 'wrap' }}>
+                            <span style={{ fontSize: '0.84rem', color: '#e2e8f0', lineHeight: 1.5, flex: '1 1 240px' }}>
+                              <strong style={{ color: '#94a3b8' }}>Reason:</strong> {isLongReason ? `${reasonText.slice(0, 110)}...` : reasonText}
+                            </span>
+                            {isLongReason && (
+                              <button
+                                type="button"
+                                onClick={() => setReadingLeaveReasonModal(l)}
+                                style={{
+                                  display: 'inline-flex',
+                                  alignItems: 'center',
+                                  gap: '0.3rem',
+                                  padding: '0.24rem 0.6rem',
+                                  borderRadius: '6px',
+                                  background: 'rgba(56, 189, 248, 0.12)',
+                                  border: '1px solid rgba(56, 189, 248, 0.35)',
+                                  color: '#38bdf8',
+                                  fontSize: '0.74rem',
+                                  fontWeight: 700,
+                                  cursor: 'pointer',
+                                  whiteSpace: 'nowrap',
+                                  flexShrink: 0
+                                }}
+                              >
+                                <Eye size={12} />
+                                <span>Read More</span>
+                              </button>
+                            )}
+                          </div>
+                        );
+                      })()}
 
                       {l.createdAt && (
                         <span style={{ fontSize: '0.74rem', color: 'var(--text-muted)' }}>
@@ -5507,6 +5569,41 @@ CodeThrive Infotech • Confidential Personnel Archive
       </Modal>
 
       {/* Daily Report Inspection Modal */}
+      <Modal
+        isOpen={!!readingLeaveReasonModal}
+        onClose={() => setReadingLeaveReasonModal(null)}
+        title={<><Calendar size={18} style={{ marginRight: '0.5rem', color: 'var(--primary-light)' }} /> Leave Application Reason</>}
+      >
+        {readingLeaveReasonModal && (
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.5rem' }}>
+              <span style={{ fontSize: '0.85rem', fontWeight: 700, color: '#a5b4fc' }}>
+                {readingLeaveReasonModal.leaveType || 'General Leave'} &bull;{' '}
+                {readingLeaveReasonModal.dates || (readingLeaveReasonModal.startDate ? `${formatDate(readingLeaveReasonModal.startDate)} - ${formatDate(readingLeaveReasonModal.endDate || readingLeaveReasonModal.startDate)}` : '')}
+              </span>
+              <StatusBadge status={readingLeaveReasonModal.status || 'Pending'} />
+            </div>
+
+            <div style={{ background: 'rgba(15, 23, 42, 0.78)', border: '1px solid rgba(255, 255, 255, 0.08)', borderRadius: '10px', padding: '1rem' }}>
+              <p style={{ margin: 0, fontSize: '0.92rem', color: '#e2e8f0', lineHeight: 1.65, whiteSpace: 'pre-wrap' }}>
+                {readingLeaveReasonModal.reason || 'No detailed reason provided.'}
+              </p>
+            </div>
+
+            <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
+              <button
+                type="button"
+                className="btn btn-outline"
+                onClick={() => setReadingLeaveReasonModal(null)}
+                style={{ padding: '0.45rem 1rem', borderRadius: '8px' }}
+              >
+                Close
+              </button>
+            </div>
+          </div>
+        )}
+      </Modal>
+
       <Modal
         isOpen={!!selectedReportForModal}
         onClose={() => setSelectedReportForModal(null)}
