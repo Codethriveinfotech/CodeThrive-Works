@@ -389,7 +389,10 @@ const Documents = () => {
       return doc.documentType === 'Certificate' || doc.documentType === 'Academic Certificate';
     }
     if (activeCategory === 'Policy') {
-      return ['Policy', 'Company Policy', 'Employee Contract', 'Legal Document', 'Tax Document', 'Experience Letter'].includes(doc.documentType);
+      return [
+        'Offer Letter', 'Employee Handbook', 'Company Policy', 'NDA', 'Leave Form', 'Experience Certificate',
+        'Policy', 'Employee Contract', 'Legal Document', 'Tax Document', 'Experience Letter'
+      ].includes(doc.documentType);
     }
     return doc.documentType === activeCategory;
   });
@@ -446,7 +449,12 @@ const Documents = () => {
             const isActive = activeCategory === cat.id;
             const catCount = documents.filter(d => {
               if (cat.id === 'Certificate') return d.documentType === 'Certificate' || d.documentType === 'Academic Certificate';
-              if (cat.id === 'Policy') return ['Policy', 'Company Policy', 'Employee Contract', 'Legal Document', 'Tax Document', 'Experience Letter'].includes(d.documentType);
+              if (cat.id === 'Policy') {
+                return [
+                  'Offer Letter', 'Employee Handbook', 'Company Policy', 'NDA', 'Leave Form', 'Experience Certificate',
+                  'Policy', 'Employee Contract', 'Legal Document', 'Tax Document', 'Experience Letter'
+                ].includes(d.documentType);
+              }
               return d.documentType === cat.id;
             }).length;
 
@@ -707,11 +715,12 @@ const Documents = () => {
               <option value="Certificate">🎓 Educational Certificate (Degree, Marksheet, Experience)</option>
               {isAdmin && (
                 <>
-                  <option value="Employee Contract">📄 Employee Contract / Appointment</option>
-                  <option value="Company Policy">🏢 Company Policy (HR Handbook, IT Policy)</option>
-                  <option value="Legal Document">⚖️ Legal Document / NDA</option>
-                  <option value="Tax Document">🧾 Tax Document / Form 16</option>
-                  <option value="Experience Letter">📜 Relieving / Experience Letter</option>
+                  <option value="Offer Letter">📄 Offer Letter</option>
+                  <option value="Employee Handbook">📘 Employee Handbook</option>
+                  <option value="Company Policy">🏢 Company Policy</option>
+                  <option value="NDA">⚖️ NDA</option>
+                  <option value="Leave Form">📝 Leave Form</option>
+                  <option value="Experience Certificate">📜 Experience Certificate</option>
                 </>
               )}
             </select>

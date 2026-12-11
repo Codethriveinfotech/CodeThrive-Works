@@ -29,7 +29,7 @@ const AdminDocuments = () => {
   // Upload Form State
   const [uploadData, setUploadData] = useState({
     title: '',
-    documentType: 'Employee Contract',
+    documentType: 'Offer Letter',
     isPublic: false,
     targetEmployeeId: '',
     file: null,
@@ -222,7 +222,7 @@ const AdminDocuments = () => {
     setIsUploadModalOpen(false);
     setUploadData({
       title: '',
-      documentType: 'Employee Contract',
+      documentType: 'Offer Letter',
       isPublic: false,
       targetEmployeeId: '',
       file: null,
@@ -270,7 +270,10 @@ const AdminDocuments = () => {
       } else if (typeFilter === 'Academic Certificate') {
         matchesType = (d.documentType === 'Academic Certificate' || d.documentType === 'Certificate' || d.documentType === 'Education');
       } else if (typeFilter === 'Contracts') {
-        matchesType = ['Employee Contract', 'Legal Document', 'Company Policy', 'Policy', 'Tax Document', 'Experience Letter'].includes(d.documentType);
+        matchesType = [
+          'Offer Letter', 'Employee Handbook', 'Company Policy', 'NDA', 'Leave Form', 'Experience Certificate',
+          'Employee Contract', 'Legal Document', 'Policy', 'Tax Document', 'Experience Letter'
+        ].includes(d.documentType);
       }
 
       return matchesSearch && matchesType;
@@ -303,13 +306,18 @@ const AdminDocuments = () => {
       case 'Certificate':
       case 'Education':
         return { bg: 'rgba(168, 85, 247, 0.15)', border: 'rgba(168, 85, 247, 0.35)', text: '#c084fc' };
+      case 'Offer Letter':
+      case 'Experience Certificate':
       case 'Employee Contract':
       case 'Legal Document':
+      case 'NDA':
       case 'Experience Letter':
         return { bg: 'rgba(251, 191, 36, 0.15)', border: 'rgba(251, 191, 36, 0.35)', text: '#fbbf24' };
       case 'Company Policy':
+      case 'Employee Handbook':
       case 'Policy':
         return { bg: 'rgba(52, 211, 153, 0.15)', border: 'rgba(52, 211, 153, 0.35)', text: '#34d399' };
+      case 'Leave Form':
       case 'Tax Document':
         return { bg: 'rgba(99, 102, 241, 0.15)', border: 'rgba(99, 102, 241, 0.35)', text: '#a5b4fc' };
       default:
@@ -934,7 +942,7 @@ const AdminDocuments = () => {
             </label>
             <input 
               type="text" className="input-box" 
-              placeholder="e.g. Offer Letter / NDA / Company Policy / Form 16"
+              placeholder="e.g. Offer Letter / NDA / Company Policy / Experience Certificate"
               value={uploadData.title}
               onChange={(e) => setUploadData({ ...uploadData, title: e.target.value })}
               required
@@ -953,11 +961,12 @@ const AdminDocuments = () => {
                 onChange={(e) => setUploadData({ ...uploadData, documentType: e.target.value })}
                 style={{ height: '42px', fontSize: '0.88rem' }}
               >
-                <option value="Employee Contract">Employee Contract / Appointment</option>
-                <option value="Company Policy">Company Policy / HR Handbook</option>
-                <option value="Legal Document">Legal Document / NDA</option>
-                <option value="Tax Document">Tax Document / Form 16</option>
-                <option value="Experience Letter">Relieving / Experience Letter</option>
+                <option value="Offer Letter">Offer Letter</option>
+                <option value="Employee Handbook">Employee Handbook</option>
+                <option value="Company Policy">Company Policy</option>
+                <option value="NDA">NDA</option>
+                <option value="Leave Form">Leave Form</option>
+                <option value="Experience Certificate">Experience Certificate</option>
               </select>
             </div>
 
