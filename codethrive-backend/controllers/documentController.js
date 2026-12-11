@@ -11,12 +11,22 @@ exports.uploadDocument = async (req, res) => {
       return res.status(400).json({ success: false, message: 'Please upload a file' });
     }
 
-    const { title, documentType, isPublic } = req.body;
+    const { title, documentType, isPublic, targetEmployeeId, ownerId: explicitOwnerId } = req.body;
     let ownerId = null;
 
     if (!isPublic || isPublic === 'false') {
-      const employee = await Employee.findOne({ user: req.user._id });
-      if (employee) ownerId = employee._id;
+      const requestedTarget = explicitOwnerId || targetEmployeeId;
+      if (requestedTarget && requestedTarget !== 'company' && ['admin', 'superadmin', 'hr'].includes((req.user?.role || '').toLowerCase())) {
+        let targetEmp = await Employee.findById(requestedTarget).catch(() => null);
+        if (!targetEmp) {
+          targetEmp = await Employee.findOne({ employeeId: requestedTarget }).catch(() => null);
+        }
+        if (targetEmp) ownerId = targetEmp._id;
+      }
+      if (!ownerId) {
+        const employee = await Employee.findOne({ user: req.user._id });
+        if (employee) ownerId = employee._id;
+      }
     }
 
     const doc = await Document.create({

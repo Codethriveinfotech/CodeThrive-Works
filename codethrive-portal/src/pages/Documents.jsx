@@ -171,8 +171,23 @@ const Documents = () => {
 
       const allMerged = [...docsList, ...sharedDocs, ...localDocs];
       const docMap = new Map();
+      const myEmpId = (user?.employeeId || '').toLowerCase();
+      const myUserId = String(user?._id || '');
+      const myName = (user?.fullName || user?.name || '').trim().toLowerCase();
+      const isUserAdmin = ['admin', 'superadmin', 'hr'].includes(user?.role?.toLowerCase());
+
       allMerged.forEach(d => {
-        if (d && (d._id || d.id)) docMap.set(d._id || d.id, d);
+        if (!d || !(d._id || d.id)) return;
+        const ownerObj = d.owner || {};
+        const belongsToMe =
+          d.isPublic ||
+          isUserAdmin ||
+          (myUserId && (String(ownerObj._id || '') === myUserId || String(d.owner || '') === myUserId || String(d.uploadedBy || '') === myUserId)) ||
+          (myEmpId && (ownerObj.employeeId || '').toLowerCase() === myEmpId) ||
+          (myName && (ownerObj.fullName || '').trim().toLowerCase() === myName);
+        if (belongsToMe) {
+          docMap.set(d._id || d.id, d);
+        }
       });
 
       const finalDocs = Array.from(docMap.values());
@@ -303,7 +318,9 @@ const Documents = () => {
   };
 
   const getDocUrl = (doc) => {
-    if (!doc || !doc.fileUrl) return '';
+    if (!doc) return '';
+    if (doc.fileDataUrl && doc.fileDataUrl.startsWith('data:')) return doc.fileDataUrl;
+    if (!doc.fileUrl) return '';
     if (doc.fileUrl.startsWith('http') || doc.fileUrl.startsWith('blob:') || doc.fileUrl.startsWith('data:')) {
       return doc.fileUrl;
     }
@@ -368,6 +385,12 @@ const Documents = () => {
     if (activeCategory === 'All') return true;
     if (activeCategory === 'Public') return doc.isPublic;
     if (activeCategory === 'Private') return !doc.isPublic;
+    if (activeCategory === 'Certificate') {
+      return doc.documentType === 'Certificate' || doc.documentType === 'Academic Certificate';
+    }
+    if (activeCategory === 'Policy') {
+      return ['Policy', 'Company Policy', 'Employee Contract', 'Legal Document', 'Tax Document', 'Experience Letter'].includes(doc.documentType);
+    }
     return doc.documentType === activeCategory;
   });
 
@@ -421,7 +444,11 @@ const Documents = () => {
           {SUPPORTED_CATEGORIES.map(cat => {
             const IconComp = cat.icon;
             const isActive = activeCategory === cat.id;
-            const catCount = documents.filter(d => d.documentType === cat.id).length;
+            const catCount = documents.filter(d => {
+              if (cat.id === 'Certificate') return d.documentType === 'Certificate' || d.documentType === 'Academic Certificate';
+              if (cat.id === 'Policy') return ['Policy', 'Company Policy', 'Employee Contract', 'Legal Document', 'Tax Document', 'Experience Letter'].includes(d.documentType);
+              return d.documentType === cat.id;
+            }).length;
 
             return (
               <div 
@@ -459,19 +486,21 @@ const Documents = () => {
                 {/* Chip Bottom Action Row */}
                 <div className="chip-bottom-action-row">
                   <span className="chip-vault-indicator">
-                    <ShieldCheck size={13} color="#94a3b8" /> Secure Vault
+                    <ShieldCheck size={13} color="#94a3b8" /> {cat.id === 'Policy' && !isAdmin ? 'Company Issued' : 'Secure Vault'}
                   </span>
-                  <button 
-                    type="button"
-                    className={`chip-upload-btn ${cat.colorClass}`}
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      handleOpenUploadWithCategory(cat.id);
-                    }}
-                    title={`Upload ${cat.name}`}
-                  >
-                    <Plus size={13} /> Quick Upload
-                  </button>
+                  {(cat.id !== 'Policy' || isAdmin) && (
+                    <button 
+                      type="button"
+                      className={`chip-upload-btn ${cat.colorClass}`}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        handleOpenUploadWithCategory(cat.id);
+                      }}
+                      title={`Upload ${cat.name}`}
+                    >
+                      <Plus size={13} /> Quick Upload
+                    </button>
+                  )}
                 </div>
               </div>
             );
@@ -676,7 +705,15 @@ const Documents = () => {
             >
               <option value="ID Proof">🪪 Identity Proof (Aadhaar, PAN, Passport, Voter ID)</option>
               <option value="Certificate">🎓 Educational Certificate (Degree, Marksheet, Experience)</option>
-              <option value="Policy">🏢 Company Policy (HR Handbook, IT Policy)</option>
+              {isAdmin && (
+                <>
+                  <option value="Employee Contract">📄 Employee Contract / Appointment</option>
+                  <option value="Company Policy">🏢 Company Policy (HR Handbook, IT Policy)</option>
+                  <option value="Legal Document">⚖️ Legal Document / NDA</option>
+                  <option value="Tax Document">🧾 Tax Document / Form 16</option>
+                  <option value="Experience Letter">📜 Relieving / Experience Letter</option>
+                </>
+              )}
             </select>
           </div>
 

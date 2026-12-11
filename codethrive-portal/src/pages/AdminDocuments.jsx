@@ -29,9 +29,9 @@ const AdminDocuments = () => {
   // Upload Form State
   const [uploadData, setUploadData] = useState({
     title: '',
-    documentType: 'ID Proof',
+    documentType: 'Employee Contract',
     isPublic: false,
-    targetEmployeeId: 'deepak',
+    targetEmployeeId: '',
     file: null,
     fileName: '',
     fileDataUrl: ''
@@ -157,19 +157,18 @@ const AdminDocuments = () => {
     }));
   };
 
-  const handleUploadSubmit = (e) => {
+  const handleUploadSubmit = async (e) => {
     e.preventDefault();
     if (!uploadData.title) return alert('Please enter a document title');
 
     let assignedEmp = null;
     if (uploadData.targetEmployeeId && uploadData.targetEmployeeId !== 'company') {
       assignedEmp = employees.find(emp => (emp._id === uploadData.targetEmployeeId || emp.id === uploadData.targetEmployeeId || emp.employeeId === uploadData.targetEmployeeId));
-      if (!assignedEmp && uploadData.targetEmployeeId === 'deepak') {
-        assignedEmp = { fullName: 'Deepakkumar M', employeeId: 'CTI8272026', department: 'IT', designation: 'Software Developer' };
-      }
+    } else if (!uploadData.targetEmployeeId && employees.length > 0 && !uploadData.isPublic) {
+      assignedEmp = employees[0];
     }
 
-    const isPub = uploadData.targetEmployeeId === 'company' || uploadData.isPublic;
+    const isPub = uploadData.targetEmployeeId === 'company' || uploadData.documentType === 'Company Policy' || uploadData.isPublic;
 
     const newDoc = {
       _id: 'doc_' + Date.now(),
@@ -182,18 +181,39 @@ const AdminDocuments = () => {
       fileSize: uploadData.file ? `${(uploadData.file.size / (1024 * 1024)).toFixed(1)} MB` : '1.4 MB',
       status: 'Verified',
       owner: assignedEmp ? {
+        _id: assignedEmp._id,
         fullName: assignedEmp.fullName,
         employeeId: assignedEmp.employeeId || 'CTI-EMP',
         department: assignedEmp.department || 'Engineering',
         designation: assignedEmp.designation || 'Staff'
       } : {
-        fullName: 'CodeThrive Enterprise Admin',
-        employeeId: 'CTI-ADMIN-01',
-        department: 'Operations',
-        designation: 'Enterprise Management'
+        fullName: 'CodeThrive Infotech',
+        employeeId: 'COMPANY',
+        department: 'HR & Administration',
+        designation: 'Official Policy'
       },
       createdAt: new Date().toISOString()
     };
+
+    if (uploadData.file) {
+      try {
+        const fd = new FormData();
+        fd.append('title', uploadData.title);
+        fd.append('documentType', uploadData.documentType);
+        fd.append('isPublic', String(isPub));
+        if (assignedEmp?._id) fd.append('targetEmployeeId', assignedEmp._id);
+        fd.append('file', uploadData.file);
+        const res = await api.post('/documents', fd, {
+          headers: { 'Content-Type': 'multipart/form-data' }
+        });
+        if (res.data?.data?._id) {
+          newDoc._id = res.data.data._id;
+          if (res.data.data.fileUrl) newDoc.fileUrl = res.data.data.fileUrl;
+        }
+      } catch (err) {
+        console.warn('Backend upload fallback, saved locally', err);
+      }
+    }
 
     const updated = [newDoc, ...documents];
     setDocuments(updated);
@@ -202,14 +222,14 @@ const AdminDocuments = () => {
     setIsUploadModalOpen(false);
     setUploadData({
       title: '',
-      documentType: 'ID Proof',
+      documentType: 'Employee Contract',
       isPublic: false,
-      targetEmployeeId: 'deepak',
+      targetEmployeeId: '',
       file: null,
       fileName: '',
       fileDataUrl: ''
     });
-    showToast('New document successfully published to employee vault!');
+    showToast('New company document successfully published!');
   };
 
   // Filtered by selected employee + category tabs + search query
@@ -246,11 +266,11 @@ const AdminDocuments = () => {
       } else if (typeFilter === 'PRIVATE') {
         matchesType = !d.isPublic;
       } else if (typeFilter === 'ID Proof') {
-        matchesType = (d.documentType === 'ID Proof' || d.documentType === 'Tax Document');
+        matchesType = d.documentType === 'ID Proof';
       } else if (typeFilter === 'Academic Certificate') {
-        matchesType = (d.documentType === 'Academic Certificate' || d.documentType === 'Education' || d.documentType === 'Training Material');
+        matchesType = (d.documentType === 'Academic Certificate' || d.documentType === 'Certificate' || d.documentType === 'Education');
       } else if (typeFilter === 'Contracts') {
-        matchesType = (d.documentType === 'Employee Contract' || d.documentType === 'Legal Document' || d.documentType === 'Company Policy');
+        matchesType = ['Employee Contract', 'Legal Document', 'Company Policy', 'Policy', 'Tax Document', 'Experience Letter'].includes(d.documentType);
       }
 
       return matchesSearch && matchesType;
@@ -280,13 +300,18 @@ const AdminDocuments = () => {
       case 'ID Proof':
         return { bg: 'rgba(56, 189, 248, 0.15)', border: 'rgba(56, 189, 248, 0.35)', text: '#38bdf8' };
       case 'Academic Certificate':
+      case 'Certificate':
       case 'Education':
         return { bg: 'rgba(168, 85, 247, 0.15)', border: 'rgba(168, 85, 247, 0.35)', text: '#c084fc' };
       case 'Employee Contract':
       case 'Legal Document':
+      case 'Experience Letter':
         return { bg: 'rgba(251, 191, 36, 0.15)', border: 'rgba(251, 191, 36, 0.35)', text: '#fbbf24' };
       case 'Company Policy':
+      case 'Policy':
         return { bg: 'rgba(52, 211, 153, 0.15)', border: 'rgba(52, 211, 153, 0.35)', text: '#34d399' };
+      case 'Tax Document':
+        return { bg: 'rgba(99, 102, 241, 0.15)', border: 'rgba(99, 102, 241, 0.35)', text: '#a5b4fc' };
       default:
         return { bg: 'rgba(99, 102, 241, 0.15)', border: 'rgba(99, 102, 241, 0.35)', text: '#818cf8' };
     }
@@ -672,7 +697,7 @@ const AdminDocuments = () => {
                     </div>
                     <div style={{ minWidth: 0, overflow: 'hidden' }}>
                       <div style={{ fontSize: '0.82rem', fontWeight: 700, color: '#f1f5f9', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-                        {doc.owner?.fullName || 'Deepakkumar M'}
+                        {doc.owner?.fullName || (doc.isPublic ? 'CodeThrive Infotech' : 'Staff Member')}
                       </div>
                       <div style={{ fontSize: '0.72rem', color: '#94a3b8', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                         {doc.owner?.employeeId ? `${doc.owner.employeeId}` : (doc.isPublic ? 'Company Policy' : 'Staff Record')}
@@ -888,16 +913,18 @@ const AdminDocuments = () => {
             <select
               className="input-box"
               value={uploadData.targetEmployeeId}
-              onChange={(e) => setUploadData({ ...uploadData, targetEmployeeId: e.target.value })}
+              onChange={(e) => {
+                const val = e.target.value;
+                setUploadData({ ...uploadData, targetEmployeeId: val, isPublic: val === 'company' });
+              }}
               style={{ height: '42px', fontSize: '0.9rem' }}
             >
-              <option value="deepak">👤 Deepakkumar M (CTI8272026 - Software Developer)</option>
-              {employees.filter(e => !e.fullName?.toLowerCase().includes('deepak')).map(emp => (
+              <option value="company">🌐 Public Company Policy (All Employees)</option>
+              {employees.map(emp => (
                 <option key={emp._id || emp.id} value={emp._id || emp.id}>
                   👤 {emp.fullName} ({emp.employeeId || 'Staff'})
                 </option>
               ))}
-              <option value="company">🌐 Public Company Policy (All Employees)</option>
             </select>
           </div>
 
@@ -907,7 +934,7 @@ const AdminDocuments = () => {
             </label>
             <input 
               type="text" className="input-box" 
-              placeholder="e.g. Government ID Proof / Degree Certificate"
+              placeholder="e.g. Offer Letter / NDA / Company Policy / Form 16"
               value={uploadData.title}
               onChange={(e) => setUploadData({ ...uploadData, title: e.target.value })}
               required
@@ -918,7 +945,7 @@ const AdminDocuments = () => {
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
             <div className="form-group">
               <label className="field-label" style={{ fontWeight: 700, color: '#e2e8f0', fontSize: '0.88rem', marginBottom: '6px', display: 'block' }}>
-                Document Category
+                Company Document Category
               </label>
               <select 
                 className="input-box"
@@ -926,12 +953,11 @@ const AdminDocuments = () => {
                 onChange={(e) => setUploadData({ ...uploadData, documentType: e.target.value })}
                 style={{ height: '42px', fontSize: '0.88rem' }}
               >
-                <option value="ID Proof">ID Proof (Aadhaar / Passport / Voter)</option>
-                <option value="Academic Certificate">Academic Certificate / Degree</option>
                 <option value="Employee Contract">Employee Contract / Appointment</option>
+                <option value="Company Policy">Company Policy / HR Handbook</option>
                 <option value="Legal Document">Legal Document / NDA</option>
-                <option value="Company Policy">Company Policy</option>
                 <option value="Tax Document">Tax Document / Form 16</option>
+                <option value="Experience Letter">Relieving / Experience Letter</option>
               </select>
             </div>
 

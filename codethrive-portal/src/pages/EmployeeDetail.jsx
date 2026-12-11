@@ -1430,6 +1430,11 @@ const EmployeeDetail = () => {
 
       if (allDocs.length > 0) {
         const empDocs = allDocs.filter(d => {
+          const dOwner = d.owner && typeof d.owner === 'object' ? d.owner : {};
+          const ownerRawId = typeof d.owner === 'string' ? d.owner : (dOwner._id || dOwner.id || d.owner_id);
+          if (ownerRawId && (ownerRawId === enrichedTarget._id || ownerRawId === enrichedTarget.employeeId)) return true;
+          if (dOwner.employeeId && dOwner.employeeId === enrichedTarget.employeeId) return true;
+
           const dEmp = d.employee || {};
           const dId = typeof dEmp === 'object' ? (dEmp._id || dEmp.id || dEmp.employeeId) : dEmp;
           if (dId && (dId === enrichedTarget._id || dId === enrichedTarget.employeeId)) return true;
@@ -1441,7 +1446,7 @@ const EmployeeDetail = () => {
           const targetEmail = (enrichedTarget.personalEmailAddress || enrichedTarget.email || '').toLowerCase();
           if (targetEmail && dEmail && targetEmail === dEmail) return true;
 
-          const dName = (dEmp.fullName || d.employeeName || d.fullName || '').trim().toLowerCase();
+          const dName = (dOwner.fullName || dEmp.fullName || d.employeeName || d.fullName || '').trim().toLowerCase();
           const targetName = (enrichedTarget.fullName || '').trim().toLowerCase();
           if (targetName && dName && targetName === dName) return true;
 
@@ -3993,17 +3998,51 @@ CodeThrive Infotech • Confidential Personnel Archive
               <div className="empty-state">No verification documents uploaded by {employee.fullName} yet.</div>
             ) : (
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '1rem' }}>
-                {employee.sentByEmployee.uploadedDocs.map((doc, i) => (
-                  <div key={i} className="doc-card">
-                    <div>
-                      <strong style={{ fontSize: '0.9rem', color: '#fff', display: 'block' }}>{doc.name}</strong>
-                      <span style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>{doc.type} &bull; {doc.size}</span>
+                {employee.sentByEmployee.uploadedDocs.map((doc, i) => {
+                  const docUrl = doc.fileDataUrl || (doc.fileUrl ? (doc.fileUrl.startsWith('http') || doc.fileUrl.startsWith('blob:') || doc.fileUrl.startsWith('data:') ? doc.fileUrl : `http://localhost:5000/${doc.fileUrl}`) : '');
+                  return (
+                    <div key={doc._id || i} className="doc-card">
+                      <div>
+                        <strong style={{ fontSize: '0.9rem', color: '#fff', display: 'block' }}>{doc.title || doc.name || 'Uploaded Document'}</strong>
+                        <span style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>
+                          {doc.documentType || doc.type || 'Document'} &bull; {doc.fileSize || doc.size || 'Synced'}
+                        </span>
+                      </div>
+                      <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center' }}>
+                        {docUrl && (
+                          <a
+                            href={docUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="btn btn-outline"
+                            style={{ padding: '0.35rem 0.75rem', fontSize: '0.78rem', textDecoration: 'none', display: 'inline-flex', alignItems: 'center', gap: '0.3rem' }}
+                          >
+                            <Eye size={13} /> View
+                          </a>
+                        )}
+                        <button
+                          type="button"
+                          className="btn btn-outline"
+                          style={{ padding: '0.35rem 0.75rem', fontSize: '0.78rem', display: 'inline-flex', alignItems: 'center', gap: '0.3rem' }}
+                          onClick={() => {
+                            if (docUrl) {
+                              const a = document.createElement('a');
+                              a.href = docUrl;
+                              a.download = doc.fileName || `${(doc.title || doc.name || 'Document').replace(/\s+/g, '_')}`;
+                              document.body.appendChild(a);
+                              a.click();
+                              document.body.removeChild(a);
+                            } else {
+                              alert('File attachment URL not available for download.');
+                            }
+                          }}
+                        >
+                          <Download size={13} /> Download
+                        </button>
+                      </div>
                     </div>
-                    <button className="btn btn-outline" style={{ padding: '0.35rem 0.75rem', fontSize: '0.78rem' }}>
-                      <Download size={13} /> Download
-                    </button>
-                  </div>
-                ))}
+                  );
+                })}
               </div>
             )}
           </div>
