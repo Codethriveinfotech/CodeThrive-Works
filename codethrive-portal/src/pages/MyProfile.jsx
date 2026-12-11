@@ -52,6 +52,7 @@ const MyProfile = () => {
       headquarters: 'CodeThrive Works Tower, Level 4, Tech Park, Coimbatore, TN, India - 641035',
       website: 'https://codethrive.com',
       bankName: 'Canara Bank',
+      accountHolderName: 'CodeThrive Infotech',
       accountNumber: '50200088991122',
       ifscCode: 'CNRB0001234',
       branchName: 'Tech Park Branch, Coimbatore',
@@ -998,24 +999,31 @@ const MyProfile = () => {
             }
           >
             <div className="exec-card-compact-body">
-              <div className="exec-row-4">
-                <div className="exec-kv-pill">
-                  <span className="exec-spec-label">Operating Bank</span>
+              <div className="exec-row-3">
+                <div className="exec-kv-block">
+                  <span className="exec-spec-label">Bank Name</span>
                   <span className="exec-spec-val">{companyProfile.bankName}</span>
                 </div>
 
-                <div className="exec-kv-pill">
+                <div className="exec-kv-block">
+                  <span className="exec-spec-label">Holder Name</span>
+                  <span className="exec-spec-val">{companyProfile.accountHolderName || companyProfile.companyName}</span>
+                </div>
+
+                <div className="exec-kv-block">
                   <span className="exec-spec-label">Account Number</span>
                   <span className="exec-spec-val mono" style={{ color: '#7dd3fc' }}>{companyProfile.accountNumber}</span>
                 </div>
+              </div>
 
-                <div className="exec-kv-pill">
+              <div className="exec-row-2">
+                <div className="exec-kv-block">
                   <span className="exec-spec-label">IFSC Code</span>
                   <span className="exec-spec-val mono" style={{ color: '#34d399' }}>{companyProfile.ifscCode}</span>
                 </div>
 
-                <div className="exec-kv-pill">
-                  <span className="exec-spec-label">Branch Name</span>
+                <div className="exec-kv-block">
+                  <span className="exec-spec-label">Branch Address</span>
                   <span className="exec-spec-val">{companyProfile.branchName}</span>
                 </div>
               </div>
@@ -1989,8 +1997,13 @@ const MyProfile = () => {
             </h4>
 
             <div className="form-group">
-              <label>Corporate Bank Name *</label>
+              <label>Bank Name *</label>
               <input type="text" className="input-field" placeholder="" value={companyFormData.bankName || ''} onChange={e => setCompanyFormData({ ...companyFormData, bankName: e.target.value })} required />
+            </div>
+
+            <div className="form-group">
+              <label>Holder Name *</label>
+              <input type="text" className="input-field" placeholder="" value={companyFormData.accountHolderName ?? companyFormData.companyName ?? ''} onChange={e => setCompanyFormData({ ...companyFormData, accountHolderName: e.target.value })} required />
             </div>
 
             <div className="form-group">
@@ -2003,8 +2016,8 @@ const MyProfile = () => {
               <input type="text" className="input-field" placeholder="" value={companyFormData.ifscCode || ''} onChange={e => setCompanyFormData({ ...companyFormData, ifscCode: e.target.value })} required />
             </div>
 
-            <div className="form-group">
-              <label>Branch Name *</label>
+            <div className="form-group" style={{ gridColumn: 'span 2' }}>
+              <label>Branch Address *</label>
               <input type="text" className="input-field" placeholder="" value={companyFormData.branchName || ''} onChange={e => setCompanyFormData({ ...companyFormData, branchName: e.target.value })} required />
             </div>
           </div>
