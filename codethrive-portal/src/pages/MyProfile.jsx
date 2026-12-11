@@ -10,7 +10,7 @@ import {
   Sparkles, Trophy, CreditCard, Calendar,
   ShieldCheck, Zap, Landmark, CheckCircle2, Sliders,
   RotateCw, ZoomIn, Building2, Globe, Users, Wifi, WifiOff,
-  Target, Compass, Clock, ExternalLink
+  Target, Compass, ExternalLink
 } from 'lucide-react';
 import { formatDate } from '../utils/dateUtils';
 import ContactActionModal, { openDirectEmail } from '../components/common/ContactActionModal';
@@ -827,52 +827,7 @@ const MyProfile = () => {
             )}
           </div>
 
-          {/* 2. Compact 4-Column Enterprise Highlights Strip */}
-          <div className="company-kpi-strip">
-            <div className="company-kpi-card">
-              <div className="company-kpi-icon" style={{ background: 'rgba(56, 189, 248, 0.12)', border: '1px solid rgba(56, 189, 248, 0.28)', color: '#38bdf8' }}>
-                <Zap size={18} />
-              </div>
-              <div style={{ minWidth: 0 }}>
-                <span className="company-kpi-label">Core Domain</span>
-                <span className="company-kpi-val">{companyProfile.coreServicesDomain || 'Enterprise IT & Software'}</span>
-              </div>
-            </div>
-
-            <div className="company-kpi-card">
-              <div className="company-kpi-icon" style={{ background: 'rgba(245, 158, 11, 0.12)', border: '1px solid rgba(245, 158, 11, 0.28)', color: '#fbbf24' }}>
-                <MapPin size={18} />
-              </div>
-              <div style={{ minWidth: 0 }}>
-                <span className="company-kpi-label">Headquarters</span>
-                <span className="company-kpi-val">{companyProfile.headquartersHub || 'Coimbatore Tech Park HQ'}</span>
-              </div>
-            </div>
-
-            <div className="company-kpi-card">
-              <div className="company-kpi-icon" style={{ background: 'rgba(99, 102, 241, 0.12)', border: '1px solid rgba(99, 102, 241, 0.28)', color: '#a5b4fc' }}>
-                <Users size={18} />
-              </div>
-              <div style={{ minWidth: 0 }}>
-                <span className="company-kpi-label">Workforce</span>
-                <span className="company-kpi-val">{companyProfile.employeeCount || '25+ Active Tech Specialists'}</span>
-              </div>
-            </div>
-
-            <div className="company-kpi-card">
-              <div className="company-kpi-icon" style={{ background: 'rgba(16, 185, 129, 0.12)', border: '1px solid rgba(16, 185, 129, 0.28)', color: '#34d399' }}>
-                <ShieldCheck size={18} />
-              </div>
-              <div style={{ minWidth: 0 }}>
-                <span className="company-kpi-label">Udyam Reg No</span>
-                <span className="company-kpi-val" style={{ color: '#34d399', fontFamily: 'JetBrains Mono, monospace', fontSize: '0.86rem' }}>
-                  {companyProfile.registrationNumber}
-                </span>
-              </div>
-            </div>
-          </div>
-
-          {/* 3. Company Overview, Vision, Mission & Core Capabilities (Moved Above Leadership) */}
+          {/* 2. Company Overview, Vision, Mission & Core Capabilities */}
           <Card
             className="exec-card flush-body"
             title={
@@ -930,7 +885,7 @@ const MyProfile = () => {
             </div>
           </Card>
 
-          {/* 4. Registered Headquarters, Contact Channels & Statutory Compliance (Moved Above Leadership) */}
+          {/* 3. Registered Headquarters & Official Contact */}
           <Card
             className="exec-card flush-body"
             title={
@@ -939,31 +894,18 @@ const MyProfile = () => {
                   <div className="exec-card-icon-chip">
                     <MapPin size={17} />
                   </div>
-                  <span className="exec-card-title">REGISTERED HEADQUARTERS, CONTACT &amp; STATUTORY</span>
+                  <span className="exec-card-title">REGISTERED HEADQUARTERS &amp; OFFICIAL CONTACT</span>
                 </div>
               </div>
             }
           >
             <div className="exec-card-compact-body">
-              <div className="exec-row-2">
-                <div className="exec-kv-block">
-                  <span className="exec-spec-label">Corporate HQ Address</span>
-                  <span className="exec-spec-val">{companyProfile.headquarters}</span>
-                </div>
-
-                <div className="exec-kv-block">
-                  <span className="exec-spec-label">Working Hours &amp; Region</span>
-                  <span className="exec-spec-val" style={{ display: 'inline-flex', alignItems: 'center', gap: '0.45rem', flexWrap: 'wrap' }}>
-                    <Clock size={14} color="#38bdf8" />
-                    <span>{companyProfile.operatingHours || 'Mon - Sat • 09:30 AM - 06:30 PM IST'}</span>
-                    {companyProfile.headquartersRegion && (
-                      <span style={{ color: '#94a3b8' }}>({companyProfile.headquartersRegion})</span>
-                    )}
-                  </span>
-                </div>
+              <div className="exec-kv-block">
+                <span className="exec-spec-label">Corporate HQ Address</span>
+                <span className="exec-spec-val">{companyProfile.headquarters}</span>
               </div>
 
-              <div className="exec-row-4">
+              <div className="exec-row-3">
                 <div className="exec-kv-pill">
                   <span className="exec-spec-label">Official Email</span>
                   <a
@@ -977,19 +919,7 @@ const MyProfile = () => {
                 </div>
 
                 <div className="exec-kv-pill">
-                  <span className="exec-spec-label">Support Email</span>
-                  <a
-                    href={`mailto:${companyProfile.supportEmail || companyProfile.officialEmail}`}
-                    onClick={(e) => openDirectEmail(companyProfile.supportEmail || companyProfile.officialEmail, e)}
-                    className="exec-action-link"
-                  >
-                    <Mail size={14} />
-                    <span>{companyProfile.supportEmail || companyProfile.officialEmail}</span>
-                  </a>
-                </div>
-
-                <div className="exec-kv-pill">
-                  <span className="exec-spec-label">Corporate Phone</span>
+                  <span className="exec-spec-label">Official Contact</span>
                   <button
                     type="button"
                     className="exec-action-link phone"
@@ -1017,26 +947,37 @@ const MyProfile = () => {
                   )}
                 </div>
               </div>
+            </div>
+          </Card>
 
-              <div className="exec-row-4">
+          {/* 4. Separate Statutory & Tax Registrations (Udyam Registered & GST) */}
+          <Card
+            className="exec-card flush-body"
+            title={
+              <div className="exec-card-head-row">
+                <div className="exec-card-head-left">
+                  <div className="exec-card-icon-chip" style={{ background: 'rgba(16, 185, 129, 0.12)', borderColor: 'rgba(16, 185, 129, 0.25)', color: '#34d399' }}>
+                    <ShieldCheck size={17} />
+                  </div>
+                  <span className="exec-card-title">STATUTORY &amp; TAX REGISTRATIONS</span>
+                </div>
+              </div>
+            }
+          >
+            <div className="exec-card-compact-body">
+              <div className="exec-row-2">
                 <div className="exec-kv-pill">
-                  <span className="exec-spec-label">Founded Year</span>
-                  <span className="exec-spec-val">{companyProfile.foundedYear || '2024'}</span>
+                  <span className="exec-spec-label">Udyam Registered</span>
+                  <span className="exec-spec-val mono" style={{ color: '#38bdf8' }}>
+                    {companyProfile.registrationNumber}
+                  </span>
                 </div>
 
                 <div className="exec-kv-pill">
-                  <span className="exec-spec-label">Udyam Reg No</span>
-                  <span className="exec-spec-val mono" style={{ color: '#38bdf8' }}>{companyProfile.registrationNumber}</span>
-                </div>
-
-                <div className="exec-kv-pill">
-                  <span className="exec-spec-label">GSTIN Number</span>
-                  <span className="exec-spec-val mono" style={{ color: '#a7f3d0' }}>{companyProfile.gstin}</span>
-                </div>
-
-                <div className="exec-kv-pill">
-                  <span className="exec-spec-label">Corporate PAN</span>
-                  <span className="exec-spec-val mono">{companyProfile.panNumber || 'AABCC1234D'}</span>
+                  <span className="exec-spec-label">GST Number</span>
+                  <span className="exec-spec-val mono" style={{ color: '#34d399' }}>
+                    {companyProfile.gstin}
+                  </span>
                 </div>
               </div>
             </div>
