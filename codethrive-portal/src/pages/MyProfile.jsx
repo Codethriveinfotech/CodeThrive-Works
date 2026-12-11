@@ -9,7 +9,8 @@ import {
   Briefcase, Shield, Camera, Edit3, GraduationCap,
   Sparkles, Trophy, CreditCard, Calendar,
   ShieldCheck, Zap, Landmark, CheckCircle2, Sliders,
-  RotateCw, ZoomIn, Building2, Globe, Users, Wifi, WifiOff
+  RotateCw, ZoomIn, Building2, Globe, Users, Wifi, WifiOff,
+  Target, Compass, Clock, ExternalLink
 } from 'lucide-react';
 import { formatDate } from '../utils/dateUtils';
 import ContactActionModal, { openDirectEmail } from '../components/common/ContactActionModal';
@@ -57,6 +58,19 @@ const MyProfile = () => {
       coreServicesDomain: 'Enterprise IT & Software',
       headquartersHub: 'Coimbatore Tech Park HQ',
       headquartersRegion: 'Tamil Nadu, India',
+      industrySector: 'IT Services & Software Solutions',
+      operatingHours: 'Mon - Sat • 09:30 AM - 06:30 PM IST',
+      aboutCompany: 'CodeThrive Infotech is an innovative IT services and custom software engineering company building scalable web platforms, enterprise SaaS solutions, cloud architecture, and digital transformation tools for growing businesses.',
+      visionStatement: 'To empower modern enterprises with reliable, high-craft digital products and engineering excellence that scale effortlessly.',
+      missionStatement: 'Delivering clean software architecture, agile execution, and transparent long-term partnerships across every project.',
+      coreCapabilities: [
+        'Custom Web & Mobile Apps',
+        'Enterprise SaaS & HRMS',
+        'Cloud Architecture & DevOps',
+        'UI/UX Product Design',
+        'API & System Integration',
+        'AI & Workflow Automation'
+      ],
       leadershipMembers: [
         { id: 1, name: 'Mahadhevan', title: 'Chief Executive Officer (CEO)', email: 'mahadhevancti@gmail.com', phone: '+91 97878 57769', role: 'CodeThrive Infotech' },
         { id: 2, name: 'Kirubakaran', title: 'Managing Director (MD)', email: 'kirubakarancti@gmail.com', phone: '+91 78128 64905', role: 'CodeThrive Infotech' },
@@ -749,46 +763,41 @@ const MyProfile = () => {
          -------------------------------------------------------------------------- */}
       {(isAdmin || activeProfileTab === 'company') && (
         <>
-          {/* Company Hero Banner */}
-          <div 
-            className="company-hero-banner"
-            style={{
-              background: 'linear-gradient(135deg, rgba(30, 41, 59, 0.85) 0%, rgba(15, 23, 42, 0.95) 100%), radial-gradient(ellipse at 80% 20%, rgba(6, 182, 212, 0.18) 0%, transparent 60%)',
-              borderRadius: '24px', padding: '2rem 2.5rem',
-              border: '1px solid rgba(255, 255, 255, 0.12)', backdropFilter: 'blur(20px)',
-              boxShadow: '0 12px 32px -8px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.12)',
-              position: 'relative', overflow: 'hidden',
-              display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '1.5rem'
-            }}
-          >
-            {/* Top Shimmer line */}
-            <div style={{
-              position: 'absolute', top: 0, left: 0, right: 0, height: '3px',
-              background: 'linear-gradient(90deg, #00d2ff, #38bdf8, #6366f1, #a855f7, #00d2ff)'
-            }} />
-
-            <div style={{ position: 'relative', zIndex: 1 }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '1.4rem' }}>
-                <div style={{
-                  width: '74px', height: '74px', borderRadius: '22px',
-                  background: 'linear-gradient(135deg, rgba(6, 182, 212, 0.2), rgba(59, 130, 246, 0.25))',
-                  display: 'flex', alignItems: 'center', justifyContent: 'center',
-                  boxShadow: '0 0 30px rgba(0, 210, 255, 0.35)', border: '2px solid rgba(56, 189, 248, 0.4)',
-                  padding: '10px'
-                }}>
-                  <img 
-                    src="/logo.png" 
-                    alt="CodeThrive Infotech Logo" 
-                    style={{ width: '100%', height: '100%', objectFit: 'contain', filter: 'drop-shadow(0 0 8px rgba(0,210,255,0.6))' }} 
-                  />
-                </div>
-                <div>
-                  <h1 style={{ fontSize: '2.1rem', fontWeight: 800, margin: 0, color: '#f8fafc', letterSpacing: '-0.02em' }}>
-                    {companyProfile.companyName}
-                  </h1>
-                  <p style={{ color: '#94a3b8', margin: '0.3rem 0 0 0', fontSize: '0.95rem', fontWeight: 500 }}>
-                    {companyProfile.tagline}
-                  </p>
+          {/* 1. Executive Company Hero Banner */}
+          <div className="company-exec-hero">
+            <div className="company-hero-brand-wrap">
+              <div className="company-hero-logo-box">
+                <img
+                  src="/logo.png"
+                  alt="CodeThrive Infotech Logo"
+                  style={{ width: '100%', height: '100%', objectFit: 'contain' }}
+                />
+              </div>
+              <div style={{ minWidth: 0 }}>
+                <h1 className="company-hero-title">{companyProfile.companyName}</h1>
+                <p className="company-hero-tagline">{companyProfile.tagline}</p>
+                <div className="company-hero-chips">
+                  <span className="company-hero-chip accent">
+                    <ShieldCheck size={13} /> MSME / Udyam Verified
+                  </span>
+                  <span className="company-hero-chip">
+                    <Briefcase size={13} /> {companyProfile.industrySector || 'IT Services & Software Solutions'}
+                  </span>
+                  <span className="company-hero-chip">
+                    <Calendar size={13} /> Est. {companyProfile.foundedYear || '2024'}
+                  </span>
+                  {companyProfile.website && (
+                    <a
+                      href={companyProfile.website.startsWith('http') ? companyProfile.website : `https://${companyProfile.website}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="company-hero-chip link"
+                    >
+                      <Globe size={13} />
+                      <span>{companyProfile.website.replace(/^https?:\/\//, '')}</span>
+                      <ExternalLink size={11} />
+                    </a>
+                  )}
                 </div>
               </div>
             </div>
@@ -796,282 +805,383 @@ const MyProfile = () => {
             {isAdmin && (
               <div style={{ position: 'relative', zIndex: 1 }}>
                 <button
+                  type="button"
                   onClick={() => {
                     setCompanyFormData(JSON.parse(JSON.stringify(companyProfile)));
                     setCompanyEditModalTab('general');
                     setIsCompanyEditModalOpen(true);
                   }}
                   style={{
-                    padding: '0.75rem 1.4rem', borderRadius: '12px',
+                    padding: '0.72rem 1.35rem', borderRadius: '11px',
                     background: 'linear-gradient(135deg, #10b981 0%, #059669 100%)',
                     color: '#fff', fontWeight: 700, border: 'none',
-                    boxShadow: '0 4px 18px rgba(16, 185, 129, 0.4)',
-                    display: 'flex', alignItems: 'center', gap: '0.5rem', cursor: 'pointer',
+                    boxShadow: '0 4px 18px rgba(16, 185, 129, 0.35)',
+                    display: 'inline-flex', alignItems: 'center', gap: '0.5rem', cursor: 'pointer',
                     fontSize: '0.9rem', transition: 'all 0.2s ease'
                   }}
                 >
-                  <Edit3 size={17} />
+                  <Edit3 size={16} />
                   <span>Edit Company Profile</span>
                 </button>
               </div>
             )}
           </div>
 
-          {/* Executive Enterprise Highlights & Governance Bar */}
-          <div style={{
-            display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '1.25rem'
-          }}>
-            {/* Card 1: Core Services */}
-            <div style={{
-              background: 'linear-gradient(135deg, rgba(30, 41, 59, 0.7) 0%, rgba(15, 23, 42, 0.9) 100%)',
-              borderRadius: '16px', border: '1px solid rgba(6, 182, 212, 0.25)', padding: '1.25rem 1.4rem',
-              position: 'relative', overflow: 'hidden', backdropFilter: 'blur(16px)',
-              boxShadow: '0 8px 24px -6px rgba(0, 0, 0, 0.4)', display: 'flex', flexDirection: 'column', gap: '0.85rem'
-            }}>
-              <div style={{
-                position: 'absolute', top: '-25px', right: '-25px', width: '90px', height: '90px',
-                borderRadius: '50%', background: 'rgba(6, 182, 212, 0.35)', filter: 'blur(28px)', pointerEvents: 'none'
-              }} />
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', position: 'relative', zIndex: 1 }}>
-                <span style={{ color: '#94a3b8', fontSize: '0.74rem', textTransform: 'uppercase', fontWeight: 700, letterSpacing: '0.06em' }}>CORE SERVICES & DOMAIN</span>
-                <div style={{ width: '34px', height: '34px', borderRadius: '10px', background: 'rgba(6, 182, 212, 0.15)', border: '1px solid rgba(6, 182, 212, 0.35)', color: '#38bdf8', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                  <Zap size={18} color="#00d2ff" />
-                </div>
+          {/* 2. Compact 4-Column Enterprise Highlights Strip */}
+          <div className="company-kpi-strip">
+            <div className="company-kpi-card">
+              <div className="company-kpi-icon" style={{ background: 'rgba(56, 189, 248, 0.12)', border: '1px solid rgba(56, 189, 248, 0.28)', color: '#38bdf8' }}>
+                <Zap size={18} />
               </div>
-              <div style={{ position: 'relative', zIndex: 1 }}>
-                <div style={{ fontSize: '1.15rem', fontWeight: 800, color: '#f8fafc', lineHeight: 1.3 }}>{companyProfile.coreServicesDomain || 'Enterprise IT & Software'}</div>
-                <div style={{ fontSize: '0.8rem', color: '#67e8f9', marginTop: '0.35rem', fontWeight: 600 }}>Cloud & Custom Web Solutions</div>
-              </div>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem', fontSize: '0.75rem', color: '#94a3b8', borderTop: '1px solid rgba(255, 255, 255, 0.08)', paddingTop: '0.65rem', position: 'relative', zIndex: 1 }}>
-                <span style={{ width: '6px', height: '6px', borderRadius: '50%', background: '#00d2ff', display: 'inline-block' }} />
-                <span>Primary Technology Stack</span>
+              <div style={{ minWidth: 0 }}>
+                <span className="company-kpi-label">Core Domain</span>
+                <span className="company-kpi-val">{companyProfile.coreServicesDomain || 'Enterprise IT & Software'}</span>
               </div>
             </div>
 
-            {/* Card 2: Headquarters & Hub */}
-            <div style={{
-              background: 'linear-gradient(135deg, rgba(30, 41, 59, 0.7) 0%, rgba(15, 23, 42, 0.9) 100%)',
-              borderRadius: '16px', border: '1px solid rgba(245, 158, 11, 0.25)', padding: '1.25rem 1.4rem',
-              position: 'relative', overflow: 'hidden', backdropFilter: 'blur(16px)',
-              boxShadow: '0 8px 24px -6px rgba(0, 0, 0, 0.4)', display: 'flex', flexDirection: 'column', gap: '0.85rem'
-            }}>
-              <div style={{
-                position: 'absolute', top: '-25px', right: '-25px', width: '90px', height: '90px',
-                borderRadius: '50%', background: 'rgba(251, 191, 36, 0.35)', filter: 'blur(28px)', pointerEvents: 'none'
-              }} />
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', position: 'relative', zIndex: 1 }}>
-                <span style={{ color: '#94a3b8', fontSize: '0.74rem', textTransform: 'uppercase', fontWeight: 700, letterSpacing: '0.06em' }}>HEADQUARTERS & HUB</span>
-                <div style={{ width: '34px', height: '34px', borderRadius: '10px', background: 'rgba(245, 158, 11, 0.15)', border: '1px solid rgba(245, 158, 11, 0.35)', color: '#fbbf24', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                  <MapPin size={18} color="#fbbf24" />
-                </div>
+            <div className="company-kpi-card">
+              <div className="company-kpi-icon" style={{ background: 'rgba(245, 158, 11, 0.12)', border: '1px solid rgba(245, 158, 11, 0.28)', color: '#fbbf24' }}>
+                <MapPin size={18} />
               </div>
-              <div style={{ position: 'relative', zIndex: 1 }}>
-                <div style={{ fontSize: '1.15rem', fontWeight: 800, color: '#f8fafc', lineHeight: 1.3 }}>{companyProfile.headquartersHub || 'Coimbatore Tech Park HQ'}</div>
-                <div style={{ fontSize: '0.8rem', color: '#fbbf24', marginTop: '0.35rem', fontWeight: 600 }}>{companyProfile.headquartersRegion || 'Tamil Nadu, India'}</div>
-              </div>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem', fontSize: '0.75rem', color: '#94a3b8', borderTop: '1px solid rgba(255, 255, 255, 0.08)', paddingTop: '0.65rem', position: 'relative', zIndex: 1 }}>
-                <span style={{ width: '6px', height: '6px', borderRadius: '50%', background: '#fbbf24', display: 'inline-block' }} />
-                <span>Primary Operational Center</span>
+              <div style={{ minWidth: 0 }}>
+                <span className="company-kpi-label">Headquarters</span>
+                <span className="company-kpi-val">{companyProfile.headquartersHub || 'Coimbatore Tech Park HQ'}</span>
               </div>
             </div>
 
-            {/* Card 3: Udyam Registration */}
-            <div style={{
-              background: 'linear-gradient(135deg, rgba(30, 41, 59, 0.7) 0%, rgba(15, 23, 42, 0.9) 100%)',
-              borderRadius: '16px', border: '1px solid rgba(16, 185, 129, 0.25)', padding: '1.25rem 1.4rem',
-              position: 'relative', overflow: 'hidden', backdropFilter: 'blur(16px)',
-              boxShadow: '0 8px 24px -6px rgba(0, 0, 0, 0.4)', display: 'flex', flexDirection: 'column', gap: '0.85rem'
-            }}>
-              <div style={{
-                position: 'absolute', top: '-25px', right: '-25px', width: '90px', height: '90px',
-                borderRadius: '50%', background: 'rgba(52, 211, 153, 0.35)', filter: 'blur(28px)', pointerEvents: 'none'
-              }} />
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', position: 'relative', zIndex: 1 }}>
-                <span style={{ color: '#94a3b8', fontSize: '0.74rem', textTransform: 'uppercase', fontWeight: 700, letterSpacing: '0.06em' }}>UDYAM REGISTRATION</span>
-                <div style={{ width: '34px', height: '34px', borderRadius: '10px', background: 'rgba(16, 185, 129, 0.15)', border: '1px solid rgba(16, 185, 129, 0.35)', color: '#34d399', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                  <ShieldCheck size={18} color="#34d399" />
-                </div>
+            <div className="company-kpi-card">
+              <div className="company-kpi-icon" style={{ background: 'rgba(99, 102, 241, 0.12)', border: '1px solid rgba(99, 102, 241, 0.28)', color: '#a5b4fc' }}>
+                <Users size={18} />
               </div>
-              <div style={{ position: 'relative', zIndex: 1 }}>
-                <div style={{ fontSize: '1.15rem', fontWeight: 800, color: '#34d399', fontFamily: 'ui-monospace, monospace', lineHeight: 1.3 }}>{companyProfile.registrationNumber}</div>
-                <div style={{ fontSize: '0.8rem', color: '#a7f3d0', marginTop: '0.35rem', fontWeight: 600 }}>MSME Verified Enterprise</div>
-              </div>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem', fontSize: '0.75rem', color: '#94a3b8', borderTop: '1px solid rgba(255, 255, 255, 0.08)', paddingTop: '0.65rem', position: 'relative', zIndex: 1 }}>
-                <span style={{ width: '6px', height: '6px', borderRadius: '50%', background: '#34d399', display: 'inline-block' }} />
-                <span>Statutory Compliance Verified</span>
+              <div style={{ minWidth: 0 }}>
+                <span className="company-kpi-label">Workforce</span>
+                <span className="company-kpi-val">{companyProfile.employeeCount || '25+ Active Tech Specialists'}</span>
               </div>
             </div>
 
-            {/* Card 4: Statutory Tax & Bank */}
-            <div style={{
-              background: 'linear-gradient(135deg, rgba(30, 41, 59, 0.7) 0%, rgba(15, 23, 42, 0.9) 100%)',
-              borderRadius: '16px', border: '1px solid rgba(168, 85, 247, 0.25)', padding: '1.25rem 1.4rem',
-              position: 'relative', overflow: 'hidden', backdropFilter: 'blur(16px)',
-              boxShadow: '0 8px 24px -6px rgba(0, 0, 0, 0.4)', display: 'flex', flexDirection: 'column', gap: '0.85rem'
-            }}>
-              <div style={{
-                position: 'absolute', top: '-25px', right: '-25px', width: '90px', height: '90px',
-                borderRadius: '50%', background: 'rgba(168, 85, 247, 0.35)', filter: 'blur(28px)', pointerEvents: 'none'
-              }} />
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', position: 'relative', zIndex: 1 }}>
-                <span style={{ color: '#94a3b8', fontSize: '0.74rem', textTransform: 'uppercase', fontWeight: 700, letterSpacing: '0.06em' }}>STATUTORY TAX & BANK</span>
-                <div style={{ width: '34px', height: '34px', borderRadius: '10px', background: 'rgba(168, 85, 247, 0.15)', border: '1px solid rgba(168, 85, 247, 0.35)', color: '#c084fc', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                  <Landmark size={18} color="#c084fc" />
-                </div>
+            <div className="company-kpi-card">
+              <div className="company-kpi-icon" style={{ background: 'rgba(16, 185, 129, 0.12)', border: '1px solid rgba(16, 185, 129, 0.28)', color: '#34d399' }}>
+                <ShieldCheck size={18} />
               </div>
-              <div style={{ position: 'relative', zIndex: 1 }}>
-                <div style={{ fontSize: '1.15rem', fontWeight: 800, color: '#f8fafc', lineHeight: 1.3 }}>GSTIN Verified Account</div>
-                <div style={{ fontSize: '0.8rem', color: '#c084fc', marginTop: '0.35rem', fontWeight: 600 }}>{companyProfile.bankName || 'Canara Bank'} Official</div>
-              </div>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem', fontSize: '0.75rem', color: '#94a3b8', borderTop: '1px solid rgba(255, 255, 255, 0.08)', paddingTop: '0.65rem', position: 'relative', zIndex: 1 }}>
-                <span style={{ width: '6px', height: '6px', borderRadius: '50%', background: '#c084fc', display: 'inline-block' }} />
-                <span>Primary Bank Mandate Active</span>
+              <div style={{ minWidth: 0 }}>
+                <span className="company-kpi-label">Udyam Reg No</span>
+                <span className="company-kpi-val" style={{ color: '#34d399', fontFamily: 'JetBrains Mono, monospace', fontSize: '0.86rem' }}>
+                  {companyProfile.registrationNumber}
+                </span>
               </div>
             </div>
           </div>
 
-          {/* Executive Leadership & Director Board Card */}
-          <Card title={
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', width: '100%' }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem' }}>
-                <Trophy size={22} color="#fbbf24" /> Executive Leadership & Board of Directors ({(companyProfile.leadershipMembers || []).length})
-              </div>
-              <span style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>Authorized Enterprise Directors</span>
-            </div>
-          }>
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(285px, 1fr))', gap: '1.25rem' }}>
-              {(companyProfile.leadershipMembers || []).map((member, idx) => (
-                <div key={member.id || idx} style={{
-                  background: 'rgba(255, 255, 255, 0.03)', border: '1px solid rgba(255, 255, 255, 0.08)',
-                  borderRadius: '16px', padding: '1.2rem', display: 'flex', flexDirection: 'column', gap: '0.75rem',
-                  position: 'relative'
-                }}>
-                  {isAdmin && (
-                    <button
-                      type="button"
-                      onClick={() => setEditingDirector({ ...member })}
-                      style={{
-                        position: 'absolute',
-                        top: '1rem',
-                        right: '1rem',
-                        background: 'rgba(59, 130, 246, 0.12)',
-                        border: '1px solid rgba(59, 130, 246, 0.3)',
-                        color: '#60a5fa',
-                        borderRadius: '8px',
-                        padding: '4px 9px',
-                        fontSize: '0.75rem',
-                        fontWeight: 600,
-                        display: 'flex',
-                        alignItems: 'center',
-                        gap: '4px',
-                        cursor: 'pointer',
-                        transition: 'all 0.2s ease'
-                      }}
-                      title="Edit Member Details"
-                    >
-                      <Edit3 size={12} /> Edit
-                    </button>
-                  )}
-
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', paddingRight: '3.2rem' }}>
-                    <div style={{
-                      width: '48px', height: '48px', borderRadius: '14px', flexShrink: 0,
-                      background: 'linear-gradient(135deg, #10b981 0%, #059669 100%)',
-                      color: '#fff', fontWeight: 800, fontSize: '1.2rem',
-                      display: 'flex', alignItems: 'center', justifyContent: 'center',
-                      boxShadow: '0 0 15px rgba(16, 185, 129, 0.3)'
-                    }}>
-                      {member.name ? member.name.charAt(0) : 'D'}
-                    </div>
-                    <div>
-                      <h4 style={{ margin: 0, color: '#fff', fontSize: '1.05rem', fontWeight: 700 }}>{member.name || 'Executive Director'}</h4>
-                      <span style={{ fontSize: '0.82rem', color: '#a7f3d0', fontWeight: 600, display: 'block', marginTop: '0.1rem' }}>{member.title || 'Board Member'}</span>
-                    </div>
+          {/* 3. Company Overview, Vision, Mission & Core Capabilities (Moved Above Leadership) */}
+          <Card
+            className="exec-card flush-body"
+            title={
+              <div className="exec-card-head-row">
+                <div className="exec-card-head-left">
+                  <div className="exec-card-icon-chip">
+                    <Building2 size={17} />
                   </div>
-
-                  <div style={{ borderTop: '1px dashed rgba(255, 255, 255, 0.08)', paddingTop: '0.65rem', display: 'flex', flexDirection: 'column', gap: '0.35rem', fontSize: '0.82rem' }}>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', color: 'var(--text-muted)' }}>
-                      <Mail size={13} color="#60a5fa" />
-                      <span>{member.email || '-'}</span>
-                    </div>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', color: 'var(--text-muted)' }}>
-                      <Phone size={13} color="#fbbf24" />
-                      <span>{member.phone || '-'}</span>
-                    </div>
-                  </div>
-
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '0.4rem', flexWrap: 'wrap', gap: '0.4rem' }}>
-                    <span style={{ fontSize: '0.72rem', background: 'rgba(245, 158, 11, 0.15)', border: '1px solid rgba(245, 158, 11, 0.3)', color: '#fbbf24', padding: '3px 8px', borderRadius: '6px', fontWeight: 700, display: 'inline-flex', alignItems: 'center', gap: '4px', whiteSpace: 'nowrap' }}>
-                      <ShieldCheck size={12} /> {member.role || 'Executive Board'}
-                    </span>
-                    <span style={{ fontSize: '0.72rem', color: '#34d399', fontWeight: 600, whiteSpace: 'nowrap' }}>Active Board Member</span>
-                  </div>
+                  <span className="exec-card-title">COMPANY OVERVIEW, VISION &amp; MISSION</span>
                 </div>
-              ))}
+              </div>
+            }
+          >
+            <div className="exec-card-compact-body">
+              <div className="exec-kv-block">
+                <span className="exec-spec-label">About {companyProfile.companyName}</span>
+                <p className="company-about-text">
+                  {companyProfile.aboutCompany || 'CodeThrive Infotech is an innovative IT services and custom software engineering company building scalable web platforms, enterprise SaaS solutions, and digital transformation systems.'}
+                </p>
+              </div>
+
+              <div className="exec-row-2">
+                <div className="company-pillar-card">
+                  <span className="company-pillar-label" style={{ color: '#38bdf8' }}>
+                    <Compass size={14} /> Our Vision
+                  </span>
+                  <p className="company-pillar-text">
+                    {companyProfile.visionStatement || 'To empower modern enterprises with reliable, high-craft digital products that scale effortlessly.'}
+                  </p>
+                </div>
+
+                <div className="company-pillar-card">
+                  <span className="company-pillar-label" style={{ color: '#34d399' }}>
+                    <Target size={14} /> Our Mission
+                  </span>
+                  <p className="company-pillar-text">
+                    {companyProfile.missionStatement || 'Delivering clean architecture, agile execution, and transparent partnerships across every engagement.'}
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <div className="exec-skills-strip">
+              <span className="exec-spec-label" style={{ display: 'inline-flex', alignItems: 'center', gap: '0.35rem', color: '#7dd3fc' }}>
+                <Sparkles size={13} /> Core Services &amp; Capabilities
+              </span>
+              <div className="skills-tags-wrap">
+                {(Array.isArray(companyProfile.coreCapabilities) && companyProfile.coreCapabilities.length > 0
+                  ? companyProfile.coreCapabilities
+                  : ['Custom Web & Mobile Apps', 'Enterprise SaaS & HRMS', 'Cloud & DevOps', 'UI/UX Design', 'AI Automation']
+                ).map((cap, idx) => (
+                  <span key={idx} className="skill-pill-tag">{cap}</span>
+                ))}
+              </div>
             </div>
           </Card>
 
-          {/* Corporate Headquarters & Statutory Financial Details */}
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: '1.5rem' }}>
-            <Card title={
-              <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem' }}>
-                <MapPin size={20} color="#60a5fa" /> Registered Headquarters & Statutory
-              </div>
-            }>
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem', fontSize: '0.9rem' }}>
-                <div>
-                  <span style={{ fontSize: '0.78rem', color: 'var(--text-muted)', textTransform: 'uppercase' }}>Corporate HQ Address</span>
-                  <div style={{ fontWeight: 600, color: '#fff', marginTop: '0.2rem', lineHeight: '1.5' }}>
-                    {companyProfile.headquarters}
+          {/* 4. Registered Headquarters, Contact Channels & Statutory Compliance (Moved Above Leadership) */}
+          <Card
+            className="exec-card flush-body"
+            title={
+              <div className="exec-card-head-row">
+                <div className="exec-card-head-left">
+                  <div className="exec-card-icon-chip">
+                    <MapPin size={17} />
                   </div>
+                  <span className="exec-card-title">REGISTERED HEADQUARTERS, CONTACT &amp; STATUTORY</span>
+                </div>
+              </div>
+            }
+          >
+            <div className="exec-card-compact-body">
+              <div className="exec-row-2">
+                <div className="exec-kv-block">
+                  <span className="exec-spec-label">Corporate HQ Address</span>
+                  <span className="exec-spec-val">{companyProfile.headquarters}</span>
                 </div>
 
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem', borderTop: '1px solid rgba(255, 255, 255, 0.08)', paddingTop: '0.8rem' }}>
-                  <div>
-                    <span style={{ fontSize: '0.78rem', color: 'var(--text-muted)', textTransform: 'uppercase' }}>Official Email</span>
-                    <div style={{ fontWeight: 600, color: '#60a5fa', marginTop: '0.2rem' }}>{companyProfile.officialEmail}</div>
-                  </div>
-                  <div>
-                    <span style={{ fontSize: '0.78rem', color: 'var(--text-muted)', textTransform: 'uppercase' }}>Corporate Phone</span>
-                    <div style={{ fontWeight: 600, color: '#fff', marginTop: '0.2rem' }}>{companyProfile.officialPhone}</div>
-                  </div>
-                  <div style={{ borderTop: '1px solid rgba(255, 255, 255, 0.06)', paddingTop: '0.6rem' }}>
-                    <span style={{ fontSize: '0.78rem', color: 'var(--text-muted)', textTransform: 'uppercase' }}>Udyam Registration No</span>
-                    <div style={{ fontWeight: 700, color: '#38bdf8', marginTop: '0.2rem', fontFamily: 'monospace' }}>{companyProfile.registrationNumber}</div>
-                  </div>
-                  <div style={{ borderTop: '1px solid rgba(255, 255, 255, 0.06)', paddingTop: '0.6rem' }}>
-                    <span style={{ fontSize: '0.78rem', color: 'var(--text-muted)', textTransform: 'uppercase' }}>GSTIN Number</span>
-                    <div style={{ fontWeight: 700, color: '#a7f3d0', marginTop: '0.2rem', fontFamily: 'monospace' }}>{companyProfile.gstin}</div>
-                  </div>
+                <div className="exec-kv-block">
+                  <span className="exec-spec-label">Working Hours &amp; Region</span>
+                  <span className="exec-spec-val" style={{ display: 'inline-flex', alignItems: 'center', gap: '0.45rem', flexWrap: 'wrap' }}>
+                    <Clock size={14} color="#38bdf8" />
+                    <span>{companyProfile.operatingHours || 'Mon - Sat • 09:30 AM - 06:30 PM IST'}</span>
+                    {companyProfile.headquartersRegion && (
+                      <span style={{ color: '#94a3b8' }}>({companyProfile.headquartersRegion})</span>
+                    )}
+                  </span>
                 </div>
               </div>
-            </Card>
 
-            <Card title={
-              <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem' }}>
-                <Landmark size={20} color="#34d399" /> Corporate Operating Bank Account
+              <div className="exec-row-4">
+                <div className="exec-kv-pill">
+                  <span className="exec-spec-label">Official Email</span>
+                  <a
+                    href={`mailto:${companyProfile.officialEmail}`}
+                    onClick={(e) => openDirectEmail(companyProfile.officialEmail, e)}
+                    className="exec-action-link"
+                  >
+                    <Mail size={14} />
+                    <span>{companyProfile.officialEmail}</span>
+                  </a>
+                </div>
+
+                <div className="exec-kv-pill">
+                  <span className="exec-spec-label">Support Email</span>
+                  <a
+                    href={`mailto:${companyProfile.supportEmail || companyProfile.officialEmail}`}
+                    onClick={(e) => openDirectEmail(companyProfile.supportEmail || companyProfile.officialEmail, e)}
+                    className="exec-action-link"
+                  >
+                    <Mail size={14} />
+                    <span>{companyProfile.supportEmail || companyProfile.officialEmail}</span>
+                  </a>
+                </div>
+
+                <div className="exec-kv-pill">
+                  <span className="exec-spec-label">Corporate Phone</span>
+                  <button
+                    type="button"
+                    className="exec-action-link phone"
+                    onClick={() => setContactModal({ isOpen: true, name: companyProfile.companyName, phone: companyProfile.officialPhone })}
+                  >
+                    <Phone size={14} />
+                    <span>{companyProfile.officialPhone}</span>
+                  </button>
+                </div>
+
+                <div className="exec-kv-pill">
+                  <span className="exec-spec-label">Official Website</span>
+                  {companyProfile.website ? (
+                    <a
+                      href={companyProfile.website.startsWith('http') ? companyProfile.website : `https://${companyProfile.website}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="exec-action-link"
+                    >
+                      <Globe size={14} />
+                      <span>{companyProfile.website.replace(/^https?:\/\//, '')}</span>
+                    </a>
+                  ) : (
+                    <span className="val-not-set">Not Provided</span>
+                  )}
+                </div>
               </div>
-            }>
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1.2rem', fontSize: '0.9rem' }}>
-                <div>
-                  <span style={{ fontSize: '0.78rem', color: 'var(--text-muted)', textTransform: 'uppercase' }}>Operating Bank</span>
-                  <div style={{ fontWeight: 700, color: '#fff', marginTop: '0.2rem' }}>{companyProfile.bankName}</div>
+
+              <div className="exec-row-4">
+                <div className="exec-kv-pill">
+                  <span className="exec-spec-label">Founded Year</span>
+                  <span className="exec-spec-val">{companyProfile.foundedYear || '2024'}</span>
                 </div>
-                <div>
-                  <span style={{ fontSize: '0.78rem', color: 'var(--text-muted)', textTransform: 'uppercase' }}>IFSC Code</span>
-                  <div style={{ fontWeight: 700, color: '#34d399', marginTop: '0.2rem', fontFamily: 'monospace' }}>{companyProfile.ifscCode}</div>
+
+                <div className="exec-kv-pill">
+                  <span className="exec-spec-label">Udyam Reg No</span>
+                  <span className="exec-spec-val mono" style={{ color: '#38bdf8' }}>{companyProfile.registrationNumber}</span>
                 </div>
-                <div>
-                  <span style={{ fontSize: '0.78rem', color: 'var(--text-muted)', textTransform: 'uppercase' }}>Account Number</span>
-                  <div style={{ fontWeight: 700, color: '#60a5fa', marginTop: '0.2rem', fontFamily: 'monospace' }}>{companyProfile.accountNumber}</div>
+
+                <div className="exec-kv-pill">
+                  <span className="exec-spec-label">GSTIN Number</span>
+                  <span className="exec-spec-val mono" style={{ color: '#a7f3d0' }}>{companyProfile.gstin}</span>
                 </div>
-                <div>
-                  <span style={{ fontSize: '0.78rem', color: 'var(--text-muted)', textTransform: 'uppercase' }}>Branch Name</span>
-                  <div style={{ fontWeight: 600, color: '#e2e8f0', marginTop: '0.2rem' }}>{companyProfile.branchName}</div>
+
+                <div className="exec-kv-pill">
+                  <span className="exec-spec-label">Corporate PAN</span>
+                  <span className="exec-spec-val mono">{companyProfile.panNumber || 'AABCC1234D'}</span>
                 </div>
               </div>
-            </Card>
-          </div>
+            </div>
+          </Card>
+
+          {/* 5. Corporate Operating Bank Account (Moved Above Leadership) */}
+          <Card
+            className="exec-card flush-body"
+            title={
+              <div className="exec-card-head-row">
+                <div className="exec-card-head-left">
+                  <div className="exec-card-icon-chip">
+                    <Landmark size={17} />
+                  </div>
+                  <span className="exec-card-title">CORPORATE BANKING &amp; FINANCIAL DETAILS</span>
+                </div>
+              </div>
+            }
+          >
+            <div className="exec-card-compact-body">
+              <div className="exec-row-4">
+                <div className="exec-kv-pill">
+                  <span className="exec-spec-label">Operating Bank</span>
+                  <span className="exec-spec-val">{companyProfile.bankName}</span>
+                </div>
+
+                <div className="exec-kv-pill">
+                  <span className="exec-spec-label">Account Number</span>
+                  <span className="exec-spec-val mono" style={{ color: '#7dd3fc' }}>{companyProfile.accountNumber}</span>
+                </div>
+
+                <div className="exec-kv-pill">
+                  <span className="exec-spec-label">IFSC Code</span>
+                  <span className="exec-spec-val mono" style={{ color: '#34d399' }}>{companyProfile.ifscCode}</span>
+                </div>
+
+                <div className="exec-kv-pill">
+                  <span className="exec-spec-label">Branch Name</span>
+                  <span className="exec-spec-val">{companyProfile.branchName}</span>
+                </div>
+              </div>
+            </div>
+          </Card>
+
+          {/* 6. Executive Leadership & Board of Directors (Moved to Last) */}
+          <Card
+            className="exec-card flush-body"
+            title={
+              <div className="exec-card-head-row">
+                <div className="exec-card-head-left">
+                  <div className="exec-card-icon-chip">
+                    <Trophy size={17} />
+                  </div>
+                  <span className="exec-card-title">
+                    EXECUTIVE LEADERSHIP &amp; BOARD OF DIRECTORS ({(companyProfile.leadershipMembers || []).length})
+                  </span>
+                </div>
+              </div>
+            }
+          >
+            <div className="exec-card-compact-body">
+              <div className="company-director-grid">
+                {(companyProfile.leadershipMembers || []).map((member, idx) => (
+                  <div key={member.id || idx} className="company-director-card">
+                    {isAdmin && (
+                      <button
+                        type="button"
+                        onClick={() => setEditingDirector({ ...member })}
+                        style={{
+                          position: 'absolute',
+                          top: '0.9rem',
+                          right: '0.9rem',
+                          background: 'rgba(59, 130, 246, 0.12)',
+                          border: '1px solid rgba(59, 130, 246, 0.3)',
+                          color: '#60a5fa',
+                          borderRadius: '8px',
+                          padding: '4px 9px',
+                          fontSize: '0.75rem',
+                          fontWeight: 600,
+                          display: 'flex',
+                          alignItems: 'center',
+                          gap: '4px',
+                          cursor: 'pointer'
+                        }}
+                        title="Edit Member Details"
+                      >
+                        <Edit3 size={12} /> Edit
+                      </button>
+                    )}
+
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '0.9rem', paddingRight: isAdmin ? '3.4rem' : 0 }}>
+                      <div style={{
+                        width: '44px', height: '44px', borderRadius: '12px', flexShrink: 0,
+                        background: 'linear-gradient(135deg, rgba(16, 185, 129, 0.22) 0%, rgba(5, 150, 105, 0.4) 100%)',
+                        border: '1px solid rgba(52, 211, 153, 0.35)',
+                        color: '#ecfdf5', fontWeight: 700, fontSize: '1.15rem',
+                        display: 'flex', alignItems: 'center', justifyContent: 'center'
+                      }}>
+                        {member.name ? member.name.charAt(0) : 'D'}
+                      </div>
+                      <div style={{ minWidth: 0 }}>
+                        <h4 style={{ margin: 0, color: '#fff', fontSize: '1.02rem', fontWeight: 700 }}>{member.name || 'Executive Director'}</h4>
+                        <span style={{ fontSize: '0.84rem', color: '#6ee7b7', fontWeight: 600, display: 'block', marginTop: '2px' }}>{member.title || 'Board Member'}</span>
+                      </div>
+                    </div>
+
+                    <div style={{ borderTop: '1px solid rgba(255, 255, 255, 0.06)', paddingTop: '0.65rem', display: 'flex', flexDirection: 'column', gap: '0.4rem' }}>
+                      {member.email ? (
+                        <a
+                          href={`mailto:${member.email}`}
+                          onClick={(e) => openDirectEmail(member.email, e)}
+                          className="exec-action-link"
+                          style={{ fontSize: '0.86rem' }}
+                        >
+                          <Mail size={13} />
+                          <span>{member.email}</span>
+                        </a>
+                      ) : (
+                        <span className="val-not-set">Not Provided</span>
+                      )}
+
+                      {member.phone ? (
+                        <button
+                          type="button"
+                          className="exec-action-link phone"
+                          style={{ fontSize: '0.86rem' }}
+                          onClick={() => setContactModal({ isOpen: true, name: member.name || 'Director', phone: member.phone })}
+                        >
+                          <Phone size={13} />
+                          <span>{member.phone}</span>
+                        </button>
+                      ) : null}
+                    </div>
+
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: 'auto', paddingTop: '0.25rem', flexWrap: 'wrap', gap: '0.4rem' }}>
+                      <span style={{ fontSize: '0.73rem', background: 'rgba(245, 158, 11, 0.12)', border: '1px solid rgba(245, 158, 11, 0.28)', color: '#fbbf24', padding: '2px 8px', borderRadius: '6px', fontWeight: 700, display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
+                        <ShieldCheck size={12} /> {member.role || 'Executive Board'}
+                      </span>
+                      <span style={{ fontSize: '0.74rem', color: '#34d399', fontWeight: 600 }}>Active Board Member</span>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </Card>
         </>
       )}
 
@@ -1847,9 +1957,24 @@ const MyProfile = () => {
               <input type="text" className="input-field" placeholder="e.g. Coimbatore Tech Park HQ" value={companyFormData.headquartersHub || ''} onChange={e => setCompanyFormData({ ...companyFormData, headquartersHub: e.target.value })} required />
             </div>
 
-            <div className="form-group" style={{ gridColumn: 'span 2' }}>
+            <div className="form-group">
               <label>Headquarters State / Country Region *</label>
               <input type="text" className="input-field" placeholder="e.g. Tamil Nadu, India" value={companyFormData.headquartersRegion || ''} onChange={e => setCompanyFormData({ ...companyFormData, headquartersRegion: e.target.value })} required />
+            </div>
+
+            <div className="form-group">
+              <label>Founded Year</label>
+              <input type="text" className="input-field" placeholder="e.g. 2024" value={companyFormData.foundedYear || ''} onChange={e => setCompanyFormData({ ...companyFormData, foundedYear: e.target.value })} />
+            </div>
+
+            <div className="form-group">
+              <label>Workforce Strength</label>
+              <input type="text" className="input-field" placeholder="e.g. 25+ Active Tech Specialists" value={companyFormData.employeeCount || ''} onChange={e => setCompanyFormData({ ...companyFormData, employeeCount: e.target.value })} />
+            </div>
+
+            <div className="form-group">
+              <label>Official Website</label>
+              <input type="text" className="input-field" placeholder="e.g. https://codethrive.com" value={companyFormData.website || ''} onChange={e => setCompanyFormData({ ...companyFormData, website: e.target.value })} />
             </div>
 
             <div className="form-group">
@@ -1863,6 +1988,11 @@ const MyProfile = () => {
             </div>
 
             <div className="form-group">
+              <label>Corporate PAN Number</label>
+              <input type="text" className="input-field" placeholder="e.g. AABCC1234D" value={companyFormData.panNumber || ''} onChange={e => setCompanyFormData({ ...companyFormData, panNumber: e.target.value.toUpperCase() })} />
+            </div>
+
+            <div className="form-group">
               <label>Corporate Phone *</label>
               <input type="text" className="input-field" value={companyFormData.officialPhone || ''} onChange={e => setCompanyFormData({ ...companyFormData, officialPhone: e.target.value })} required />
             </div>
@@ -1872,9 +2002,44 @@ const MyProfile = () => {
               <input type="email" className="input-field" value={companyFormData.officialEmail || ''} onChange={e => setCompanyFormData({ ...companyFormData, officialEmail: e.target.value })} required />
             </div>
 
+            <div className="form-group">
+              <label>Support Email</label>
+              <input type="email" className="input-field" placeholder="e.g. supportcti@gmail.com" value={companyFormData.supportEmail || ''} onChange={e => setCompanyFormData({ ...companyFormData, supportEmail: e.target.value })} />
+            </div>
+
+            <div className="form-group" style={{ gridColumn: 'span 2' }}>
+              <label>Working Hours &amp; Shift Window</label>
+              <input type="text" className="input-field" placeholder="e.g. Mon - Sat • 09:30 AM - 06:30 PM IST" value={companyFormData.operatingHours || ''} onChange={e => setCompanyFormData({ ...companyFormData, operatingHours: e.target.value })} />
+            </div>
+
             <div className="form-group" style={{ gridColumn: 'span 2' }}>
               <label>Corporate HQ Address *</label>
               <textarea className="input-field" rows="2" value={companyFormData.headquarters || ''} onChange={e => setCompanyFormData({ ...companyFormData, headquarters: e.target.value })} required></textarea>
+            </div>
+
+            <div className="form-group" style={{ gridColumn: 'span 2' }}>
+              <label>About Company Overview</label>
+              <textarea className="input-field" rows="3" value={companyFormData.aboutCompany || ''} onChange={e => setCompanyFormData({ ...companyFormData, aboutCompany: e.target.value })}></textarea>
+            </div>
+
+            <div className="form-group">
+              <label>Company Vision</label>
+              <textarea className="input-field" rows="2" value={companyFormData.visionStatement || ''} onChange={e => setCompanyFormData({ ...companyFormData, visionStatement: e.target.value })}></textarea>
+            </div>
+
+            <div className="form-group">
+              <label>Company Mission</label>
+              <textarea className="input-field" rows="2" value={companyFormData.missionStatement || ''} onChange={e => setCompanyFormData({ ...companyFormData, missionStatement: e.target.value })}></textarea>
+            </div>
+
+            <div className="form-group" style={{ gridColumn: 'span 2' }}>
+              <label>Core Capabilities (Comma Separated)</label>
+              <input
+                type="text"
+                className="input-field"
+                value={Array.isArray(companyFormData.coreCapabilities) ? companyFormData.coreCapabilities.join(', ') : (companyFormData.coreCapabilities || '')}
+                onChange={e => setCompanyFormData({ ...companyFormData, coreCapabilities: e.target.value.split(',').map(s => s.trim()).filter(Boolean) })}
+              />
             </div>
 
             {/* Corporate Banking Details Section */}
