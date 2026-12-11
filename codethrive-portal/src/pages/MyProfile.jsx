@@ -10,7 +10,7 @@ import {
   Sparkles, Trophy, CreditCard, Calendar,
   ShieldCheck, Zap, Landmark, CheckCircle2, Sliders,
   RotateCw, ZoomIn, Building2, Globe, Users, Wifi, WifiOff,
-  Target, Compass, ExternalLink
+  Target, Compass
 } from 'lucide-react';
 import { formatDate } from '../utils/dateUtils';
 import ContactActionModal, { openDirectEmail } from '../components/common/ContactActionModal';
@@ -784,21 +784,6 @@ const MyProfile = () => {
                   <span className="company-hero-chip">
                     <Briefcase size={13} /> {companyProfile.industrySector || 'IT Services & Software Solutions'}
                   </span>
-                  <span className="company-hero-chip">
-                    <Calendar size={13} /> Est. {companyProfile.foundedYear || '2024'}
-                  </span>
-                  {companyProfile.website && (
-                    <a
-                      href={companyProfile.website.startsWith('http') ? companyProfile.website : `https://${companyProfile.website}`}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="company-hero-chip link"
-                    >
-                      <Globe size={13} />
-                      <span>{companyProfile.website.replace(/^https?:\/\//, '')}</span>
-                      <ExternalLink size={11} />
-                    </a>
-                  )}
                 </div>
               </div>
             </div>
