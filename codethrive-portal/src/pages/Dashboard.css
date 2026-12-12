@@ -1692,6 +1692,13 @@
   color: #38bdf8;
 }
 
+.sm-sub {
+  font-size: 0.76rem;
+  font-weight: 500;
+  color: #94a3b8;
+  margin-top: 0.05rem;
+}
+
 .punctual-tag {
   display: inline-flex;
   align-items: center;
@@ -1722,8 +1729,8 @@
 ----------------------------- */
 .weekly-days-strip {
   display: grid;
-  grid-template-columns: repeat(5, 1fr);
-  gap: 0.65rem;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 0.55rem;
   margin-bottom: 1.15rem;
 }
 
@@ -1889,6 +1896,12 @@
   }
   .shift-milestones-grid {
     grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 640px) {
+  .weekly-days-strip {
+    grid-template-columns: repeat(3, 1fr);
   }
 }
 

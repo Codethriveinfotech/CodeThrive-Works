@@ -76,7 +76,7 @@ const Dashboard = () => {
   // 8-hour target progress
   const targetShiftSeconds = 8 * 3600; // 28,800s
 
-  // Current work week days (Monday - Friday)
+  // Current work week days (Monday - Saturday)
   const weekDays = useMemo(() => {
     try {
       const today = new Date();
@@ -84,7 +84,7 @@ const Dashboard = () => {
       const distanceToMon = currentDay === 0 ? -6 : 1 - currentDay;
       const monday = new Date(today.getFullYear(), today.getMonth(), today.getDate() + distanceToMon);
 
-      const dayNames = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'];
+      const dayNames = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
       const todayMidnight = new Date(today.getFullYear(), today.getMonth(), today.getDate()).getTime();
       return dayNames.map((name, idx) => {
         const d = new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() + idx);
@@ -1071,6 +1071,7 @@ const Dashboard = () => {
               <div className="sm-item">
                 <span className="sm-label"><Clock size={12} /> Standard Shift</span>
                 <span className="sm-value">10:00 AM &ndash; 06:00 PM</span>
+                <span className="sm-sub">Monday to Saturday</span>
               </div>
 
               <div className="sm-item">
@@ -1095,7 +1096,7 @@ const Dashboard = () => {
                 </div>
                 <div>
                   <h3 className="dpc-title">Weekly Attendance & Leave Balance</h3>
-                  <span className="dpc-subtitle">Current Week &bull; Mon to Fri Activity</span>
+                  <span className="dpc-subtitle">Current Week &bull; Mon to Sat Activity</span>
                 </div>
               </div>
               <Link to="/employee/attendance" className="dpc-view-link">
@@ -1103,7 +1104,7 @@ const Dashboard = () => {
               </Link>
             </div>
 
-            {/* Mon - Fri Visual Day Strip */}
+            {/* Mon - Sat Visual Day Strip */}
             <div className="weekly-days-strip">
               {(weekDays || []).map(day => (
                 <div 

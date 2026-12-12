@@ -1,9 +1,10 @@
 import React, { useState } from 'react';
 import Modal from './common/Modal';
-import { Shield, User, RefreshCw, LogOut, Check, Lock, ArrowLeft, Key, Eye, EyeOff, ArrowRight } from 'lucide-react';
+import { Shield, User, RefreshCw, LogOut, Check, Lock, ArrowLeft, Key, Eye, EyeOff, ArrowRight, ChevronRight } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import api from '../utils/api';
+import './SettingsModal.css';
 
 const SettingsModal = ({ isOpen, onClose, isAdmin = false }) => {
   const navigate = useNavigate();
@@ -357,20 +358,10 @@ const SettingsModal = ({ isOpen, onClose, isAdmin = false }) => {
           </div>
         </form>
       ) : (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '1.15rem' }}>
+        <div className="settings-shell">
           {/* 1. Executive Account Card */}
-          <div style={{
-            background: '#0b1220',
-            border: '1px solid rgba(148, 163, 184, 0.16)',
-            borderRadius: '16px',
-            padding: '1rem 1.15rem',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            gap: '1rem',
-            flexWrap: 'wrap'
-          }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '0.9rem', minWidth: 0 }}>
+          <div className="settings-account-card">
+            <div className="settings-account-left">
               {(() => {
                 const rawAccountName = user?.fullName || user?.name || '';
                 const accountDisplayName = (isAdminUser && (!rawAccountName || /^(codethrive\s*admin|admin)$/i.test(rawAccountName.trim())))
@@ -378,44 +369,20 @@ const SettingsModal = ({ isOpen, onClose, isAdmin = false }) => {
                   : (rawAccountName || 'CodeThrive Infotech');
                 return (
                   <>
-                    <div style={{
-                      width: '46px',
-                      height: '46px',
-                      borderRadius: '12px',
-                      background: 'linear-gradient(135deg, #2563eb 0%, #4f46e5 100%)',
-                      border: '1px solid rgba(96, 165, 250, 0.35)',
-                      color: '#ffffff',
-                      fontWeight: 800,
-                      fontSize: '1.1rem',
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      overflow: 'hidden',
-                      flexShrink: 0
-                    }}>
+                    <div className="settings-avatar">
                       {user?.profilePhoto ? (
-                        <img src={user.profilePhoto} alt={accountDisplayName} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                        <img src={user.profilePhoto} alt={accountDisplayName} />
                       ) : (
                         accountDisplayName.charAt(0).toUpperCase()
                       )}
                     </div>
-                    <div style={{ minWidth: 0 }}>
-                      <div style={{ fontWeight: 700, fontSize: '0.98rem', color: '#f8fafc', lineHeight: 1.25 }}>
-                        {accountDisplayName}
-                      </div>
-                      <div style={{ fontSize: '0.8rem', color: '#94a3b8', display: 'flex', alignItems: 'center', gap: '0.45rem', marginTop: '0.2rem', flexWrap: 'wrap' }}>
-                        <span style={{ wordBreak: 'break-all' }}>{user?.email || 'user@codethrive.com'}</span>
-                        <span style={{
-                          color: '#60a5fa',
-                          background: 'rgba(59, 130, 246, 0.12)',
-                          border: '1px solid rgba(59, 130, 246, 0.25)',
-                          fontWeight: 700,
-                          textTransform: 'uppercase',
-                          fontSize: '0.66rem',
-                          padding: '0.1rem 0.45rem',
-                          borderRadius: '999px',
-                          letterSpacing: '0.04em'
-                        }}>
+                    <div className="settings-user-meta">
+                      <div className="settings-user-name">{accountDisplayName}</div>
+                      <div className="settings-user-sub">
+                        <span className="settings-user-email" title={user?.email || ''}>
+                          {user?.email || 'user@codethrive.com'}
+                        </span>
+                        <span className="settings-role-pill">
                           {user?.role || (isAdmin ? 'ADMIN' : 'EMPLOYEE')}
                         </span>
                       </div>
@@ -427,23 +394,10 @@ const SettingsModal = ({ isOpen, onClose, isAdmin = false }) => {
 
             <button
               type="button"
+              className="settings-profile-btn"
               onClick={() => {
                 resetModalState();
                 navigate(isAdmin ? '/admin/profile' : '/employee/profile');
-              }}
-              style={{
-                fontSize: '0.82rem',
-                fontWeight: 600,
-                padding: '0.5rem 0.9rem',
-                borderRadius: '10px',
-                border: '1px solid rgba(148, 163, 184, 0.2)',
-                background: 'rgba(30, 41, 59, 0.65)',
-                color: '#e2e8f0',
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '0.4rem',
-                whiteSpace: 'nowrap',
-                cursor: 'pointer'
               }}
             >
               <User size={14} /> My Profile <ArrowRight size={13} />
@@ -451,169 +405,82 @@ const SettingsModal = ({ isOpen, onClose, isAdmin = false }) => {
           </div>
 
           {/* 2. Workspace Sync Card */}
-          <div style={{
-            background: '#0b1220',
-            border: '1px solid rgba(148, 163, 184, 0.14)',
-            borderRadius: '14px',
-            padding: '0.95rem 1.15rem',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            gap: '1rem'
-          }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '0.85rem' }}>
-              <div style={{
-                width: '38px',
-                height: '38px',
-                borderRadius: '10px',
-                background: 'rgba(16, 185, 129, 0.12)',
-                border: '1px solid rgba(16, 185, 129, 0.28)',
-                color: '#34d399',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                flexShrink: 0
-              }}>
-                <RefreshCw size={17} className={isRefreshing ? 'spin' : ''} />
-              </div>
-              <div>
-                <div style={{ fontSize: '0.88rem', fontWeight: 600, color: '#f8fafc' }}>
-                  Workspace Data Sync
-                </div>
-                <div style={{ fontSize: '0.78rem', color: '#94a3b8' }}>
-                  Refresh tasks, attendance, and payroll records
-                </div>
-              </div>
+          <div>
+            <div className="settings-section-label">
+              <RefreshCw size={12} color="#34d399" /> Workspace Data Sync
             </div>
+            <div className="settings-sync-card">
+              <div className="settings-sync-left">
+                <div className="settings-tile-icon settings-tile-icon--emerald">
+                  <RefreshCw size={17} className={isRefreshing ? 'spin' : ''} />
+                </div>
+                <div>
+                  <div className="settings-tile-title">Refresh Local Workspace</div>
+                  <div className="settings-tile-desc">Sync latest tasks, attendance &amp; payroll records</div>
+                </div>
+              </div>
 
-            <button
-              type="button"
-              onClick={handleRefreshWorkspace}
-              style={{
-                fontSize: '0.8rem',
-                fontWeight: 600,
-                padding: '0.48rem 0.9rem',
-                borderRadius: '10px',
-                border: '1px solid rgba(52, 211, 153, 0.3)',
-                background: 'rgba(16, 185, 129, 0.1)',
-                color: '#34d399',
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '0.4rem',
-                whiteSpace: 'nowrap',
-                cursor: 'pointer'
-              }}
-            >
-              <RefreshCw size={14} className={isRefreshing ? 'spin' : ''} /> Sync Now
-            </button>
+              <button
+                type="button"
+                className="settings-sync-btn"
+                onClick={handleRefreshWorkspace}
+              >
+                <RefreshCw size={14} className={isRefreshing ? 'spin' : ''} /> Sync Now
+              </button>
+            </div>
           </div>
 
           {/* 3. Account Security & Credentials */}
           <div>
-            <div style={{
-              fontSize: '0.72rem',
-              fontWeight: 700,
-              letterSpacing: '0.08em',
-              textTransform: 'uppercase',
-              color: '#94a3b8',
-              marginBottom: '0.6rem',
-              display: 'flex',
-              alignItems: 'center',
-              gap: '0.45rem'
-            }}>
-              <Shield size={13} color="#60a5fa" /> Account Security
+            <div className="settings-section-label">
+              <Shield size={12} color="#60a5fa" /> Account Security
             </div>
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.85rem' }}>
+            <div className="settings-security-grid">
               <button
                 type="button"
+                className="settings-action-tile"
                 onClick={() => { setShowEmailForm(true); setEmailMsg({ type: '', text: '' }); }}
                 id="settings-change-email-btn"
-                style={{
-                  padding: '0.8rem 0.9rem',
-                  borderRadius: '12px',
-                  border: '1px solid rgba(148, 163, 184, 0.18)',
-                  background: '#0b1220',
-                  color: '#e2e8f0',
-                  fontSize: '0.85rem',
-                  fontWeight: 600,
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  gap: '0.5rem',
-                  cursor: 'pointer'
-                }}
               >
-                <User size={15} color="#60a5fa" /> Change Username
+                <div className="settings-action-tile-left">
+                  <div className="settings-tile-icon settings-tile-icon--blue">
+                    <User size={16} />
+                  </div>
+                  <div>
+                    <div className="settings-tile-title">Change Username</div>
+                    <div className="settings-tile-desc">Update login email</div>
+                  </div>
+                </div>
+                <ChevronRight size={16} className="settings-action-chevron" />
               </button>
 
               <button
                 type="button"
+                className="settings-action-tile"
                 onClick={() => { setShowPasswordForm(true); setPasswordMsg({ type: '', text: '' }); }}
                 id="settings-change-password-btn"
-                style={{
-                  padding: '0.8rem 0.9rem',
-                  borderRadius: '12px',
-                  border: '1px solid rgba(148, 163, 184, 0.18)',
-                  background: '#0b1220',
-                  color: '#e2e8f0',
-                  fontSize: '0.85rem',
-                  fontWeight: 600,
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  gap: '0.5rem',
-                  cursor: 'pointer'
-                }}
               >
-                <Lock size={15} color="#a78bfa" /> Change Password
+                <div className="settings-action-tile-left">
+                  <div className="settings-tile-icon settings-tile-icon--indigo">
+                    <Lock size={16} />
+                  </div>
+                  <div>
+                    <div className="settings-tile-title">Change Password</div>
+                    <div className="settings-tile-desc">Update security key</div>
+                  </div>
+                </div>
+                <ChevronRight size={16} className="settings-action-chevron" />
               </button>
             </div>
           </div>
 
-          {/* 4. Clean Balanced Footer: Sign Out (left) & Close (right) */}
-          <div style={{
-            display: 'flex',
-            justifyContent: 'space-between',
-            alignItems: 'center',
-            gap: '0.8rem',
-            marginTop: '0.25rem',
-            borderTop: '1px solid rgba(148, 163, 184, 0.14)',
-            paddingTop: '1rem'
-          }}>
-            <button
-              type="button"
-              onClick={handleLogout}
-              style={{
-                padding: '0.58rem 1.05rem',
-                borderRadius: '10px',
-                border: '1px solid rgba(239, 68, 68, 0.35)',
-                background: 'rgba(239, 68, 68, 0.12)',
-                color: '#f87171',
-                fontWeight: 600,
-                fontSize: '0.85rem',
-                cursor: 'pointer',
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '0.45rem'
-              }}
-            >
+          {/* 4. Clean Balanced Footer */}
+          <div className="settings-footer">
+            <button type="button" className="settings-signout-btn" onClick={handleLogout}>
               <LogOut size={15} /> Sign Out
             </button>
 
-            <button
-              type="button"
-              onClick={resetModalState}
-              style={{
-                padding: '0.58rem 1.25rem',
-                borderRadius: '10px',
-                border: '1px solid rgba(148, 163, 184, 0.22)',
-                background: 'rgba(30, 41, 59, 0.7)',
-                color: '#f8fafc',
-                fontWeight: 600,
-                fontSize: '0.85rem',
-                cursor: 'pointer'
-              }}
-            >
+            <button type="button" className="settings-close-btn" onClick={resetModalState}>
               Close
             </button>
           </div>
