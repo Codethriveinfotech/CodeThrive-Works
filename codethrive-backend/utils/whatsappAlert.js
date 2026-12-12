@@ -4,6 +4,7 @@ const db = require('../config/db');
 const pool = db.pool || db;
 
 const DEFAULT_MD_WHATSAPP = '917812864905';
+const DEFAULT_HR_WHATSAPP = '919489510499';
 
 const normalizePhoneDigits = (raw) => {
   const digits = String(raw || '').replace(/[^\d]/g, '');
@@ -217,12 +218,109 @@ const sendMDWhatsappAlert = async (payload, overrideConfig = null) => {
   };
 };
 
+const getHrWhatsappConfig = async () => {
+  const mdConfig = await getMdWhatsappConfig();
+  let profile = {};
+  try {
+    const res = await pool.query(`SELECT value FROM system_settings WHERE key = 'company_profile' LIMIT 1`);
+    if (res.rows.length > 0 && res.rows[0].value) {
+      profile = typeof res.rows[0].value === 'string'
+        ? JSON.parse(res.rows[0].value)
+        : res.rows[0].value;
+    }
+  } catch (err) {
+    // fallback safely
+  }
+
+  const hrNumber = normalizePhoneDigits(
+    profile.hrWhatsappNumber || process.env.HR_WHATSAPP_NUMBER || DEFAULT_HR_WHATSAPP
+  );
+  const hrApiKey = String(
+    profile.hrWhatsappApiKey || process.env.HR_CALLMEBOT_APIKEY || mdConfig.callmebotApiKey || ''
+  ).trim();
+
+  return {
+    hrNumber,
+    callmebotApiKey: hrApiKey,
+    provider: String(profile.hrWhatsappProvider || mdConfig.mdWhatsappProvider || 'callmebot').toLowerCase(),
+    metaToken: mdConfig.metaToken,
+    metaPhoneNumberId: mdConfig.metaPhoneNumberId,
+  };
+};
+
+const formatLeaveApplicationMessage = ({
+  name = 'Employee',
+  employeeId = '-',
+  role = 'Employee',
+  leaveType = 'Casual',
+  startDate = '-',
+  endDate = '-',
+  daysCount = 1,
+  reason = '-',
+}) => {
+  return [
+    `NEW LEAVE APPLICATION SUBMITTED`,
+    ``,
+    `APPLICANT DETAILS:`,
+    `Name: ${name}`,
+    `Employee ID: ${employeeId}`,
+    `Role: ${role}`,
+    ``,
+    `TIME-OFF DETAILS:`,
+    `Leave Category: ${leaveType}`,
+    `Start Date: ${startDate}`,
+    `End Date: ${endDate}`,
+    `Total Duration: ${daysCount} ${daysCount === 1 ? 'Day' : 'Days'}`,
+    `Reason / Notes: ${reason}`,
+  ].join('\n');
+};
+
+const sendHRWhatsappAlert = async (payload) => {
+  const config = await getHrWhatsappConfig();
+  const hrNumber = normalizePhoneDigits(config.hrNumber || DEFAULT_HR_WHATSAPP);
+  const text = typeof payload === 'string' ? payload : formatLeaveApplicationMessage(payload || {});
+  const waMeUrl = `https://api.whatsapp.com/send?phone=${hrNumber}&text=${encodeURIComponent(text)}`;
+
+  if (config.metaToken && config.metaPhoneNumberId) {
+    try {
+      const res = await sendWhatsappViaMetaCloud(hrNumber, config.metaPhoneNumberId, config.metaToken, text);
+      if (res.sent) return { ...res, hrNumber, previewText: text, waMeUrl };
+    } catch (err) {
+      console.error('Meta HR WhatsApp delivery error:', err.message);
+    }
+  }
+
+  if (config.callmebotApiKey) {
+    try {
+      const res = config.provider === 'textmebot'
+        ? await sendWhatsappViaTextMeBot(hrNumber, config.callmebotApiKey, text)
+        : await sendWhatsappViaCallMeBot(hrNumber, config.callmebotApiKey, text);
+      return { ...res, hrNumber, previewText: text, waMeUrl };
+    } catch (err) {
+      console.error('HR WhatsApp delivery error:', err.message);
+      return { sent: false, provider: config.provider, reason: err.message, hrNumber, previewText: text, waMeUrl };
+    }
+  }
+
+  return {
+    sent: false,
+    provider: 'wa.me',
+    hrNumber,
+    previewText: text,
+    waMeUrl,
+  };
+};
+
 module.exports = {
   DEFAULT_MD_WHATSAPP,
+  DEFAULT_HR_WHATSAPP,
   normalizePhoneDigits,
   getMdWhatsappConfig,
+  getHrWhatsappConfig,
   formatBlockedLoginMessage,
+  formatLeaveApplicationMessage,
   sendWhatsappViaCallMeBot,
   sendWhatsappViaTextMeBot,
   sendMDWhatsappAlert,
+  sendHRWhatsappAlert,
 };

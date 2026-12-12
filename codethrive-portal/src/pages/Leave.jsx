@@ -113,7 +113,7 @@ const Leave = () => {
     await fetchLeaves();
   };
 
-  const sendWhatsAppToHR = (leaveRecord) => {
+  const buildHRWhatsAppUrl = (leaveRecord) => {
     const hrPhone = '919489510499';
 
     const empName = user?.fullName || user?.name || 'Employee User';
@@ -126,26 +126,22 @@ const Leave = () => {
 
     const daysCount = calcDays(leaveRecord.startDate, leaveRecord.endDate) || 1;
 
-    const messageText = 
-`🚨 NEW LEAVE APPLICATION SUBMITTED
+    const messageText =
+`NEW LEAVE APPLICATION SUBMITTED
 
-👤 APPLICANT DETAILS:
-• Name: ${empName}
-• Employee ID: ${empId}
-• Role: ${empRole}
+APPLICANT DETAILS:
+Name: ${empName}
+Employee ID: ${empId}
+Role: ${empRole}
 
-📋 TIME-OFF DETAILS:
-• Leave Category: ${categoryTitle}
-• Start Date: ${leaveRecord.startDate}
-• End Date: ${leaveRecord.endDate}
-• Total Duration: ${daysCount} ${daysCount === 1 ? 'Day' : 'Days'}
-• Reason / Notes: ${leaveRecord.reason}`;
+TIME-OFF DETAILS:
+Leave Category: ${categoryTitle}
+Start Date: ${leaveRecord.startDate}
+End Date: ${leaveRecord.endDate}
+Total Duration: ${daysCount} ${daysCount === 1 ? 'Day' : 'Days'}
+Reason / Notes: ${leaveRecord.reason}`;
 
-    const whatsappUrl = `https://api.whatsapp.com/send?phone=${hrPhone}&text=${encodeURIComponent(messageText)}`;
-    try {
-      window.open(whatsappUrl, '_blank', 'noopener,noreferrer');
-    } catch (e) {}
-    setSubmittedLeaveWhatsAppUrl(whatsappUrl);
+    return `https://api.whatsapp.com/send?phone=${hrPhone}&text=${encodeURIComponent(messageText)}`;
   };
 
   const handleApplyLeave = async (e) => {
@@ -154,6 +150,13 @@ const Leave = () => {
     const finalCategory = formData.leaveType === 'Others' && formData.customCategory
       ? `Others (${formData.customCategory})`
       : formData.leaveType;
+
+    // Open HR Mam WhatsApp synchronously inside submit handler before async await so browsers never block it
+    const whatsappUrl = buildHRWhatsAppUrl(formData);
+    try {
+      window.open(whatsappUrl, '_blank', 'noopener,noreferrer');
+    } catch (err) {}
+    setSubmittedLeaveWhatsAppUrl(whatsappUrl);
 
     const newLeaveObj = {
       _id: 'l-local-' + Date.now(),
@@ -196,7 +199,6 @@ const Leave = () => {
         pendingRequests: (prev.pendingRequests || 0) + 1,
         requests: [newLeaveObj, ...(prev.requests || [])]
       }));
-      sendWhatsAppToHR(formData);
       setIsModalOpen(false);
       setFormData(initialFormState);
     }
@@ -545,11 +547,11 @@ const Leave = () => {
               value={formData.leaveType} 
               onChange={e => setFormData({...formData, leaveType: e.target.value})}
             >
-              <option value="Casual">🌴 Casual Leave (CL)</option>
-              <option value="Sick">🏥 Sick Leave (SL)</option>
-              <option value="Paid">💼 Earned / Paid Leave (PL)</option>
-              <option value="Unpaid">🚫 Unpaid Leave (LWP)</option>
-              <option value="Others">✨ Others (Specify Custom Type)</option>
+              <option value="Casual">Casual Leave (CL)</option>
+              <option value="Sick">Sick Leave (SL)</option>
+              <option value="Paid">Earned / Paid Leave (PL)</option>
+              <option value="Unpaid">Unpaid Leave (LWP)</option>
+              <option value="Others">Others (Specify Custom Type)</option>
             </select>
           </div>
 

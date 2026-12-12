@@ -775,24 +775,23 @@
 }
 
 .attendance-workspace .btn-huge:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.3);
 }
 
 .attendance-workspace .btn-huge:disabled {
-  opacity: 0.6;
+  opacity: 0.65;
   cursor: not-allowed;
-  transform: none;
 }
 
 .attendance-workspace .btn-primary {
   background: linear-gradient(135deg, #10b981 0%, #059669 100%);
   color: #ffffff;
+  opacity: 1;
   box-shadow: 0 4px 14px rgba(16, 185, 129, 0.35);
 }
 
 .attendance-workspace .btn-primary:hover {
-  box-shadow: 0 6px 20px rgba(16, 185, 129, 0.5);
+  box-shadow: 0 6px 20px rgba(16, 185, 129, 0.45);
 }
 
 .attendance-workspace .btn-danger {

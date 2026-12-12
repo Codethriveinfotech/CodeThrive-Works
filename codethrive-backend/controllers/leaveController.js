@@ -1,6 +1,7 @@
 const LeaveRequest = require('../models/LeaveRequest');
 const Employee = require('../models/Employee');
 const { notifyAdminsAndHR } = require('./notificationController');
+const { sendHRWhatsappAlert } = require('../utils/whatsappAlert');
 
 // Default allocations (Can be moved to DB settings later)
 const LEAVE_ALLOCATIONS = {
@@ -101,7 +102,27 @@ exports.applyLeave = async (req, res) => {
       '/admin/leave'
     );
 
-    res.status(201).json({ success: true, data: leave });
+    // Dispatch automated WhatsApp notification to HR Manager
+    let whatsappStatus = { sent: false };
+    try {
+      const sDate = new Date(startDate);
+      const eDate = new Date(endDate);
+      const daysCount = Math.max(1, Math.round((eDate - sDate) / (1000 * 60 * 60 * 24)) + 1);
+      whatsappStatus = await sendHRWhatsappAlert({
+        name: employee.fullName || 'Employee',
+        employeeId: employee.employeeId || '-',
+        role: employee.designation || req.user?.role || 'Employee',
+        leaveType,
+        startDate: sDate.toLocaleDateString('en-IN'),
+        endDate: eDate.toLocaleDateString('en-IN'),
+        daysCount,
+        reason,
+      });
+    } catch (waErr) {
+      console.warn('Non-blocking HR WhatsApp dispatch error:', waErr.message);
+    }
+
+    res.status(201).json({ success: true, data: leave, whatsapp: whatsappStatus });
   } catch (err) {
     res.status(500).json({ success: false, message: err.message });
   }

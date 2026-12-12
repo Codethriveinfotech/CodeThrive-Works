@@ -30,22 +30,13 @@ const LoginGreetingSplash = ({ user, isFirstLogin, onFinish, customRedirectText,
   // Determine time-based greeting
   const hour = new Date().getHours();
   let timeGreeting = 'Good Morning';
-  let GreetingIcon = Sunrise;
-  let iconTheme = 'morning';
-  let timeBadge = '☀️ MORNING WORKSPACE';
   let subtitle = 'Wishing you an inspiring and productive day ahead.';
 
   if (hour >= 12 && hour < 17) {
     timeGreeting = 'Good Afternoon';
-    GreetingIcon = Sun;
-    iconTheme = 'afternoon';
-    timeBadge = '🌤️ AFTERNOON SESSION';
     subtitle = 'Keep up the great momentum and focus.';
   } else if (hour >= 17 || hour < 4) {
     timeGreeting = 'Good Evening';
-    GreetingIcon = Moon;
-    iconTheme = 'evening';
-    timeBadge = '✨ EVENING WORKSPACE';
     subtitle = 'Wrapping up milestones and crafting excellence today.';
   }
 
@@ -129,20 +120,15 @@ const LoginGreetingSplash = ({ user, isFirstLogin, onFinish, customRedirectText,
           </>
         ) : (
           <>
-            {/* Dynamic Badge */}
-            <div className="greeting-badge-row">
-              {isFirstTime ? (
+            {/* Dynamic Badge (Shown only on First Time Onboarding) */}
+            {isFirstTime && (
+              <div className="greeting-badge-row">
                 <span className="greeting-badge welcome-badge">
                   <Sparkles size={14} className="sparkle-spin" />
                   <span>FIRST TIME ONBOARDING • WELCOME</span>
                 </span>
-              ) : (
-                <span className={`greeting-badge ${iconTheme}-badge`}>
-                  <GreetingIcon size={14} className="greeting-icon-pulse" />
-                  <span>{timeBadge}</span>
-                </span>
-              )}
-            </div>
+              </div>
+            )}
 
             {/* Primary Greeting Title */}
             <div className="greeting-title-container">

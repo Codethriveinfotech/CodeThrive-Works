@@ -757,7 +757,7 @@ const Dashboard = () => {
           </div>
           <div className="hub-text-group">
             <h4>My Tasks</h4>
-            <p>Assigned work &amp; progress</p>
+            <p>Tasks &amp; progress</p>
           </div>
           <div className="hub-arrow-badge">
             <ArrowUpRight size={16} className="hub-arrow" />
@@ -952,7 +952,7 @@ const Dashboard = () => {
             <div className="timer-actions-wrapper">
               {isNotStarted && (
                 <div className="btn-session-group">
-                  <button onClick={handleCheckIn} disabled={isActionLoading} className={`btn-huge btn-primary ${!isActionLoading ? 'pulse-btn' : ''}`}>
+                  <button onClick={handleCheckIn} disabled={isActionLoading} className="btn-huge btn-primary">
                     {isActionLoading ? <span className="loader-small"></span> : <><LogIn size={20} style={{marginRight: '0.5rem'}} /> START WORK (CHECK IN)</>}
                   </button>
                   <div className="btn-session-row">

@@ -1746,7 +1746,7 @@ const Attendance = () => {
                 <button 
                   onClick={() => handleAction('start-work')} 
                   disabled={isActionLoading} 
-                  className={`btn-huge btn-primary ${!isActionLoading ? 'pulse-btn' : ''}`}
+                  className="btn-huge btn-primary"
                 >
                   {isActionLoading ? <span className="loader-small"></span> : <><LogIn size={20} style={{ marginRight: '0.5rem' }} /> START WORK (CHECK IN)</>}
                 </button>
@@ -1832,7 +1832,7 @@ const Attendance = () => {
               <div className="att-policy-details">
                 <span className="att-policy-label">Standard Shift</span>
                 <span className="att-policy-val">10:00 AM – 06:00 PM</span>
-                <span className="att-policy-desc">8 hours total daily schedule</span>
+                <span className="att-policy-desc">Monday to Saturday</span>
               </div>
             </div>
 
