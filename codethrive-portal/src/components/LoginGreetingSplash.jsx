@@ -83,6 +83,7 @@ const LoginGreetingSplash = ({ user, isFirstLogin, onFinish, customRedirectText,
             className="greeting-splash-logo"
           />
         </div>
+        <div className="greeting-company-name">CODETHRIVE INFOTECH</div>
 
         {isUserAdmin ? (
           <>

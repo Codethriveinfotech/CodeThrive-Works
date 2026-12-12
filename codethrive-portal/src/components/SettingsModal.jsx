@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import Modal from './common/Modal';
-import { Shield, User, RefreshCw, LogOut, Check, Save, Lock, ArrowLeft, Key } from 'lucide-react';
+import { Shield, User, RefreshCw, LogOut, Check, Lock, ArrowLeft, Key, Eye, EyeOff, ArrowRight } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import api from '../utils/api';
@@ -10,29 +10,22 @@ const SettingsModal = ({ isOpen, onClose, isAdmin = false }) => {
   const { user, logout } = useAuth();
   const isAdminUser = isAdmin || user?.role === 'admin' || user?.role === 'hr';
 
-  const [savedSuccess, setSavedSuccess] = useState(false);
-  const [isRefreshing, setIsRefreshing] = useState(false);
-
   // Change Password state
   const [showPasswordForm, setShowPasswordForm] = useState(false);
   const [passwordData, setPasswordData] = useState({ currentPassword: '', newPassword: '', confirmPassword: '' });
+  const [showCurrentPwd, setShowCurrentPwd] = useState(false);
+  const [showNewPwd, setShowNewPwd] = useState(false);
   const [passwordMsg, setPasswordMsg] = useState({ type: '', text: '' });
   const [isSavingPassword, setIsSavingPassword] = useState(false);
 
   // Change Email (Username) state
   const [showEmailForm, setShowEmailForm] = useState(false);
   const [emailData, setEmailData] = useState({ newEmail: '', currentPassword: '' });
+  const [showEmailPwd, setShowEmailPwd] = useState(false);
   const [emailMsg, setEmailMsg] = useState({ type: '', text: '' });
   const [isSavingEmail, setIsSavingEmail] = useState(false);
 
-  const handleSave = (e) => {
-    e.preventDefault();
-    setSavedSuccess(true);
-    setTimeout(() => {
-      setSavedSuccess(false);
-      onClose();
-    }, 900);
-  };
+  const [isRefreshing, setIsRefreshing] = useState(false);
 
   const handleRefreshWorkspace = () => {
     setIsRefreshing(true);
@@ -187,40 +180,63 @@ const SettingsModal = ({ isOpen, onClose, isAdmin = false }) => {
 
           <div style={{ background: 'rgba(15, 23, 42, 0.4)', padding: '1rem', borderRadius: '14px', border: '1px solid rgba(255,255,255,0.08)' }}>
             <div className="form-group" style={{ marginBottom: '1rem' }}>
-              <label style={{ fontSize: '0.85rem', color: '#cbd5e1', fontWeight: 600, marginBottom: '0.4rem', display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
+              <label style={{ fontSize: '0.84rem', color: '#cbd5e1', fontWeight: 600, marginBottom: '0.4rem', display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
                 <Key size={14} /> Current Password
               </label>
-              <input
-                type="password"
-                className="input-field"
-                placeholder="Enter current password"
-                value={passwordData.currentPassword}
-                onChange={(e) => setPasswordData({ ...passwordData, currentPassword: e.target.value })}
-                required
-              />
+              <div style={{ position: 'relative' }}>
+                <input
+                  type={showCurrentPwd ? 'text' : 'password'}
+                  className="input-field"
+                  style={{ paddingRight: '2.6rem', background: '#0b1220', borderColor: 'rgba(148,163,184,0.18)', borderRadius: '10px', height: '42px' }}
+                  placeholder="Enter current password"
+                  value={passwordData.currentPassword}
+                  onChange={(e) => setPasswordData({ ...passwordData, currentPassword: e.target.value })}
+                  required
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowCurrentPwd(!showCurrentPwd)}
+                  tabIndex="-1"
+                  style={{ position: 'absolute', right: '0.75rem', top: '50%', transform: 'translateY(-50%)', background: 'transparent', color: '#94a3b8', display: 'inline-flex', padding: '4px' }}
+                >
+                  {showCurrentPwd ? <EyeOff size={16} /> : <Eye size={16} />}
+                </button>
+              </div>
             </div>
 
             <div className="form-group" style={{ marginBottom: '1rem' }}>
-              <label style={{ fontSize: '0.85rem', color: '#cbd5e1', fontWeight: 600, marginBottom: '0.4rem', display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
+              <label style={{ fontSize: '0.84rem', color: '#cbd5e1', fontWeight: 600, marginBottom: '0.4rem', display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
                 <Lock size={14} /> New Password
               </label>
-              <input
-                type="password"
-                className="input-field"
-                placeholder="Enter new password (min 6 chars)"
-                value={passwordData.newPassword}
-                onChange={(e) => setPasswordData({ ...passwordData, newPassword: e.target.value })}
-                required
-              />
+              <div style={{ position: 'relative' }}>
+                <input
+                  type={showNewPwd ? 'text' : 'password'}
+                  className="input-field"
+                  style={{ paddingRight: '2.6rem', background: '#0b1220', borderColor: 'rgba(148,163,184,0.18)', borderRadius: '10px', height: '42px' }}
+                  placeholder="Enter new password (min 6 chars)"
+                  value={passwordData.newPassword}
+                  onChange={(e) => setPasswordData({ ...passwordData, newPassword: e.target.value })}
+                  required
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowNewPwd(!showNewPwd)}
+                  tabIndex="-1"
+                  style={{ position: 'absolute', right: '0.75rem', top: '50%', transform: 'translateY(-50%)', background: 'transparent', color: '#94a3b8', display: 'inline-flex', padding: '4px' }}
+                >
+                  {showNewPwd ? <EyeOff size={16} /> : <Eye size={16} />}
+                </button>
+              </div>
             </div>
 
             <div className="form-group" style={{ marginBottom: '0' }}>
-              <label style={{ fontSize: '0.85rem', color: '#cbd5e1', fontWeight: 600, marginBottom: '0.4rem', display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
+              <label style={{ fontSize: '0.84rem', color: '#cbd5e1', fontWeight: 600, marginBottom: '0.4rem', display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
                 <Lock size={14} /> Confirm New Password
               </label>
               <input
-                type="password"
+                type={showNewPwd ? 'text' : 'password'}
                 className="input-field"
+                style={{ background: '#0b1220', borderColor: 'rgba(148,163,184,0.18)', borderRadius: '10px', height: '42px' }}
                 placeholder="Re-enter new password"
                 value={passwordData.confirmPassword}
                 onChange={(e) => setPasswordData({ ...passwordData, confirmPassword: e.target.value })}
@@ -307,18 +323,29 @@ const SettingsModal = ({ isOpen, onClose, isAdmin = false }) => {
             </div>
 
             <div className="form-group" style={{ marginBottom: '0' }}>
-              <label style={{ fontSize: '0.85rem', color: '#cbd5e1', fontWeight: 600, marginBottom: '0.4rem', display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
+              <label style={{ fontSize: '0.84rem', color: '#cbd5e1', fontWeight: 600, marginBottom: '0.4rem', display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
                 <Key size={14} /> Current Password (to confirm)
               </label>
-              <input
-                type="password"
-                className="input-field"
-                placeholder="Enter your current password"
-                value={emailData.currentPassword}
-                onChange={(e) => setEmailData({ ...emailData, currentPassword: e.target.value })}
-                required
-                id="settings-email-password"
-              />
+              <div style={{ position: 'relative' }}>
+                <input
+                  type={showEmailPwd ? 'text' : 'password'}
+                  className="input-field"
+                  style={{ paddingRight: '2.6rem', background: '#0b1220', borderColor: 'rgba(148,163,184,0.18)', borderRadius: '10px', height: '42px' }}
+                  placeholder="Enter your current password"
+                  value={emailData.currentPassword}
+                  onChange={(e) => setEmailData({ ...emailData, currentPassword: e.target.value })}
+                  required
+                  id="settings-email-password"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowEmailPwd(!showEmailPwd)}
+                  tabIndex="-1"
+                  style={{ position: 'absolute', right: '0.75rem', top: '50%', transform: 'translateY(-50%)', background: 'transparent', color: '#94a3b8', display: 'inline-flex', padding: '4px' }}
+                >
+                  {showEmailPwd ? <EyeOff size={16} /> : <Eye size={16} />}
+                </button>
+              </div>
             </div>
           </div>
 
@@ -330,189 +357,266 @@ const SettingsModal = ({ isOpen, onClose, isAdmin = false }) => {
           </div>
         </form>
       ) : (
-        <div style={{ display: 'flex', flexDirection: 'column' }}>
-          {/* ══════════════════════════════════════════════════════════════════
-              GENERAL WORKSPACE SETTINGS FORM
-              ══════════════════════════════════════════════════════════════════ */}
-          <form onSubmit={handleSave} style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
-              
-              {savedSuccess && (
-                <div style={{
-                  padding: '0.75rem 1rem',
-                  background: 'rgba(16, 185, 129, 0.15)',
-                  border: '1px solid #10b981',
-                  borderRadius: '12px',
-                  color: '#34d399',
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: '0.5rem',
-                  fontWeight: '600',
-                  fontSize: '0.9rem'
-                }}>
-                  <Check size={18} /> Settings applied successfully!
-                </div>
-              )}
-
-              {/* 1. Account Summary Card */}
-              <div style={{
-                background: 'linear-gradient(135deg, rgba(30, 41, 59, 0.8) 0%, rgba(15, 23, 42, 0.95) 100%)',
-                border: '1px solid rgba(255, 255, 255, 0.1)',
-                borderRadius: '16px',
-                padding: '1.1rem 1.25rem',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'space-between',
-                gap: '1rem',
-                boxShadow: '0 8px 24px rgba(0,0,0,0.3)'
-              }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '0.85rem' }}>
-                  {(() => {
-                    const rawAccountName = user?.fullName || user?.name || '';
-                    const accountDisplayName = (isAdminUser && (!rawAccountName || /^(codethrive\s*admin|admin)$/i.test(rawAccountName.trim())))
-                      ? 'CodeThrive Infotech'
-                      : (rawAccountName || 'CodeThrive Infotech');
-                    return (
-                      <>
-                        <div style={{
-                          width: '44px',
-                          height: '44px',
-                          borderRadius: '50%',
-                          background: 'linear-gradient(135deg, #6366f1, #3b82f6)',
-                          color: '#ffffff',
-                          fontWeight: 800,
-                          fontSize: '1.1rem',
-                          display: 'flex',
-                          alignItems: 'center',
-                          justifyContent: 'center'
-                        }}>
-                          {accountDisplayName.charAt(0).toUpperCase()}
-                        </div>
-                        <div>
-                          <div style={{ fontWeight: 700, fontSize: '0.95rem', color: '#f8fafc' }}>
-                            {accountDisplayName}
-                          </div>
-                          <div style={{ fontSize: '0.785rem', color: '#94a3b8', display: 'flex', alignItems: 'center', gap: '0.4rem', marginTop: '0.1rem' }}>
-                            <span>{user?.email || 'user@codethrive.com'}</span>
-                            <span>&bull;</span>
-                            <span style={{ color: '#60a5fa', fontWeight: 600, textTransform: 'uppercase', fontSize: '0.7rem' }}>
-                              {user?.role || (isAdmin ? 'ADMIN' : 'EMPLOYEE')}
-                            </span>
-                          </div>
-                        </div>
-                      </>
-                    );
-                  })()}
-                </div>
-
-                <button
-                  type="button"
-                  className="btn-outline-glass"
-                  onClick={() => {
-                    resetModalState();
-                    navigate(isAdmin ? '/admin/profile' : '/employee/profile');
-                  }}
-                  style={{ fontSize: '0.8rem', padding: '0.45rem 0.85rem', display: 'flex', alignItems: 'center', gap: '0.4rem', whiteSpace: 'nowrap' }}
-                >
-                  <User size={15} /> My Profile
-                </button>
-              </div>
-
-              {/* 3. Workspace Data Sync */}
-              <div>
-                <h4 style={{ margin: '0 0 0.6rem 0', fontSize: '0.9rem', display: 'flex', alignItems: 'center', gap: '0.5rem', color: '#34d399', fontWeight: 700 }}>
-                  <RefreshCw size={16} /> Workspace Data Sync
-                </h4>
-                <div style={{
-                  background: 'rgba(15, 23, 42, 0.5)',
-                  border: '1px solid rgba(255, 255, 255, 0.08)',
-                  borderRadius: '12px',
-                  padding: '0.85rem 1rem',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'space-between',
-                  gap: '1rem'
-                }}>
-                  <div>
-                    <div style={{ fontSize: '0.85rem', fontWeight: 600, color: '#f8fafc' }}>
-                      Re-sync Local Workspace
-                    </div>
-                    <div style={{ fontSize: '0.75rem', color: '#94a3b8' }}>
-                      Force refresh tasks, attendance, and payroll records
-                    </div>
-                  </div>
-
-                  <button
-                    type="button"
-                    className="btn-outline-glass"
-                    onClick={handleRefreshWorkspace}
-                    style={{ fontSize: '0.8rem', padding: '0.45rem 0.85rem', display: 'flex', alignItems: 'center', gap: '0.4rem', whiteSpace: 'nowrap' }}
-                  >
-                    <RefreshCw size={15} className={isRefreshing ? 'spin' : ''} /> Sync Now
-                  </button>
-                </div>
-              </div>
-
-              {/* 4. Session & Security */}
-              <div>
-                <h4 style={{ margin: '0 0 0.6rem 0', fontSize: '0.9rem', display: 'flex', alignItems: 'center', gap: '0.5rem', color: '#ef4444', fontWeight: 700 }}>
-                  <Shield size={16} /> Account Security & Session
-                </h4>
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.85rem' }}>
-                  <button
-                    type="button"
-                    className="btn-outline-glass"
-                    onClick={() => { setShowEmailForm(true); setEmailMsg({ type: '', text: '' }); }}
-                    style={{ padding: '0.75rem', fontSize: '0.85rem', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.5rem', borderColor: 'rgba(99,102,241,0.4)', color: '#a5b4fc' }}
-                    id="settings-change-email-btn"
-                  >
-                    <User size={16} /> Change Username
-                  </button>
-
-                  <button
-                    type="button"
-                    className="btn-outline-glass"
-                    onClick={() => { setShowPasswordForm(true); setPasswordMsg({ type: '', text: '' }); }}
-                    style={{ padding: '0.75rem', fontSize: '0.85rem', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.5rem' }}
-                    id="settings-change-password-btn"
-                  >
-                    <Lock size={16} /> Change Password
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={handleLogout}
-                    style={{
-                      padding: '0.75rem',
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '1.15rem' }}>
+          {/* 1. Executive Account Card */}
+          <div style={{
+            background: '#0b1220',
+            border: '1px solid rgba(148, 163, 184, 0.16)',
+            borderRadius: '16px',
+            padding: '1rem 1.15rem',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            gap: '1rem',
+            flexWrap: 'wrap'
+          }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '0.9rem', minWidth: 0 }}>
+              {(() => {
+                const rawAccountName = user?.fullName || user?.name || '';
+                const accountDisplayName = (isAdminUser && (!rawAccountName || /^(codethrive\s*admin|admin)$/i.test(rawAccountName.trim())))
+                  ? 'CodeThrive Infotech'
+                  : (rawAccountName || 'CodeThrive Infotech');
+                return (
+                  <>
+                    <div style={{
+                      width: '46px',
+                      height: '46px',
                       borderRadius: '12px',
-                      border: '1px solid rgba(239, 68, 68, 0.4)',
-                      background: 'rgba(239, 68, 68, 0.12)',
-                      color: '#f87171',
-                      fontWeight: 700,
-                      fontSize: '0.85rem',
-                      cursor: 'pointer',
+                      background: 'linear-gradient(135deg, #2563eb 0%, #4f46e5 100%)',
+                      border: '1px solid rgba(96, 165, 250, 0.35)',
+                      color: '#ffffff',
+                      fontWeight: 800,
+                      fontSize: '1.1rem',
                       display: 'flex',
                       alignItems: 'center',
                       justifyContent: 'center',
-                      gap: '0.5rem',
-                      transition: 'all 0.2s ease'
-                    }}
-                  >
-                    <LogOut size={16} /> Sign Out
-                  </button>
+                      overflow: 'hidden',
+                      flexShrink: 0
+                    }}>
+                      {user?.profilePhoto ? (
+                        <img src={user.profilePhoto} alt={accountDisplayName} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                      ) : (
+                        accountDisplayName.charAt(0).toUpperCase()
+                      )}
+                    </div>
+                    <div style={{ minWidth: 0 }}>
+                      <div style={{ fontWeight: 700, fontSize: '0.98rem', color: '#f8fafc', lineHeight: 1.25 }}>
+                        {accountDisplayName}
+                      </div>
+                      <div style={{ fontSize: '0.8rem', color: '#94a3b8', display: 'flex', alignItems: 'center', gap: '0.45rem', marginTop: '0.2rem', flexWrap: 'wrap' }}>
+                        <span style={{ wordBreak: 'break-all' }}>{user?.email || 'user@codethrive.com'}</span>
+                        <span style={{
+                          color: '#60a5fa',
+                          background: 'rgba(59, 130, 246, 0.12)',
+                          border: '1px solid rgba(59, 130, 246, 0.25)',
+                          fontWeight: 700,
+                          textTransform: 'uppercase',
+                          fontSize: '0.66rem',
+                          padding: '0.1rem 0.45rem',
+                          borderRadius: '999px',
+                          letterSpacing: '0.04em'
+                        }}>
+                          {user?.role || (isAdmin ? 'ADMIN' : 'EMPLOYEE')}
+                        </span>
+                      </div>
+                    </div>
+                  </>
+                );
+              })()}
+            </div>
+
+            <button
+              type="button"
+              onClick={() => {
+                resetModalState();
+                navigate(isAdmin ? '/admin/profile' : '/employee/profile');
+              }}
+              style={{
+                fontSize: '0.82rem',
+                fontWeight: 600,
+                padding: '0.5rem 0.9rem',
+                borderRadius: '10px',
+                border: '1px solid rgba(148, 163, 184, 0.2)',
+                background: 'rgba(30, 41, 59, 0.65)',
+                color: '#e2e8f0',
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '0.4rem',
+                whiteSpace: 'nowrap',
+                cursor: 'pointer'
+              }}
+            >
+              <User size={14} /> My Profile <ArrowRight size={13} />
+            </button>
+          </div>
+
+          {/* 2. Workspace Sync Card */}
+          <div style={{
+            background: '#0b1220',
+            border: '1px solid rgba(148, 163, 184, 0.14)',
+            borderRadius: '14px',
+            padding: '0.95rem 1.15rem',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            gap: '1rem'
+          }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '0.85rem' }}>
+              <div style={{
+                width: '38px',
+                height: '38px',
+                borderRadius: '10px',
+                background: 'rgba(16, 185, 129, 0.12)',
+                border: '1px solid rgba(16, 185, 129, 0.28)',
+                color: '#34d399',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                flexShrink: 0
+              }}>
+                <RefreshCw size={17} className={isRefreshing ? 'spin' : ''} />
+              </div>
+              <div>
+                <div style={{ fontSize: '0.88rem', fontWeight: 600, color: '#f8fafc' }}>
+                  Workspace Data Sync
+                </div>
+                <div style={{ fontSize: '0.78rem', color: '#94a3b8' }}>
+                  Refresh tasks, attendance, and payroll records
                 </div>
               </div>
+            </div>
 
-              {/* Footer Buttons */}
-              <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '0.8rem', marginTop: '0.75rem', borderTop: '1px solid rgba(255, 255, 255, 0.08)', paddingTop: '1rem' }}>
-                <button type="button" className="btn-outline-glass" onClick={resetModalState}>
-                  Cancel
-                </button>
-                <button type="submit" className="btn-primary-glow" style={{ display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
-                  <Save size={16} /> Save Settings
-                </button>
-              </div>
+            <button
+              type="button"
+              onClick={handleRefreshWorkspace}
+              style={{
+                fontSize: '0.8rem',
+                fontWeight: 600,
+                padding: '0.48rem 0.9rem',
+                borderRadius: '10px',
+                border: '1px solid rgba(52, 211, 153, 0.3)',
+                background: 'rgba(16, 185, 129, 0.1)',
+                color: '#34d399',
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '0.4rem',
+                whiteSpace: 'nowrap',
+                cursor: 'pointer'
+              }}
+            >
+              <RefreshCw size={14} className={isRefreshing ? 'spin' : ''} /> Sync Now
+            </button>
+          </div>
 
-            </form>
+          {/* 3. Account Security & Credentials */}
+          <div>
+            <div style={{
+              fontSize: '0.72rem',
+              fontWeight: 700,
+              letterSpacing: '0.08em',
+              textTransform: 'uppercase',
+              color: '#94a3b8',
+              marginBottom: '0.6rem',
+              display: 'flex',
+              alignItems: 'center',
+              gap: '0.45rem'
+            }}>
+              <Shield size={13} color="#60a5fa" /> Account Security
+            </div>
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.85rem' }}>
+              <button
+                type="button"
+                onClick={() => { setShowEmailForm(true); setEmailMsg({ type: '', text: '' }); }}
+                id="settings-change-email-btn"
+                style={{
+                  padding: '0.8rem 0.9rem',
+                  borderRadius: '12px',
+                  border: '1px solid rgba(148, 163, 184, 0.18)',
+                  background: '#0b1220',
+                  color: '#e2e8f0',
+                  fontSize: '0.85rem',
+                  fontWeight: 600,
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  gap: '0.5rem',
+                  cursor: 'pointer'
+                }}
+              >
+                <User size={15} color="#60a5fa" /> Change Username
+              </button>
+
+              <button
+                type="button"
+                onClick={() => { setShowPasswordForm(true); setPasswordMsg({ type: '', text: '' }); }}
+                id="settings-change-password-btn"
+                style={{
+                  padding: '0.8rem 0.9rem',
+                  borderRadius: '12px',
+                  border: '1px solid rgba(148, 163, 184, 0.18)',
+                  background: '#0b1220',
+                  color: '#e2e8f0',
+                  fontSize: '0.85rem',
+                  fontWeight: 600,
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  gap: '0.5rem',
+                  cursor: 'pointer'
+                }}
+              >
+                <Lock size={15} color="#a78bfa" /> Change Password
+              </button>
+            </div>
+          </div>
+
+          {/* 4. Clean Balanced Footer: Sign Out (left) & Close (right) */}
+          <div style={{
+            display: 'flex',
+            justifyContent: 'space-between',
+            alignItems: 'center',
+            gap: '0.8rem',
+            marginTop: '0.25rem',
+            borderTop: '1px solid rgba(148, 163, 184, 0.14)',
+            paddingTop: '1rem'
+          }}>
+            <button
+              type="button"
+              onClick={handleLogout}
+              style={{
+                padding: '0.58rem 1.05rem',
+                borderRadius: '10px',
+                border: '1px solid rgba(239, 68, 68, 0.35)',
+                background: 'rgba(239, 68, 68, 0.12)',
+                color: '#f87171',
+                fontWeight: 600,
+                fontSize: '0.85rem',
+                cursor: 'pointer',
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '0.45rem'
+              }}
+            >
+              <LogOut size={15} /> Sign Out
+            </button>
+
+            <button
+              type="button"
+              onClick={resetModalState}
+              style={{
+                padding: '0.58rem 1.25rem',
+                borderRadius: '10px',
+                border: '1px solid rgba(148, 163, 184, 0.22)',
+                background: 'rgba(30, 41, 59, 0.7)',
+                color: '#f8fafc',
+                fontWeight: 600,
+                fontSize: '0.85rem',
+                cursor: 'pointer'
+              }}
+            >
+              Close
+            </button>
+          </div>
         </div>
       )}
     </Modal>
