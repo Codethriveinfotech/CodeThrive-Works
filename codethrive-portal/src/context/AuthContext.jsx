@@ -229,7 +229,9 @@ export const AuthProvider = ({ children }) => {
         const match = localUsers.find(u => {
           const matchId = u.employeeId?.toLowerCase() === employeeId?.toLowerCase();
           const uPhone = (u.phoneNumber || u.phone || '').replace(/\D/g, '');
-          const matchPhone = uPhone && cleanPhone && (uPhone.endsWith(cleanPhone) || cleanPhone.endsWith(uPhone));
+          const matchPhone = uPhone.length >= 10
+            ? cleanPhone.length >= 10 && uPhone.slice(-10) === cleanPhone.slice(-10)
+            : cleanPhone.length >= 6 && uPhone === cleanPhone;
           return matchId && matchPhone;
         });
 

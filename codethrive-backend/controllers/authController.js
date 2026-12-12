@@ -552,7 +552,40 @@ exports.getMe = async (req, res) => {
   }
 };
 
-// @desc    Verify employee identity via Employee ID & Phone Number
+// Helper: find employee by Employee ID (case-insensitive) & verify registered mobile number strictly
+const findEmployeeForReset = async (employeeIdInput) => {
+  const trimmed = String(employeeIdInput || '').trim();
+  if (!trimmed) return null;
+
+  let employee = await Employee.findOne({ employeeId: trimmed });
+  if (!employee) {
+    const { pool } = require('../config/db');
+    const res = await pool.query(
+      'SELECT * FROM employees WHERE LOWER(TRIM(employee_id)) = LOWER($1) LIMIT 1',
+      [trimmed]
+    );
+    if (res.rows.length > 0) {
+      employee = Employee.createDocument(res.rows[0]);
+    }
+  }
+  return employee;
+};
+
+const isRegisteredMobileMatch = (storedPhone, inputPhone) => {
+  const storedDigits = String(storedPhone || '').replace(/\D/g, '');
+  const inputDigits = String(inputPhone || '').replace(/\D/g, '');
+  if (!storedDigits || !inputDigits) return false;
+
+  // For standard 10+ digit mobile numbers, require full 10 digits (allows optional +91 / 0 prefix)
+  if (storedDigits.length >= 10) {
+    if (inputDigits.length < 10) return false;
+    return storedDigits.slice(-10) === inputDigits.slice(-10);
+  }
+  // Fallback for shorter test/extension numbers (>= 6 digits): require exact match
+  return inputDigits.length >= 6 && storedDigits === inputDigits;
+};
+
+// @desc    Verify employee identity via Employee ID & Registered Mobile Number
 // @route   POST /api/v1/auth/verify-reset-identity
 // @access  Public
 exports.verifyResetIdentity = async (req, res) => {
@@ -562,16 +595,11 @@ exports.verifyResetIdentity = async (req, res) => {
     if (!employeeId || !phoneNumber) {
       return res.status(400).json({
         success: false,
-        message: 'Please provide both your Employee ID and registered Phone Number.'
+        message: 'Please provide both your Employee ID and registered Mobile Number.'
       });
     }
 
-    const trimmedEmpId = employeeId.trim();
-    const cleanPhone = phoneNumber.trim();
-    const digitsOnly = cleanPhone.replace(/\D/g, '');
-
-    // Search by employeeId (case-insensitive where possible or direct)
-    const employee = await Employee.findOne({ employeeId: trimmedEmpId });
+    const employee = await findEmployeeForReset(employeeId);
     if (!employee) {
       return res.status(404).json({
         success: false,
@@ -580,21 +608,23 @@ exports.verifyResetIdentity = async (req, res) => {
     }
 
     const empPhone = (employee.personalPhoneNumber || employee.personal_phone_number || '').trim();
-    const empPhoneDigits = empPhone.replace(/\D/g, '');
-    
-    // Check match: either exact match or matching last 10 digits
-    const isPhoneMatch = (digitsOnly && empPhoneDigits && (empPhoneDigits.endsWith(digitsOnly) || digitsOnly.endsWith(empPhoneDigits))) || empPhone === cleanPhone;
-
-    if (!isPhoneMatch) {
+    if (!empPhone) {
       return res.status(400).json({
         success: false,
-        message: 'The phone number does not match our records for this Employee ID.'
+        message: 'No mobile number is registered on this account. Please contact Admin.'
+      });
+    }
+
+    if (!isRegisteredMobileMatch(empPhone, phoneNumber)) {
+      return res.status(400).json({
+        success: false,
+        message: 'Entered mobile number does not match the registered mobile number for this Employee ID.'
       });
     }
 
     return res.status(200).json({
       success: true,
-      message: 'Identity verified successfully.',
+      message: 'Registered mobile verified successfully.',
       employee: {
         employeeId: employee.employeeId || employee.employee_id,
         fullName: employee.fullName || employee.full_name
@@ -606,7 +636,7 @@ exports.verifyResetIdentity = async (req, res) => {
   }
 };
 
-// @desc    Reset password using verified Employee ID & Phone Number
+// @desc    Reset password using verified Employee ID & Registered Mobile Number
 // @route   POST /api/v1/auth/reset-password-with-phone
 // @access  Public
 exports.resetPasswordWithPhone = async (req, res) => {
@@ -616,7 +646,7 @@ exports.resetPasswordWithPhone = async (req, res) => {
     if (!employeeId || !phoneNumber || !newPassword) {
       return res.status(400).json({
         success: false,
-        message: 'Employee ID, Phone Number, and New Password are required.'
+        message: 'Employee ID, Registered Mobile Number, and New Password are required.'
       });
     }
 
@@ -627,11 +657,7 @@ exports.resetPasswordWithPhone = async (req, res) => {
       });
     }
 
-    const trimmedEmpId = employeeId.trim();
-    const cleanPhone = phoneNumber.trim();
-    const digitsOnly = cleanPhone.replace(/\D/g, '');
-
-    const employee = await Employee.findOne({ employeeId: trimmedEmpId });
+    const employee = await findEmployeeForReset(employeeId);
     if (!employee) {
       return res.status(404).json({
         success: false,
@@ -640,13 +666,10 @@ exports.resetPasswordWithPhone = async (req, res) => {
     }
 
     const empPhone = (employee.personalPhoneNumber || employee.personal_phone_number || '').trim();
-    const empPhoneDigits = empPhone.replace(/\D/g, '');
-    const isPhoneMatch = (digitsOnly && empPhoneDigits && (empPhoneDigits.endsWith(digitsOnly) || digitsOnly.endsWith(empPhoneDigits))) || empPhone === cleanPhone;
-
-    if (!isPhoneMatch) {
+    if (!empPhone || !isRegisteredMobileMatch(empPhone, phoneNumber)) {
       return res.status(400).json({
         success: false,
-        message: 'Phone number does not match our records for this Employee ID.'
+        message: 'Mobile number does not match the registered mobile number for this Employee ID.'
       });
     }
 
@@ -660,20 +683,26 @@ exports.resetPasswordWithPhone = async (req, res) => {
       user = await User.findOne({ email: empEmail });
     }
 
+    if (user && ['admin', 'superadmin'].includes(String(user.role || '').toLowerCase())) {
+      return res.status(403).json({
+        success: false,
+        message: 'Admin passwords cannot be reset from the Employee Portal.'
+      });
+    }
+
     if (user) {
       user.password = newPassword;
       await user.save();
     } else {
-      // If user document didn't exist yet, create one
+      const empStatusLower = String(employee.status || '').toLowerCase();
       user = await User.create({
         email: empEmail || `${employee.employeeId.toLowerCase()}@codethrive.local`,
         password: newPassword,
         role: employee.employmentType === 'Internship' ? 'intern' : 'employee',
-        status: 'active'
+        status: empStatusLower === 'active' || empStatusLower === 'approved' ? 'active' : 'pending'
       });
       employee.user = user._id || user.id;
       employee.user_id = user._id || user.id;
-      employee.status = 'Active';
       await employee.save();
     }
 

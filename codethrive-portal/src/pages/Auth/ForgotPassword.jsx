@@ -1,6 +1,19 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { KeyRound, ShieldCheck, Eye, EyeOff, ArrowLeft, UserCheck } from 'lucide-react';
+import {
+  KeyRound,
+  ShieldCheck,
+  Eye,
+  EyeOff,
+  ArrowLeft,
+  ArrowRight,
+  UserCheck,
+  BadgeCheck,
+  Phone,
+  Lock,
+  AlertCircle,
+  CheckCircle
+} from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import './Auth.css';
 
@@ -21,7 +34,7 @@ const ForgotPassword = () => {
   const [success, setSuccess] = useState('');
   const [isLoading, setIsLoading] = useState(false);
 
-  // Step 1: Verify Employee ID & Phone Number
+  // Step 1: Verify Employee ID & Registered Mobile Number
   const handleVerify = async (e) => {
     e.preventDefault();
     setError('');
@@ -31,8 +44,9 @@ const ForgotPassword = () => {
       setError('Please enter your Employee ID (e.g. CTI-2026-001)');
       return;
     }
-    if (!phoneNumber.trim()) {
-      setError('Please enter your registered Phone Number');
+    const digitsOnly = phoneNumber.replace(/\D/g, '');
+    if (!digitsOnly || digitsOnly.length < 10) {
+      setError('Please enter your valid 10-digit registered Mobile Number.');
       return;
     }
 
@@ -41,11 +55,11 @@ const ForgotPassword = () => {
     setIsLoading(false);
 
     if (result.success) {
-      setVerifiedEmployee(result.employee || { employeeId, fullName: 'Employee' });
+      setVerifiedEmployee(result.employee || { employeeId: employeeId.trim(), fullName: 'Employee' });
       setStep(2);
-      setSuccess('Identity verified! You can now set your new password.');
+      setSuccess('Registered mobile verified! You can now set your new password.');
     } else {
-      setError(result.message || 'Verification failed. Please check your Employee ID and Phone Number.');
+      setError(result.message || 'Entered mobile number does not match the registered mobile number.');
     }
   };
 
@@ -83,218 +97,201 @@ const ForgotPassword = () => {
   };
 
   return (
-    <div className="auth-page">
-      <div className="auth-card card" style={{ maxWidth: '460px' }}>
-        <div className="auth-header" style={{ marginBottom: '1.5rem' }}>
-          <div 
-            style={{ 
-              width: '70px', 
-              height: '70px', 
-              background: 'linear-gradient(135deg, rgba(59, 130, 246, 0.15) 0%, rgba(99, 102, 241, 0.25) 100%)', 
-              borderRadius: '50%', 
-              display: 'flex', 
-              alignItems: 'center', 
-              justifyContent: 'center', 
-              margin: '0 auto 1.25rem',
-              border: '1px solid rgba(59, 130, 246, 0.3)'
-            }}
-          >
+    <div className="auth-page login-page">
+      <div className="auth-card login-card reset-card">
+        <div className="login-card-header reset-card-header">
+          <div className={`reset-icon-badge ${step === 2 ? 'reset-icon-badge--verified' : ''}`}>
             {step === 1 ? (
-              <ShieldCheck size={36} color="var(--primary, #3b82f6)" />
+              <ShieldCheck size={28} color="#60a5fa" />
             ) : (
-              <KeyRound size={36} color="var(--success, #10b981)" />
+              <KeyRound size={28} color="#34d399" />
             )}
           </div>
-          <h2 style={{ fontSize: '1.5rem', fontWeight: '700', marginBottom: '0.5rem' }}>
-            {step === 1 ? 'Reset Password' : 'Set New Password'}
-          </h2>
-          <p style={{ fontSize: '0.875rem', color: 'var(--text-secondary, #94a3b8)' }}>
-            {step === 1 
-              ? 'Verify your identity using your Employee ID & Registered Phone Number.'
-              : 'Choose a strong new password for your account.'}
+          <span className="reset-step-pill">
+            {step === 1 ? 'Step 1 of 2 • Mobile Verification' : 'Step 2 of 2 • New Password'}
+          </span>
+          <h2>{step === 1 ? 'Reset Password' : 'Set New Password'}</h2>
+          <p>
+            {step === 1
+              ? 'Enter your Employee ID and the exact mobile number you registered with.'
+              : 'Your mobile number is verified. Create your new password below.'}
           </p>
         </div>
 
         {error && (
-          <div className="auth-error-msg" style={{ marginBottom: '1.25rem' }}>
-            {error}
+          <div className="auth-error-msg register-alert">
+            <AlertCircle size={16} style={{ marginRight: '0.5rem', flexShrink: 0 }} />
+            <span>{error}</span>
           </div>
         )}
 
         {success && (
-          <div 
-            className="auth-error-msg" 
-            style={{ 
-              marginBottom: '1.25rem',
-              background: 'rgba(16, 185, 129, 0.12)', 
-              color: '#10b981', 
-              borderColor: 'rgba(16, 185, 129, 0.3)' 
-            }}
-          >
-            {success}
+          <div className="auth-error-msg register-alert register-alert--success">
+            <CheckCircle size={16} style={{ marginRight: '0.5rem', flexShrink: 0 }} />
+            <span>{success}</span>
           </div>
         )}
 
         {step === 1 ? (
-          /* STEP 1: Verify Identity */
-          <form onSubmit={handleVerify} className="auth-form">
-            <div className="form-group" style={{ marginBottom: '1.25rem' }}>
-              <label style={{ display: 'block', fontSize: '0.85rem', fontWeight: '500', marginBottom: '0.4rem' }}>
-                Employee ID
-              </label>
-              <input 
-                type="text" 
-                className="input-field" 
-                placeholder="" 
-                value={employeeId}
-                onChange={(e) => {
-                  setEmployeeId(e.target.value);
-                  setError('');
-                }}
-                required 
-                autoFocus
-              />
+          <form onSubmit={handleVerify} className="auth-form login-form" autoComplete="off">
+            <div className="form-group">
+              <label htmlFor="reset-employee-id">Employee ID <span className="req-star">*</span></label>
+              <div className="reg-input-wrap">
+                <BadgeCheck size={16} className="reg-input-icon" />
+                <input
+                  id="reset-employee-id"
+                  type="text"
+                  autoComplete="off"
+                  className="input-field reg-input"
+                  placeholder="Enter your Employee ID"
+                  value={employeeId}
+                  onChange={(e) => {
+                    setEmployeeId(e.target.value);
+                    setError('');
+                  }}
+                  required
+                  autoFocus
+                />
+              </div>
             </div>
 
-            <div className="form-group" style={{ marginBottom: '1.5rem' }}>
-              <label style={{ display: 'block', fontSize: '0.85rem', fontWeight: '500', marginBottom: '0.4rem' }}>
-                Registered Phone Number
-              </label>
-              <input 
-                type="tel" 
-                className="input-field" 
-                placeholder="" 
-                value={phoneNumber}
-                onChange={(e) => {
-                  setPhoneNumber(e.target.value);
-                  setError('');
-                }}
-                required 
-              />
-              <span style={{ fontSize: '0.75rem', color: 'var(--text-muted, #64748b)', marginTop: '0.35rem', display: 'block' }}>
-                Enter the phone number provided during your registration/onboarding.
+            <div className="form-group">
+              <label htmlFor="reset-phone">Registered Mobile Number <span className="req-star">*</span></label>
+              <div className="reg-input-wrap">
+                <Phone size={16} className="reg-input-icon" />
+                <input
+                  id="reset-phone"
+                  type="tel"
+                  autoComplete="tel"
+                  className="input-field reg-input"
+                  placeholder="Enter registered mobile number"
+                  value={phoneNumber}
+                  onChange={(e) => {
+                    setPhoneNumber(e.target.value);
+                    setError('');
+                  }}
+                  required
+                />
+              </div>
+              <span className="reset-helper-note">
+                Only the mobile number used during registration can reset this password.
               </span>
             </div>
-            
-            <button 
-              type="submit" 
-              className="btn btn-primary w-100" 
+
+            <button
+              type="submit"
+              className="btn btn-primary reg-submit-btn login-submit-btn"
               disabled={isLoading}
-              style={{ padding: '0.85rem', fontSize: '0.95rem', fontWeight: '600', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.5rem' }}
             >
-              {isLoading ? 'Verifying...' : 'Verify Details & Proceed'}
+              <span>{isLoading ? 'Verifying...' : 'Verify Mobile & Proceed'}</span>
+              {!isLoading && <ArrowRight size={17} />}
             </button>
           </form>
         ) : (
-          /* STEP 2: Set New Password */
-          <form onSubmit={handleResetPassword} className="auth-form">
+          <form onSubmit={handleResetPassword} className="auth-form login-form" autoComplete="off">
             {verifiedEmployee && (
-              <div 
-                style={{ 
-                  background: 'rgba(59, 130, 246, 0.08)', 
-                  border: '1px solid rgba(59, 130, 246, 0.25)', 
-                  borderRadius: '10px', 
-                  padding: '0.75rem 1rem', 
-                  marginBottom: '1.25rem',
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: '0.75rem'
-                }}
-              >
-                <UserCheck size={20} color="#3b82f6" />
-                <div style={{ fontSize: '0.85rem' }}>
-                  <span style={{ color: 'var(--text-secondary, #94a3b8)', display: 'block' }}>Verified Employee</span>
-                  <strong style={{ color: 'var(--text-main, #ffffff)' }}>
-                    {verifiedEmployee.fullName} ({employeeId})
+              <div className="reset-verified-banner">
+                <UserCheck size={19} color="#60a5fa" style={{ flexShrink: 0 }} />
+                <div>
+                  <span className="reset-verified-sub">Verified Account</span>
+                  <strong>
+                    {verifiedEmployee.fullName} ({verifiedEmployee.employeeId || employeeId})
                   </strong>
                 </div>
               </div>
             )}
 
-            <div className="form-group relative-group" style={{ marginBottom: '1.25rem' }}>
-              <label style={{ display: 'block', fontSize: '0.85rem', fontWeight: '500', marginBottom: '0.4rem' }}>
-                New Password
-              </label>
-              <div className="password-input-wrapper">
-                <input 
-                  type={showPassword ? 'text' : 'password'} 
-                  className="input-field" 
-                  placeholder="Enter new password (min. 6 chars)" 
+            <div className="form-group relative-group">
+              <label htmlFor="reset-new-password">New Password <span className="req-star">*</span></label>
+              <div className="password-input-wrapper reg-input-wrap">
+                <Lock size={16} className="reg-input-icon" />
+                <input
+                  id="reset-new-password"
+                  type={showPassword ? 'text' : 'password'}
+                  autoComplete="new-password"
+                  className="input-field reg-input reg-input--pwd"
+                  placeholder="Enter new password (min. 6 chars)"
                   value={newPassword}
                   onChange={(e) => {
                     setNewPassword(e.target.value);
                     setError('');
                   }}
-                  required 
+                  required
                   autoFocus
                 />
-                <button 
-                  type="button" 
+                <button
+                  type="button"
                   className="pwd-toggle-btn"
                   onClick={() => setShowPassword(!showPassword)}
                   tabIndex="-1"
+                  aria-label={showPassword ? 'Hide password' : 'Show password'}
                 >
                   {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
                 </button>
               </div>
             </div>
 
-            <div className="form-group relative-group" style={{ marginBottom: '1.5rem' }}>
-              <label style={{ display: 'block', fontSize: '0.85rem', fontWeight: '500', marginBottom: '0.4rem' }}>
-                Confirm New Password
-              </label>
-              <div className="password-input-wrapper">
-                <input 
-                  type={showConfirmPassword ? 'text' : 'password'} 
-                  className="input-field" 
-                  placeholder="Re-enter new password" 
+            <div className="form-group relative-group">
+              <label htmlFor="reset-confirm-password">Confirm New Password <span className="req-star">*</span></label>
+              <div className="password-input-wrapper reg-input-wrap">
+                <ShieldCheck size={16} className="reg-input-icon" />
+                <input
+                  id="reset-confirm-password"
+                  type={showConfirmPassword ? 'text' : 'password'}
+                  autoComplete="new-password"
+                  className="input-field reg-input reg-input--pwd"
+                  placeholder="Re-enter new password"
                   value={confirmPassword}
                   onChange={(e) => {
                     setConfirmPassword(e.target.value);
                     setError('');
                   }}
-                  required 
+                  required
                 />
-                <button 
-                  type="button" 
+                <button
+                  type="button"
                   className="pwd-toggle-btn"
                   onClick={() => setShowConfirmPassword(!showConfirmPassword)}
                   tabIndex="-1"
+                  aria-label={showConfirmPassword ? 'Hide password' : 'Show password'}
                 >
                   {showConfirmPassword ? <EyeOff size={18} /> : <Eye size={18} />}
                 </button>
               </div>
+              {confirmPassword && (
+                <div className="reg-pwd-match" style={{ color: newPassword === confirmPassword ? '#34d399' : '#f87171' }}>
+                  {newPassword === confirmPassword ? '✓ Passwords match' : '✗ Passwords do not match'}
+                </div>
+              )}
             </div>
 
-            <button 
-              type="submit" 
-              className="btn btn-primary w-100" 
-              disabled={isLoading}
-              style={{ padding: '0.85rem', fontSize: '0.95rem', fontWeight: '600' }}
+            <button
+              type="submit"
+              className="btn btn-primary reg-submit-btn login-submit-btn"
+              disabled={isLoading || Boolean(success && success.includes('updated successfully'))}
             >
-              {isLoading ? 'Updating Password...' : 'Save New Password'}
+              <span>{isLoading ? 'Updating Password...' : 'Save New Password'}</span>
+              {!isLoading && <ArrowRight size={17} />}
             </button>
 
             <button
               type="button"
-              className="btn btn-outline w-100"
-              style={{ marginTop: '0.75rem', padding: '0.65rem', fontSize: '0.85rem', borderColor: 'rgba(255, 255, 255, 0.2)' }}
+              className="reset-back-step-btn"
               onClick={() => {
                 setStep(1);
+                setNewPassword('');
+                setConfirmPassword('');
                 setError('');
                 setSuccess('');
               }}
             >
-              Change Employee ID / Phone
+              Change Employee ID / Mobile
             </button>
           </form>
         )}
-        
-        <div className="auth-footer" style={{ marginTop: '2rem', textAlign: 'center' }}>
-          <Link 
-            to="/employee/login" 
-            style={{ display: 'inline-flex', alignItems: 'center', gap: '0.4rem', color: 'var(--text-secondary, #94a3b8)', textDecoration: 'none', fontSize: '0.9rem' }}
-          >
+
+        <div className="login-footer">
+          <Link to="/employee/login" className="reset-login-link">
             <ArrowLeft size={16} /> Back to Sign In
           </Link>
         </div>
