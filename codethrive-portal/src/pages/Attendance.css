@@ -19,32 +19,22 @@
    1. HERO HEADER BANNER & CONTROLS
    -------------------------------------------------------------------------- */
 .att-hero-banner {
-  background: radial-gradient(ellipse at 88% 10%, rgba(99, 102, 241, 0.16) 0%, rgba(59, 130, 246, 0.08) 45%, transparent 75%),
+  background: radial-gradient(ellipse at 88% 10%, rgba(99, 102, 241, 0.16) 0%, transparent 60%),
               linear-gradient(135deg, rgba(17, 25, 44, 0.94) 0%, rgba(11, 17, 30, 0.98) 100%);
   border: 1px solid rgba(255, 255, 255, 0.09);
   border-radius: 16px;
-  padding: 1.45rem 1.85rem;
+  padding: 1.4rem 1.8rem;
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: 2rem;
+  flex-wrap: wrap;
+  gap: 1.25rem;
   backdrop-filter: blur(22px);
   -webkit-backdrop-filter: blur(22px);
   box-shadow: 0 12px 32px -12px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.07);
   position: relative;
   overflow: hidden;
   transition: border-color 0.25s ease, box-shadow 0.25s ease;
-}
-
-.att-hero-ambient {
-  position: absolute;
-  top: -60px;
-  right: -20px;
-  width: 340px;
-  height: 340px;
-  background: radial-gradient(circle, rgba(99, 102, 241, 0.22) 0%, rgba(56, 189, 248, 0.08) 50%, transparent 70%);
-  filter: blur(45px);
-  pointer-events: none;
 }
 
 .att-hero-banner:hover {
@@ -71,49 +61,32 @@
   100% { background-position: 0% 50%; }
 }
 
-.att-title-group {
-  display: flex;
-  flex-direction: column;
-  gap: 0.45rem;
-  flex: 1;
-  min-width: 0;
-  position: relative;
-  z-index: 1;
-}
-
-.att-title-icon {
-  color: #818cf8;
-  filter: drop-shadow(0 0 10px rgba(99, 102, 241, 0.6));
-  flex-shrink: 0;
-}
-
 .att-title-group h1 {
-  font-size: 2rem;
+  font-size: 1.75rem;
   font-weight: 800;
   color: #f8fafc;
-  margin: 0;
+  margin: 0 0 0.35rem 0;
   letter-spacing: -0.02em;
   display: flex;
   align-items: center;
   gap: 0.6rem;
-  flex-wrap: wrap;
 }
 
 .att-title-badge {
-  font-size: 0.72rem;
-  font-weight: 700;
-  padding: 0.2rem 0.65rem;
-  background: rgba(99, 102, 241, 0.16);
+  font-size: 0.75rem;
+  font-weight: 600;
+  padding: 0.2rem 0.6rem;
+  background: rgba(99, 102, 241, 0.18);
   color: #a5b4fc;
   border: 1px solid rgba(99, 102, 241, 0.35);
   border-radius: 20px;
   text-transform: uppercase;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.05em;
 }
 
 .att-title-group p {
   color: #94a3b8;
-  font-size: 0.92rem;
+  font-size: 0.9rem;
   margin: 0;
   display: flex;
   align-items: center;
@@ -139,25 +112,8 @@
 .att-header-controls {
   display: flex;
   align-items: center;
-  justify-content: flex-end;
-  gap: 0.7rem;
-  flex-shrink: 0;
-  position: relative;
-  z-index: 1;
-}
-
-@media (max-width: 1120px) {
-  .att-hero-banner {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 1.15rem;
-  }
-
-  .att-header-controls {
-    width: 100%;
-    justify-content: flex-start;
-    flex-wrap: wrap;
-  }
+  gap: 0.75rem;
+  flex-wrap: wrap;
 }
 
 .att-month-stepper {
