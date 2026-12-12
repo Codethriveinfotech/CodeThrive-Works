@@ -1,7 +1,6 @@
 import React, { useState, useEffect, useRef, Suspense, lazy } from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate, Outlet, useLocation } from 'react-router-dom';
 import { AuthProvider, useAuth } from './context/AuthContext';
-import { AnimatePresence, motion } from 'framer-motion';
 import Sidebar from './components/Sidebar';
 import Topbar from './components/Topbar';
 import AdminSidebar from './components/AdminSidebar';
@@ -14,13 +13,14 @@ import PortalAlertHost from './components/common/PortalAlertHost';
 import { prefetchEmployeeRoutes, prefetchAdminRoutes } from './utils/fastCache';
 import './App.css';
 
-// Lazy loading all pages to significantly improve initial load performance
+import Login from './pages/Auth/Login';
+import AdminLogin from './pages/Auth/AdminLogin';
+import Register from './pages/Auth/Register';
+import ForgotPassword from './pages/Auth/ForgotPassword';
+import CreateCredentials from './pages/Auth/CreateCredentials';
+
+// Lazy loading heavy inner portal pages for fast initial boot
 const Dashboard = lazy(() => import('./pages/Dashboard'));
-const Login = lazy(() => import('./pages/Auth/Login'));
-const AdminLogin = lazy(() => import('./pages/Auth/AdminLogin'));
-const Register = lazy(() => import('./pages/Auth/Register'));
-const ForgotPassword = lazy(() => import('./pages/Auth/ForgotPassword'));
-const CreateCredentials = lazy(() => import('./pages/Auth/CreateCredentials'));
 
 const Attendance = lazy(() => import('./pages/Attendance'));
 const Timesheet = lazy(() => import('./pages/Timesheet'));
@@ -251,38 +251,28 @@ const AdminLayout = () => {
 
 const AuthLayout = () => {
   const location = useLocation();
-  const isRegister = location.pathname.includes('/register');
   return (
     <div className="auth-split-container">
       <div className="auth-split-image">
         <div className="auth-overlay"></div>
-        <img src="/auth-bg.png" alt="Premium Modern Architecture" loading="lazy" decoding="async" />
+        <img src="/auth-bg.png" alt="CodeThrive Infotech Office Showcase" loading="eager" decoding="async" />
         <div className="auth-quote">
           <div className="auth-brand-pill">
             <span className="auth-brand-dot"></span>
             <span>CodeThrive Infotech &bull; IT Services &amp; Software Solutions</span>
           </div>
           <h2>
-            Innovate. Deliver. <span className="auth-quote-accent">Thrive.</span>
+            Progress. Cultivate. <span className="auth-quote-accent">Innovate.</span>
           </h2>
           <p>
-            Unified enterprise workspace for team attendance, project delivery, daily reporting, and payroll management.
+            Driving continuous progress, cultivating collaborative talent, and innovating intelligent digital solutions for tomorrow.
           </p>
-          <div className="auth-feature-pills">
-            <span>Attendance &amp; Leave</span>
-            <span>Task &amp; Report Tracking</span>
-            <span>Payroll &amp; Document Vault</span>
-          </div>
         </div>
       </div>
-      <div className={`auth-split-content ${isRegister ? 'auth-split-content--register' : ''}`}>
-        <AnimatePresence>
-          <PageTransition key={location.pathname}>
-            <Suspense fallback={<PageLoader />}>
-              <Outlet />
-            </Suspense>
-          </PageTransition>
-        </AnimatePresence>
+      <div className="auth-split-content">
+        <PageTransition key={location.pathname}>
+          <Outlet />
+        </PageTransition>
       </div>
     </div>
   );

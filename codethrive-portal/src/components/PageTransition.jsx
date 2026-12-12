@@ -1,9 +1,9 @@
 import React from 'react';
 
-// Lightweight, rock-solid page container with zero animation failure or opacity-0 blank screen risk
+// Smooth CSS fade-in page container with zero opacity-0 lock risk
 const PageTransition = ({ children }) => {
   return (
-    <div style={{ width: '100%', minHeight: '100%' }}>
+    <div className="page-transition-smooth" style={{ width: '100%', minHeight: '100%' }}>
       {children}
     </div>
   );

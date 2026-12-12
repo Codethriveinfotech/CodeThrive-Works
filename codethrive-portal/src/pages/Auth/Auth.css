@@ -127,16 +127,15 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 2rem;
-  max-width: 600px; /* Optional: bounds for the right side */
-}
-
-.auth-split-content.auth-split-content--register {
-  max-width: 720px;
   padding: 1.5rem 2rem;
+  max-width: 700px;
+  width: 100%;
 }
 
-.auth-split-content--register > div {
+.auth-split-content > .page-transition-smooth {
+  display: flex;
+  align-items: center;
+  justify-content: center;
   width: 100%;
 }
 
@@ -770,7 +769,7 @@
 }
 
 @media (max-width: 640px) {
-  .auth-split-content.auth-split-content--register {
+  .auth-split-content {
     padding: 1rem 0.65rem !important;
   }
   .register-card {

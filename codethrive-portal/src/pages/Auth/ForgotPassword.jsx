@@ -107,9 +107,6 @@ const ForgotPassword = () => {
               <KeyRound size={28} color="#34d399" />
             )}
           </div>
-          <span className="reset-step-pill">
-            {step === 1 ? 'Step 1 of 2 • Mobile Verification' : 'Step 2 of 2 • New Password'}
-          </span>
           <h2>{step === 1 ? 'Reset Password' : 'Set New Password'}</h2>
           <p>
             {step === 1
