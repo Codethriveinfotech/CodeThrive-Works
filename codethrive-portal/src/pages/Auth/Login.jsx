@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useRef } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Eye, EyeOff, WifiOff, BadgeCheck, Lock, ArrowRight, AlertCircle } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
@@ -15,6 +15,16 @@ const Login = () => {
   const [isWifiError, setIsWifiError] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [greetingSplashData, setGreetingSplashData] = useState(null);
+  const lastLogoTapRef = useRef(0);
+
+  const handleLogoTouchEnd = (e) => {
+    const now = Date.now();
+    if (now - lastLogoTapRef.current < 350) {
+      e.preventDefault();
+      navigate('/admin/login');
+    }
+    lastLogoTapRef.current = now;
+  };
 
   const handleChange = (e) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
@@ -97,8 +107,13 @@ const Login = () => {
       {!greetingSplashData && (
         <div className="auth-card login-card">
           <div className="login-card-header">
-            <div className="register-logo-badge login-logo-badge">
-              <img src="/logo.png" alt="CodeThrive Infotech Logo" />
+            <div
+              className="register-logo-badge login-logo-badge"
+              onDoubleClick={() => navigate('/admin/login')}
+              onTouchEnd={handleLogoTouchEnd}
+              style={{ userSelect: 'none', touchAction: 'manipulation' }}
+            >
+              <img src="/logo.png" alt="CodeThrive Infotech Logo" draggable={false} />
             </div>
             <h2>CodeThrive Infotech</h2>
             <p>Welcome back! Sign in to access your portal.</p>
