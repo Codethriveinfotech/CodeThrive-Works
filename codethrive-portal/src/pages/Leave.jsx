@@ -266,7 +266,7 @@ const Leave = () => {
       <div className="leave-hero-banner">
         <div className="leave-hero-left">
           <h1 className="leave-hero-title">
-            <CalendarRange size={26} className="leave-title-icon" /> Leave &amp; Attendance Hub
+            <CalendarRange size={26} className="leave-title-icon" /> Leave Management
           </h1>
           <p className="leave-hero-subtitle">
             Track casual and sick balances, monitor unpaid leaves (when monthly limit exceeds 2 days), and submit time-off requests seamlessly.

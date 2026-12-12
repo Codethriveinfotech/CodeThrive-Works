@@ -10,7 +10,8 @@ import {
 import {
   Pencil, Clock, LogIn, LogOut, Coffee, Utensils, 
   Printer, Download, Users, User, Calendar, RefreshCw,
-  Activity, Sparkles, CalendarCheck, ChevronLeft, ChevronRight
+  Activity, Sparkles, CalendarCheck, ChevronLeft, ChevronRight,
+  Bell, CheckCircle2, XCircle, AlertCircle
 } from 'lucide-react';
 import Card from '../components/common/Card';
 import Modal from '../components/common/Modal';
@@ -72,6 +73,11 @@ const AdminAttendance = () => {
   const [employee, setEmployee] = useState(null);
   const [empAttendanceHistory, setEmpAttendanceHistory] = useState([]);
   const [attendanceLoading, setAttendanceLoading] = useState(false);
+
+  // Standalone Attendance Correction Requests Notification State
+  const [correctionRequests, setCorrectionRequests] = useState([]);
+  const [showCorrectionsModal, setShowCorrectionsModal] = useState(false);
+  const [processingCorrectionId, setProcessingCorrectionId] = useState(null);
 
   // Selected Month defaults automatically to live current month (YYYY-MM)
   const [selectedMonth, setSelectedMonth] = useState(() => {
@@ -149,6 +155,71 @@ const AdminAttendance = () => {
     };
     fetchEmployeesList();
   }, []);
+
+  const fetchCorrectionRequests = useCallback(async () => {
+    try {
+      const res = await api.get('/admin/attendance/corrections');
+      const apiList = res?.data?.data || [];
+      let localList = [];
+      try {
+        localList = JSON.parse(localStorage.getItem('cti_my_corrections') || '[]');
+      } catch (e) {}
+      const merged = Array.isArray(apiList) ? [...apiList] : [];
+      if (Array.isArray(localList)) {
+        localList.forEach(lc => {
+          if (!merged.some(m => m._id === lc._id)) merged.push(lc);
+        });
+      }
+      setCorrectionRequests(merged);
+    } catch (err) {
+      try {
+        const localList = JSON.parse(localStorage.getItem('cti_my_corrections') || '[]');
+        setCorrectionRequests(Array.isArray(localList) ? localList : []);
+      } catch (e) {
+        setCorrectionRequests([]);
+      }
+    }
+  }, []);
+
+  useEffect(() => {
+    fetchCorrectionRequests();
+    const handleSyncCorr = () => fetchCorrectionRequests();
+    window.addEventListener('cti_attendance_updated', handleSyncCorr);
+    window.addEventListener('storage', handleSyncCorr);
+    return () => {
+      window.removeEventListener('cti_attendance_updated', handleSyncCorr);
+      window.removeEventListener('storage', handleSyncCorr);
+    };
+  }, [fetchCorrectionRequests]);
+
+  const pendingCorrections = useMemo(
+    () => (correctionRequests || []).filter(c => (c.status || 'Pending').toLowerCase() === 'pending'),
+    [correctionRequests]
+  );
+
+  const handleDecisionCorrection = async (corr, nextStatus) => {
+    const cid = corr?._id || corr?.id;
+    if (!cid) return;
+    try {
+      setProcessingCorrectionId(cid);
+      await api.put(`/admin/attendance/corrections/${cid}/status`, { status: nextStatus }).catch(() => null);
+      setCorrectionRequests(prev =>
+        prev.map(item => ((item._id || item.id) === cid ? { ...item, status: nextStatus } : item))
+      );
+      try {
+        const localList = JSON.parse(localStorage.getItem('cti_my_corrections') || '[]');
+        if (Array.isArray(localList)) {
+          localStorage.setItem(
+            'cti_my_corrections',
+            JSON.stringify(localList.map(item => ((item._id || item.id) === cid ? { ...item, status: nextStatus } : item)))
+          );
+        }
+      } catch (e) {}
+      window.dispatchEvent(new CustomEvent('cti_attendance_updated'));
+    } finally {
+      setProcessingCorrectionId(null);
+    }
+  };
 
   // 2. Fetch employee full profile and attendance when selected employee changes
   useEffect(() => {
@@ -892,6 +963,38 @@ const AdminAttendance = () => {
         </div>
       </div>
 
+      {/* ─── Standalone Attendance Correction Requests Notification (Admin Attendance Only) ─── */}
+      {pendingCorrections.length > 0 && (
+        <div className="aa-correction-notif-banner">
+          <div className="aa-correction-notif-left">
+            <div className="aa-correction-bell-chip">
+              <Bell size={18} />
+              <span className="aa-bell-dot" />
+            </div>
+            <div>
+              <div className="aa-correction-notif-title">
+                <span>{pendingCorrections.length} Pending Attendance Correction {pendingCorrections.length === 1 ? 'Request' : 'Requests'}</span>
+                <span className="aa-correction-count-pill">{pendingCorrections.length} New</span>
+              </div>
+              <p className="aa-correction-notif-sub">
+                {pendingCorrections
+                  .slice(0, 2)
+                  .map(c => c.employee?.fullName || 'Employee')
+                  .join(', ')}
+                {pendingCorrections.length > 2 ? ` +${pendingCorrections.length - 2} more` : ''} submitted attendance timing / status correction requests for review.
+              </p>
+            </div>
+          </div>
+          <button
+            type="button"
+            className="aa-correction-review-btn"
+            onClick={() => setShowCorrectionsModal(true)}
+          >
+            <AlertCircle size={15} /> Review Requests
+          </button>
+        </div>
+      )}
+
       {/* ─── Section Header & Action Buttons ─── */}
       <div style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '1rem' }}>
@@ -957,6 +1060,19 @@ const AdminAttendance = () => {
                 <ChevronRight size={16} />
               </button>
             </div>
+
+            <button 
+              type="button"
+              className={`aa-correction-header-btn ${pendingCorrections.length > 0 ? 'has-pending' : ''}`}
+              onClick={() => setShowCorrectionsModal(true)}
+              title="View Attendance Correction Requests"
+            >
+              <Bell size={14} />
+              <span>Corrections</span>
+              {pendingCorrections.length > 0 && (
+                <span className="aa-correction-badge">{pendingCorrections.length}</span>
+              )}
+            </button>
 
             <button 
               className="btn btn-primary" 
@@ -1508,6 +1624,104 @@ const AdminAttendance = () => {
             </button>
           </div>
         </form>
+      </Modal>
+
+      {/* Attendance Correction Requests Inbox Modal */}
+      <Modal
+        isOpen={showCorrectionsModal}
+        onClose={() => setShowCorrectionsModal(false)}
+        maxWidth="760px"
+        title={
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem' }}>
+            <div className="aa-correction-bell-chip" style={{ width: '34px', height: '34px', borderRadius: '10px' }}>
+              <Bell size={16} />
+            </div>
+            <div>
+              <div style={{ color: '#f8fafc', fontWeight: 700, fontSize: '1.05rem' }}>
+                Attendance Correction Requests
+              </div>
+              <div style={{ color: '#94a3b8', fontSize: '0.75rem', fontWeight: 500 }}>
+                {pendingCorrections.length} pending &bull; {correctionRequests.length} total submissions
+              </div>
+            </div>
+          </div>
+        }
+      >
+        <div className="aa-corrections-modal-body">
+          {correctionRequests.length === 0 ? (
+            <div className="aa-corrections-empty">
+              <CheckCircle2 size={32} color="#34d399" />
+              <p>No attendance correction requests submitted yet.</p>
+            </div>
+          ) : (
+            <div className="aa-corrections-list">
+              {correctionRequests.map((corr, idx) => {
+                const cid = corr._id || corr.id || idx;
+                const statusStr = corr.status || 'Pending';
+                const isPending = statusStr.toLowerCase() === 'pending';
+                const empObj = typeof corr.employee === 'object' ? corr.employee : employees.find(e => (e._id || e.id) === corr.employee);
+                const empName = empObj?.fullName || 'Employee';
+                const empId = empObj?.employeeId || '';
+                const empTargetId = empObj?._id || empObj?.id || (typeof corr.employee === 'string' ? corr.employee : '');
+
+                return (
+                  <div key={cid} className={`aa-correction-item-card ${isPending ? 'pending' : statusStr.toLowerCase()}`}>
+                    <div className="aa-corr-item-top">
+                      <div className="aa-corr-emp-meta">
+                        <span className="aa-corr-emp-name">{empName}</span>
+                        {empId && <span className="aa-corr-emp-id">{empId}</span>}
+                        <span className="aa-corr-date-chip">
+                          <Calendar size={12} /> {formatDateWithDay(corr.date)}
+                        </span>
+                      </div>
+                      <StatusBadge status={statusStr} />
+                    </div>
+
+                    <div className="aa-corr-reason-box">
+                      {corr.reason || corr.correctionType || 'Attendance timing adjustment requested'}
+                    </div>
+
+                    <div className="aa-corr-item-actions">
+                      {empTargetId && (
+                        <button
+                          type="button"
+                          className="aa-corr-switch-btn"
+                          onClick={() => {
+                            setSelectedEmployeeId(empTargetId);
+                            setShowCorrectionsModal(false);
+                          }}
+                        >
+                          <User size={13} /> Inspect Log
+                        </button>
+                      )}
+
+                      {isPending && (
+                        <div className="aa-corr-decision-btns">
+                          <button
+                            type="button"
+                            className="aa-corr-reject-btn"
+                            disabled={processingCorrectionId === cid}
+                            onClick={() => handleDecisionCorrection(corr, 'Rejected')}
+                          >
+                            <XCircle size={14} /> Reject
+                          </button>
+                          <button
+                            type="button"
+                            className="aa-corr-approve-btn"
+                            disabled={processingCorrectionId === cid}
+                            onClick={() => handleDecisionCorrection(corr, 'Approved')}
+                          >
+                            <CheckCircle2 size={14} /> Approve
+                          </button>
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </div>
       </Modal>
 
     </div>

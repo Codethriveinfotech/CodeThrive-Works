@@ -206,40 +206,50 @@
    -------------------------------------------------------------------------- */
 .payroll-metrics-grid {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 1.25rem;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1.1rem;
 }
 
 .payroll-metric-card {
   position: relative;
-  background: linear-gradient(145deg, rgba(30, 41, 59, 0.75) 0%, rgba(15, 23, 42, 0.9) 100%);
+  background: radial-gradient(circle at 92% 10%, rgba(255, 255, 255, 0.04) 0%, transparent 55%),
+              linear-gradient(155deg, rgba(17, 25, 44, 0.94) 0%, rgba(11, 17, 30, 0.98) 100%);
   backdrop-filter: blur(18px);
   -webkit-backdrop-filter: blur(18px);
-  border: 1px solid rgba(255, 255, 255, 0.09);
-  border-radius: 20px;
-  padding: 1.35rem 1.45rem;
+  border: 1px solid rgba(148, 163, 184, 0.14);
+  border-radius: 16px;
+  padding: 1.1rem 1.25rem;
   display: flex;
-  align-items: center;
-  gap: 1.25rem;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 0.65rem;
   overflow: hidden;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.08);
-  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  min-width: 0;
+  box-shadow: 0 10px 26px -10px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .payroll-metric-card:hover {
   border-color: rgba(255, 255, 255, 0.22);
-  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.15);
+  box-shadow: 0 16px 34px -8px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.12);
 }
 
-.payroll-metric-card.emerald:hover { border-color: rgba(16, 185, 129, 0.5); box-shadow: 0 16px 36px rgba(0, 0, 0, 0.55), 0 0 20px rgba(16, 185, 129, 0.25); }
-.payroll-metric-card.blue:hover { border-color: rgba(59, 130, 246, 0.5); box-shadow: 0 16px 36px rgba(0, 0, 0, 0.55), 0 0 20px rgba(59, 130, 246, 0.25); }
-.payroll-metric-card.amber:hover { border-color: rgba(245, 158, 11, 0.5); box-shadow: 0 16px 36px rgba(0, 0, 0, 0.55), 0 0 20px rgba(245, 158, 11, 0.25); }
-.payroll-metric-card.purple:hover { border-color: rgba(168, 85, 247, 0.5); box-shadow: 0 16px 36px rgba(0, 0, 0, 0.55), 0 0 20px rgba(168, 85, 247, 0.25); }
+.payroll-metric-card.emerald:hover { border-color: rgba(16, 185, 129, 0.5); box-shadow: 0 14px 32px -8px rgba(16, 185, 129, 0.25); }
+.payroll-metric-card.blue:hover    { border-color: rgba(59, 130, 246, 0.5); box-shadow: 0 14px 32px -8px rgba(59, 130, 246, 0.25); }
+.payroll-metric-card.amber:hover   { border-color: rgba(245, 158, 11, 0.5); box-shadow: 0 14px 32px -8px rgba(245, 158, 11, 0.25); }
+.payroll-metric-card.purple:hover  { border-color: rgba(168, 85, 247, 0.5); box-shadow: 0 14px 32px -8px rgba(168, 85, 247, 0.25); }
+
+.payroll-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem;
+}
 
 .metric-icon-wrapper {
-  width: 48px;
-  height: 48px;
-  border-radius: 14px;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -254,11 +264,14 @@
 }
 
 .metric-title {
-  font-size: 0.78rem;
-  font-weight: 600;
+  font-size: 0.74rem;
+  font-weight: 700;
   color: #94a3b8;
   text-transform: uppercase;
-  letter-spacing: 0.4px;
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .metric-val {
@@ -266,34 +279,43 @@
   font-size: 1.55rem;
   font-weight: 800;
   color: #f8fafc;
-  line-height: 1.2;
+  line-height: 1.15;
   letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
 }
 
 .metric-val.statement-month {
   font-family: 'Outfit', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-  font-size: 1.45rem;
+  font-size: 1.38rem;
   font-weight: 800;
   color: #f8fafc;
   line-height: 1.2;
   letter-spacing: -0.02em;
+  white-space: nowrap;
 }
 
 .metric-micro-tag {
-  font-size: 0.72rem;
+  font-size: 0.74rem;
   font-weight: 600;
   display: inline-flex;
   align-items: center;
   gap: 0.35rem;
   color: #cbd5e1;
+  padding-top: 0.5rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
 }
+
+.metric-micro-tag.emerald { color: #6ee7b7; }
+.metric-micro-tag.blue    { color: #93c5fd; }
+.metric-micro-tag.amber   { color: #fcd34d; }
+.metric-micro-tag.purple  { color: #d8b4fe; }
 
 .metric-ambient-accent {
   position: absolute;
-  bottom: 0;
+  top: 0;
   left: 0;
   right: 0;
-  height: 3px;
+  height: 2.5px;
 }
 
 .metric-ambient-accent.emerald { background: linear-gradient(90deg, #10b981, #34d399); }

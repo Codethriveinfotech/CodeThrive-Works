@@ -1600,13 +1600,15 @@ const Attendance = () => {
             </button>
           </div>
 
-          {/* Quick Exports: PDF (With Date Range Selection) & Excel (Word removed) */}
-          <button className="att-export-btn" onClick={() => setShowPdfModal(true)} title="Select date range and download official PDF">
-            <Printer size={15} /> PDF Report
-          </button>
-          <button className="att-export-btn" onClick={exportExcel} title="Download Excel Sheet">
-            <Download size={15} /> Excel
-          </button>
+          {/* Quick Exports: PDF & Excel stacked cleanly under Month Stepper */}
+          <div className="att-export-row">
+            <button className="att-export-btn" onClick={() => setShowPdfModal(true)} title="Select date range and download official PDF">
+              <Printer size={15} /> PDF Report
+            </button>
+            <button className="att-export-btn" onClick={exportExcel} title="Download Excel Sheet">
+              <Download size={15} /> Excel
+            </button>
+          </div>
         </div>
       </div>
 
@@ -1940,13 +1942,13 @@ const Attendance = () => {
           <table className="att-custom-table">
             <thead>
               <tr>
-                <th style={{ width: '130px' }}>Date</th>
-                <th style={{ width: '120px' }}>Day</th>
-                <th style={{ width: '175px' }}>Check-In / Out</th>
-                <th style={{ width: '105px' }}>Break</th>
-                <th style={{ width: '105px' }}>Lunch</th>
+                <th>Date</th>
+                <th>Day</th>
+                <th>Check-In / Out</th>
+                <th>Break</th>
+                <th>Lunch</th>
                 {(isAdminHR || isTeamLead) && <th>Employee</th>}
-                <th style={{ width: '150px' }}>Attendance Status</th>
+                <th>Attendance Status</th>
                 <th>Remarks / Shift</th>
               </tr>
             </thead>

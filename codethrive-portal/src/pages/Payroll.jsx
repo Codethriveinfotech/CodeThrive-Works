@@ -512,60 +512,60 @@ const Payroll = () => {
           2. FINANCIAL METRICS GRID (4 METRIC CARDS)
          -------------------------------------------------------------------------- */}
       <div className="payroll-metrics-grid">
-        <motion.div className="payroll-metric-card emerald" variants={itemVariants} whileHover={{ y: -4 }}>
-          <div className="metric-icon-wrapper emerald">
-            <Landmark size={24} />
-          </div>
-          <div className="metric-info-col">
-            <span className="metric-title">Total Disbursed (YTD)</span>
-            <span className="metric-val">₹{_totalYTDNet.toLocaleString()}</span>
-            <span className="metric-micro-tag">
-              <CheckCircle2 size={11} /> {_totalYTDNet > 0 ? 'Verified Direct Credits' : 'Disbursement Active'}
-            </span>
-          </div>
+        <motion.div className="payroll-metric-card emerald" variants={itemVariants} whileHover={{ y: -3 }}>
           <div className="metric-ambient-accent emerald"></div>
+          <div className="payroll-card-top">
+            <span className="metric-title">Total Disbursed (YTD)</span>
+            <div className="metric-icon-wrapper emerald">
+              <Landmark size={18} />
+            </div>
+          </div>
+          <span className="metric-val">₹{_totalYTDNet.toLocaleString()}</span>
+          <span className="metric-micro-tag emerald">
+            <CheckCircle2 size={12} /> {_totalYTDNet > 0 ? 'Verified Direct Credits' : 'Disbursement Active'}
+          </span>
         </motion.div>
 
-        <motion.div className="payroll-metric-card blue" variants={itemVariants} whileHover={{ y: -4 }}>
-          <div className="metric-icon-wrapper blue">
-            <TrendingUp size={24} />
-          </div>
-          <div className="metric-info-col">
-            <span className="metric-title">Gross Earnings</span>
-            <span className="metric-val">₹{_totalYTDGross.toLocaleString()}</span>
-            <span className="metric-micro-tag">
-              <Sparkles size={11} /> Standard Pay Scale
-            </span>
-          </div>
+        <motion.div className="payroll-metric-card blue" variants={itemVariants} whileHover={{ y: -3 }}>
           <div className="metric-ambient-accent blue"></div>
+          <div className="payroll-card-top">
+            <span className="metric-title">Gross Earnings</span>
+            <div className="metric-icon-wrapper blue">
+              <TrendingUp size={18} />
+            </div>
+          </div>
+          <span className="metric-val">₹{_totalYTDGross.toLocaleString()}</span>
+          <span className="metric-micro-tag blue">
+            <Sparkles size={12} /> Standard Pay Scale
+          </span>
         </motion.div>
 
-        <motion.div className="payroll-metric-card amber" variants={itemVariants} whileHover={{ y: -4 }}>
-          <div className="metric-icon-wrapper amber">
-            <ShieldCheck size={24} />
-          </div>
-          <div className="metric-info-col">
-            <span className="metric-title">Statutory Deductions</span>
-            <span className="metric-val">₹{_totalYTDDeductions.toLocaleString()}</span>
-            <span className="metric-micro-tag">
-              <ShieldCheck size={11} /> 100% PF & TDS Compliant
-            </span>
-          </div>
+        <motion.div className="payroll-metric-card amber" variants={itemVariants} whileHover={{ y: -3 }}>
           <div className="metric-ambient-accent amber"></div>
+          <div className="payroll-card-top">
+            <span className="metric-title">Statutory Deductions</span>
+            <div className="metric-icon-wrapper amber">
+              <ShieldCheck size={18} />
+            </div>
+          </div>
+          <span className="metric-val">₹{_totalYTDDeductions.toLocaleString()}</span>
+          <span className="metric-micro-tag amber">
+            <ShieldCheck size={12} /> 100% PF &amp; TDS Compliant
+          </span>
         </motion.div>
 
-        <motion.div className="payroll-metric-card purple" variants={itemVariants} whileHover={{ y: -4 }}>
-          <div className="metric-icon-wrapper purple">
-            <FileText size={24} />
-          </div>
-          <div className="metric-info-col">
-            <span className="metric-title">Latest Statement</span>
-            <span className="metric-val statement-month">{latestPayslip ? latestPayslip.month : 'November 2026'}</span>
-            <span className="metric-micro-tag">
-              <Calendar size={11} /> {latestPayslip ? 'Slip Available' : 'Current Pay Cycle'}
-            </span>
-          </div>
+        <motion.div className="payroll-metric-card purple" variants={itemVariants} whileHover={{ y: -3 }}>
           <div className="metric-ambient-accent purple"></div>
+          <div className="payroll-card-top">
+            <span className="metric-title">Latest Statement</span>
+            <div className="metric-icon-wrapper purple">
+              <FileText size={18} />
+            </div>
+          </div>
+          <span className="metric-val statement-month">{latestPayslip ? latestPayslip.month : 'November 2026'}</span>
+          <span className="metric-micro-tag purple">
+            <Calendar size={12} /> {latestPayslip ? 'Slip Available' : 'Current Pay Cycle'}
+          </span>
         </motion.div>
       </div>
 
@@ -633,10 +633,6 @@ const Payroll = () => {
             <option value="2025">2025</option>
             <option value="2024">2024</option>
           </select>
-
-          <button className="btn-refresh-toolbar" onClick={handleRefresh} disabled={isRefreshing} title="Refresh Payslips">
-            <RefreshCw size={15} className={isRefreshing ? "spin-icon" : ""} />
-          </button>
         </div>
       </motion.div>
 
@@ -659,37 +655,6 @@ const Payroll = () => {
             <p className="empty-desc">
               Your itemized monthly compensation statements and official PDF payslips will appear here automatically once processed by HR & accounts.
             </p>
-
-            <div className="payroll-highlights-row">
-              <div className="highlight-pill">
-                <div className="hp-icon"><Download size={14} /></div>
-                <div className="hp-text">
-                  <strong>Official PDF Downloads</strong>
-                  <span>Standard verified corporate letterhead slips</span>
-                </div>
-              </div>
-              <div className="highlight-pill">
-                <div className="hp-icon"><ShieldCheck size={14} /></div>
-                <div className="hp-text">
-                  <strong>Tax & Deductions</strong>
-                  <span>Itemized PF, TDS, HRA and special allowances</span>
-                </div>
-              </div>
-              <div className="highlight-pill">
-                <div className="hp-icon"><CheckCircle2 size={14} /></div>
-                <div className="hp-text">
-                  <strong>Direct Bank Transfer</strong>
-                  <span>Direct NEFT / IMPS salary confirmations</span>
-                </div>
-              </div>
-            </div>
-
-            <div className="empty-action-row">
-              <button className="btn-refresh-payroll" onClick={handleRefresh} disabled={isRefreshing}>
-                <RefreshCw size={15} className={isRefreshing ? "spin-icon" : ""} />
-                <span>{isRefreshing ? 'Checking Status...' : 'Check Payroll Status'}</span>
-              </button>
-            </div>
           </motion.div>
         ) : filteredPayslips.length === 0 ? (
           <div className="payroll-empty-state">
