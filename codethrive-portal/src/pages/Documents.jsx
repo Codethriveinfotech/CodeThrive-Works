@@ -34,10 +34,15 @@ const SUPPORTED_CATEGORIES = [
     name: 'Course Certificates',
     icon: Award,
     colorClass: 'policy',
-    description: 'Additional technical courses, workshops & skill certifications (upload if applicable).',
-    tags: ['Course Completion', 'Skill Certification', 'Workshop / Training', 'If Applicable']
+    description: 'Additional course or skill certifications (if applicable). Enter the certificate name below while uploading.',
+    tags: []
   }
 ];
+
+const SUB_CATEGORY_OPTIONS = {
+  'ID Proof': ['Aadhaar Card', 'PAN Card', 'Voter ID', 'Driving License', 'Passport', 'Others'],
+  'Certificate': ['Marksheets', 'Consolidated Marksheet', 'Provisional Certificate', 'Transfer Certificate (TC)', 'Degree Certificate', 'Others']
+};
 
 import { getFastCache, setFastCache } from '../utils/fastCache';
 
@@ -53,7 +58,9 @@ const Documents = () => {
   const [uploading, setUploading] = useState(false);
 
   const [formData, setFormData] = useState({
-    title: '',
+    title: 'Aadhaar Card',
+    subType: 'Aadhaar Card',
+    customTitle: '',
     documentType: 'ID Proof',
     file: null,
     isPublic: false
@@ -208,21 +215,33 @@ const Documents = () => {
     setTimeout(() => setIsRefreshing(false), 500);
   };
 
-  const handleOpenUploadWithCategory = (catId) => {
-    setCompressionInfo(null);
-    setFormData(prev => ({
-      ...prev,
+  const buildCategoryState = (catId) => {
+    const opts = SUB_CATEGORY_OPTIONS[catId];
+    return {
       documentType: catId,
-      title: '',
+      subType: opts ? opts[0] : '',
+      customTitle: '',
+      title: opts ? opts[0] : '',
       file: null,
       isPublic: catId === 'Policy'
-    }));
+    };
+  };
+
+  const handleOpenUploadWithCategory = (catId) => {
+    setCompressionInfo(null);
+    setFormData(buildCategoryState(catId));
     setIsUploadModalOpen(true);
   };
 
   const handleUpload = async (e) => {
     e.preventDefault();
-    if (!formData.file && !formData.title) return alert('Please specify a document title and choose a file');
+    const hasSubList = Boolean(SUB_CATEGORY_OPTIONS[formData.documentType]);
+    const resolvedTitle = hasSubList
+      ? (formData.subType === 'Others' ? (formData.customTitle || '').trim() : formData.subType)
+      : (formData.title || '').trim();
+
+    if (!resolvedTitle) return alert('Please specify the document name');
+    if (!formData.file) return alert('Please choose or attach a file to upload');
 
     setUploading(true);
 
@@ -242,11 +261,11 @@ const Documents = () => {
 
     const newLocalDoc = {
       _id: 'doc-' + Date.now(),
-      title: formData.title || (formData.file ? formData.file.name : 'Attached Document'),
+      title: resolvedTitle || (formData.file ? formData.file.name : 'Attached Document'),
       documentType: formData.documentType,
       fileUrl: fileDataUrl || (formData.file ? URL.createObjectURL(formData.file) : ''),
       fileDataUrl: fileDataUrl,
-      fileName: formData.file ? formData.file.name : `${(formData.title || 'document').replace(/\s+/g, '_')}.pdf`,
+      fileName: formData.file ? formData.file.name : `${(resolvedTitle || 'document').replace(/\s+/g, '_')}.pdf`,
       fileSize: formData.file ? `${(formData.file.size / (1024 * 1024)).toFixed(1)} MB` : '1.5 MB',
       isPublic: formData.isPublic || formData.documentType === 'Policy',
       status: 'Verified',
@@ -262,7 +281,7 @@ const Documents = () => {
 
     try {
       const data = new FormData();
-      data.append('title', formData.title);
+      data.append('title', resolvedTitle);
       data.append('documentType', formData.documentType);
       if (formData.file) data.append('file', formData.file);
       data.append('isPublic', formData.isPublic);
@@ -285,7 +304,7 @@ const Documents = () => {
       setDocuments(prev => [newLocalDoc, ...prev]);
       setActiveCategory(formData.documentType);
       setIsUploadModalOpen(false);
-      setFormData({ title: '', documentType: 'ID Proof', file: null, isPublic: false });
+      setFormData(buildCategoryState('ID Proof'));
       setUploading(false);
     }
   };
@@ -486,13 +505,15 @@ const Documents = () => {
                 <p className="type-chip-desc">{cat.description}</p>
 
                 {/* Example Quick Tags */}
-                <div className="chip-tags-container">
-                  {cat.tags.map((tag, tIdx) => (
-                    <span key={tIdx} className={`chip-pill-tag ${cat.colorClass}`}>
-                      {tag}
-                    </span>
-                  ))}
-                </div>
+                {Array.isArray(cat.tags) && cat.tags.length > 0 && (
+                  <div className="chip-tags-container">
+                    {cat.tags.map((tag, tIdx) => (
+                      <span key={tIdx} className={`chip-pill-tag ${cat.colorClass}`}>
+                        {tag}
+                      </span>
+                    ))}
+                  </div>
+                )}
 
                 {/* Chip Bottom Action Row */}
                 <div className="chip-bottom-action-row">
@@ -535,10 +556,8 @@ const Documents = () => {
           {[
             { id: 'All', label: 'All', icon: Layers },
             { id: 'ID Proof', label: 'Identity Proofs', icon: UserCheck },
-            { id: 'Certificate', label: 'Educational', icon: GraduationCap },
-            { id: 'Course Certificate', label: 'Courses', icon: Award },
-            { id: 'Public', label: 'Public', icon: Globe },
-            { id: 'Private', label: 'Private', icon: Lock }
+            { id: 'Certificate', label: 'Educational Certificates', icon: GraduationCap },
+            { id: 'Course Certificate', label: 'Course Certificates', icon: Award }
           ].map(tab => {
             const IconComp = tab.icon;
             const isActive = activeCategory === tab.id;
@@ -710,12 +729,20 @@ const Documents = () => {
               value={formData.documentType} 
               onChange={e => {
                 const cat = e.target.value;
-                setFormData({ ...formData, documentType: cat, isPublic: cat === 'Policy' });
+                const opts = SUB_CATEGORY_OPTIONS[cat];
+                setFormData(prev => ({
+                  ...prev,
+                  documentType: cat,
+                  subType: opts ? opts[0] : '',
+                  customTitle: '',
+                  title: opts ? opts[0] : '',
+                  isPublic: cat === 'Policy'
+                }));
               }}
               style={{ background: '#0f172a', color: '#f8fafc' }}
             >
-              <option value="ID Proof">🪪 Identity Proof (Aadhaar, PAN, Voter ID, Driving License, Passport)</option>
-              <option value="Certificate">🎓 Educational Certificate (Marksheets, Consolidated, Provisional, TC, Degree)</option>
+              <option value="ID Proof">🪪 Identity Proof</option>
+              <option value="Certificate">🎓 Educational Certificate</option>
               <option value="Course Certificate">📜 Course Certificate (If Applicable)</option>
               {isAdmin && (
                 <>
@@ -730,17 +757,64 @@ const Documents = () => {
             </select>
           </div>
 
-          <div className="form-group">
-            <label style={{ fontWeight: 600, color: '#f8fafc', marginBottom: '0.4rem', display: 'block' }}>Document Title / Folder Name</label>
-            <input 
-              type="text" 
-              className="input-field" 
-              required 
-              value={formData.title} 
-              onChange={e => setFormData({ ...formData, title: e.target.value })} 
-              placeholder="" 
-            />
-          </div>
+          {SUB_CATEGORY_OPTIONS[formData.documentType] ? (
+            <>
+              <div className="form-group">
+                <label style={{ fontWeight: 600, color: '#f8fafc', marginBottom: '0.4rem', display: 'block' }}>
+                  {formData.documentType === 'ID Proof' ? 'Select Identity Proof Document *' : 'Select Educational Certificate *'}
+                </label>
+                <select
+                  className="input-field"
+                  required
+                  value={formData.subType}
+                  onChange={e => {
+                    const nextSub = e.target.value;
+                    setFormData(prev => ({
+                      ...prev,
+                      subType: nextSub,
+                      customTitle: nextSub === 'Others' ? prev.customTitle : '',
+                      title: nextSub === 'Others' ? prev.customTitle : nextSub
+                    }));
+                  }}
+                  style={{ background: '#0f172a', color: '#f8fafc' }}
+                >
+                  {SUB_CATEGORY_OPTIONS[formData.documentType].map(opt => (
+                    <option key={opt} value={opt}>{opt}</option>
+                  ))}
+                </select>
+              </div>
+
+              {formData.subType === 'Others' && (
+                <div className="form-group">
+                  <label style={{ fontWeight: 600, color: '#f8fafc', marginBottom: '0.4rem', display: 'block' }}>
+                    Specify Document Name *
+                  </label>
+                  <input
+                    type="text"
+                    className="input-field"
+                    required
+                    value={formData.customTitle}
+                    onChange={e => setFormData(prev => ({ ...prev, customTitle: e.target.value, title: e.target.value }))}
+                    placeholder="Type the document name..."
+                  />
+                </div>
+              )}
+            </>
+          ) : (
+            <div className="form-group">
+              <label style={{ fontWeight: 600, color: '#f8fafc', marginBottom: '0.4rem', display: 'block' }}>
+                {formData.documentType === 'Course Certificate' ? 'Course Certificate Name *' : 'Document Title / Name *'}
+              </label>
+              <input 
+                type="text" 
+                className="input-field" 
+                required 
+                value={formData.title} 
+                onChange={e => setFormData(prev => ({ ...prev, title: e.target.value }))} 
+                placeholder={formData.documentType === 'Course Certificate' ? 'Enter course certificate name...' : ''} 
+              />
+            </div>
+          )}
 
           {/* Custom Drag & Drop / File Dropzone */}
           <div className="form-group">
