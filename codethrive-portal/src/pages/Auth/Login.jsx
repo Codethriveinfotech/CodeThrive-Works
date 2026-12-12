@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Eye, EyeOff, WifiOff, BadgeCheck, Lock, ArrowRight, ShieldCheck, AlertCircle } from 'lucide-react';
+import { Eye, EyeOff, WifiOff, BadgeCheck, Lock, ArrowRight, AlertCircle } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import LoginGreetingSplash from '../../components/LoginGreetingSplash';
 import './Auth.css';
@@ -97,10 +97,9 @@ const Login = () => {
       {!greetingSplashData && (
         <div className="auth-card login-card">
           <div className="login-card-header">
-            <div className="register-logo-badge">
+            <div className="register-logo-badge login-logo-badge">
               <img src="/logo.png" alt="CodeThrive Infotech Logo" />
             </div>
-            <span className="register-company-pill">Employee Workspace</span>
             <h2>CodeThrive Infotech</h2>
             <p>Welcome back! Sign in to access your portal.</p>
           </div>
@@ -133,7 +132,7 @@ const Login = () => {
             <div className="form-group">
               <label htmlFor="login-employee-id">Employee ID</label>
               <div className="reg-input-wrap">
-                <BadgeCheck size={15} className="reg-input-icon" />
+                <BadgeCheck size={16} className="reg-input-icon" />
                 <input
                   id="login-employee-id"
                   type="text"
@@ -148,14 +147,9 @@ const Login = () => {
             </div>
 
             <div className="form-group relative-group">
-              <div className="login-label-row">
-                <label htmlFor="login-password">Password</label>
-                <Link to="/employee/forgot-password" className="login-forgot-link">
-                  Forgot Password?
-                </Link>
-              </div>
+              <label htmlFor="login-password">Password</label>
               <div className="password-input-wrapper reg-input-wrap">
-                <Lock size={15} className="reg-input-icon" />
+                <Lock size={16} className="reg-input-icon" />
                 <input
                   id="login-password"
                   type={showPassword ? 'text' : 'password'}
@@ -173,14 +167,19 @@ const Login = () => {
                   tabIndex="-1"
                   aria-label={showPassword ? 'Hide password' : 'Show password'}
                 >
-                  {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
+                  {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
                 </button>
+              </div>
+              <div className="login-forgot-row">
+                <Link to="/employee/forgot-password" className="login-forgot-link">
+                  Forgot Password?
+                </Link>
               </div>
             </div>
 
             <button type="submit" className="btn btn-primary reg-submit-btn login-submit-btn" disabled={isLoading}>
               <span>{isLoading ? 'Signing In...' : 'Sign In'}</span>
-              {!isLoading && <ArrowRight size={16} />}
+              {!isLoading && <ArrowRight size={17} />}
             </button>
           </form>
 
@@ -188,11 +187,6 @@ const Login = () => {
             <p className="login-register-line">
               New to CodeThrive Infotech? <Link to="/employee/register">Register here</Link>
             </p>
-            <Link to="/admin/login" className="login-admin-switch">
-              <ShieldCheck size={14} />
-              <span>Are you an Administrator? Open Admin Portal</span>
-              <ArrowRight size={13} />
-            </Link>
           </div>
         </div>
       )}
