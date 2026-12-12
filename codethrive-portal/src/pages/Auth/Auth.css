@@ -19,6 +19,9 @@
     display: flex;
     flex-direction: column;
     justify-content: flex-end;
+    position: sticky;
+    top: 0;
+    height: 100vh;
   }
 }
 
@@ -70,6 +73,15 @@
   justify-content: center;
   padding: 2rem;
   max-width: 600px; /* Optional: bounds for the right side */
+}
+
+.auth-split-content.auth-split-content--register {
+  max-width: 720px;
+  padding: 1.5rem 2rem;
+}
+
+.auth-split-content--register > div {
+  width: 100%;
 }
 
 /* Original Auth Classes mapped to new glass style */
@@ -467,6 +479,263 @@
     width: 48px !important;
     height: 48px !important;
     margin-bottom: 1rem !important;
+  }
+}
+
+/* Fix Chrome/Edge white autofill background in dark auth inputs */
+.auth-card input:-webkit-autofill,
+.auth-card input:-webkit-autofill:hover,
+.auth-card input:-webkit-autofill:focus,
+.auth-card input:-webkit-autofill:active {
+  -webkit-box-shadow: 0 0 0 1000px #0b1220 inset !important;
+  -webkit-text-fill-color: #f8fafc !important;
+  caret-color: #f8fafc !important;
+  border-color: rgba(59, 130, 246, 0.35) !important;
+  transition: background-color 5000s ease-in-out 0s;
+}
+
+/* =========================================================
+   EXECUTIVE REGISTRATION CARD POLISH
+   ========================================================= */
+.register-page {
+  width: 100%;
+  margin: 0;
+}
+
+.register-card {
+  width: 100%;
+  max-width: 640px !important;
+  padding: 1.75rem 2rem !important;
+  background: linear-gradient(165deg, rgba(16, 23, 39, 0.96) 0%, rgba(10, 15, 28, 0.98) 100%) !important;
+  border: 1px solid rgba(148, 163, 184, 0.16) !important;
+  border-radius: 18px !important;
+  box-shadow: 0 24px 55px -15px rgba(2, 6, 23, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.06) !important;
+}
+
+.register-card-header {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 1.35rem;
+  padding-bottom: 1.15rem;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.12);
+}
+
+.register-logo-badge {
+  width: 52px;
+  height: 52px;
+  border-radius: 14px;
+  background: rgba(15, 23, 42, 0.9);
+  border: 1px solid rgba(56, 189, 248, 0.25);
+  box-shadow: 0 8px 20px -6px rgba(37, 99, 235, 0.35);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 7px;
+  flex-shrink: 0;
+}
+
+.register-logo-badge img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.register-title-block {
+  min-width: 0;
+}
+
+.register-company-pill {
+  display: inline-block;
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #60a5fa;
+  background: rgba(59, 130, 246, 0.12);
+  border: 1px solid rgba(59, 130, 246, 0.24);
+  padding: 0.16rem 0.55rem;
+  border-radius: 999px;
+  margin-bottom: 0.35rem;
+}
+
+.register-title-block h2 {
+  margin: 0 0 0.2rem 0;
+  font-size: 1.38rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: #f8fafc;
+}
+
+.register-title-block p {
+  margin: 0;
+  font-size: 0.84rem;
+  color: #94a3b8;
+  line-height: 1.35;
+}
+
+.register-alert {
+  margin-bottom: 1rem !important;
+  padding: 0.7rem 0.9rem !important;
+  border-radius: 10px !important;
+  font-size: 0.82rem !important;
+}
+
+.register-alert--success {
+  background: rgba(16, 185, 129, 0.12) !important;
+  color: #34d399 !important;
+  border-color: rgba(16, 185, 129, 0.32) !important;
+}
+
+.register-form-grid {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.9rem 1rem;
+}
+
+.register-form-grid .form-group {
+  margin-bottom: 0 !important;
+}
+
+.register-form-grid .form-group label {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: #cbd5e1;
+  margin-bottom: 0.4rem;
+  letter-spacing: 0.01em;
+}
+
+.req-star {
+  color: #f43f5e;
+  font-weight: 700;
+}
+
+.reg-input-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+}
+
+.reg-input-icon {
+  position: absolute;
+  left: 0.85rem;
+  color: #64748b;
+  pointer-events: none;
+  z-index: 2;
+  transition: color 0.18s ease;
+}
+
+.reg-input-wrap:focus-within .reg-input-icon {
+  color: #60a5fa;
+}
+
+.input-field.reg-input {
+  width: 100%;
+  height: 42px;
+  padding: 0.55rem 0.9rem 0.55rem 2.45rem !important;
+  background: #0b1220 !important;
+  border: 1px solid rgba(148, 163, 184, 0.18) !important;
+  border-radius: 10px !important;
+  color: #f8fafc !important;
+  font-size: 0.875rem !important;
+  transition: border-color 0.18s ease, box-shadow 0.18s ease, background 0.18s ease;
+}
+
+.input-field.reg-input.reg-input--pwd {
+  padding-right: 2.75rem !important;
+}
+
+.input-field.reg-input::placeholder {
+  color: #475569 !important;
+  font-size: 0.82rem;
+}
+
+.input-field.reg-input:hover {
+  border-color: rgba(148, 163, 184, 0.34) !important;
+}
+
+.input-field.reg-input:focus {
+  outline: none;
+  background: #0f172a !important;
+  border-color: #3b82f6 !important;
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.18) !important;
+}
+
+.reg-pwd-match {
+  margin-top: 0.3rem;
+  font-size: 0.74rem;
+  font-weight: 600;
+}
+
+.reg-submit-wrap {
+  margin-top: 0.45rem;
+}
+
+.reg-submit-btn {
+  width: 100%;
+  height: 44px;
+  border-radius: 10px !important;
+  font-size: 0.92rem !important;
+  font-weight: 600 !important;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  background: linear-gradient(135deg, #2563eb 0%, #4f46e5 100%) !important;
+  border: 1px solid rgba(96, 165, 250, 0.35) !important;
+  box-shadow: 0 8px 24px -6px rgba(37, 99, 235, 0.5) !important;
+  color: #ffffff !important;
+  transition: filter 0.18s ease, box-shadow 0.18s ease !important;
+}
+
+.reg-submit-btn:hover:not(:disabled) {
+  transform: none !important;
+  filter: brightness(1.08);
+  box-shadow: 0 10px 28px -6px rgba(59, 130, 246, 0.65) !important;
+}
+
+.reg-submit-btn:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+.register-footer {
+  margin-top: 1.15rem !important;
+  padding-top: 0.95rem;
+  border-top: 1px solid rgba(148, 163, 184, 0.1);
+  text-align: center;
+}
+
+.register-footer p {
+  margin: 0;
+  font-size: 0.84rem;
+  color: #94a3b8;
+}
+
+@media (max-width: 640px) {
+  .auth-split-content.auth-split-content--register {
+    padding: 1rem 0.65rem !important;
+  }
+  .register-card {
+    padding: 1.35rem 1.15rem !important;
+  }
+  .register-card-header {
+    gap: 0.75rem;
+    margin-bottom: 1.1rem;
+    padding-bottom: 0.9rem;
+  }
+  .register-logo-badge {
+    width: 44px;
+    height: 44px;
+  }
+  .register-title-block h2 {
+    font-size: 1.18rem;
+  }
+  .register-form-grid {
+    display: grid !important;
+    grid-template-columns: 1fr !important;
+    gap: 0.85rem !important;
   }
 }
 

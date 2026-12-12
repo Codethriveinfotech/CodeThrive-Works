@@ -251,6 +251,7 @@ const AdminLayout = () => {
 
 const AuthLayout = () => {
   const location = useLocation();
+  const isRegister = location.pathname.includes('/register');
   return (
     <div className="auth-split-container">
       <div className="auth-split-image">
@@ -261,7 +262,7 @@ const AuthLayout = () => {
            <p>Experience the luxury of seamless operations and unparalleled enterprise management.</p>
         </div>
       </div>
-      <div className="auth-split-content">
+      <div className={`auth-split-content ${isRegister ? 'auth-split-content--register' : ''}`}>
         <AnimatePresence>
           <PageTransition key={location.pathname}>
             <Suspense fallback={<PageLoader />}>
