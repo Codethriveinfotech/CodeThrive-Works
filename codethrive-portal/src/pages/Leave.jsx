@@ -264,24 +264,18 @@ const Leave = () => {
           1. HERO HEADER
          -------------------------------------------------------------------------- */}
       <div className="leave-hero-banner">
-        <div className="hero-left-content">
-          <h1 className="hero-main-title">Leave & Attendance Hub</h1>
-          <p className="hero-subtext">
+        <div className="leave-hero-left">
+          <h1 className="leave-hero-title">
+            <CalendarRange size={26} className="leave-title-icon" /> Leave &amp; Attendance Hub
+          </h1>
+          <p className="leave-hero-subtitle">
             Track casual and sick balances, monitor unpaid leaves (when monthly limit exceeds 2 days), and submit time-off requests seamlessly.
           </p>
-          <DailyQuoteBanner variant="compact" />
+          <DailyQuoteBanner variant="hero-quote" showBadge={false} />
         </div>
 
-        <div className="hero-right-actions">
-          <button 
-            onClick={handleRefresh} 
-            className="btn-glass-icon"
-            title="Refresh Leave Data"
-          >
-            <RefreshCw size={17} className={isRefreshing ? 'spin' : ''} />
-          </button>
-
-          <button className="btn-primary-glow" onClick={() => setIsModalOpen(true)}>
+        <div className="leave-hero-right">
+          <button className="leave-apply-btn" onClick={() => setIsModalOpen(true)}>
             <PlusCircle size={19} />
             <span>Apply for Leave</span>
           </button>

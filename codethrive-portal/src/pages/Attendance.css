@@ -29,16 +29,15 @@
    1. HERO HEADER BANNER & CONTROLS
    -------------------------------------------------------------------------- */
 .att-hero-banner {
-  background: radial-gradient(ellipse at 88% 10%, rgba(99, 102, 241, 0.16) 0%, transparent 60%),
+  background: radial-gradient(ellipse at 88% 10%, rgba(99, 102, 241, 0.16) 0%, rgba(59, 130, 246, 0.08) 45%, transparent 75%),
               linear-gradient(135deg, rgba(17, 25, 44, 0.94) 0%, rgba(11, 17, 30, 0.98) 100%);
   border: 1px solid rgba(255, 255, 255, 0.09);
   border-radius: 16px;
-  padding: 1.4rem 1.8rem;
+  padding: 1.45rem 1.75rem;
   display: flex;
   justify-content: space-between;
   align-items: center;
-  flex-wrap: wrap;
-  gap: 1.25rem;
+  gap: 1.5rem;
   width: 100%;
   min-width: 0;
   box-sizing: border-box;
@@ -51,8 +50,25 @@
 }
 
 .att-title-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.42rem;
+  flex: 1 1 0%;
   min-width: 0;
   max-width: 100%;
+  position: relative;
+  z-index: 1;
+}
+
+.att-title-icon {
+  color: #818cf8;
+  filter: drop-shadow(0 0 10px rgba(99, 102, 241, 0.6));
+  flex-shrink: 0;
+}
+
+.att-hero-banner .daily-quote-card.hero-quote {
+  max-width: 100%;
+  margin-right: 0;
 }
 
 .att-hero-banner:hover {
@@ -80,20 +96,21 @@
 }
 
 .att-title-group h1 {
-  font-size: 1.75rem;
+  font-size: 1.95rem;
   font-weight: 800;
-  color: #f8fafc;
-  margin: 0 0 0.35rem 0;
+  color: #ffffff;
+  margin: 0;
   letter-spacing: -0.02em;
   display: flex;
   align-items: center;
   gap: 0.6rem;
+  flex-wrap: wrap;
 }
 
 .att-title-badge {
-  font-size: 0.75rem;
-  font-weight: 600;
-  padding: 0.2rem 0.6rem;
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 0.2rem 0.62rem;
   background: rgba(99, 102, 241, 0.18);
   color: #a5b4fc;
   border: 1px solid rgba(99, 102, 241, 0.35);
@@ -109,6 +126,7 @@
   display: flex;
   align-items: center;
   gap: 0.5rem;
+  flex-wrap: wrap;
 }
 
 .att-live-dot {
@@ -130,8 +148,26 @@
 .att-header-controls {
   display: flex;
   align-items: center;
-  gap: 0.75rem;
+  justify-content: flex-end;
+  gap: 0.6rem;
+  flex: 0 1 auto;
   flex-wrap: wrap;
+  min-width: 0;
+  position: relative;
+  z-index: 1;
+}
+
+@media (max-width: 1040px) {
+  .att-hero-banner {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1.15rem;
+  }
+
+  .att-header-controls {
+    width: 100%;
+    justify-content: flex-start;
+  }
 }
 
 .att-month-stepper {

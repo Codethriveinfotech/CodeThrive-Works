@@ -1561,14 +1561,14 @@ const Attendance = () => {
       <div className="att-hero-banner">
         <div className="att-title-group">
           <h1>
-            Attendance Dashboard
+            <Clock size={25} className="att-title-icon" /> Attendance Dashboard
             <span className="att-title-badge">Live System</span>
           </h1>
           <p>
             <span className="att-live-dot"></span>
             {todayFormatted} &bull; Real-time tracking and automated session logging
           </p>
-          <DailyQuoteBanner variant="compact" />
+          <DailyQuoteBanner variant="hero-quote" showBadge={false} />
         </div>
 
         <div className="att-header-controls">
