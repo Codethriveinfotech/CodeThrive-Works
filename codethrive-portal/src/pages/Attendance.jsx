@@ -1559,16 +1559,17 @@ const Attendance = () => {
           1. HERO HEADER BANNER & MONTH CONTROLS
           -------------------------------------------------------------------------- */}
       <div className="att-hero-banner">
+        <div className="att-hero-ambient" />
         <div className="att-title-group">
           <h1>
-            Attendance Dashboard
+            <Clock size={25} className="att-title-icon" /> Attendance Dashboard
             <span className="att-title-badge">Live System</span>
           </h1>
           <p>
             <span className="att-live-dot"></span>
             {todayFormatted} &bull; Real-time tracking and automated session logging
           </p>
-          <DailyQuoteBanner variant="compact" />
+          <DailyQuoteBanner variant="hero-quote" showBadge={false} />
         </div>
 
         <div className="att-header-controls">
@@ -1886,9 +1887,17 @@ const Attendance = () => {
           -------------------------------------------------------------------------- */}
       <div className="att-history-section">
         <div className="att-history-toolbar">
-          <div className="att-table-title-group">
-            <h3>Monthly Attendance Register</h3>
-            <p>Showing records for {monthNameFormatted} ({filteredHistory.length} entries)</p>
+          <div className="att-table-title-row">
+            <div className="att-table-title-icon">
+              <CalIcon size={19} />
+            </div>
+            <div className="att-table-title-group">
+              <div className="att-table-heading-line">
+                <h3>Monthly Attendance Register</h3>
+                <span className="att-entries-pill">{monthNameFormatted} &bull; {filteredHistory.length} entries</span>
+              </div>
+              <p>Daily session logs, breaks, attendance status &amp; shift remarks</p>
+            </div>
           </div>
 
           <div className="att-table-actions">
@@ -1969,9 +1978,12 @@ const Attendance = () => {
                   const lunchFormatted = formatBreakLunch(lunchSec);
 
                   return (
-                    <tr key={row._id || dateKey || idx}>
+                    <tr key={row._id || dateKey || idx} className={isRowToday ? 'att-row-today' : ''}>
                       <td>
-                        <span className="att-date-primary">{dateStr}</span>
+                        <div className="att-date-cell">
+                          <span className="att-date-primary">{dateStr}</span>
+                          {isRowToday && <span className="att-today-tag">Today</span>}
+                        </div>
                       </td>
 
                       <td>
@@ -2103,21 +2115,19 @@ const Attendance = () => {
             </div>
           </div>
 
-          {correctionPayload.correctionType === 'Others' && (
-            <div className="correction-input-group others-note-group">
-              <label>
-                <FileText size={14} color="#38bdf8" /> Specific Reason for Correction <span className="req-star">*</span>
-              </label>
-              <textarea 
-                className="correction-textarea-input" 
-                rows={2} 
-                required 
-                placeholder="Describe why this correction is required..."
-                value={correctionPayload.reason || ''}
-                onChange={e => setCorrectionPayload({ ...correctionPayload, reason: e.target.value })}
-              />
-            </div>
-          )}
+          <div className="correction-input-group others-note-group">
+            <label>
+              <FileText size={14} color="#38bdf8" /> Reason for Correction <span className="req-star">*</span>
+            </label>
+            <textarea 
+              className="correction-textarea-input" 
+              rows={2} 
+              required 
+              placeholder="Explain why this attendance correction is needed..."
+              value={correctionPayload.reason || ''}
+              onChange={e => setCorrectionPayload({ ...correctionPayload, reason: e.target.value })}
+            />
+          </div>
 
           <div className="correction-timing-card">
             <div className="timing-card-title">Adjust Shift Punches & Durations</div>

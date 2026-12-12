@@ -408,16 +408,10 @@ const Leave = () => {
             Pending
           </button>
           <button 
-            className={`tab-pill ${activeTab === 'Casual' ? 'active' : ''}`}
-            onClick={() => setActiveTab('Casual')}
+            className={`tab-pill ${activeTab === 'Rejected' ? 'active' : ''}`}
+            onClick={() => setActiveTab('Rejected')}
           >
-            Casual
-          </button>
-          <button 
-            className={`tab-pill ${activeTab === 'Sick' ? 'active' : ''}`}
-            onClick={() => setActiveTab('Sick')}
-          >
-            Sick
+            Rejected
           </button>
         </div>
       </div>
