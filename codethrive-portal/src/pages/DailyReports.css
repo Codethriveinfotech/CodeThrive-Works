@@ -8,8 +8,9 @@
   gap: 1.5rem;
   padding-bottom: 1rem;
   color: var(--text-main, #f8fafc);
-  max-width: 1400px;
-  margin: 0 auto;
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
 }
 
 /* Loader Screen */
@@ -125,16 +126,14 @@
   display: flex;
   align-items: center;
   gap: 0.65rem;
-  background: linear-gradient(135deg, #ffffff 30%, #cbd5e1 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
+  color: #ffffff;
 }
 
 .hero-subtext {
   font-size: 0.95rem;
   color: #94a3b8;
   margin: 0;
-  max-width: 600px;
+  max-width: 680px;
   line-height: 1.45;
 }
 
@@ -174,8 +173,10 @@
 .hero-right-actions {
   display: flex;
   align-items: center;
-  gap: 0.85rem;
+  gap: 1rem;
+  position: relative;
   z-index: 1;
+  flex-shrink: 0;
 }
 
 .btn-glass-icon {
