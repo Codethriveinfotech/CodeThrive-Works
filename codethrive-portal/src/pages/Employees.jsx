@@ -3,7 +3,7 @@ import api from '../utils/api';
 import { useAuth } from '../context/AuthContext';
 import { useNavigate } from 'react-router-dom';
 import { 
-  Search, Filter, User, Briefcase, Eye,
+  Search, Filter, User, Briefcase, Eye, Building2,
   UserCheck, X, UserPlus, Mail, Phone,
   ShieldCheck, KeyRound, EyeOff, Loader2, Download,
   CheckCircle2, XCircle, Bell
@@ -35,7 +35,8 @@ const Employees = () => {
   const [newEmpData, setNewEmpData] = useState({
     fullName: '',
     employeeId: '',
-    role: '',
+    department: '',
+    designation: '',
     emailId: '',
     phoneNumber: '',
     password: '',
@@ -136,7 +137,8 @@ const Employees = () => {
     setNewEmpData({
       fullName: '',
       employeeId: nextId,
-      role: '',
+      department: '',
+      designation: '',
       emailId: '',
       phoneNumber: '',
       password: '',
@@ -155,7 +157,8 @@ const Employees = () => {
     if (
       !newEmpData.fullName.trim() ||
       !newEmpData.employeeId.trim() ||
-      !newEmpData.role.trim() ||
+      !newEmpData.department.trim() ||
+      !newEmpData.designation.trim() ||
       !newEmpData.emailId.trim() ||
       !newEmpData.phoneNumber.trim() ||
       !newEmpData.password ||
@@ -184,7 +187,11 @@ const Employees = () => {
 
     setIsAddingEmp(true);
     try {
-      const result = await registerEmployee({ ...newEmpData, autoApprove: true });
+      const result = await registerEmployee({
+        ...newEmpData,
+        role: newEmpData.designation.trim(),
+        autoApprove: true
+      });
       if (result.success) {
         setRegSuccess(result.message || 'Employee registered successfully!');
         await fetchEmployees();
@@ -721,18 +728,33 @@ const Employees = () => {
                 />
               </div>
 
-              {/* 3. Role / Position * */}
+              {/* 3. Department * */}
               <div className="reg-emp-field" style={{ gridColumn: '1 / -1' }}>
                 <label className="reg-emp-label">
-                  <Briefcase size={13} className="reg-emp-label-icon" /> Role / Position <span className="reg-emp-req">*</span>
+                  <Building2 size={13} className="reg-emp-label-icon" /> Department <span className="reg-emp-req">*</span>
                 </label>
                 <input 
                   type="text" 
                   required
                   placeholder="" 
                   className="reg-emp-input" 
-                  value={newEmpData.role} 
-                  onChange={e => setNewEmpData({...newEmpData, role: e.target.value})} 
+                  value={newEmpData.department} 
+                  onChange={e => setNewEmpData({...newEmpData, department: e.target.value})} 
+                />
+              </div>
+
+              {/* 4. Designation * */}
+              <div className="reg-emp-field" style={{ gridColumn: '1 / -1' }}>
+                <label className="reg-emp-label">
+                  <Briefcase size={13} className="reg-emp-label-icon" /> Designation <span className="reg-emp-req">*</span>
+                </label>
+                <input 
+                  type="text" 
+                  required
+                  placeholder="" 
+                  className="reg-emp-input" 
+                  value={newEmpData.designation} 
+                  onChange={e => setNewEmpData({...newEmpData, designation: e.target.value})} 
                 />
               </div>
 

@@ -11,9 +11,10 @@ const Register = () => {
   const [formData, setFormData] = useState({
     fullName: '',
     employeeId: '',
+    department: '',
+    designation: '',
     emailId: '',
     phoneNumber: '',
-    role: '',
     password: '',
     confirmPassword: ''
   });
@@ -41,6 +42,8 @@ const Register = () => {
     if (
       !formData.fullName.trim() || 
       !formData.employeeId.trim() || 
+      !formData.department.trim() || 
+      !formData.designation.trim() || 
       !formData.emailId.trim() || 
       !formData.phoneNumber.trim() || 
       !formData.password || 
@@ -68,7 +71,10 @@ const Register = () => {
     }
 
     setIsLoading(true);
-    const result = await registerEmployee(formData);
+    const result = await registerEmployee({
+      ...formData,
+      role: formData.designation.trim()
+    });
     setIsLoading(false);
 
     if (result.success) {
@@ -136,12 +142,25 @@ const Register = () => {
           </div>
 
           <div className="form-group full-width">
-            <label>Role / Position *</label>
+            <label>Department *</label>
             <input 
               type="text" 
-              name="role" 
+              name="department" 
               placeholder="" 
-              value={formData.role} 
+              value={formData.department} 
+              onChange={handleChange} 
+              className="input-field" 
+              required 
+            />
+          </div>
+
+          <div className="form-group full-width">
+            <label>Designation *</label>
+            <input 
+              type="text" 
+              name="designation" 
+              placeholder="" 
+              value={formData.designation} 
               onChange={handleChange} 
               className="input-field" 
               required 

@@ -175,8 +175,9 @@ export const AuthProvider = ({ children }) => {
           fullName: formData.fullName,
           name: formData.fullName,
           phoneNumber: formData.phoneNumber,
-          role: formData.role || 'Employee',
-          designation: formData.role || 'Employee',
+          department: formData.department || 'Engineering',
+          role: formData.designation || formData.role || 'Employee',
+          designation: formData.designation || formData.role || 'Employee',
           status: formData.autoApprove ? 'Active' : 'Pending',
           password: formData.password
         };

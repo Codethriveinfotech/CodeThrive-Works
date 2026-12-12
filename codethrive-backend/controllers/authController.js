@@ -55,7 +55,7 @@ const sendTokenResponse = async (user, statusCode, res, extraData = {}) => {
 // 1. Employee Registration
 exports.registerEmployee = async (req, res) => {
   try {
-    let { fullName, employeeId, emailId, phoneNumber, password, role } = req.body;
+    let { fullName, employeeId, emailId, phoneNumber, password, role, department, designation } = req.body;
 
     // Validate required fields
     if (!fullName || !employeeId || !password) {
@@ -82,8 +82,9 @@ exports.registerEmployee = async (req, res) => {
       phoneNumber = '9876543210';
     }
 
-    // Handle custom typed role/designation
-    const customRoleText = role ? role.trim() : 'Employee';
+    // Handle custom typed department & designation
+    const customDepartmentText = department ? department.trim() : 'Engineering';
+    const customRoleText = (designation || role || 'Employee').trim();
     const lowerRole = customRoleText.toLowerCase();
     
     let userRole = 'employee';
@@ -142,6 +143,7 @@ exports.registerEmployee = async (req, res) => {
         existingEmployee.employeeId = employeeId;
         existingEmployee.personalEmailAddress = emailId;
         existingEmployee.companyEmailAddress = emailId;
+        existingEmployee.department = customDepartmentText;
         existingEmployee.designation = customRoleText;
         existingEmployee.personalPhoneNumber = phoneNumber;
         existingEmployee.status = targetEmployeeStatus;
@@ -154,7 +156,7 @@ exports.registerEmployee = async (req, res) => {
           personalEmailAddress: emailId,
           companyEmailAddress: emailId,
           personalPhoneNumber: phoneNumber,
-          department: req.body.department || 'Engineering',
+          department: customDepartmentText,
           designation: customRoleText,
           dateOfJoining: new Date(),
           status: targetEmployeeStatus
@@ -187,7 +189,7 @@ exports.registerEmployee = async (req, res) => {
       personalEmailAddress: emailId,
       companyEmailAddress: emailId,
       personalPhoneNumber: phoneNumber,
-      department: req.body.department || 'Engineering',
+      department: customDepartmentText,
       designation: customRoleText,
       dateOfJoining: new Date(),
       status: targetEmployeeStatus
