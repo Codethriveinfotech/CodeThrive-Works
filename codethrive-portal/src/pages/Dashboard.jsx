@@ -751,26 +751,26 @@ const Dashboard = () => {
           Executive Quick Access Hub (4 Direct Workflows)
       ----------------------------- */}
       <motion.div className="quick-hub-grid" variants={itemVariants}>
-        <Link to="/employee/reports" className="quick-hub-card hub-report">
+        <Link to="/employee/tasks" className="quick-hub-card hub-tasks">
           <div className="hub-icon-wrapper">
-            <FileText size={20} />
+            <CheckSquare size={20} />
           </div>
           <div className="hub-text-group">
-            <h4>Daily Report</h4>
-            <p>Log work & tasks</p>
+            <h4>My Tasks</h4>
+            <p>Assigned work &amp; progress</p>
           </div>
           <div className="hub-arrow-badge">
             <ArrowUpRight size={16} className="hub-arrow" />
           </div>
         </Link>
 
-        <Link to="/employee/attendance" className="quick-hub-card hub-attendance">
+        <Link to="/employee/reports" className="quick-hub-card hub-report">
           <div className="hub-icon-wrapper">
-            <Clock size={20} />
+            <FileText size={20} />
           </div>
           <div className="hub-text-group">
-            <h4>Attendance</h4>
-            <p>Sessions & history</p>
+            <h4>Daily Reports</h4>
+            <p>Log work &amp; tasks</p>
           </div>
           <div className="hub-arrow-badge">
             <ArrowUpRight size={16} className="hub-arrow" />
@@ -790,13 +790,13 @@ const Dashboard = () => {
           </div>
         </Link>
 
-        <Link to="/employee/payroll" className="quick-hub-card hub-payroll">
+        <Link to="/employee/attendance" className="quick-hub-card hub-attendance">
           <div className="hub-icon-wrapper">
-            <Award size={20} />
+            <Clock size={20} />
           </div>
           <div className="hub-text-group">
-            <h4>My Payroll</h4>
-            <p>Payslips & salary</p>
+            <h4>Attendance</h4>
+            <p>Sessions &amp; history</p>
           </div>
           <div className="hub-arrow-badge">
             <ArrowUpRight size={16} className="hub-arrow" />

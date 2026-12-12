@@ -35,25 +35,26 @@
    1. HERO & WORKSPACE HEADER
    -------------------------------------------------------------------------- */
 .reports-hero-banner {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-end;
-  background: radial-gradient(ellipse at 88% 10%, rgba(59, 130, 246, 0.15) 0%, transparent 60%),
+  position: relative;
+  background: radial-gradient(ellipse at 88% 10%, rgba(99, 102, 241, 0.16) 0%, rgba(59, 130, 246, 0.08) 45%, transparent 75%),
               linear-gradient(135deg, rgba(17, 25, 44, 0.94) 0%, rgba(11, 17, 30, 0.98) 100%);
   backdrop-filter: blur(22px);
   -webkit-backdrop-filter: blur(22px);
   border: 1px solid rgba(255, 255, 255, 0.09);
   border-radius: 16px;
   padding: 1.45rem 1.85rem;
-  box-shadow: 0 12px 32px -12px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.07);
-  position: relative;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 2rem;
   overflow: hidden;
+  box-shadow: 0 12px 32px -12px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.07);
   transition: border-color 0.25s ease, box-shadow 0.25s ease;
 }
 
 .reports-hero-banner:hover {
-  border-color: rgba(59, 130, 246, 0.35);
-  box-shadow: 0 22px 50px -10px rgba(0, 0, 0, 0.65), 0 0 25px rgba(59, 130, 246, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+  border-color: rgba(99, 102, 241, 0.35);
+  box-shadow: 0 22px 50px -10px rgba(0, 0, 0, 0.65), 0 0 25px rgba(99, 102, 241, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.22);
 }
 
 .reports-hero-banner::before {
@@ -75,23 +76,30 @@
   100% { background-position: 0% 50%; }
 }
 
-.reports-hero-banner::after {
-  content: '';
+.reports-hero-ambient {
   position: absolute;
-  top: -50%;
-  right: -10%;
-  width: 400px;
-  height: 400px;
-  background: radial-gradient(circle, rgba(59, 130, 246, 0.12) 0%, rgba(0, 0, 0, 0) 70%);
+  top: -60px;
+  right: -20px;
+  width: 340px;
+  height: 340px;
+  background: radial-gradient(circle, rgba(99, 102, 241, 0.25) 0%, rgba(56, 189, 248, 0.08) 50%, transparent 70%);
+  filter: blur(45px);
   pointer-events: none;
 }
 
 .hero-left-content {
   display: flex;
   flex-direction: column;
-  gap: 0.6rem;
-  max-width: 680px;
+  gap: 0.45rem;
+  flex: 1;
+  min-width: 0;
   z-index: 1;
+}
+
+.reports-title-icon {
+  color: #818cf8;
+  filter: drop-shadow(0 0 10px rgba(99, 102, 241, 0.6));
+  flex-shrink: 0;
 }
 
 .hero-badge-pill {
@@ -110,12 +118,14 @@
 }
 
 .hero-main-title {
-  font-size: 2.2rem;
+  font-size: 2.1rem;
   font-weight: 800;
-  color: #f8fafc;
   margin: 0;
   letter-spacing: -0.02em;
-  background: linear-gradient(180deg, #ffffff 0%, #cbd5e1 100%);
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  background: linear-gradient(135deg, #ffffff 30%, #cbd5e1 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
 }
@@ -124,7 +134,8 @@
   font-size: 0.95rem;
   color: #94a3b8;
   margin: 0;
-  line-height: 1.5;
+  max-width: 600px;
+  line-height: 1.45;
 }
 
 .hero-date-strip {

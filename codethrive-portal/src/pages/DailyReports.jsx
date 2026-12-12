@@ -127,7 +127,7 @@ const DailyReports = () => {
     hoursWorked: 8,
     workSummary: '',
     issuesFaced: 'None',
-    progressStatus: 'Completed',
+    progressStatus: 'Pending',
     productivityRating: 5
   };
 
@@ -524,10 +524,13 @@ const DailyReports = () => {
           1. HERO & WORKSPACE HEADER
          -------------------------------------------------------------------------- */}
       <div className="reports-hero-banner">
+        <div className="reports-hero-ambient" />
         <div className="hero-left-content">
-          <h1 className="hero-main-title">Project Reports</h1>
+          <h1 className="hero-main-title">
+            <FileText size={26} className="reports-title-icon" /> Project Reports
+          </h1>
           <p className="hero-subtext">
-            Log project progress, daily task activities, work summaries, hours, and submit SRC project deliverables directly to administration.
+            Log daily tasks, project deliverables, and progress summaries for team review.
           </p>
           <DailyQuoteBanner variant="hero-quote" showBadge={false} />
         </div>
@@ -539,7 +542,7 @@ const DailyReports = () => {
             onClick={() => { resetForm(); setIsSubmitModalOpen(true); }}
           >
             <PlusCircle size={19} />
-            <span>{todayReport ? "Update Today's Report" : "+ Submit Project Report"}</span>
+            <span>{todayReport ? "Update Today's Report" : "Submit Project Report"}</span>
           </button>
         </div>
       </div>
@@ -665,7 +668,7 @@ const DailyReports = () => {
             className={`tab-btn-pill ${activeFilterTab === 'Reviewed' ? 'active' : ''}`}
             onClick={() => setActiveFilterTab('Reviewed')}
           >
-            Reviewed ({reviewedCount})
+            Completed ({reviewedCount})
           </button>
         </div>
 
@@ -1124,14 +1127,13 @@ const DailyReports = () => {
             <label className="form-label-pro">6. Work Process Status *</label>
             <select 
               className="input-field-pro"
-              value={formData.progressStatus || 'Completed'}
+              value={['Pending', 'In Progress', 'Completed'].includes(formData.progressStatus) ? formData.progressStatus : 'Pending'}
               onChange={e => setFormData({...formData, progressStatus: e.target.value})}
               required
             >
-              <option value="Completed">✅ Completed</option>
               <option value="Pending">⏳ Pending</option>
-              <option value="Not Completed">❌ Not Completed</option>
               <option value="In Progress">🔄 In Progress</option>
+              <option value="Completed">✅ Completed</option>
             </select>
           </div>
 

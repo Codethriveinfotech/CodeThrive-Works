@@ -460,11 +460,8 @@ const MyTasks = () => {
                 <option value="All">All Statuses</option>
                 <option value="Assigned">Assigned</option>
                 <option value="Pending">Pending</option>
-                <option value="Not Started">Not Started</option>
                 <option value="In Progress">In Progress</option>
-                <option value="Ready for Review">Ready for Review</option>
                 <option value="Completed">Completed</option>
-                <option value="Approved">Approved</option>
               </select>
             </div>
 
@@ -477,32 +474,6 @@ const MyTasks = () => {
                 <option value="Medium">Medium</option>
                 <option value="Low">Low</option>
               </select>
-            </div>
-
-            {/* View Mode Switch & Refresh */}
-            <div className="view-toggle-btns">
-              <button 
-                className="view-btn"
-                onClick={handleRefresh}
-                title="Refresh Tasks"
-                disabled={isRefreshing}
-              >
-                <RefreshCw size={17} className={isRefreshing ? 'spin' : ''} />
-              </button>
-              <button 
-                className={`view-btn ${viewMode === 'grid' ? 'active' : ''}`}
-                onClick={() => setViewMode('grid')}
-                title="Grid View"
-              >
-                <LayoutGrid size={18} />
-              </button>
-              <button 
-                className={`view-btn ${viewMode === 'list' ? 'active' : ''}`}
-                onClick={() => setViewMode('list')}
-                title="List View"
-              >
-                <List size={18} />
-              </button>
             </div>
           </div>
         </div>
@@ -532,12 +503,6 @@ const MyTasks = () => {
             onClick={() => { setActiveChip('Completed'); setStatusFilter('All'); }}
           >
             Completed <span className="chip-count-badge">{completedTasks}</span>
-          </button>
-          <button 
-            className={`filter-chip ${activeChip === 'Urgent' ? 'active' : ''}`}
-            onClick={() => { setActiveChip('Urgent'); setStatusFilter('All'); }}
-          >
-            Urgent / High <span className="chip-count-badge">{urgentTasks}</span>
           </button>
         </div>
       </motion.div>

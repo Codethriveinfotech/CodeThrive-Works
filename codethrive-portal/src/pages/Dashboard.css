@@ -429,6 +429,7 @@
 .quick-hub-card.hub-report::before { background: linear-gradient(90deg, #6366f1, #a5b4fc); }
 .quick-hub-card.hub-attendance::before { background: linear-gradient(90deg, #0284c7, #38bdf8); }
 .quick-hub-card.hub-leave::before { background: linear-gradient(90deg, #d97706, #fbbf24); }
+.quick-hub-card.hub-tasks::before,
 .quick-hub-card.hub-payroll::before { background: linear-gradient(90deg, #059669, #34d399); }
 
 .quick-hub-card::after {
@@ -447,6 +448,7 @@
 .quick-hub-card.hub-report::after { background: radial-gradient(circle, #6366f1 0%, transparent 70%); }
 .quick-hub-card.hub-attendance::after { background: radial-gradient(circle, #0ea5e9 0%, transparent 70%); }
 .quick-hub-card.hub-leave::after { background: radial-gradient(circle, #f59e0b 0%, transparent 70%); }
+.quick-hub-card.hub-tasks::after,
 .quick-hub-card.hub-payroll::after { background: radial-gradient(circle, #10b981 0%, transparent 70%); }
 
 .quick-hub-card:hover {
@@ -463,6 +465,7 @@
 .quick-hub-card.hub-report:hover { border-color: rgba(99, 102, 241, 0.6); box-shadow: 0 16px 36px -10px rgba(0,0,0,0.6), 0 0 20px rgba(99, 102, 241, 0.25); }
 .quick-hub-card.hub-attendance:hover { border-color: rgba(56, 189, 248, 0.6); box-shadow: 0 16px 36px -10px rgba(0,0,0,0.6), 0 0 20px rgba(56, 189, 248, 0.25); }
 .quick-hub-card.hub-leave:hover { border-color: rgba(245, 158, 11, 0.6); box-shadow: 0 16px 36px -10px rgba(0,0,0,0.6), 0 0 20px rgba(245, 158, 11, 0.25); }
+.quick-hub-card.hub-tasks:hover,
 .quick-hub-card.hub-payroll:hover { border-color: rgba(16, 185, 129, 0.6); box-shadow: 0 16px 36px -10px rgba(0,0,0,0.6), 0 0 20px rgba(16, 185, 129, 0.25); }
 
 .hub-icon-wrapper {
@@ -479,6 +482,7 @@
 .quick-hub-card.hub-report .hub-icon-wrapper { background: rgba(99, 102, 241, 0.18); border: 1px solid rgba(99, 102, 241, 0.35); color: #a5b4fc; }
 .quick-hub-card.hub-attendance .hub-icon-wrapper { background: rgba(56, 189, 248, 0.18); border: 1px solid rgba(56, 189, 248, 0.35); color: #38bdf8; }
 .quick-hub-card.hub-leave .hub-icon-wrapper { background: rgba(245, 158, 11, 0.18); border: 1px solid rgba(245, 158, 11, 0.35); color: #fbbf24; }
+.quick-hub-card.hub-tasks .hub-icon-wrapper,
 .quick-hub-card.hub-payroll .hub-icon-wrapper { background: rgba(16, 185, 129, 0.18); border: 1px solid rgba(16, 185, 129, 0.35); color: #34d399; }
 
 .quick-hub-card:hover .hub-icon-wrapper {
@@ -548,6 +552,7 @@
   color: #fde047;
 }
 
+.quick-hub-card.hub-tasks:hover .hub-arrow-badge,
 .quick-hub-card.hub-payroll:hover .hub-arrow-badge {
   background: rgba(16, 185, 129, 0.28);
   border-color: rgba(16, 185, 129, 0.55);
