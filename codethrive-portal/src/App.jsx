@@ -258,8 +258,21 @@ const AuthLayout = () => {
         <div className="auth-overlay"></div>
         <img src="/auth-bg.png" alt="Premium Modern Architecture" loading="lazy" decoding="async" />
         <div className="auth-quote">
-           <h2>Building the Future.</h2>
-           <p>Experience the luxury of seamless operations and unparalleled enterprise management.</p>
+          <div className="auth-brand-pill">
+            <span className="auth-brand-dot"></span>
+            <span>CodeThrive Infotech &bull; IT Services &amp; Software Solutions</span>
+          </div>
+          <h2>
+            Innovate. Deliver. <span className="auth-quote-accent">Thrive.</span>
+          </h2>
+          <p>
+            Unified enterprise workspace for team attendance, project delivery, daily reporting, and payroll management.
+          </p>
+          <div className="auth-feature-pills">
+            <span>Attendance &amp; Leave</span>
+            <span>Task &amp; Report Tracking</span>
+            <span>Payroll &amp; Document Vault</span>
+          </div>
         </div>
       </div>
       <div className={`auth-split-content ${isRegister ? 'auth-split-content--register' : ''}`}>

@@ -173,9 +173,6 @@ const ForgotPassword = () => {
                   required
                 />
               </div>
-              <span className="reset-helper-note">
-                Only the mobile number used during registration can reset this password.
-              </span>
             </div>
 
             <button

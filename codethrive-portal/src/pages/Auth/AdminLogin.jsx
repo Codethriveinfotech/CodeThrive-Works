@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Eye, EyeOff, ShieldAlert } from 'lucide-react';
+import { Eye, EyeOff, ShieldCheck, Mail, Lock, ArrowRight, ArrowLeft, AlertCircle } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import LoginGreetingSplash from '../../components/LoginGreetingSplash';
 import { prefetchAdminRoutes } from '../../utils/fastCache';
@@ -63,7 +63,7 @@ const AdminLogin = () => {
   };
 
   return (
-    <div className="auth-page" style={{ background: 'var(--bg-main)' }}>
+    <div className="auth-page login-page">
       {greetingSplashData && (
         <LoginGreetingSplash 
           user={greetingSplashData.user}
@@ -74,64 +74,80 @@ const AdminLogin = () => {
         />
       )}
       {!greetingSplashData && (
-        <div className="auth-card card" style={{ borderColor: 'var(--primary)', boxShadow: '0 0 20px rgba(99, 102, 241, 0.2)' }}>
-          <div className="auth-header" style={{ marginBottom: '1.5rem' }}>
-            <div style={{ display: 'flex', justifyContent: 'center', marginBottom: '1rem' }}>
-              <ShieldAlert size={48} color="var(--primary)" />
+        <div className="auth-card login-card admin-login-card">
+          <div className="login-card-header">
+            <div className="reset-icon-badge admin-shield-badge">
+              <ShieldCheck size={28} color="#60a5fa" />
             </div>
-            <h2 style={{ fontSize: '1.6rem', color: 'var(--text-main)', marginBottom: '0.5rem' }}>Admin Portal</h2>
-            <p style={{ color: 'var(--text-muted)' }}>Secure access for CodeThrive Infotech Administrators.</p>
+            <h2>Admin Portal</h2>
+            <p>Secure executive access for CodeThrive Infotech Administrators.</p>
           </div>
 
           {error && (
-            <div className="auth-error-msg" style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+            <div className="auth-error-msg register-alert">
+              <AlertCircle size={16} style={{ marginRight: '0.5rem', flexShrink: 0 }} />
               <span>{error}</span>
             </div>
           )}
 
-          <form onSubmit={handleLogin} className="auth-form">
+          <form onSubmit={handleLogin} className="auth-form login-form">
             <div className="form-group">
-              <label>Admin Email</label>
-              <input 
-                type="email" 
-                name="email"
-                value={formData.email}
-                onChange={handleChange}
-                className={`input-field ${error && !formData.email ? 'input-error' : ''}`} 
-                placeholder="" 
-              />
+              <label htmlFor="admin-email">Admin Email</label>
+              <div className="reg-input-wrap">
+                <Mail size={16} className="reg-input-icon" />
+                <input
+                  id="admin-email"
+                  type="email"
+                  name="email"
+                  autoComplete="email"
+                  value={formData.email}
+                  onChange={handleChange}
+                  className={`input-field reg-input ${error && !formData.email ? 'input-error' : ''}`}
+                  placeholder="Enter admin email address"
+                />
+              </div>
             </div>
-            
+
             <div className="form-group relative-group">
-              <label>Password</label>
-              <div className="password-input-wrapper">
-                <input 
-                  type={showPassword ? "text" : "password"} 
+              <label htmlFor="admin-password">Password</label>
+              <div className="password-input-wrapper reg-input-wrap">
+                <Lock size={16} className="reg-input-icon" />
+                <input
+                  id="admin-password"
+                  type={showPassword ? 'text' : 'password'}
                   name="password"
+                  autoComplete="current-password"
                   value={formData.password}
                   onChange={handleChange}
-                  className={`input-field ${error && !formData.password ? 'input-error' : ''}`} 
-                  placeholder="" 
+                  className={`input-field reg-input reg-input--pwd ${error && !formData.password ? 'input-error' : ''}`}
+                  placeholder="Enter admin password"
                 />
-                <button 
-                  type="button" 
+                <button
+                  type="button"
                   className="pwd-toggle-btn"
                   onClick={() => setShowPassword(!showPassword)}
                   tabIndex="-1"
+                  aria-label={showPassword ? 'Hide password' : 'Show password'}
                 >
                   {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
                 </button>
               </div>
             </div>
-            
-            <button type="submit" className="btn btn-primary w-100" disabled={isLoading} style={{ padding: '0.85rem', marginTop: '2rem', fontSize: '1rem' }}>
-              {isLoading ? 'Authenticating...' : 'Secure Login'}
+
+            <button
+              type="submit"
+              className="btn btn-primary reg-submit-btn login-submit-btn"
+              disabled={isLoading}
+            >
+              <span>{isLoading ? 'Authenticating...' : 'Secure Login'}</span>
+              {!isLoading && <ArrowRight size={17} />}
             </button>
-            
           </form>
-          
-          <div className="auth-footer" style={{ marginTop: '2rem', display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
-            <p style={{ fontSize: '0.85rem', color: 'var(--text-muted)' }}>Employees must use the <Link to="/employee/login" style={{ color: 'var(--primary)' }}>Employee Portal</Link>.</p>
+
+          <div className="login-footer">
+            <Link to="/employee/login" className="reset-login-link">
+              <ArrowLeft size={16} /> Back to Employee Portal
+            </Link>
           </div>
         </div>
       )}
