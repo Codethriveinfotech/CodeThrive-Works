@@ -1,5 +1,6 @@
-import React, { useEffect, useState } from 'react';
-import { Sun, Sunrise, Moon, Sparkles, ShieldCheck } from 'lucide-react';
+import React, { useEffect } from 'react';
+import { createPortal } from 'react-dom';
+import { Sparkles, ShieldCheck } from 'lucide-react';
 import logoImg from '../assets/logo.png';
 import './LoginGreetingSplash.css';
 
@@ -50,7 +51,7 @@ const LoginGreetingSplash = ({ user, isFirstLogin, onFinish, customRedirectText,
 
   const isFirstTime = !isUserAdmin && Boolean(isFirstLogin);
 
-  return (
+  const splashContent = (
     <div className="login-greeting-overlay">
       {/* Background Animated Glowing Spheres */}
       <div className="greeting-sphere sphere-one"></div>
@@ -186,6 +187,10 @@ const LoginGreetingSplash = ({ user, isFirstLogin, onFinish, customRedirectText,
       </div>
     </div>
   );
+
+  return typeof document !== 'undefined'
+    ? createPortal(splashContent, document.body)
+    : splashContent;
 };
 
 export default LoginGreetingSplash;
