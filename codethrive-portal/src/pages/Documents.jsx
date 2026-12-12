@@ -6,7 +6,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { 
   FileText, Upload, Download, Trash2, 
   FolderLock, FolderOpen, ShieldCheck, Search, RefreshCw, Sparkles, 
-  UserCheck, GraduationCap, Globe, Eye, Lock, AlertCircle, CheckCircle2, Layers, Calendar, Plus
+  UserCheck, GraduationCap, Globe, Eye, Lock, AlertCircle, CheckCircle2, Layers, Calendar, Plus, Award
 } from 'lucide-react';
 import { formatDate } from '../utils/dateUtils';
 import DailyQuoteBanner from '../components/common/DailyQuoteBanner';
@@ -19,23 +19,23 @@ const SUPPORTED_CATEGORIES = [
     icon: UserCheck,
     colorClass: 'identity',
     description: 'Government verified identity proofs for compliance & employee verification.',
-    tags: ['Aadhaar Card', 'PAN Card', 'Passport', 'Voter ID']
+    tags: ['Aadhaar Card', 'PAN Card', 'Voter ID', 'Driving License', 'Passport']
   },
   {
     id: 'Certificate',
     name: 'Educational Certificates',
     icon: GraduationCap,
     colorClass: 'education',
-    description: 'Academic degree certificates, semester marksheets & experience letters.',
-    tags: ['Degree', 'Marksheets', 'Relieving Letter', 'Certificates']
+    description: 'Academic marksheets, consolidated statements, provisional, TC & degree records.',
+    tags: ['Marksheets', 'Consolidated Marksheet', 'Provisional Certificate', 'Transfer Certificate (TC)', 'Degree Certificate']
   },
   {
-    id: 'Policy',
-    name: 'Company Policies',
-    icon: FolderOpen,
+    id: 'Course Certificate',
+    name: 'Course Certificates',
+    icon: Award,
     colorClass: 'policy',
-    description: 'Official corporate operational guidelines, HR handbook & IT security policies.',
-    tags: ['HR Handbook', 'IT Security', 'Code of Conduct', 'Guidelines']
+    description: 'Additional technical courses, workshops & skill certifications (upload if applicable).',
+    tags: ['Course Completion', 'Skill Certification', 'Workshop / Training', 'If Applicable']
   }
 ];
 
@@ -415,16 +415,19 @@ const Documents = () => {
           1. HERO HEADER BANNER
          -------------------------------------------------------------------------- */}
       <div className="documents-hero-banner">
-        <div className="hero-left-content">
-          <h1 className="hero-main-title">Document & Credentials Hub</h1>
-          <p className="hero-subtext">
-            Upload, store, and organize your official identity proofs, educational certificates, employment contracts, tax filings, and company policies.
+        <div className="docs-hero-ambient" />
+        <div className="docs-hero-left">
+          <h1 className="docs-hero-title">
+            <FolderLock size={26} className="docs-title-icon" /> Document &amp; Credentials Hub
+          </h1>
+          <p className="docs-hero-subtitle">
+            Upload, store, and organize your identity proofs, educational records, and course certifications securely.
           </p>
-          <DailyQuoteBanner variant="compact" />
+          <DailyQuoteBanner variant="hero-quote" showBadge={false} />
         </div>
 
-        <div className="hero-right-actions">
-          <button className="btn-primary-glow" onClick={() => setIsUploadModalOpen(true)}>
+        <div className="docs-hero-right">
+          <button className="docs-upload-cta" onClick={() => setIsUploadModalOpen(true)}>
             <Upload size={18} />
             <span>Upload Document</span>
           </button>
@@ -494,21 +497,19 @@ const Documents = () => {
                 {/* Chip Bottom Action Row */}
                 <div className="chip-bottom-action-row">
                   <span className="chip-vault-indicator">
-                    <ShieldCheck size={13} color="#94a3b8" /> {cat.id === 'Policy' && !isAdmin ? 'Company Issued' : 'Secure Vault'}
+                    <ShieldCheck size={13} color="#94a3b8" /> {cat.id === 'Course Certificate' ? 'If Applicable' : 'Secure Vault'}
                   </span>
-                  {(cat.id !== 'Policy' || isAdmin) && (
-                    <button 
-                      type="button"
-                      className={`chip-upload-btn ${cat.colorClass}`}
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        handleOpenUploadWithCategory(cat.id);
-                      }}
-                      title={`Upload ${cat.name}`}
-                    >
-                      <Plus size={13} /> Quick Upload
-                    </button>
-                  )}
+                  <button 
+                    type="button"
+                    className={`chip-upload-btn ${cat.colorClass}`}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      handleOpenUploadWithCategory(cat.id);
+                    }}
+                    title={`Upload ${cat.name}`}
+                  >
+                    <Plus size={13} /> Quick Upload
+                  </button>
                 </div>
               </div>
             );
@@ -534,8 +535,8 @@ const Documents = () => {
           {[
             { id: 'All', label: 'All', icon: Layers },
             { id: 'ID Proof', label: 'Identity Proofs', icon: UserCheck },
-            { id: 'Certificate', label: 'Certificates', icon: GraduationCap },
-            { id: 'Policy', label: 'Policies', icon: FolderOpen },
+            { id: 'Certificate', label: 'Educational', icon: GraduationCap },
+            { id: 'Course Certificate', label: 'Courses', icon: Award },
             { id: 'Public', label: 'Public', icon: Globe },
             { id: 'Private', label: 'Private', icon: Lock }
           ].map(tab => {
@@ -617,9 +618,11 @@ const Documents = () => {
                     <p className="doc-desc-text">
                       {doc.description || (
                         doc.documentType === 'Policy' 
-                          ? 'Official company policy & operational guideline for employee compliance.'
+                          ? 'Official company policy & operational guideline issued by administration.'
+                          : doc.documentType === 'Course Certificate'
+                          ? 'Course completion or technical training credential uploaded to vault.'
                           : doc.documentType === 'Certificate'
-                          ? 'Verified educational or professional credential stored in corporate vault.'
+                          ? 'Verified educational credential stored in corporate vault.'
                           : doc.documentType === 'ID Proof'
                           ? 'Government verified identity proof for employment compliance & records.'
                           : 'Official corporate document registered in CodeThrive Infotech secure records.'
@@ -711,8 +714,9 @@ const Documents = () => {
               }}
               style={{ background: '#0f172a', color: '#f8fafc' }}
             >
-              <option value="ID Proof">🪪 Identity Proof (Aadhaar, PAN, Passport, Voter ID)</option>
-              <option value="Certificate">🎓 Educational Certificate (Degree, Marksheet, Experience)</option>
+              <option value="ID Proof">🪪 Identity Proof (Aadhaar, PAN, Voter ID, Driving License, Passport)</option>
+              <option value="Certificate">🎓 Educational Certificate (Marksheets, Consolidated, Provisional, TC, Degree)</option>
+              <option value="Course Certificate">📜 Course Certificate (If Applicable)</option>
               {isAdmin && (
                 <>
                   <option value="Offer Letter">📄 Offer Letter</option>
