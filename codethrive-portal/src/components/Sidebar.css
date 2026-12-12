@@ -214,6 +214,8 @@
 
 .main-wrapper {
   flex: 1;
+  min-width: 0;
+  max-width: 100%;
   margin-left: 260px; /* Width of the sidebar */
   display: flex;
   flex-direction: column;
@@ -227,8 +229,10 @@ body.sidebar-collapsed .main-wrapper {
 
 .main-content {
   flex: 1;
+  min-width: 0;
   padding: 2rem;
   overflow-y: auto;
+  overflow-x: hidden;
   position: relative;
 }
 
