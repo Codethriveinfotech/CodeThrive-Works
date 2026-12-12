@@ -892,7 +892,7 @@ const MyProfile = () => {
               </div>
 
               <div className="exec-row-3">
-                <div className="exec-kv-pill">
+                <div className="exec-kv-block">
                   <span className="exec-spec-label">Official Email</span>
                   <a
                     href={`mailto:${companyProfile.officialEmail}`}
@@ -904,7 +904,7 @@ const MyProfile = () => {
                   </a>
                 </div>
 
-                <div className="exec-kv-pill">
+                <div className="exec-kv-block">
                   <span className="exec-spec-label">Official Contact</span>
                   <button
                     type="button"
@@ -916,7 +916,7 @@ const MyProfile = () => {
                   </button>
                 </div>
 
-                <div className="exec-kv-pill">
+                <div className="exec-kv-block">
                   <span className="exec-spec-label">Official Website</span>
                   {companyProfile.website ? (
                     <a
@@ -952,14 +952,14 @@ const MyProfile = () => {
           >
             <div className="exec-card-compact-body">
               <div className="exec-row-2">
-                <div className="exec-kv-pill">
+                <div className="exec-kv-block">
                   <span className="exec-spec-label">Udyam Registered</span>
                   <span className="exec-spec-val mono" style={{ color: '#38bdf8' }}>
                     {companyProfile.registrationNumber}
                   </span>
                 </div>
 
-                <div className="exec-kv-pill">
+                <div className="exec-kv-block">
                   <span className="exec-spec-label">GST Number</span>
                   <span className="exec-spec-val mono" style={{ color: '#34d399' }}>
                     {companyProfile.gstin}

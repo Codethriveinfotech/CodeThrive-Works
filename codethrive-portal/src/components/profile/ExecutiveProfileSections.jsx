@@ -115,22 +115,22 @@ const ExecutiveProfileSections = ({
           >
             <div className="exec-card-compact-body">
               <div className="exec-row-4">
-                <div className="exec-kv-pill">
+                <div className="exec-kv-block">
                   <span className="exec-spec-label">Name</span>
                   <span className="exec-spec-val">{person.fullName || <NotSet />}</span>
                 </div>
 
-                <div className="exec-kv-pill">
+                <div className="exec-kv-block">
                   <span className="exec-spec-label">Employee ID</span>
                   <span className="exec-id-chip">{person.employeeId || 'CTI-EMP-001'}</span>
                 </div>
 
-                <div className="exec-kv-pill">
+                <div className="exec-kv-block">
                   <span className="exec-spec-label">Department</span>
                   <span className="exec-spec-val">{person.department || 'IT'}</span>
                 </div>
 
-                <div className="exec-kv-pill">
+                <div className="exec-kv-block">
                   <span className="exec-spec-label">Designation</span>
                   <span className="exec-spec-val" style={{ color: '#93c5fd' }}>
                     {person.designation || 'Software Developer'}
@@ -138,8 +138,8 @@ const ExecutiveProfileSections = ({
                 </div>
               </div>
 
-              <div className="exec-row-work-bottom">
-                <div className="exec-kv-pill">
+              <div className="exec-row-3">
+                <div className="exec-kv-block">
                   <span className="exec-spec-label">Mail</span>
                   <span className="exec-spec-val">
                     {emailValue ? (
@@ -158,7 +158,7 @@ const ExecutiveProfileSections = ({
                   </span>
                 </div>
 
-                <div className="exec-kv-pill">
+                <div className="exec-kv-block">
                   <span className="exec-spec-label">Contact</span>
                   <span className="exec-spec-val">
                     {person.personalPhoneNumber ? (
@@ -177,7 +177,7 @@ const ExecutiveProfileSections = ({
                   </span>
                 </div>
 
-                <div className="exec-kv-pill">
+                <div className="exec-kv-block">
                   <span className="exec-spec-label">Date of Joining</span>
                   <span className="exec-spec-val">
                     {person.dateOfJoining ? formatDate(person.dateOfJoining) : (isEmployeeSelf ? '24/08/2026' : '15/01/25')}
@@ -201,12 +201,12 @@ const ExecutiveProfileSections = ({
           >
             <div className="exec-card-compact-body">
               <div className="exec-row-2">
-                <div className="exec-kv-pill">
+                <div className="exec-kv-block">
                   <span className="exec-spec-label">Name</span>
                   <span className="exec-spec-val">{person.fullName || <NotSet />}</span>
                 </div>
 
-                <div className="exec-kv-pill">
+                <div className="exec-kv-block">
                   <span className="exec-spec-label">Father Name</span>
                   <span className="exec-spec-val">{person.fatherName || <NotSet />}</span>
                 </div>
@@ -225,17 +225,17 @@ const ExecutiveProfileSections = ({
               </div>
 
               <div className="exec-row-4">
-                <div className="exec-kv-pill">
+                <div className="exec-kv-block">
                   <span className="exec-spec-label">Age</span>
                   <span className="exec-spec-val">{ageDisplay || <NotSet />}</span>
                 </div>
 
-                <div className="exec-kv-pill">
+                <div className="exec-kv-block">
                   <span className="exec-spec-label">Gender</span>
                   <span className="exec-spec-val">{person.gender || (isEmployeeSelf ? 'Prefer not to say' : 'Male')}</span>
                 </div>
 
-                <div className="exec-kv-pill">
+                <div className="exec-kv-block">
                   <span className="exec-spec-label">Blood Group</span>
                   <span className="exec-spec-val">
                     {person.bloodGroup ? (
@@ -248,7 +248,7 @@ const ExecutiveProfileSections = ({
                   </span>
                 </div>
 
-                <div className="exec-kv-pill">
+                <div className="exec-kv-block">
                   <span className="exec-spec-label">Marital Status</span>
                   <span className="exec-spec-val">{person.maritalStatus || 'Single'}</span>
                 </div>
@@ -287,12 +287,12 @@ const ExecutiveProfileSections = ({
               </div>
 
               <div className={isEmployeeSelf ? 'exec-row-3' : 'exec-row-2'}>
-                <div className="exec-kv-pill">
+                <div className="exec-kv-block">
                   <span className="exec-spec-label">Graduation Year</span>
                   <span className="exec-spec-val">{person.graduationYear || '2024'}</span>
                 </div>
 
-                <div className="exec-kv-pill">
+                <div className="exec-kv-block">
                   <span className="exec-spec-label">CGPA / Percentage</span>
                   <span className="exec-spec-val" style={{ color: '#34d399' }}>
                     {person.cgpaOrPercentage || (isEmployeeSelf ? '8.5 CGPA' : '8.8 CGPA')}
@@ -300,7 +300,7 @@ const ExecutiveProfileSections = ({
                 </div>
 
                 {isEmployeeSelf && (
-                  <div className="exec-kv-pill">
+                  <div className="exec-kv-block">
                     <span className="exec-spec-label">Specialization</span>
                     <span className="exec-spec-val">
                       {person.specialization || 'Computer Science & Software'}
@@ -381,17 +381,17 @@ const ExecutiveProfileSections = ({
           >
             <div className="exec-card-compact-body">
               <div className="exec-row-3">
-                <div className="exec-kv-pill">
+                <div className="exec-kv-block">
                   <span className="exec-spec-label">Account Holder</span>
                   <span className="exec-spec-val">{person.bankAccountHolderName || person.fullName || <NotSet />}</span>
                 </div>
 
-                <div className="exec-kv-pill">
+                <div className="exec-kv-block">
                   <span className="exec-spec-label">Bank Name</span>
                   <span className="exec-spec-val">{bankNameDisplay || <NotSet />}</span>
                 </div>
 
-                <div className="exec-kv-pill">
+                <div className="exec-kv-block">
                   <span className="exec-spec-label">Account Number</span>
                   <span className="exec-spec-val mono" style={{ color: accountNoDisplay ? '#7dd3fc' : undefined }}>
                     {accountNoDisplay || <NotSet />}
@@ -400,17 +400,17 @@ const ExecutiveProfileSections = ({
               </div>
 
               <div className="exec-row-3">
-                <div className="exec-kv-pill">
+                <div className="exec-kv-block">
                   <span className="exec-spec-label">IFSC Code</span>
                   <span className="exec-spec-val mono">{ifscDisplay || <NotSet />}</span>
                 </div>
 
-                <div className="exec-kv-pill">
+                <div className="exec-kv-block">
                   <span className="exec-spec-label">Branch Name</span>
                   <span className="exec-spec-val">{branchDisplay || <NotSet />}</span>
                 </div>
 
-                <div className="exec-kv-pill">
+                <div className="exec-kv-block">
                   <span className="exec-spec-label">UPI ID</span>
                   <span className="exec-spec-val" style={{ color: upiDisplay ? '#6ee7b7' : undefined }}>
                     {upiDisplay || <NotSet />}

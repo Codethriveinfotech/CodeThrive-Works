@@ -2,10 +2,10 @@
    MY PROFILE & DIGITAL VAULT - EXECUTIVE STYLES
    ========================================================================== */
 
-/* Clean Modern Enterprise Typography */
+/* Stylish Editorial Serif Header Typography */
 .profile-executive-header,
 .profile-executive-header * {
-  font-family: inherit;
+  font-family: 'Times New Roman', Times, Georgia, serif !important;
 }
 
 .profile-workspace-container {
@@ -881,6 +881,7 @@
 .exec-id-chip {
   display: inline-flex;
   align-items: center;
+  width: fit-content;
   font-family: 'JetBrains Mono', 'Fira Code', monospace;
   font-size: 0.9rem;
   font-weight: 700;

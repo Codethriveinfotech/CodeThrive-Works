@@ -58,10 +58,10 @@ const Documents = () => {
   const [uploading, setUploading] = useState(false);
 
   const [formData, setFormData] = useState({
-    title: 'Aadhaar Card',
-    subType: 'Aadhaar Card',
+    title: '',
+    subType: '',
     customTitle: '',
-    documentType: 'ID Proof',
+    documentType: '',
     file: null,
     isPublic: false
   });
@@ -215,19 +215,18 @@ const Documents = () => {
     setTimeout(() => setIsRefreshing(false), 500);
   };
 
-  const buildCategoryState = (catId) => {
-    const opts = SUB_CATEGORY_OPTIONS[catId];
+  const buildCategoryState = (catId = '') => {
     return {
       documentType: catId,
-      subType: opts ? opts[0] : '',
+      subType: '',
       customTitle: '',
-      title: opts ? opts[0] : '',
+      title: '',
       file: null,
       isPublic: catId === 'Policy'
     };
   };
 
-  const handleOpenUploadWithCategory = (catId) => {
+  const handleOpenUploadWithCategory = (catId = '') => {
     setCompressionInfo(null);
     setFormData(buildCategoryState(catId));
     setIsUploadModalOpen(true);
@@ -235,7 +234,9 @@ const Documents = () => {
 
   const handleUpload = async (e) => {
     e.preventDefault();
+    if (!formData.documentType) return alert('Please select a document category');
     const hasSubList = Boolean(SUB_CATEGORY_OPTIONS[formData.documentType]);
+    if (hasSubList && !formData.subType) return alert('Please select a document type from the list');
     const resolvedTitle = hasSubList
       ? (formData.subType === 'Others' ? (formData.customTitle || '').trim() : formData.subType)
       : (formData.title || '').trim();
@@ -446,7 +447,7 @@ const Documents = () => {
         </div>
 
         <div className="docs-hero-right">
-          <button className="docs-upload-cta" onClick={() => setIsUploadModalOpen(true)}>
+          <button className="docs-upload-cta" onClick={() => handleOpenUploadWithCategory('')}>
             <Upload size={18} />
             <span>Upload Document</span>
           </button>
@@ -585,7 +586,7 @@ const Documents = () => {
           <p style={{ color: '#94a3b8', fontSize: '0.9rem', maxWidth: '420px', margin: '0 auto 1.5rem auto' }}>
             There are no documents stored under this filter or search query. Click below to add a new document.
           </p>
-          <button className="btn-primary-glow" onClick={() => setIsUploadModalOpen(true)}>
+          <button className="btn-primary-glow" onClick={() => handleOpenUploadWithCategory('')}>
             <Upload size={18} /> Upload New Document
           </button>
         </div>
@@ -729,18 +730,18 @@ const Documents = () => {
               value={formData.documentType} 
               onChange={e => {
                 const cat = e.target.value;
-                const opts = SUB_CATEGORY_OPTIONS[cat];
                 setFormData(prev => ({
                   ...prev,
                   documentType: cat,
-                  subType: opts ? opts[0] : '',
+                  subType: '',
                   customTitle: '',
-                  title: opts ? opts[0] : '',
+                  title: '',
                   isPublic: cat === 'Policy'
                 }));
               }}
-              style={{ background: '#0f172a', color: '#f8fafc' }}
+              style={{ background: '#0f172a', color: formData.documentType ? '#f8fafc' : '#94a3b8' }}
             >
+              <option value="">-- Select Document Category --</option>
               <option value="ID Proof">🪪 Identity Proof</option>
               <option value="Certificate">🎓 Educational Certificate</option>
               <option value="Course Certificate">📜 Course Certificate (If Applicable)</option>
@@ -757,7 +758,7 @@ const Documents = () => {
             </select>
           </div>
 
-          {SUB_CATEGORY_OPTIONS[formData.documentType] ? (
+          {!formData.documentType ? null : SUB_CATEGORY_OPTIONS[formData.documentType] ? (
             <>
               <div className="form-group">
                 <label style={{ fontWeight: 600, color: '#f8fafc', marginBottom: '0.4rem', display: 'block' }}>
@@ -776,8 +777,11 @@ const Documents = () => {
                       title: nextSub === 'Others' ? prev.customTitle : nextSub
                     }));
                   }}
-                  style={{ background: '#0f172a', color: '#f8fafc' }}
+                  style={{ background: '#0f172a', color: formData.subType ? '#f8fafc' : '#94a3b8' }}
                 >
+                  <option value="">
+                    {formData.documentType === 'ID Proof' ? '-- Select Identity Proof --' : '-- Select Educational Certificate --'}
+                  </option>
                   {SUB_CATEGORY_OPTIONS[formData.documentType].map(opt => (
                     <option key={opt} value={opt}>{opt}</option>
                   ))}
