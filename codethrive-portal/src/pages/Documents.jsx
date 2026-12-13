@@ -42,15 +42,6 @@ const SUPPORTED_CATEGORIES = [
     colorClass: 'policy',
     description: 'Additional course or skill certifications (if applicable). Enter the certificate name below while uploading.',
     tags: []
-  },
-  {
-    id: 'Company Documents',
-    name: 'Company Documents',
-    icon: Globe,
-    colorClass: 'company',
-    isAdminIssued: true,
-    description: 'Official company policies, offer letters, handbooks, NDAs & records issued by Admin / HR.',
-    tags: ['Offer Letter', 'Company Policy', 'Employee Handbook', 'NDA', 'Experience Certificate']
   }
 ];
 
@@ -433,8 +424,12 @@ const Documents = () => {
     }
   };
 
-  // Filtered documents calculation
-  const filteredDocs = documents.filter(doc => {
+  // Dedicated split: Admin/Company-issued docs vs Employee uploaded docs
+  const companyIssuedDocs = documents.filter(doc => isCompanyDoc(doc));
+  const personalDocs = documents.filter(doc => !isCompanyDoc(doc));
+
+  // Filtered personal documents calculation
+  const filteredDocs = personalDocs.filter(doc => {
     const matchesSearch = doc.title?.toLowerCase().includes(searchTerm.toLowerCase()) ||
                           doc.documentType?.toLowerCase().includes(searchTerm.toLowerCase()) ||
                           doc.owner?.fullName?.toLowerCase().includes(searchTerm.toLowerCase());
@@ -445,9 +440,6 @@ const Documents = () => {
     if (activeCategory === 'Private') return !doc.isPublic;
     if (activeCategory === 'Certificate') {
       return doc.documentType === 'Certificate' || doc.documentType === 'Academic Certificate';
-    }
-    if (activeCategory === 'Company Documents' || activeCategory === 'Policy') {
-      return isCompanyDoc(doc);
     }
     return doc.documentType === activeCategory;
   });
@@ -505,9 +497,8 @@ const Documents = () => {
           {SUPPORTED_CATEGORIES.map(cat => {
             const IconComp = cat.icon;
             const isActive = activeCategory === cat.id;
-            const catCount = documents.filter(d => {
+            const catCount = personalDocs.filter(d => {
               if (cat.id === 'Certificate') return d.documentType === 'Certificate' || d.documentType === 'Academic Certificate';
-              if (cat.id === 'Company Documents' || cat.id === 'Policy') return isCompanyDoc(d);
               return d.documentType === cat.id;
             }).length;
 
@@ -549,38 +540,90 @@ const Documents = () => {
                 {/* Chip Bottom Action Row */}
                 <div className="chip-bottom-action-row">
                   <span className="chip-vault-indicator">
-                    <ShieldCheck size={13} color="#94a3b8" /> {cat.isAdminIssued ? 'Issued by Admin' : (cat.id === 'Course Certificate' ? 'If Applicable' : 'Secure Vault')}
+                    <ShieldCheck size={13} color="#94a3b8" /> {cat.id === 'Course Certificate' ? 'If Applicable' : 'Secure Vault'}
                   </span>
-                  {cat.isAdminIssued ? (
-                    <button
-                      type="button"
-                      className={`chip-upload-btn ${cat.colorClass}`}
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        setActiveCategory('Company Documents');
-                      }}
-                      title="View Company Documents from Admin"
-                    >
-                      <Eye size={13} /> View Received
-                    </button>
-                  ) : (
-                    <button 
-                      type="button"
-                      className={`chip-upload-btn ${cat.colorClass}`}
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        handleOpenUploadWithCategory(cat.id);
-                      }}
-                      title={`Upload ${cat.name}`}
-                    >
-                      <Plus size={13} /> Quick Upload
-                    </button>
-                  )}
+                  <button 
+                    type="button"
+                    className={`chip-upload-btn ${cat.colorClass}`}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      handleOpenUploadWithCategory(cat.id);
+                    }}
+                    title={`Upload ${cat.name}`}
+                  >
+                    <Plus size={13} /> Quick Upload
+                  </button>
                 </div>
               </div>
             );
           })}
         </div>
+      </div>
+
+      {/* --------------------------------------------------------------------------
+          3.5 SEPARATE COMPANY DOCUMENTS SECTION (RECEIVED FROM ADMIN / HR)
+         -------------------------------------------------------------------------- */}
+      <div className="doc-guide-card doc-company-received-section">
+        <div className="doc-guide-header">
+          <div className="doc-guide-title">
+            <Globe size={20} />
+            <span>Company Documents</span>
+          </div>
+          <span className="chip-count-badge company">
+            {companyIssuedDocs.length} {companyIssuedDocs.length === 1 ? 'Document' : 'Documents'} Received
+          </span>
+        </div>
+
+        {companyIssuedDocs.length === 0 ? (
+          <div className="doc-company-empty-box">
+            <div className="doc-company-empty-icon">
+              <FileText size={24} />
+            </div>
+            <div className="doc-company-empty-text">
+              <strong>No Company Documents Received Yet</strong>
+              <span>Official Offer Letters, Company Policies, Handbooks, NDAs &amp; Experience Certificates uploaded by Admin will appear here for you to view or download.</span>
+            </div>
+          </div>
+        ) : (
+          <div className="doc-company-list-grid">
+            {companyIssuedDocs.map((doc, idx) => (
+              <div key={doc._id || idx} className="doc-company-item-card">
+                <div className="doc-company-item-top">
+                  <div className="doc-icon-wrapper company">
+                    <FileText size={20} />
+                  </div>
+                  <div className="doc-company-item-info">
+                    <span className="doc-company-item-title" title={doc.title}>{doc.title}</span>
+                    <div className="doc-company-item-meta">
+                      <span className="doc-type-badge company">{doc.documentType}</span>
+                      <span className="doc-file-date">
+                        <Calendar size={11} color="#818cf8" /> {formatDate(doc.createdAt)}
+                      </span>
+                    </div>
+                  </div>
+                </div>
+                <div className="doc-company-item-actions">
+                  <button
+                    type="button"
+                    onClick={() => handleViewDoc(doc)}
+                    className="btn-card-action btn-view-action"
+                    title="View Document"
+                  >
+                    <Eye size={14} /> View
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleDownloadDoc(doc)}
+                    className="btn-card-action btn-download-action"
+                    title="Download Document"
+                  >
+                    <Download size={14} /> Download
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
       </div>
 
       {/* --------------------------------------------------------------------------
@@ -600,7 +643,6 @@ const Documents = () => {
         <div className="doc-filter-pills">
           {[
             { id: 'All', label: 'All', icon: Layers },
-            { id: 'Company Documents', label: 'Company Documents', icon: Globe },
             { id: 'ID Proof', label: 'Identity Proofs', icon: UserCheck },
             { id: 'Certificate', label: 'Educational Certificates', icon: GraduationCap },
             { id: 'Course Certificate', label: 'Course Certificates', icon: Award }
