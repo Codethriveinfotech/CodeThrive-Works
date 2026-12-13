@@ -19,30 +19,63 @@ import Register from './pages/Auth/Register';
 import ForgotPassword from './pages/Auth/ForgotPassword';
 import CreateCredentials from './pages/Auth/CreateCredentials';
 
-// Lazy loading heavy inner portal pages for fast initial boot
-const Dashboard = lazy(() => import('./pages/Dashboard'));
+const isChunkLoadError = (err) => {
+  const msg = String(err?.message || err || '');
+  return (
+    msg.includes('Failed to fetch dynamically imported module') ||
+    msg.includes('Importing a module script failed') ||
+    msg.includes('error loading dynamically imported module') ||
+    msg.includes('Unable to preload CSS') ||
+    msg.includes('ChunkLoadError')
+  );
+};
 
-const Attendance = lazy(() => import('./pages/Attendance'));
-const Timesheet = lazy(() => import('./pages/Timesheet'));
-const Team = lazy(() => import('./pages/Team'));
-const Projects = lazy(() => import('./pages/Projects'));
-const Payroll = lazy(() => import('./pages/Payroll'));
-const Performance = lazy(() => import('./pages/Performance'));
-const Admin = lazy(() => import('./pages/Admin'));
-const AdminTasks = lazy(() => import('./pages/AdminTasks'));
-const AdminReports = lazy(() => import('./pages/AdminReports'));
-const AdminPayroll = lazy(() => import('./pages/AdminPayroll'));
-const AdminDocuments = lazy(() => import('./pages/AdminDocuments'));
-const AdminAttendance = lazy(() => import('./pages/AdminAttendance'));
-const Employees = lazy(() => import('./pages/Employees'));
-const EmployeeDetail = lazy(() => import('./pages/EmployeeDetail'));
-const MyProfile = lazy(() => import('./pages/MyProfile'));
-const MyTasks = lazy(() => import('./pages/MyTasks'));
-const DailyReports = lazy(() => import('./pages/DailyReports'));
-const Meetings = lazy(() => import('./pages/Meetings'));
-const Leave = lazy(() => import('./pages/Leave'));
-const AdminLeave = lazy(() => import('./pages/AdminLeave'));
-const Documents = lazy(() => import('./pages/Documents'));
+// Automatically recover from stale chunk 404s right after a fresh deployment
+const lazyWithRetry = (importFn) =>
+  lazy(async () => {
+    try {
+      const mod = await importFn();
+      try { sessionStorage.removeItem('cti_chunk_retry'); } catch {}
+      return mod;
+    } catch (err) {
+      if (isChunkLoadError(err) && typeof window !== 'undefined') {
+        try {
+          const lastRetry = Number(sessionStorage.getItem('cti_chunk_retry') || 0);
+          if (Date.now() - lastRetry > 10000) {
+            sessionStorage.setItem('cti_chunk_retry', String(Date.now()));
+            window.location.reload();
+            return new Promise(() => {});
+          }
+        } catch {}
+      }
+      throw err;
+    }
+  });
+
+// Lazy loading heavy inner portal pages for fast initial boot
+const Dashboard = lazyWithRetry(() => import('./pages/Dashboard'));
+
+const Attendance = lazyWithRetry(() => import('./pages/Attendance'));
+const Timesheet = lazyWithRetry(() => import('./pages/Timesheet'));
+const Team = lazyWithRetry(() => import('./pages/Team'));
+const Projects = lazyWithRetry(() => import('./pages/Projects'));
+const Payroll = lazyWithRetry(() => import('./pages/Payroll'));
+const Performance = lazyWithRetry(() => import('./pages/Performance'));
+const Admin = lazyWithRetry(() => import('./pages/Admin'));
+const AdminTasks = lazyWithRetry(() => import('./pages/AdminTasks'));
+const AdminReports = lazyWithRetry(() => import('./pages/AdminReports'));
+const AdminPayroll = lazyWithRetry(() => import('./pages/AdminPayroll'));
+const AdminDocuments = lazyWithRetry(() => import('./pages/AdminDocuments'));
+const AdminAttendance = lazyWithRetry(() => import('./pages/AdminAttendance'));
+const Employees = lazyWithRetry(() => import('./pages/Employees'));
+const EmployeeDetail = lazyWithRetry(() => import('./pages/EmployeeDetail'));
+const MyProfile = lazyWithRetry(() => import('./pages/MyProfile'));
+const MyTasks = lazyWithRetry(() => import('./pages/MyTasks'));
+const DailyReports = lazyWithRetry(() => import('./pages/DailyReports'));
+const Meetings = lazyWithRetry(() => import('./pages/Meetings'));
+const Leave = lazyWithRetry(() => import('./pages/Leave'));
+const AdminLeave = lazyWithRetry(() => import('./pages/AdminLeave'));
+const Documents = lazyWithRetry(() => import('./pages/Documents'));
 
 const Toast = ({ message, show }) => {
   return (
@@ -74,6 +107,15 @@ class ErrorBoundary extends React.Component {
 
   componentDidCatch(error, errorInfo) {
     console.error("UI Render Error Caught:", error, errorInfo);
+    if (isChunkLoadError(error) && typeof window !== 'undefined') {
+      try {
+        const lastRetry = Number(sessionStorage.getItem('cti_chunk_retry') || 0);
+        if (Date.now() - lastRetry > 10000) {
+          sessionStorage.setItem('cti_chunk_retry', String(Date.now()));
+          window.location.reload();
+        }
+      } catch {}
+    }
   }
 
   componentDidUpdate(prevProps) {

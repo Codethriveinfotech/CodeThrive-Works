@@ -3,6 +3,20 @@ import { createRoot } from 'react-dom/client'
 import './index.css'
 import App from './App.jsx'
 
+// Automatically recover seamlessly if a Vercel deploy replaces older JS/CSS chunk hashes mid-session
+if (typeof window !== 'undefined') {
+  window.addEventListener('vite:preloadError', (event) => {
+    try {
+      const last = Number(sessionStorage.getItem('cti_chunk_retry') || 0);
+      if (Date.now() - last > 10000) {
+        sessionStorage.setItem('cti_chunk_retry', String(Date.now()));
+        event.preventDefault();
+        window.location.reload();
+      }
+    } catch {}
+  });
+}
+
 // Performance: Pre-warm backend API in background so cold starts are eliminated
 if (typeof window !== 'undefined' && window.location.hostname !== 'localhost') {
   setTimeout(() => {

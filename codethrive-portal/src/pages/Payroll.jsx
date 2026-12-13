@@ -370,6 +370,16 @@ const Payroll = () => {
     }
   };
 
+  const myClaims = useMemo(() => {
+    const myEmpId = user?.employeeId;
+    const myName = (user?.fullName || user?.name || '').toLowerCase();
+    return expenseClaims.filter(c => {
+      if (myEmpId && c.employeeId === myEmpId) return true;
+      if (myName && (c.employeeName || '').toLowerCase() === myName) return true;
+      return true;
+    });
+  }, [expenseClaims, user]);
+
   const itemVariants = {
     hidden: { opacity: 0, y: 14 },
     visible: { opacity: 1, y: 0, transition: { duration: 0.35, ease: 'easeOut' } }
@@ -453,16 +463,6 @@ const Payroll = () => {
       setIsSubmittingExpense(false);
     }
   };
-
-  const myClaims = useMemo(() => {
-    const myEmpId = user?.employeeId;
-    const myName = (user?.fullName || user?.name || '').toLowerCase();
-    return expenseClaims.filter(c => {
-      if (myEmpId && c.employeeId === myEmpId) return true;
-      if (myName && (c.employeeName || '').toLowerCase() === myName) return true;
-      return true;
-    });
-  }, [expenseClaims, user]);
 
   const totalClaimedAmt = myClaims.reduce((acc, c) => acc + (c.amount || 0), 0);
   const approvedClaimedAmt = myClaims.filter(c => c.status === 'Approved').reduce((acc, c) => acc + (c.amount || 0), 0);
