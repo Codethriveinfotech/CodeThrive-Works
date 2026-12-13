@@ -8,13 +8,39 @@ const classifyMessage = (rawMsg) => {
   const lower = msg.toLowerCase();
 
   if (
+    !lower.includes('account settings updated') &&
+    (
+      lower.includes('is blocked') ||
+      lower.includes('account blocked') ||
+      lower.includes('has been blocked') ||
+      lower.includes('login blocked') ||
+      lower.includes('nothing can be') ||
+      lower.includes('cannot be created') ||
+      lower.includes('cannot be assigned') ||
+      lower.includes('cannot be sent') ||
+      lower.includes('cannot be uploaded') ||
+      lower.includes('cannot be submitted') ||
+      lower.includes('suspended') ||
+      lower.includes('disabled')
+    )
+  ) {
+    return {
+      variant: 'danger',
+      title: 'Account Blocked',
+      tag: 'CodeThrive Infotech Portal • Restricted'
+    };
+  }
+
+  if (
     lower.includes('failed') ||
     lower.includes('error') ||
     lower.includes('cannot ') ||
     lower.includes('unable to') ||
     lower.includes('denied') ||
     lower.includes('not found') ||
-    lower.includes('unauthorized')
+    lower.includes('unauthorized') ||
+    lower.includes('not allowed') ||
+    lower.includes('restricted')
   ) {
     return {
       variant: 'danger',
