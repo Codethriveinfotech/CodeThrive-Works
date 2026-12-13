@@ -536,9 +536,13 @@ const Dashboard = () => {
 
   const openUpdateModal = (task) => {
     setTaskToUpdate(task);
+    const rawStatus = task.status;
+    const normalizedStatus = ['Pending', 'In Progress', 'Completed'].includes(rawStatus)
+      ? rawStatus
+      : (rawStatus === 'Approved' ? 'Completed' : (['Not Started', 'Blocked', 'On Hold'].includes(rawStatus) ? 'Pending' : 'In Progress'));
     setUpdateData({
       progressPercentage: task.progressPercentage || 0,
-      status: task.status || 'In Progress',
+      status: normalizedStatus,
       comment: ''
     });
     setIsUpdateModalOpen(true);
@@ -1248,11 +1252,8 @@ const Dashboard = () => {
                 required
                 style={{ background: '#070b15', borderColor: 'rgba(56, 189, 248, 0.22)', color: '#f8fafc', padding: '0.68rem 0.9rem', borderRadius: '10px' }}
               >
-                <option value="Not Started">Not Started</option>
+                <option value="Pending">Pending</option>
                 <option value="In Progress">In Progress</option>
-                <option value="On Hold">On Hold</option>
-                <option value="Blocked">Blocked</option>
-                <option value="Ready for Review">Ready for Review</option>
                 <option value="Completed">Completed</option>
               </select>
             </div>

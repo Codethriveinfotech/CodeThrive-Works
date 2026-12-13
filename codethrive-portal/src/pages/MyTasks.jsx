@@ -156,9 +156,13 @@ const MyTasks = () => {
 
   const openUpdateModal = (task) => {
     setSelectedTask(task);
+    const rawStatus = task.status;
+    const normalizedStatus = ['Pending', 'In Progress', 'Completed'].includes(rawStatus)
+      ? rawStatus
+      : (rawStatus === 'Approved' ? 'Completed' : (['Not Started', 'Blocked', 'On Hold'].includes(rawStatus) ? 'Pending' : 'In Progress'));
     setUpdateData({
       progressPercentage: task.progressPercentage || 0,
-      status: task.status || 'In Progress',
+      status: normalizedStatus,
       comment: ''
     });
     setIsUpdateModalOpen(true);
@@ -840,11 +844,7 @@ const MyTasks = () => {
                   required
                 >
                   <option value="Pending">Pending</option>
-                  <option value="Not Started">Not Started</option>
                   <option value="In Progress">In Progress</option>
-                  <option value="On Hold">On Hold</option>
-                  <option value="Blocked">Blocked</option>
-                  <option value="Ready for Review">Ready for Review</option>
                   <option value="Completed">Completed</option>
                 </select>
               </div>
