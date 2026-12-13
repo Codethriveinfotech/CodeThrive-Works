@@ -2475,6 +2475,10 @@ CodeThrive Infotech • Confidential Personnel Archive
   };
 
   const handleSaveSalary = async () => {
+    if (isCurrentEmpBlocked) {
+      showBlockedPopup(`This Employee ID (${employee?.employeeId || ''}) is blocked. Salary & bank details cannot be edited for this account.`);
+      return;
+    }
     if (!employee) return;
     try {
       await api.put(`/employees/${employee._id}`, {
@@ -4894,7 +4898,17 @@ CodeThrive Infotech • Confidential Personnel Archive
               {/* ──────────────────────────────────────────────────────────
                   STEP 1: SALARY STRUCTURE & BANK ACCOUNT (SETUP)
                  ────────────────────────────────────────────────────────── */}
-              <div className="detail-grid-2">
+              <div
+                className="detail-grid-2"
+                onClickCapture={(e) => {
+                  if (isCurrentEmpBlocked) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    showBlockedPopup(`This Employee ID (${employee.employeeId}) is blocked. Salary & payroll details cannot be edited for this account.`);
+                  }
+                }}
+                style={isCurrentEmpBlocked ? { opacity: 0.62, cursor: 'not-allowed' } : undefined}
+              >
                 {/* 1A. Bank & Salary Input Card */}
                 <Card title={<><Banknote size={16} style={{ marginRight: '0.5rem', color: '#38bdf8' }} /> 1. Salary Structure & Bank Account</>}>
                   <div style={{ display: 'flex', flexDirection: 'column', height: '100%', justifyContent: 'space-between' }}>
