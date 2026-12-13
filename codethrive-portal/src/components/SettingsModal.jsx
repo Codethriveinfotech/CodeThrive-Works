@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import Modal from './common/Modal';
-import { Shield, User, RefreshCw, LogOut, Check, Lock, ArrowLeft, Key, Eye, EyeOff, ArrowRight, ChevronRight } from 'lucide-react';
+import { Shield, User, RefreshCw, LogOut, Check, Lock, ArrowLeft, Key, Eye, EyeOff, ArrowRight, ChevronRight, Mail, ShieldCheck } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import api from '../utils/api';
@@ -139,7 +139,7 @@ const SettingsModal = ({ isOpen, onClose, isAdmin = false }) => {
     <Modal 
       isOpen={isOpen} 
       onClose={resetModalState} 
-      maxWidth="540px"
+      maxWidth="600px"
       title={
         showPasswordForm ? "Change Password" : 
         showEmailForm ? "Change Username / Email" : 
@@ -147,48 +147,35 @@ const SettingsModal = ({ isOpen, onClose, isAdmin = false }) => {
       }
     >
       {showPasswordForm ? (
-        <form onSubmit={handlePasswordSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '1.1rem' }}>
-          
+        <form onSubmit={handlePasswordSubmit} className="settings-subform" autoComplete="off">
           <button
             type="button"
-            className="btn-outline-glass"
+            className="settings-back-btn"
             onClick={() => {
               setShowPasswordForm(false);
               setPasswordMsg({ type: '', text: '' });
             }}
-            style={{ fontSize: '0.8rem', padding: '0.35rem 0.75rem', alignSelf: 'flex-start', display: 'flex', alignItems: 'center', gap: '0.4rem', marginBottom: '0.2rem' }}
           >
             <ArrowLeft size={14} /> Back to Settings
           </button>
 
           {passwordMsg.text && (
-            <div style={{
-              padding: '0.75rem 1rem',
-              background: passwordMsg.type === 'success' ? 'rgba(16, 185, 129, 0.15)' : 'rgba(239, 68, 68, 0.15)',
-              border: `1px solid ${passwordMsg.type === 'success' ? '#10b981' : '#ef4444'}`,
-              borderRadius: '12px',
-              color: passwordMsg.type === 'success' ? '#34d399' : '#f87171',
-              fontSize: '0.875rem',
-              fontWeight: '600',
-              display: 'flex',
-              alignItems: 'center',
-              gap: '0.5rem'
-            }}>
-              {passwordMsg.type === 'success' ? <Check size={18} /> : <Shield size={18} />}
-              {passwordMsg.text}
+            <div className={`settings-alert ${passwordMsg.type === 'success' ? 'settings-alert--success' : 'settings-alert--error'}`}>
+              {passwordMsg.type === 'success' ? <Check size={17} /> : <Shield size={17} />}
+              <span>{passwordMsg.text}</span>
             </div>
           )}
 
-          <div style={{ background: 'rgba(15, 23, 42, 0.4)', padding: '1rem', borderRadius: '14px', border: '1px solid rgba(255,255,255,0.08)' }}>
-            <div className="form-group" style={{ marginBottom: '1rem' }}>
-              <label style={{ fontSize: '0.84rem', color: '#cbd5e1', fontWeight: 600, marginBottom: '0.4rem', display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
-                <Key size={14} /> Current Password
-              </label>
-              <div style={{ position: 'relative' }}>
+          <div className="settings-form-card">
+            <div className="settings-field">
+              <label htmlFor="settings-current-pwd">Current Password</label>
+              <div className="settings-input-wrap">
+                <Key size={15} className="settings-input-icon" />
                 <input
+                  id="settings-current-pwd"
                   type={showCurrentPwd ? 'text' : 'password'}
-                  className="input-field"
-                  style={{ paddingRight: '2.6rem', background: '#0b1220', borderColor: 'rgba(148,163,184,0.18)', borderRadius: '10px', height: '42px' }}
+                  autoComplete="current-password"
+                  className="settings-input settings-input--pwd"
                   placeholder="Enter current password"
                   value={passwordData.currentPassword}
                   onChange={(e) => setPasswordData({ ...passwordData, currentPassword: e.target.value })}
@@ -196,60 +183,72 @@ const SettingsModal = ({ isOpen, onClose, isAdmin = false }) => {
                 />
                 <button
                   type="button"
+                  className="settings-pwd-toggle"
                   onClick={() => setShowCurrentPwd(!showCurrentPwd)}
                   tabIndex="-1"
-                  style={{ position: 'absolute', right: '0.75rem', top: '50%', transform: 'translateY(-50%)', background: 'transparent', color: '#94a3b8', display: 'inline-flex', padding: '4px' }}
+                  aria-label={showCurrentPwd ? 'Hide password' : 'Show password'}
                 >
                   {showCurrentPwd ? <EyeOff size={16} /> : <Eye size={16} />}
                 </button>
               </div>
             </div>
 
-            <div className="form-group" style={{ marginBottom: '1rem' }}>
-              <label style={{ fontSize: '0.84rem', color: '#cbd5e1', fontWeight: 600, marginBottom: '0.4rem', display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
-                <Lock size={14} /> New Password
-              </label>
-              <div style={{ position: 'relative' }}>
+            <div className="settings-field">
+              <label htmlFor="settings-new-pwd">New Password</label>
+              <div className="settings-input-wrap">
+                <Lock size={15} className="settings-input-icon" />
                 <input
+                  id="settings-new-pwd"
                   type={showNewPwd ? 'text' : 'password'}
-                  className="input-field"
-                  style={{ paddingRight: '2.6rem', background: '#0b1220', borderColor: 'rgba(148,163,184,0.18)', borderRadius: '10px', height: '42px' }}
-                  placeholder="Enter new password (min 6 chars)"
+                  autoComplete="new-password"
+                  className="settings-input settings-input--pwd"
+                  placeholder="Enter new password (min. 6 chars)"
                   value={passwordData.newPassword}
                   onChange={(e) => setPasswordData({ ...passwordData, newPassword: e.target.value })}
                   required
                 />
                 <button
                   type="button"
+                  className="settings-pwd-toggle"
                   onClick={() => setShowNewPwd(!showNewPwd)}
                   tabIndex="-1"
-                  style={{ position: 'absolute', right: '0.75rem', top: '50%', transform: 'translateY(-50%)', background: 'transparent', color: '#94a3b8', display: 'inline-flex', padding: '4px' }}
+                  aria-label={showNewPwd ? 'Hide password' : 'Show password'}
                 >
                   {showNewPwd ? <EyeOff size={16} /> : <Eye size={16} />}
                 </button>
               </div>
             </div>
 
-            <div className="form-group" style={{ marginBottom: '0' }}>
-              <label style={{ fontSize: '0.84rem', color: '#cbd5e1', fontWeight: 600, marginBottom: '0.4rem', display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
-                <Lock size={14} /> Confirm New Password
-              </label>
-              <input
-                type={showNewPwd ? 'text' : 'password'}
-                className="input-field"
-                style={{ background: '#0b1220', borderColor: 'rgba(148,163,184,0.18)', borderRadius: '10px', height: '42px' }}
-                placeholder="Re-enter new password"
-                value={passwordData.confirmPassword}
-                onChange={(e) => setPasswordData({ ...passwordData, confirmPassword: e.target.value })}
-                required
-              />
+            <div className="settings-field">
+              <label htmlFor="settings-confirm-pwd">Confirm New Password</label>
+              <div className="settings-input-wrap">
+                <ShieldCheck size={15} className="settings-input-icon" />
+                <input
+                  id="settings-confirm-pwd"
+                  type={showNewPwd ? 'text' : 'password'}
+                  autoComplete="new-password"
+                  className="settings-input"
+                  placeholder="Re-enter new password"
+                  value={passwordData.confirmPassword}
+                  onChange={(e) => setPasswordData({ ...passwordData, confirmPassword: e.target.value })}
+                  required
+                />
+              </div>
+              {passwordData.confirmPassword && (
+                <div
+                  className="settings-pwd-match"
+                  style={{ color: passwordData.newPassword === passwordData.confirmPassword ? '#34d399' : '#f87171' }}
+                >
+                  {passwordData.newPassword === passwordData.confirmPassword ? '✓ Passwords match' : '✗ Passwords do not match'}
+                </div>
+              )}
             </div>
           </div>
 
-          <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '0.8rem', marginTop: '0.5rem', borderTop: '1px solid rgba(255, 255, 255, 0.08)', paddingTop: '1rem' }}>
-            <button 
-              type="button" 
-              className="btn-outline-glass" 
+          <div className="settings-subform-footer">
+            <button
+              type="button"
+              className="settings-close-btn"
               onClick={() => {
                 setShowPasswordForm(false);
                 setPasswordMsg({ type: '', text: '' });
@@ -257,19 +256,18 @@ const SettingsModal = ({ isOpen, onClose, isAdmin = false }) => {
             >
               Cancel
             </button>
-            <button 
-              type="submit" 
-              className="btn-primary-glow" 
+            <button
+              type="submit"
+              className="settings-primary-btn"
               disabled={isSavingPassword}
-              style={{ display: 'flex', alignItems: 'center', gap: '0.4rem' }}
             >
               {isSavingPassword ? (
                 <>
-                  <RefreshCw size={16} className="spin" /> Updating...
+                  <RefreshCw size={15} className="spin" /> Updating...
                 </>
               ) : (
                 <>
-                  <Lock size={16} /> Update Password
+                  <span>Update Password</span> <ArrowRight size={15} />
                 </>
               )}
             </button>
@@ -277,72 +275,68 @@ const SettingsModal = ({ isOpen, onClose, isAdmin = false }) => {
         </form>
       ) : showEmailForm ? (
         /* ─── CHANGE EMAIL FORM ─── */
-        <form onSubmit={handleEmailSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '1.1rem' }}>
+        <form onSubmit={handleEmailSubmit} className="settings-subform" autoComplete="off">
           <button
             type="button"
-            className="btn-outline-glass"
+            className="settings-back-btn"
             onClick={() => { setShowEmailForm(false); setEmailMsg({ type: '', text: '' }); }}
-            style={{ fontSize: '0.8rem', padding: '0.35rem 0.75rem', alignSelf: 'flex-start', display: 'flex', alignItems: 'center', gap: '0.4rem', marginBottom: '0.2rem' }}
           >
             <ArrowLeft size={14} /> Back to Settings
           </button>
 
           {emailMsg.text && (
-            <div style={{
-              padding: '0.75rem 1rem',
-              background: emailMsg.type === 'success' ? 'rgba(16,185,129,0.15)' : 'rgba(239,68,68,0.15)',
-              border: `1px solid ${emailMsg.type === 'success' ? '#10b981' : '#ef4444'}`,
-              borderRadius: '12px',
-              color: emailMsg.type === 'success' ? '#34d399' : '#f87171',
-              fontSize: '0.875rem', fontWeight: '600',
-              display: 'flex', alignItems: 'center', gap: '0.5rem'
-            }}>
-              {emailMsg.type === 'success' ? <Check size={18} /> : <Shield size={18} />}
-              {emailMsg.text}
+            <div className={`settings-alert ${emailMsg.type === 'success' ? 'settings-alert--success' : 'settings-alert--error'}`}>
+              {emailMsg.type === 'success' ? <Check size={17} /> : <Shield size={17} />}
+              <span>{emailMsg.text}</span>
             </div>
           )}
 
-          <div style={{ background: 'rgba(15,23,42,0.4)', padding: '1rem', borderRadius: '14px', border: '1px solid rgba(255,255,255,0.08)' }}>
-            <div style={{ marginBottom: '1rem', padding: '0.65rem 0.9rem', background: 'rgba(99,102,241,0.1)', borderRadius: '10px', border: '1px solid rgba(99,102,241,0.2)' }}>
-              <div style={{ fontSize: '0.72rem', color: 'rgba(255,255,255,0.4)', marginBottom: '0.2rem', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Current Username / Email</div>
-              <div style={{ fontSize: '0.9rem', fontWeight: 600, color: '#a5b4fc' }}>{user?.email || '—'}</div>
+          <div className="settings-form-card">
+            <div className="settings-current-box">
+              <Mail size={17} color="#60a5fa" style={{ flexShrink: 0 }} />
+              <div>
+                <span className="settings-current-label">Current Username / Email</span>
+                <span className="settings-current-val">{user?.email || '—'}</span>
+              </div>
             </div>
 
-            <div className="form-group" style={{ marginBottom: '1rem' }}>
-              <label style={{ fontSize: '0.85rem', color: '#cbd5e1', fontWeight: 600, marginBottom: '0.4rem', display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
-                <User size={14} /> New Email / Username
-              </label>
-              <input
-                type="email"
-                className="input-field"
-                placeholder="Enter new email address"
-                value={emailData.newEmail}
-                onChange={(e) => setEmailData({ ...emailData, newEmail: e.target.value })}
-                required
-                id="settings-new-email"
-              />
-            </div>
-
-            <div className="form-group" style={{ marginBottom: '0' }}>
-              <label style={{ fontSize: '0.84rem', color: '#cbd5e1', fontWeight: 600, marginBottom: '0.4rem', display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
-                <Key size={14} /> Current Password (to confirm)
-              </label>
-              <div style={{ position: 'relative' }}>
+            <div className="settings-field">
+              <label htmlFor="settings-new-email">New Email / Username</label>
+              <div className="settings-input-wrap">
+                <Mail size={15} className="settings-input-icon" />
                 <input
+                  id="settings-new-email"
+                  type="email"
+                  autoComplete="off"
+                  className="settings-input"
+                  placeholder="Enter new email address"
+                  value={emailData.newEmail}
+                  onChange={(e) => setEmailData({ ...emailData, newEmail: e.target.value })}
+                  required
+                />
+              </div>
+            </div>
+
+            <div className="settings-field">
+              <label htmlFor="settings-email-password">Current Password (to confirm)</label>
+              <div className="settings-input-wrap">
+                <Key size={15} className="settings-input-icon" />
+                <input
+                  id="settings-email-password"
                   type={showEmailPwd ? 'text' : 'password'}
-                  className="input-field"
-                  style={{ paddingRight: '2.6rem', background: '#0b1220', borderColor: 'rgba(148,163,184,0.18)', borderRadius: '10px', height: '42px' }}
+                  autoComplete="current-password"
+                  className="settings-input settings-input--pwd"
                   placeholder="Enter your current password"
                   value={emailData.currentPassword}
                   onChange={(e) => setEmailData({ ...emailData, currentPassword: e.target.value })}
                   required
-                  id="settings-email-password"
                 />
                 <button
                   type="button"
+                  className="settings-pwd-toggle"
                   onClick={() => setShowEmailPwd(!showEmailPwd)}
                   tabIndex="-1"
-                  style={{ position: 'absolute', right: '0.75rem', top: '50%', transform: 'translateY(-50%)', background: 'transparent', color: '#94a3b8', display: 'inline-flex', padding: '4px' }}
+                  aria-label={showEmailPwd ? 'Hide password' : 'Show password'}
                 >
                   {showEmailPwd ? <EyeOff size={16} /> : <Eye size={16} />}
                 </button>
@@ -350,10 +344,28 @@ const SettingsModal = ({ isOpen, onClose, isAdmin = false }) => {
             </div>
           </div>
 
-          <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '0.8rem', marginTop: '0.5rem', borderTop: '1px solid rgba(255,255,255,0.08)', paddingTop: '1rem' }}>
-            <button type="button" className="btn-outline-glass" onClick={() => { setShowEmailForm(false); setEmailMsg({ type: '', text: '' }); }}>Cancel</button>
-            <button type="submit" className="btn-primary-glow" disabled={isSavingEmail} style={{ display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
-              {isSavingEmail ? <><RefreshCw size={16} className="spin" /> Updating...</> : <><Check size={16} /> Update Username</>}
+          <div className="settings-subform-footer">
+            <button
+              type="button"
+              className="settings-close-btn"
+              onClick={() => { setShowEmailForm(false); setEmailMsg({ type: '', text: '' }); }}
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              className="settings-primary-btn"
+              disabled={isSavingEmail}
+            >
+              {isSavingEmail ? (
+                <>
+                  <RefreshCw size={15} className="spin" /> Updating...
+                </>
+              ) : (
+                <>
+                  <span>Update Username</span> <ArrowRight size={15} />
+                </>
+              )}
             </button>
           </div>
         </form>
@@ -435,7 +447,7 @@ const SettingsModal = ({ isOpen, onClose, isAdmin = false }) => {
             >
               <div className="settings-row-left">
                 <div className="settings-tile-icon settings-tile-icon--blue">
-                  <User size={16} />
+                  <Mail size={16} />
                 </div>
                 <div className="settings-row-text">
                   <div className="settings-tile-title">Change Username</div>
@@ -443,8 +455,7 @@ const SettingsModal = ({ isOpen, onClose, isAdmin = false }) => {
                 </div>
               </div>
               <div className="settings-row-right">
-                <span className="settings-row-chip">Edit</span>
-                <ChevronRight size={16} className="settings-action-chevron" />
+                <ChevronRight size={17} className="settings-action-chevron" />
               </div>
             </button>
 
@@ -464,8 +475,7 @@ const SettingsModal = ({ isOpen, onClose, isAdmin = false }) => {
                 </div>
               </div>
               <div className="settings-row-right">
-                <span className="settings-row-chip">Update</span>
-                <ChevronRight size={16} className="settings-action-chevron" />
+                <ChevronRight size={17} className="settings-action-chevron" />
               </div>
             </button>
           </div>
