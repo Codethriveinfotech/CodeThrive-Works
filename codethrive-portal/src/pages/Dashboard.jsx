@@ -1099,10 +1099,10 @@ const Dashboard = () => {
               </div>
 
               <div className="shift-gauge-stats">
-                <span>
-                  Logged: <strong>{renderDuration(totalShiftLoggedSeconds)}</strong> of <strong>8h 00m</strong>
+                <span style={{ whiteSpace: 'nowrap' }}>
+                  Logged: <strong>{renderDuration(totalShiftLoggedSeconds)}</strong> of <strong style={{ whiteSpace: 'nowrap' }}>8h 00m</strong>
                 </span>
-                <span>
+                <span style={{ whiteSpace: 'nowrap' }}>
                   {shiftProgressPercent >= 100 ? (
                     <span className="text-emerald-400 font-semibold">&bull; Shift Target Completed</span>
                   ) : (
@@ -1123,8 +1123,10 @@ const Dashboard = () => {
               <div className="sm-item">
                 <span className="sm-label"><Coffee size={12} /> Break Allowance</span>
                 <div className="break-budget-bar-wrap">
-                  <span className="sm-value" style={{ fontSize: '0.82rem' }}>
-                    Tea: {renderDuration(liveBreakDuration)} / 30m &bull; Lunch: {renderDuration(liveLunchDuration)} / 1h 00m
+                  <span className="sm-value" style={{ fontSize: '0.8rem' }}>
+                    <span style={{ whiteSpace: 'nowrap' }}>Tea: {renderDuration(liveBreakDuration)} / 30m</span>
+                    {' '}&bull;{' '}
+                    <span style={{ whiteSpace: 'nowrap' }}>Lunch: {renderDuration(liveLunchDuration)} / 1h 00m</span>
                   </span>
                 </div>
               </div>
