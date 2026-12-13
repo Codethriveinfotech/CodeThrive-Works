@@ -452,30 +452,6 @@ const AdminDocuments = () => {
           </span>
         </motion.div>
 
-        <motion.div className="payroll-metric-card emerald" whileHover={{ y: -3 }}>
-          <div className="metric-ambient-accent emerald"></div>
-          <div className="metric-corner-glow emerald"></div>
-          <div className="payroll-card-top">
-            <div className="metric-label-stack">
-              <span className="metric-title">Company Policies</span>
-              <span className="metric-sub-caption">Visible to all staff</span>
-            </div>
-            <div className="metric-icon-wrapper emerald">
-              <Globe size={19} />
-            </div>
-          </div>
-          <div className="metric-value-row">
-            <span className="metric-val">{stats.publicCount}</span>
-            <span className="metric-pill-code emerald">POLICY</span>
-          </div>
-          <div className="metric-visual-track">
-            <div className="metric-visual-fill emerald" style={{ width: stats.publicCount > 0 ? '100%' : '24%' }}></div>
-          </div>
-          <span className="metric-micro-tag emerald">
-            <CheckCircle2 size={13} /> Shared Documents
-          </span>
-        </motion.div>
-
         <motion.div className="payroll-metric-card amber" whileHover={{ y: -3 }}>
           <div className="metric-ambient-accent amber"></div>
           <div className="metric-corner-glow amber"></div>
@@ -521,6 +497,30 @@ const AdminDocuments = () => {
           </div>
           <span className="metric-micro-tag purple">
             <FileCheck size={13} /> Staff Credentials
+          </span>
+        </motion.div>
+
+        <motion.div className="payroll-metric-card emerald" whileHover={{ y: -3 }}>
+          <div className="metric-ambient-accent emerald"></div>
+          <div className="metric-corner-glow emerald"></div>
+          <div className="payroll-card-top">
+            <div className="metric-label-stack">
+              <span className="metric-title">Company Policies</span>
+              <span className="metric-sub-caption">Visible to all staff</span>
+            </div>
+            <div className="metric-icon-wrapper emerald">
+              <Globe size={19} />
+            </div>
+          </div>
+          <div className="metric-value-row">
+            <span className="metric-val">{stats.publicCount}</span>
+            <span className="metric-pill-code emerald">POLICY</span>
+          </div>
+          <div className="metric-visual-track">
+            <div className="metric-visual-fill emerald" style={{ width: stats.publicCount > 0 ? '100%' : '24%' }}></div>
+          </div>
+          <span className="metric-micro-tag emerald">
+            <CheckCircle2 size={13} /> Shared Documents
           </span>
         </motion.div>
       </div>

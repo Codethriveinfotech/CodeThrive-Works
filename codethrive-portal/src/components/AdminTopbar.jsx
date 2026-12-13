@@ -2,7 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { 
   Search, Settings, ChevronDown, UserCheck, ChevronRight, User, RefreshCw, Menu,
   Bell, BellRing, Download, MessageCircle, FileText, CheckCircle2, Calendar, ShieldCheck,
-  ShieldAlert, Clock, CheckCheck, Sparkles, ArrowRight
+  ShieldAlert, Clock, CheckCheck, Sparkles, ArrowRight, X
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useNavigate } from 'react-router-dom';
@@ -32,6 +32,14 @@ const AdminTopbar = () => {
   };
 
   const [notifications, setNotifications] = useState([]);
+  const [dismissedNotifIds, setDismissedNotifIds] = useState(() => {
+    try {
+      const saved = JSON.parse(localStorage.getItem('cti_dismissed_notifs') || '[]');
+      return Array.isArray(saved) ? saved.map(String) : [];
+    } catch {
+      return [];
+    }
+  });
   const [isGeneratingPdf, setIsGeneratingPdf] = useState(false);
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [registeredStaff, setRegisteredStaff] = useState([]);
@@ -61,13 +69,39 @@ const AdminTopbar = () => {
     };
   }, []);
 
-  const unreadNotifications = notifications.filter(n => !n.isRead);
+  const persistDismissedNotif = (id) => {
+    const key = String(id || '');
+    if (!key) return;
+    setDismissedNotifIds(prev => {
+      if (prev.includes(key)) return prev;
+      const next = [...prev, key].slice(-200);
+      try {
+        localStorage.setItem('cti_dismissed_notifs', JSON.stringify(next));
+      } catch {}
+      return next;
+    });
+  };
+
+  const activeNotifications = notifications.filter(n => !n.isRead && !dismissedNotifIds.includes(String(n._id || n.id)));
+  const unreadNotifications = activeNotifications;
   const isMonthEndAlertActive = isMonthEndToday() && localStorage.getItem(getMonthNotifKey()) !== 'true';
   const unreadCount = unreadNotifications.length + (isMonthEndAlertActive ? 1 : 0);
   const hasUnreadNotif = unreadCount > 0;
 
+  const handleDismissNotification = async (e, notif) => {
+    e.stopPropagation();
+    const id = notif._id || notif.id;
+    persistDismissedNotif(id);
+    setNotifications(prev => prev.filter(n => String(n._id || n.id) !== String(id)));
+    try {
+      await api.put(`/notifications/${id}/read`).catch(() => null);
+    } catch {}
+  };
+
   const handleMarkAllRead = async () => {
     try {
+      const ids = activeNotifications.map(n => String(n._id || n.id));
+      ids.forEach(persistDismissedNotif);
       await api.put('/notifications/read-all').catch(() => null);
       setNotifications(prev => prev.map(n => ({ ...n, isRead: true })));
       if (isMonthEndToday()) {
@@ -79,10 +113,12 @@ const AdminTopbar = () => {
   };
 
   const handleNotificationClick = async (notif) => {
+    const id = notif._id || notif.id;
     try {
+      persistDismissedNotif(id);
+      setNotifications(prev => prev.filter(n => String(n._id || n.id) !== String(id)));
       if (!notif.isRead) {
-        await api.put(`/notifications/${notif._id || notif.id}/read`).catch(() => null);
-        setNotifications(prev => prev.map(n => ((n._id && n._id === notif._id) || (n.id && n.id === notif.id)) ? { ...n, isRead: true } : n));
+        await api.put(`/notifications/${id}/read`).catch(() => null);
       }
       setShowNotifDropdown(false);
       if (notif.actionLink) {
@@ -635,29 +671,52 @@ const AdminTopbar = () => {
                       </span>
                     )}
                   </div>
-                  {unreadCount > 0 && (
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
+                    {unreadCount > 0 && (
+                      <button
+                        type="button"
+                        onClick={handleMarkAllRead}
+                        style={{
+                          background: 'none',
+                          border: 'none',
+                          color: '#38bdf8',
+                          fontSize: '0.72rem',
+                          fontWeight: 700,
+                          cursor: 'pointer',
+                          display: 'flex',
+                          alignItems: 'center',
+                          gap: '4px',
+                          padding: '3px 6px',
+                          borderRadius: '6px'
+                        }}
+                        title="Mark all as read"
+                      >
+                        <CheckCheck size={13} />
+                        <span>Clear all</span>
+                      </button>
+                    )}
                     <button
                       type="button"
-                      onClick={handleMarkAllRead}
+                      onClick={() => setShowNotifDropdown(false)}
+                      aria-label="Close Notification Center"
+                      title="Close"
                       style={{
-                        background: 'none',
-                        border: 'none',
-                        color: '#38bdf8',
-                        fontSize: '0.72rem',
-                        fontWeight: 700,
-                        cursor: 'pointer',
+                        width: '28px',
+                        height: '28px',
+                        borderRadius: '8px',
+                        background: 'rgba(255, 255, 255, 0.06)',
+                        border: '1px solid rgba(255, 255, 255, 0.14)',
+                        color: '#cbd5e1',
                         display: 'flex',
                         alignItems: 'center',
-                        gap: '4px',
-                        padding: '3px 6px',
-                        borderRadius: '6px'
+                        justifyContent: 'center',
+                        cursor: 'pointer',
+                        transition: 'all 0.2s ease'
                       }}
-                      title="Mark all as read"
                     >
-                      <CheckCheck size={13} />
-                      <span>Mark all read</span>
+                      <X size={15} />
                     </button>
-                  )}
+                  </div>
                 </div>
 
                 <div style={{ padding: '0.9rem' }}>
@@ -730,21 +789,17 @@ const AdminTopbar = () => {
                   )}
 
                   {/* Employee Live Notifications List */}
-                  {notifications && notifications.length > 0 ? (
+                  {activeNotifications.length > 0 ? (
                     <div style={{ maxHeight: '340px', overflowY: 'auto', paddingRight: '2px' }}>
-                      {notifications.map((notif) => (
+                      {activeNotifications.map((notif) => (
                         <div
                           key={notif._id || notif.id}
                           onClick={() => handleNotificationClick(notif)}
                           style={{
-                            padding: '0.75rem 0.85rem',
+                            padding: '0.75rem 2.1rem 0.75rem 0.85rem',
                             borderRadius: '12px',
-                            background: notif.isRead
-                              ? 'rgba(255, 255, 255, 0.02)'
-                              : (notif.notificationType === 'Security' ? 'rgba(239, 68, 68, 0.1)' : 'rgba(56, 189, 248, 0.09)'),
-                            border: notif.isRead
-                              ? '1px solid rgba(255, 255, 255, 0.06)'
-                              : (notif.notificationType === 'Security' ? '1px solid rgba(239, 68, 68, 0.45)' : '1px solid rgba(56, 189, 248, 0.35)'),
+                            background: notif.notificationType === 'Security' ? 'rgba(239, 68, 68, 0.1)' : 'rgba(56, 189, 248, 0.09)',
+                            border: notif.notificationType === 'Security' ? '1px solid rgba(239, 68, 68, 0.45)' : '1px solid rgba(56, 189, 248, 0.35)',
                             cursor: 'pointer',
                             display: 'flex',
                             gap: '0.75rem',
@@ -753,9 +808,32 @@ const AdminTopbar = () => {
                             marginBottom: '0.5rem',
                             position: 'relative'
                           }}
-                          onMouseOver={e => e.currentTarget.style.background = notif.isRead ? 'rgba(255, 255, 255, 0.06)' : 'rgba(56, 189, 248, 0.16)'}
-                          onMouseOut={e => e.currentTarget.style.background = notif.isRead ? 'rgba(255, 255, 255, 0.02)' : 'rgba(56, 189, 248, 0.09)'}
+                          onMouseOver={e => e.currentTarget.style.background = 'rgba(56, 189, 248, 0.16)'}
+                          onMouseOut={e => e.currentTarget.style.background = notif.notificationType === 'Security' ? 'rgba(239, 68, 68, 0.1)' : 'rgba(56, 189, 248, 0.09)'}
                         >
+                          <button
+                            type="button"
+                            onClick={(e) => handleDismissNotification(e, notif)}
+                            aria-label="Dismiss notification"
+                            title="Dismiss"
+                            style={{
+                              position: 'absolute',
+                              top: '8px',
+                              right: '8px',
+                              width: '22px',
+                              height: '22px',
+                              borderRadius: '6px',
+                              background: 'rgba(255, 255, 255, 0.06)',
+                              border: '1px solid rgba(255, 255, 255, 0.14)',
+                              color: '#94a3b8',
+                              display: 'flex',
+                              alignItems: 'center',
+                              justifyContent: 'center',
+                              cursor: 'pointer'
+                            }}
+                          >
+                            <X size={12} />
+                          </button>
                           <div style={{
                             width: '32px',
                             height: '32px',
