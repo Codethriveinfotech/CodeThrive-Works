@@ -784,89 +784,104 @@ const AdminPayroll = () => {
         }
       />
 
-      {/* KPI Stats — Crisp Unified Obsidian Executive Cards */}
+      {/* KPI Stats — Matched with Employee Payroll Executive Glass Cards */}
       {viewMode === 'list' && (
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(230px, 1fr))', gap: '1rem' }}>
-          {[
-            {
-              label: 'TOTAL PAYROLL DISBURSED',
-              value: `₹${stats.totalDisbursed.toLocaleString()}`,
-              sub: 'Monthly Net Disbursement',
-              accent: '#34d399',
-              bg: 'rgba(16, 185, 129, 0.14)',
-              border: 'rgba(52, 211, 153, 0.3)',
-              icon: <DollarSign size={18} color="#34d399" />
-            },
-            {
-              label: 'PAYSLIPS PROCESSED',
-              value: stats.paidCount,
-              sub: 'Completed & Released',
-              accent: '#38bdf8',
-              bg: 'rgba(56, 189, 248, 0.14)',
-              border: 'rgba(56, 189, 248, 0.3)',
-              icon: <CheckCircle2 size={18} color="#38bdf8" />
-            },
-            {
-              label: 'PENDING RELEASE',
-              value: stats.processingCount,
-              sub: 'Awaiting Approval',
-              accent: '#fbbf24',
-              bg: 'rgba(245, 158, 11, 0.14)',
-              border: 'rgba(251, 191, 36, 0.3)',
-              icon: <Zap size={18} color="#fbbf24" />
-            },
-            {
-              label: 'AVERAGE EMPLOYEE PAYOUT',
-              value: `₹${stats.avgSalary.toLocaleString()}`,
-              sub: 'Per Staff Net Average',
-              accent: '#818cf8',
-              bg: 'rgba(99, 102, 241, 0.14)',
-              border: 'rgba(129, 140, 248, 0.3)',
-              icon: <TrendingUp size={18} color="#818cf8" />
-            }
-          ].map((kpi) => (
-            <div
-              key={kpi.label}
-              style={{
-                background: '#080d1a',
-                borderRadius: '16px',
-                border: '1px solid rgba(255, 255, 255, 0.08)',
-                borderTop: `2px solid ${kpi.accent}`,
-                padding: '1.15rem 1.3rem',
-                display: 'flex',
-                flexDirection: 'column',
-                gap: '0.7rem',
-                boxShadow: '0 8px 24px -10px rgba(0, 0, 0, 0.55)'
-              }}
-            >
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '0.75rem' }}>
-                <span style={{ fontSize: '0.71rem', fontWeight: 700, letterSpacing: '0.07em', color: '#94a3b8' }}>
-                  {kpi.label}
-                </span>
-                <div
-                  style={{
-                    width: '36px',
-                    height: '36px',
-                    borderRadius: '10px',
-                    background: kpi.bg,
-                    border: `1px solid ${kpi.border}`,
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    flexShrink: 0
-                  }}
-                >
-                  {kpi.icon}
-                </div>
+        <div className="payroll-metrics-grid">
+          <motion.div className="payroll-metric-card emerald" whileHover={{ y: -3 }}>
+            <div className="metric-ambient-accent emerald"></div>
+            <div className="metric-corner-glow emerald"></div>
+            <div className="payroll-card-top">
+              <div className="metric-label-stack">
+                <span className="metric-title">Total Payroll Disbursed</span>
+                <span className="metric-sub-caption">Monthly net disbursement</span>
               </div>
-              <div style={{ fontSize: '1.7rem', fontWeight: 800, color: '#f8fafc', fontFamily: 'ui-monospace, monospace', lineHeight: 1.05 }}>
-                {kpi.value}
-              </div>
-              <div style={{ fontSize: '0.77rem', fontWeight: 600, color: kpi.accent }}>
-                {kpi.sub}
+              <div className="metric-icon-wrapper emerald">
+                <DollarSign size={19} />
               </div>
             </div>
-          ))}
+            <div className="metric-value-row">
+              <span className="metric-val">₹{stats.totalDisbursed.toLocaleString()}</span>
+              <span className="metric-pill-code emerald">NET</span>
+            </div>
+            <div className="metric-visual-track">
+              <div className="metric-visual-fill emerald" style={{ width: stats.totalDisbursed > 0 ? '100%' : '26%' }}></div>
+            </div>
+            <span className="metric-micro-tag emerald">
+              <CheckCircle2 size={13} /> Disbursement Active
+            </span>
+          </motion.div>
+
+          <motion.div className="payroll-metric-card blue" whileHover={{ y: -3 }}>
+            <div className="metric-ambient-accent blue"></div>
+            <div className="metric-corner-glow blue"></div>
+            <div className="payroll-card-top">
+              <div className="metric-label-stack">
+                <span className="metric-title">Payslips Processed</span>
+                <span className="metric-sub-caption">Completed &amp; released</span>
+              </div>
+              <div className="metric-icon-wrapper blue">
+                <CheckCircle2 size={19} />
+              </div>
+            </div>
+            <div className="metric-value-row">
+              <span className="metric-val">{stats.paidCount}</span>
+              <span className="metric-pill-code blue">ISSUED</span>
+            </div>
+            <div className="metric-visual-track">
+              <div className="metric-visual-fill blue" style={{ width: stats.paidCount > 0 ? '100%' : '24%' }}></div>
+            </div>
+            <span className="metric-micro-tag blue">
+              <Sparkles size={13} /> Verified Statements
+            </span>
+          </motion.div>
+
+          <motion.div className="payroll-metric-card amber" whileHover={{ y: -3 }}>
+            <div className="metric-ambient-accent amber"></div>
+            <div className="metric-corner-glow amber"></div>
+            <div className="payroll-card-top">
+              <div className="metric-label-stack">
+                <span className="metric-title">Pending Release</span>
+                <span className="metric-sub-caption">Awaiting approval</span>
+              </div>
+              <div className="metric-icon-wrapper amber">
+                <Zap size={19} />
+              </div>
+            </div>
+            <div className="metric-value-row">
+              <span className="metric-val">{stats.processingCount}</span>
+              <span className="metric-pill-code amber">QUEUE</span>
+            </div>
+            <div className="metric-visual-track">
+              <div className="metric-visual-fill amber" style={{ width: stats.processingCount > 0 ? '70%' : '20%' }}></div>
+            </div>
+            <span className="metric-micro-tag amber">
+              <ShieldCheck size={13} /> Processing Queue
+            </span>
+          </motion.div>
+
+          <motion.div className="payroll-metric-card purple" whileHover={{ y: -3 }}>
+            <div className="metric-ambient-accent purple"></div>
+            <div className="metric-corner-glow purple"></div>
+            <div className="payroll-card-top">
+              <div className="metric-label-stack">
+                <span className="metric-title">Average Employee Payout</span>
+                <span className="metric-sub-caption">Per staff net average</span>
+              </div>
+              <div className="metric-icon-wrapper purple">
+                <TrendingUp size={19} />
+              </div>
+            </div>
+            <div className="metric-value-row">
+              <span className="metric-val">₹{stats.avgSalary.toLocaleString()}</span>
+              <span className="metric-pill-code purple">AVG</span>
+            </div>
+            <div className="metric-visual-track">
+              <div className="metric-visual-fill purple" style={{ width: stats.avgSalary > 0 ? '82%' : '32%' }}></div>
+            </div>
+            <span className="metric-micro-tag purple">
+              <Calendar size={13} /> Current Pay Cycle
+            </span>
+          </motion.div>
         </div>
       )}
 
