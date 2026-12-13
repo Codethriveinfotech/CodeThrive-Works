@@ -11,7 +11,9 @@ if (typeof window !== 'undefined') {
       if (Date.now() - last > 10000) {
         sessionStorage.setItem('cti_chunk_retry', String(Date.now()));
         event.preventDefault();
-        window.location.reload();
+        const url = new URL(window.location.href);
+        url.searchParams.set('v', String(Date.now()));
+        window.location.replace(url.toString());
       }
     } catch {}
   });

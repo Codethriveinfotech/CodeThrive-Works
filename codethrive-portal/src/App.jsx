@@ -31,6 +31,16 @@ const isChunkLoadError = (err) => {
   );
 };
 
+const cacheBustReload = () => {
+  try {
+    const url = new URL(window.location.href);
+    url.searchParams.set('v', String(Date.now()));
+    window.location.replace(url.toString());
+  } catch {
+    window.location.reload();
+  }
+};
+
 // Automatically recover from stale chunk 404s right after a fresh deployment
 const lazyWithRetry = (importFn) =>
   lazy(async () => {
@@ -44,7 +54,7 @@ const lazyWithRetry = (importFn) =>
           const lastRetry = Number(sessionStorage.getItem('cti_chunk_retry') || 0);
           if (Date.now() - lastRetry > 10000) {
             sessionStorage.setItem('cti_chunk_retry', String(Date.now()));
-            window.location.reload();
+            cacheBustReload();
             return new Promise(() => {});
           }
         } catch {}
@@ -113,7 +123,7 @@ class ErrorBoundary extends React.Component {
         const lastRetry = Number(sessionStorage.getItem('cti_chunk_retry') || 0);
         if (Date.now() - lastRetry > 10000) {
           sessionStorage.setItem('cti_chunk_retry', String(Date.now()));
-          window.location.reload();
+          cacheBustReload();
         }
       } catch {}
     }

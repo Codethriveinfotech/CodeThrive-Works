@@ -20,7 +20,7 @@ import { generatePsgStylePayslipPdf } from '../utils/psgPayslipPdf.js';
 import { 
   Banknote, Plus, Search, CheckCircle2, X, Zap, Eye, Printer, Users, 
   Sparkles, DollarSign, TrendingUp, ShieldCheck, Download, FileText,
-  FileCheck, Paperclip, Receipt, Clock
+  FileCheck, Paperclip, Receipt, Clock, Calendar
 } from 'lucide-react';
 import './Payroll.css';
 
