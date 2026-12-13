@@ -625,7 +625,7 @@ const AdminDocuments = () => {
         </div>
 
         {/* 4. DOCUMENTS GRID VIEW */}
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(310px, 1fr))', gap: '1.25rem' }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 280px), 1fr))', gap: '1.15rem' }}>
           {filteredDocs.map((doc, idx) => {
             const typeStyle = getDocTypeColor(doc.documentType);
             const isEmployeeDoc = !doc.isPublic;
@@ -836,7 +836,7 @@ const AdminDocuments = () => {
                 <div style={{ fontSize: '1.05rem', fontWeight: 800, color: '#f8fafc', marginTop: '0.2rem' }}>{selectedDocPreview.title}</div>
               </div>
 
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.85rem' }}>
+              <div className="form-grid-2-pro">
                 <div style={{ background: 'rgba(255,255,255,0.03)', padding: '0.75rem', borderRadius: '10px' }}>
                   <div style={{ fontSize: '0.74rem', color: '#94a3b8' }}>Category</div>
                   <div style={{ fontSize: '0.88rem', fontWeight: 700, color: '#38bdf8' }}>{selectedDocPreview.documentType}</div>
@@ -950,7 +950,7 @@ const AdminDocuments = () => {
             />
           </div>
 
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
+          <div className="form-grid-2-pro">
             <div className="form-group">
               <label className="field-label" style={{ fontWeight: 700, color: '#e2e8f0', fontSize: '0.88rem', marginBottom: '6px', display: 'block' }}>
                 Company Document Category

@@ -19,14 +19,23 @@
   border: 1px solid rgba(255, 255, 255, 0.09);
   border-radius: 16px;
   padding: 1.45rem 1.85rem;
-  display: flex;
-  justify-content: space-between;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-rows: auto auto;
   align-items: center;
-  gap: 1.75rem;
+  column-gap: 1.75rem;
+  row-gap: 0.45rem;
   position: relative;
   overflow: hidden;
   box-shadow: 0 12px 32px -12px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.07);
   transition: border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.hero-quote-wrap {
+  grid-column: 1;
+  grid-row: 2;
+  min-width: 0;
+  z-index: 1;
 }
 
 .dashboard-hero .daily-quote-card.hero-quote {
@@ -77,17 +86,20 @@
 }
 
 .hero-content {
+  grid-column: 1;
+  grid-row: 1;
   display: flex;
   flex-direction: column;
   gap: 0.45rem;
-  flex: 1;
   min-width: 0;
-  padding-right: 2.25rem;
+  padding-right: 1.5rem;
   z-index: 1;
 }
 
 /* Passport Size Photo Frame on Right */
 .hero-passport-container {
+  grid-column: 2;
+  grid-row: 1 / span 2;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -399,7 +411,8 @@
 
 @media (max-width: 600px) {
   .quick-hub-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 0.65rem !important;
   }
 }
 
@@ -567,48 +580,71 @@
 @media (max-width: 768px) {
   .dashboard-container {
     padding: 0.25rem 0 !important;
-    gap: 0.75rem !important;
+    gap: 0.85rem !important;
     width: 100% !important;
     box-sizing: border-box !important;
   }
 
   .dashboard-hero {
-    padding: 1rem 0.85rem !important;
-    gap: 0.85rem !important;
+    padding: 0.95rem 0.9rem !important;
+    column-gap: 0.75rem !important;
+    row-gap: 0.65rem !important;
     border-radius: 14px !important;
     width: 100% !important;
     box-sizing: border-box !important;
-    align-items: flex-start !important;
+    align-items: center !important;
+  }
+
+  .hero-content {
+    padding-right: 0 !important;
+    gap: 0.4rem !important;
+  }
+
+  .hero-passport-container {
+    grid-row: 1 !important;
+    align-self: flex-start !important;
+  }
+
+  .hero-quote-wrap {
+    grid-column: 1 / -1 !important;
+    grid-row: 2 !important;
   }
 
   .passport-photo-frame {
-    width: 74px !important;
-    height: 96px !important;
+    width: 64px !important;
+    height: 78px !important;
     padding: 2.5px !important;
+    border-radius: 10px !important;
   }
 
   .passport-photo-placeholder .passport-initials {
-    font-size: 1.15rem !important;
+    font-size: 1.05rem !important;
+  }
+
+  .passport-photo-placeholder .passport-label {
+    font-size: 0.56rem !important;
+    padding: 0.08rem 0.36rem !important;
   }
 
   .passport-badge-label {
-    font-size: 0.6rem !important;
-    padding: 0.12rem 0.4rem !important;
+    font-size: 0.56rem !important;
+    padding: 0.14rem 0.42rem !important;
+    margin-top: 0.28rem !important;
   }
 
   .hero-title {
     flex-direction: row !important;
     align-items: center !important;
-    gap: 0.5rem !important;
-    font-size: 1.25rem !important;
-    line-height: 1.2 !important;
+    gap: 0.42rem !important;
+    font-size: 1.1rem !important;
+    line-height: 1.22 !important;
   }
 
   .hero-greeting-text {
     display: flex !important;
     flex-direction: column !important;
     align-items: flex-start !important;
-    gap: 0.1rem !important;
+    gap: 0.08rem !important;
   }
 
   .hero-greeting-text span {
@@ -618,12 +654,38 @@
 
   .hero-badges {
     flex-wrap: wrap !important;
-    gap: 0.4rem !important;
+    gap: 0.38rem !important;
   }
 
   .hero-badge {
-    padding: 0.25rem 0.6rem !important;
-    font-size: 0.75rem !important;
+    padding: 0.22rem 0.55rem !important;
+    font-size: 0.72rem !important;
+  }
+
+  .quick-hub-card {
+    padding: 0.8rem 0.78rem !important;
+    gap: 0.6rem !important;
+    border-radius: 13px !important;
+  }
+
+  .hub-icon-wrapper {
+    width: 36px !important;
+    height: 36px !important;
+    border-radius: 10px !important;
+  }
+
+  .hub-text-group h4 {
+    font-size: 0.84rem !important;
+    margin-bottom: 0.1rem !important;
+  }
+
+  .hub-text-group p {
+    font-size: 0.7rem !important;
+    line-height: 1.25 !important;
+  }
+
+  .hub-arrow-badge {
+    display: none !important;
   }
 
   .hero-actions {
@@ -642,37 +704,39 @@
   }
 
   .metrics-grid {
-    grid-template-columns: 1fr !important;
-    gap: 0.75rem !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 0.65rem !important;
     width: 100% !important;
   }
 
   .metric-card {
-    padding: 1rem 1.1rem !important;
-    border-radius: 14px !important;
+    padding: 0.85rem 0.78rem !important;
+    gap: 0.6rem !important;
+    border-radius: 13px !important;
     width: 100% !important;
     box-sizing: border-box !important;
   }
 
-  .metric-action-arrow,
-  .hub-arrow-badge {
-    display: flex !important;
-    width: 30px !important;
-    height: 30px !important;
-    opacity: 1 !important;
-    background: rgba(255, 255, 255, 0.08) !important;
-    border: 1px solid rgba(255, 255, 255, 0.15) !important;
-    border-radius: 8px !important;
-    margin-left: auto !important;
-    color: #cbd5e1 !important;
+  .metric-icon-wrapper {
+    width: 36px !important;
+    height: 36px !important;
+    border-radius: 10px !important;
   }
 
-  .metric-card.clickable:active .metric-action-arrow,
-  .quick-hub-card:active .hub-arrow-badge {
-    opacity: 1 !important;
-    background: rgba(99, 102, 241, 0.25) !important;
-    border-color: rgba(99, 102, 241, 0.45) !important;
-    color: #a5b4fc !important;
+  .metric-label {
+    font-size: 0.68rem !important;
+  }
+
+  .metric-value {
+    font-size: 1.25rem !important;
+  }
+
+  .metric-subtext {
+    font-size: 0.68rem !important;
+  }
+
+  .metric-action-arrow {
+    display: none !important;
   }
 }
 
@@ -1960,7 +2024,13 @@
 
 @media (max-width: 640px) {
   .weekly-days-strip {
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 420px) {
+  .weekly-days-strip {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 

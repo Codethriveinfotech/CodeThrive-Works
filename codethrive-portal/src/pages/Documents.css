@@ -985,16 +985,20 @@
   .documents-hero-banner {
     flex-direction: column;
     align-items: flex-start;
-    gap: 1.25rem;
+    gap: 1rem;
+    padding: 1.05rem 0.95rem;
   }
   .doc-metrics-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.65rem;
   }
   .doc-types-grid {
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.65rem;
   }
   .doc-toolbar-card {
     flex-direction: column;
     align-items: stretch;
+    padding: 0.85rem;
   }
 }

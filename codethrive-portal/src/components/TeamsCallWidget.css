@@ -1014,24 +1014,28 @@
 /* 📱 MOBILE RESPONSIVE STYLES FOR CONTACT HUB (Strictly applied only below 768px - Desktop view remains 100% unchanged) */
 @media (max-width: 768px) {
   .teams-widget-container {
-    bottom: 16px !important;
-    right: 16px !important;
+    bottom: 12px !important;
+    right: 12px !important;
+  }
+
+  .teams-fab-group {
+    gap: 0.5rem !important;
   }
 
   .teams-trigger-btn {
-    width: 50px !important;
-    height: 50px !important;
-    box-shadow: 0 8px 24px rgba(16, 185, 129, 0.6) !important;
+    width: 42px !important;
+    height: 42px !important;
+    box-shadow: 0 6px 18px rgba(16, 185, 129, 0.48) !important;
   }
 
   .teams-panel-card {
-    width: calc(100vw - 32px) !important;
-    max-width: 400px !important;
+    width: calc(100vw - 24px) !important;
+    max-width: 390px !important;
     right: 0 !important;
-    bottom: 125px !important;
-    max-height: 75vh !important;
-    border-radius: 20px !important;
-    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.75) !important;
+    bottom: 108px !important;
+    max-height: 72vh !important;
+    border-radius: 18px !important;
+    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.78) !important;
   }
 
   .teams-panel-header {

@@ -227,9 +227,9 @@
     display: flex !important;
     align-items: center;
     justify-content: center;
-    width: 38px;
-    height: 38px;
-    border-radius: 10px;
+    width: 36px;
+    height: 36px;
+    border-radius: 9px;
     background: rgba(255, 255, 255, 0.08);
     border: 1px solid var(--glass-border);
     color: var(--text-main);
@@ -244,13 +244,73 @@
   }
 
   .topbar {
-    padding: 0.5rem 0.85rem !important;
-    height: 60px !important;
-    gap: 0.5rem !important;
+    padding: 0 0.7rem !important;
+    height: 58px !important;
+    gap: 0.4rem !important;
+    width: 100% !important;
+    max-width: 100vw !important;
+    box-sizing: border-box !important;
+    overflow: hidden;
+  }
+
+  .topbar-left-group {
+    gap: 0.48rem !important;
+    min-width: 0 !important;
+    flex: 1 1 auto !important;
+  }
+
+  .topbar-brand-display {
+    gap: 0.42rem !important;
+    min-width: 0 !important;
+  }
+
+  .topbar-logo-img {
+    width: 27px !important;
+    height: 27px !important;
+  }
+
+  .topbar-brand-names {
+    gap: 0.25rem !important;
+    overflow: hidden;
+  }
+
+  .topbar-brand-main,
+  .topbar-brand-sub {
+    font-size: 0.84rem !important;
+    letter-spacing: 0.35px !important;
+    white-space: nowrap !important;
   }
 
   .topbar-actions {
-    gap: 0.6rem !important;
+    gap: 0.38rem !important;
+    flex-shrink: 0 !important;
+  }
+
+  .topbar-circle-btn {
+    width: 34px !important;
+    height: 34px !important;
+    flex-shrink: 0 !important;
+  }
+
+  .topbar-reg-btn {
+    padding: 0.36rem 0.55rem !important;
+    gap: 0.3rem !important;
+    font-size: 0.78rem !important;
+  }
+
+  .topbar-divider {
+    display: none !important;
+  }
+
+  .topbar-profile-pill {
+    padding: 0.12rem !important;
+    border-radius: 50% !important;
+  }
+
+  .topbar-profile-pill .profile-avatar {
+    width: 32px !important;
+    height: 32px !important;
+    font-size: 0.78rem !important;
   }
 
   .topbar-search {
@@ -263,14 +323,16 @@
   }
 
   .main-content {
-    padding: 0.75rem 0.6rem !important;
+    padding: 0.75rem 0.65rem 5.5rem 0.65rem !important;
     width: 100% !important;
+    max-width: 100vw !important;
     box-sizing: border-box !important;
   }
 
   .profile-widget span,
   .profile-widget .user-email,
   .profile-widget .profile-info,
+  .topbar-user-info,
   .topbar-profile-chevron {
     display: none !important;
   }
@@ -282,34 +344,37 @@
   .topbar-notif-popover,
   .topbar-reg-popover {
     position: fixed !important;
-    top: 64px !important;
-    left: 12px !important;
-    right: 12px !important;
+    top: 62px !important;
+    left: 10px !important;
+    right: 10px !important;
     width: auto !important;
-    max-width: calc(100vw - 24px) !important;
-    max-height: 80vh !important;
+    max-width: calc(100vw - 20px) !important;
+    max-height: 76vh !important;
   }
 
-  /* Flexible 1-column layout for grid cards on mobile screens */
+  /* Flexible 2-col or 1-col layout on tablet/mobile */
   .dashboard-grid,
   .stats-grid,
   .cards-grid,
   .grid-2-col,
   .grid-3-col,
   .grid-4-col,
-  .metrics-grid,
   .reports-grid {
     grid-template-columns: 1fr !important;
-    gap: 1rem !important;
+    gap: 0.85rem !important;
   }
 
-  /* Responsive Tables for mobile touch scrolling */
-  table, 
-  .table-container, 
-  .data-table,
-  .responsive-table {
+  /* Responsive Tables for smooth horizontal touch scrolling */
+  .table-container,
+  .table-responsive,
+  .att-custom-table-wrapper,
+  .leave-table-card,
+  .emp-table-card,
+  .aa-table-card,
+  .payroll-table-card .table-responsive {
     display: block !important;
     width: 100% !important;
+    max-width: 100% !important;
     overflow-x: auto !important;
     -webkit-overflow-scrolling: touch !important;
   }
@@ -319,11 +384,11 @@
   .modal-card, 
   .dialog-card,
   .modal-box {
-    width: 94% !important;
+    width: 95% !important;
     max-width: 96vw !important;
     margin: 0 auto !important;
-    padding: 1.25rem !important;
-    border-radius: 18px !important;
+    padding: 1.1rem !important;
+    border-radius: 16px !important;
     max-height: 90vh !important;
     overflow-y: auto !important;
   }
@@ -349,7 +414,7 @@
   }
 
   .page-header {
-    margin-bottom: 1.25rem !important;
+    margin-bottom: 1.1rem !important;
   }
 
   .page-title {
@@ -358,6 +423,32 @@
 }
 
 @media (max-width: 480px) {
+  .topbar {
+    padding: 0 0.5rem !important;
+    height: 54px !important;
+  }
+
+  .topbar-logo-img {
+    width: 24px !important;
+    height: 24px !important;
+  }
+
+  .topbar-brand-main,
+  .topbar-brand-sub {
+    font-size: 0.74rem !important;
+    letter-spacing: 0.25px !important;
+  }
+
+  .topbar-circle-btn {
+    width: 31px !important;
+    height: 31px !important;
+  }
+
+  .topbar-profile-pill .profile-avatar {
+    width: 30px !important;
+    height: 30px !important;
+  }
+
   .topbar-search {
     display: none !important;
   }
@@ -367,7 +458,7 @@
   }
   
   .main-content {
-    padding: 0.5rem 0.4rem !important;
+    padding: 0.65rem 0.55rem 5.5rem 0.55rem !important;
   }
 }
 

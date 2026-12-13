@@ -3450,7 +3450,7 @@ CodeThrive Infotech • Confidential Personnel Archive
                     </span>
                   </div>
                 ) : (
-                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(320px, 1fr))', gap: '1rem' }}>
+                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 290px), 1fr))', gap: '1rem' }}>
                     {displayedReports.map(r => (
                       <div 
                         key={r._id}
@@ -3704,7 +3704,7 @@ CodeThrive Infotech • Confidential Personnel Archive
                           borderRadius: '12px',
                           padding: '1.1rem 1.25rem',
                           display: 'grid',
-                          gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))',
+                          gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 260px), 1fr))',
                           gap: '1.25rem',
                           border: '1px solid rgba(255, 255, 255, 0.05)'
                         }}>
@@ -3997,7 +3997,7 @@ CodeThrive Infotech • Confidential Personnel Archive
             {(!employee.sentByEmployee?.uploadedDocs || employee.sentByEmployee.uploadedDocs.length === 0) ? (
               <div className="empty-state">No verification documents uploaded by {employee.fullName} yet.</div>
             ) : (
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '1rem' }}>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 260px), 1fr))', gap: '1rem' }}>
                 {employee.sentByEmployee.uploadedDocs.map((doc, i) => {
                   const docUrl = doc.fileDataUrl || (doc.fileUrl ? (doc.fileUrl.startsWith('http') || doc.fileUrl.startsWith('blob:') || doc.fileUrl.startsWith('data:') ? doc.fileUrl : `http://localhost:5000/${doc.fileUrl}`) : '');
                   return (
@@ -5374,7 +5374,7 @@ CodeThrive Infotech • Confidential Personnel Archive
                   </div>
 
                   {/* Office Wi-Fi Public IP Configuration */}
-                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '1rem', alignItems: 'center' }}>
+                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 260px), 1fr))', gap: '1rem', alignItems: 'center' }}>
                     <div>
                       <label style={{ fontSize: '0.8rem', color: '#cbd5e1', fontWeight: 600, display: 'block', marginBottom: '0.35rem' }}>
                         Configured Office Wi-Fi Public IP Address

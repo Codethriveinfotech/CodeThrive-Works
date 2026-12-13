@@ -279,10 +279,49 @@
   gap: 1.1rem;
 }
 
-.form-row-2col {
+.form-row-2col,
+.form-grid-2-pro {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 1rem;
+}
+
+@media (max-width: 600px) {
+  .ct-modal-overlay {
+    padding: 0.65rem;
+  }
+
+  .ct-modal-content {
+    max-height: 92vh;
+    border-radius: 16px;
+  }
+
+  .ct-modal-header {
+    padding: 1rem 1.1rem;
+  }
+
+  .ct-modal-title {
+    font-size: 1.05rem;
+  }
+
+  .ct-modal-body {
+    padding: 1rem 1.1rem;
+  }
+
+  .ct-modal-footer {
+    padding: 0.9rem 1.1rem;
+  }
+
+  .form-row-2col,
+  .form-grid-2-pro {
+    grid-template-columns: 1fr;
+    gap: 0.8rem;
+  }
+
+  .modal-actions-footer {
+    flex-wrap: wrap;
+    gap: 0.6rem;
+  }
 }
 
 .form-label-pro {

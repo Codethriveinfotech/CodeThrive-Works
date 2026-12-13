@@ -304,7 +304,7 @@ const AdminTopbar = () => {
   return (
     <>
       <header className="topbar">
-        <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
+        <div className="topbar-left-group" style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', minWidth: 0 }}>
           <button 
             className="mobile-menu-toggle-btn"
             onClick={(e) => {
@@ -314,13 +314,14 @@ const AdminTopbar = () => {
             title="Toggle Mobile Menu"
             aria-label="Toggle Mobile Menu"
           >
-            <Menu size={22} color="#ffffff" />
+            <Menu size={20} color="#ffffff" />
           </button>
 
-          <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', userSelect: 'none' }}>
+          <div className="topbar-brand-display" style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', userSelect: 'none', minWidth: 0 }}>
             <img 
               src={logoImg} 
               alt="CodeThrive Infotech" 
+              className="topbar-logo-img"
               style={{ 
                 width: '34px', 
                 height: '34px', 
@@ -330,8 +331,8 @@ const AdminTopbar = () => {
                 flexShrink: 0
               }} 
             />
-            <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', lineHeight: 1 }}>
-              <span style={{ 
+            <div className="topbar-brand-names" style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', lineHeight: 1, minWidth: 0 }}>
+              <span className="topbar-brand-main" style={{ 
                 fontSize: '1.15rem', 
                 fontWeight: 900, 
                 letterSpacing: '0.8px',
@@ -342,7 +343,7 @@ const AdminTopbar = () => {
               }}>
                 CODETHRIVE
               </span>
-              <span style={{ 
+              <span className="topbar-brand-sub" style={{ 
                 fontSize: '1.12rem', 
                 fontWeight: 900, 
                 letterSpacing: '0.8px',
@@ -357,10 +358,11 @@ const AdminTopbar = () => {
           </div>
         </div>
         
-        <div className="topbar-actions" style={{ display: 'flex', alignItems: 'center', gap: '1.25rem', position: 'relative' }}>
+        <div className="topbar-actions" style={{ display: 'flex', alignItems: 'center', gap: '1.25rem', position: 'relative', flexShrink: 0 }}>
           {/* Registered Employees Onboarding Hub Option */}
           <div ref={regRef} style={{ position: 'relative' }}>
             <button 
+              className="topbar-reg-btn"
               onClick={() => setShowRegDropdown(!showRegDropdown)}
               title="Registered Employees Directory"
               style={{ 
@@ -484,6 +486,7 @@ const AdminTopbar = () => {
 
           {/* Global Portal Refresh Button */}
           <button 
+            className="topbar-circle-btn"
             onClick={handleGlobalRefresh}
             title="Global Refresh Workspace"
             style={{ 
@@ -502,11 +505,12 @@ const AdminTopbar = () => {
             onMouseOver={(e) => e.currentTarget.style.background = 'rgba(255,255,255,0.15)'}
             onMouseOut={(e) => e.currentTarget.style.background = 'rgba(255,255,255,0.05)'}
           >
-            <RefreshCw size={19} className={isRefreshing ? 'spin' : ''} />
+            <RefreshCw size={18} className={isRefreshing ? 'spin' : ''} />
           </button>
 
           {/* Portal Settings Button */}
           <button 
+            className="topbar-circle-btn"
             onClick={() => setIsSettingsOpen(true)}
             title="Portal Settings"
             style={{ 
@@ -525,12 +529,13 @@ const AdminTopbar = () => {
             onMouseOver={(e) => e.currentTarget.style.background = 'rgba(255,255,255,0.15)'}
             onMouseOut={(e) => e.currentTarget.style.background = 'rgba(255,255,255,0.05)'}
           >
-            <Settings size={20} />
+            <Settings size={18} />
           </button>
 
           {/* 🔔 Executive Notification Center (Placed AFTER Settings as requested) */}
           <div ref={notifRef} style={{ position: 'relative' }}>
             <button 
+              className="topbar-circle-btn"
               onClick={handleToggleNotif}
               title="Notifications & Month-End Audit Alerts"
               style={{ 
@@ -826,9 +831,9 @@ const AdminTopbar = () => {
             )}
           </div>
 
-          <div style={{ width: '1px', height: '24px', background: 'var(--border-color)' }}></div>
+          <div className="topbar-divider" style={{ width: '1px', height: '24px', background: 'var(--border-color)' }}></div>
 
-          <div className="profile-widget" style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', cursor: 'pointer' }} onClick={() => navigate('/admin/profile')}>
+          <div className="profile-widget topbar-profile-pill" style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', cursor: 'pointer' }} onClick={() => navigate('/admin/profile')}>
             <div className="profile-avatar" style={{ 
               width: '40px', height: '40px', borderRadius: '50%', 
               background: 'linear-gradient(135deg, var(--primary), #10b981)',

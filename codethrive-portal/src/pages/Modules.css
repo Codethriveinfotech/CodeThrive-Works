@@ -821,7 +821,8 @@
 
 @media (max-width: 768px) {
   .task-summary-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.65rem;
   }
   .task-filter-bar {
     flex-direction: column;

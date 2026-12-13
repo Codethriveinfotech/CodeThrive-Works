@@ -690,13 +690,13 @@ const Admin = () => {
       </Card>
 
       {/* 4. BOTTOM GRID: QUICK SUBMITTED REPORTS REVIEW & QUICK TASK ASSIGNMENT */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(450px, 1fr))', gap: '1.5rem' }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 420px), 1fr))', gap: '1.25rem' }}>
         
         {/* Submitted Daily Reports Review Panel */}
         <Card title={<><FileText size={18} color="#818cf8" style={{ marginRight: '0.5rem' }} /> Submitted Employee Daily Reports</>}>
           <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
             {recentReports.map(r => (
-              <div key={r._id} className="emp-task-card" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '0.85rem 1.15rem' }}>
+              <div key={r._id} className="emp-task-card" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.65rem', padding: '0.85rem 1.05rem' }}>
                 <div>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
                     <strong style={{ color: '#ffffff', fontSize: '0.92rem' }}>{r.empName}</strong>
@@ -759,7 +759,7 @@ const Admin = () => {
               />
             </div>
 
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.85rem' }}>
+            <div className="form-grid-2-pro">
               <div className="form-group" style={{ marginBottom: 0 }}>
                 <label style={{ fontSize: '0.8rem', color: '#94a3b8', marginBottom: '0.3rem' }}>Priority</label>
                 <select 

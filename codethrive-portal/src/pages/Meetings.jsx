@@ -145,7 +145,7 @@ const Meetings = () => {
         }
       />
 
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: '2rem' }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 280px), 1fr))', gap: '1.5rem' }}>
         
         {/* Today's Meetings */}
         <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
@@ -176,7 +176,7 @@ const Meetings = () => {
       {/* Completed Meetings */}
       <div>
         <h3 style={{ fontSize: '1.2rem', margin: '1rem 0', paddingBottom: '0.5rem', borderBottom: '1px solid var(--border-color)' }}>Past Meetings</h3>
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))', gap: '1.5rem' }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 280px), 1fr))', gap: '1.25rem' }}>
           {completedMeetings.length === 0 ? (
             <p style={{ color: 'var(--text-muted)' }}>No past meetings.</p>
           ) : (

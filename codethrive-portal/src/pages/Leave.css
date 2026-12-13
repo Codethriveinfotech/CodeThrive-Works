@@ -714,7 +714,7 @@
   }
 }
 
-@media (max-width: 480px) {
+@media (max-width: 360px) {
   .leave-metrics-grid {
     grid-template-columns: 1fr !important;
   }

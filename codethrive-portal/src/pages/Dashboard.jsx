@@ -745,8 +745,10 @@ const Dashboard = () => {
               <Briefcase size={13} /> {roleDisplay}
             </span>
           </div>
+        </div>
 
-          {/* Daily Motivational & Strength Quote */}
+        {/* Daily Motivational & Strength Quote */}
+        <div className="hero-quote-wrap">
           <DailyQuoteBanner variant="hero-quote" showBadge={false} />
         </div>
 

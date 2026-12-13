@@ -30,7 +30,7 @@ const Topbar = () => {
   return (
     <>
       <header className="topbar">
-        <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
+        <div className="topbar-left-group" style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', minWidth: 0 }}>
           <button 
             className="mobile-menu-toggle-btn"
             onClick={(e) => {
@@ -40,13 +40,14 @@ const Topbar = () => {
             title="Toggle Mobile Menu"
             aria-label="Toggle Mobile Menu"
           >
-            <Menu size={22} color="#ffffff" />
+            <Menu size={20} color="#ffffff" />
           </button>
 
-          <div className="topbar-brand-display" style={{ display: 'flex', alignItems: 'center', gap: '0.7rem' }}>
+          <div className="topbar-brand-display" style={{ display: 'flex', alignItems: 'center', gap: '0.7rem', minWidth: 0 }}>
             <img 
               src={logoImg} 
               alt="CodeThrive Infotech Logo" 
+              className="topbar-logo-img"
               style={{ 
                 width: '34px', 
                 height: '34px', 
@@ -56,8 +57,8 @@ const Topbar = () => {
                 flexShrink: 0
               }} 
             />
-            <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', lineHeight: 1 }}>
-              <span style={{ 
+            <div className="topbar-brand-names" style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', lineHeight: 1, minWidth: 0 }}>
+              <span className="topbar-brand-main" style={{ 
                 fontSize: '1.15rem', 
                 fontWeight: 900, 
                 letterSpacing: '0.8px',
@@ -68,7 +69,7 @@ const Topbar = () => {
               }}>
                 CODETHRIVE
               </span>
-              <span style={{ 
+              <span className="topbar-brand-sub" style={{ 
                 fontSize: '1.12rem', 
                 fontWeight: 900, 
                 letterSpacing: '0.8px',
@@ -83,9 +84,10 @@ const Topbar = () => {
           </div>
         </div>
         
-        <div className="topbar-actions" style={{ display: 'flex', alignItems: 'center', gap: '1rem', position: 'relative' }}>
+        <div className="topbar-actions" style={{ display: 'flex', alignItems: 'center', gap: '1rem', position: 'relative', flexShrink: 0 }}>
           {/* Global Portal Refresh Button */}
           <button 
+            className="topbar-circle-btn"
             onClick={handleGlobalRefresh}
             title="Global Refresh Workspace"
             style={{ 
@@ -104,11 +106,12 @@ const Topbar = () => {
             onMouseOver={(e) => e.currentTarget.style.background = 'rgba(255,255,255,0.15)'}
             onMouseOut={(e) => e.currentTarget.style.background = 'rgba(255,255,255,0.05)'}
           >
-            <RefreshCw size={19} className={isRefreshing ? 'spin-animation' : ''} />
+            <RefreshCw size={18} className={isRefreshing ? 'spin-animation' : ''} />
           </button>
 
           {/* Settings Trigger */}
           <button 
+            className="topbar-circle-btn"
             onClick={() => setIsSettingsOpen(true)}
             title="Portal Settings"
             style={{ 
@@ -127,13 +130,14 @@ const Topbar = () => {
             onMouseOver={(e) => e.currentTarget.style.background = 'rgba(255,255,255,0.15)'}
             onMouseOut={(e) => e.currentTarget.style.background = 'rgba(255,255,255,0.05)'}
           >
-            <Settings size={20} />
+            <Settings size={18} />
           </button>
 
-          <div style={{ height: '24px', width: '1px', background: 'var(--border-color)', margin: '0 0.25rem' }}></div>
+          <div className="topbar-divider" style={{ height: '24px', width: '1px', background: 'var(--border-color)', margin: '0 0.25rem' }}></div>
 
           {/* User Profile Pill */}
           <div 
+            className="profile-widget topbar-profile-pill"
             onClick={() => navigate('/employee/profile')}
             style={{ 
               display: 'flex', 
@@ -149,7 +153,7 @@ const Topbar = () => {
             onMouseOver={(e) => e.currentTarget.style.background = 'rgba(255,255,255,0.08)'}
             onMouseOut={(e) => e.currentTarget.style.background = 'rgba(255,255,255,0.03)'}
           >
-            <div style={{ 
+            <div className="profile-avatar" style={{ 
               width: '36px', 
               height: '36px', 
               borderRadius: '50%', 
@@ -178,16 +182,16 @@ const Topbar = () => {
               )}
             </div>
 
-            <div className="topbar-user-info" style={{ display: 'flex', flexDirection: 'column' }}>
-              <span style={{ fontSize: '0.85rem', fontWeight: 600, color: 'var(--text-main)', lineHeight: '1.2' }}>
+            <div className="topbar-user-info profile-info" style={{ display: 'flex', flexDirection: 'column' }}>
+              <span className="profile-name" style={{ fontSize: '0.85rem', fontWeight: 600, color: 'var(--text-main)', lineHeight: '1.2' }}>
                 {getDisplayName()}
               </span>
-              <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)', lineHeight: '1.2' }}>
+              <span className="profile-role" style={{ fontSize: '0.75rem', color: 'var(--text-muted)', lineHeight: '1.2' }}>
                 {getDisplayRole()}
               </span>
             </div>
             
-            <ChevronDown size={14} color="var(--text-muted)" />
+            <ChevronDown className="topbar-profile-chevron" size={14} color="var(--text-muted)" />
           </div>
         </div>
       </header>

@@ -625,7 +625,7 @@ const AdminTasks = () => {
             </select>
           </div>
 
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1.2rem' }}>
+          <div className="form-grid-2-pro">
             <div className="form-group" style={{ marginBottom: 0 }}>
               <label className="field-label">
                 <AlertCircle size={15} color="#818cf8" />
