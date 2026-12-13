@@ -702,7 +702,7 @@ const DailyReports = () => {
               onClick={() => { resetForm(); setIsSubmitModalOpen(true); }}
               className="btn-primary-glow"
             >
-              <PlusCircle size={18} /> + Submit Project Report
+              <PlusCircle size={18} /> Submit Project Report
             </button>
 
             <button 
