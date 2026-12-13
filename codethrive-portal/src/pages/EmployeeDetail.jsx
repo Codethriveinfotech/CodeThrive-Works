@@ -301,8 +301,13 @@ const DEFAULT_DEMO_EMPLOYEES = [
 // High-performance clean employee normalizer
 const enrichEmployee = (target) => {
   if (!target) return null;
+  const rawSt = String(target.user?.status || target.status || 'Active').trim().toLowerCase();
+  const normalizedStatus = ['inactive', 'suspended', 'blocked'].includes(rawSt)
+    ? 'Inactive'
+    : (rawSt === 'pending' ? 'Pending' : 'Active');
   return {
     ...target,
+    status: normalizedStatus,
     qualification: target.qualification || '',
     collegeName: target.collegeName || '',
     universityName: target.universityName || '',
@@ -1583,10 +1588,18 @@ const EmployeeDetail = () => {
     }
   };
 
+  const normalizeAccountStatus = (raw) => {
+    const s = String(raw || '').trim().toLowerCase();
+    if (['inactive', 'suspended', 'blocked'].includes(s)) return 'Inactive';
+    if (s === 'pending') return 'Pending';
+    return 'Active';
+  };
+
   const initFormState = (emp) => {
     if (!emp) return;
     setEditRole(emp.user?.role || 'employee');
-    setEditStatus(emp.status || 'Active');
+    const resolvedStatus = normalizeAccountStatus(emp.user?.status || emp.status);
+    setEditStatus(resolvedStatus);
     setEditWifiPolicy(emp.wifiAccessPolicy || emp.user?.wifiAccessPolicy || 'any');
     const defaultSal = emp.salaryAmount || (emp.fullName?.toLowerCase().includes('kirubakaran') ? 85000 : 75000);
     setEditSalary(defaultSal);
@@ -2324,7 +2337,7 @@ CodeThrive Infotech • Confidential Personnel Archive
   const handleSaveRoleStatus = async () => {
     if (!employee) return;
     try {
-      await api.put(`/employees/${employee._id}`, {
+      const res = await api.put(`/employees/${employee._id}`, {
         role: editRole,
         userRole: editRole,
         status: editStatus,
@@ -2332,18 +2345,37 @@ CodeThrive Infotech • Confidential Personnel Archive
         password: newPassword,
         wifiAccessPolicy: editWifiPolicy
       });
+      const serverEmp = res?.data?.data;
+      const updated = enrichEmployee({
+        ...employee,
+        ...(serverEmp || {}),
+        status: serverEmp?.status || editStatus,
+        wifiAccessPolicy: serverEmp?.wifiAccessPolicy || editWifiPolicy,
+        user: {
+          ...employee.user,
+          ...(serverEmp?.user || {}),
+          role: editRole,
+          status: (serverEmp?.user?.status || editStatus).toLowerCase(),
+          wifiAccessPolicy: editWifiPolicy
+        }
+      });
+      setEmployee(updated);
+      setAllEmployees(prev => {
+        const nextList = prev.map(item =>
+          String(item._id || item.id) === String(updated._id || updated.id) ? updated : item
+        );
+        try {
+          sessionStorage.setItem('cti_cached_employees', JSON.stringify(nextList));
+        } catch {}
+        return nextList;
+      });
+      setEditStatus(normalizeAccountStatus(updated.user?.status || updated.status));
+      setNewPassword('');
+      window.dispatchEvent(new CustomEvent('cti_global_refresh'));
+      alert(`Account Settings updated! Login Status set to '${editStatus}', Wi-Fi Policy to '${editWifiPolicy === 'office' ? 'Office Wi-Fi Only' : 'Other Wi-Fi (Any Network)'}' for ${employee.fullName}!`);
     } catch (err) {
-      console.warn('Updated locally');
+      alert('Failed to update account settings: ' + (err.response?.data?.message || err.message));
     }
-    const updated = {
-      ...employee,
-      status: editStatus,
-      wifiAccessPolicy: editWifiPolicy,
-      user: { ...employee.user, role: editRole, status: editStatus, wifiAccessPolicy: editWifiPolicy }
-    };
-    setEmployee(updated);
-    setNewPassword('');
-    alert(`Account Settings updated! Login Status set to '${editStatus}', Wi-Fi Policy to '${editWifiPolicy === 'office' ? 'Office Wi-Fi Only' : 'Other Wi-Fi (Any Network)'}' for ${employee.fullName}!`);
   };
 
   const handleSaveSalary = async () => {
@@ -5296,7 +5328,7 @@ CodeThrive Infotech • Confidential Personnel Archive
                       Account Status
                     </div>
                     <div>
-                      <StatusBadge status={employee.status || 'Active'} />
+                      <StatusBadge status={normalizeAccountStatus(employee.user?.status || employee.status)} />
                     </div>
                   </div>
 

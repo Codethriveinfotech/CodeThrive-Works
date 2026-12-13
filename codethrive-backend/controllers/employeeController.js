@@ -187,42 +187,68 @@ exports.updateEmployee = async (req, res) => {
     }
 
     // Synchronize User account changes (role, status, password) if provided
-    if (employee.user) {
-      const userDoc = await User.findById(employee.user);
+    const targetUserId = employee.user_id || employee.user;
+    let userDoc = targetUserId ? await User.findById(targetUserId) : null;
+    if (!userDoc && (employee.personalEmailAddress || employee.companyEmailAddress)) {
+      userDoc = await User.findOne({ email: employee.personalEmailAddress || employee.companyEmailAddress });
       if (userDoc) {
-        let userChanged = false;
-        if (req.body.userRole || req.body.role) {
-          userDoc.role = (req.body.userRole || req.body.role).toLowerCase();
-          userChanged = true;
-        }
-        if (req.body.userStatus || req.body.status) {
-          userDoc.status = (req.body.userStatus || req.body.status).toLowerCase();
-          userChanged = true;
-        }
-        if (req.body.password && req.body.password.trim().length > 0) {
-          userDoc.password = req.body.password.trim();
-          userChanged = true;
-        }
-        if (req.body.personalEmailAddress) {
-          userDoc.email = req.body.personalEmailAddress;
-          userChanged = true;
-        }
-        if (req.body.wifiAccessPolicy !== undefined) {
-          userDoc.wifiAccessPolicy = req.body.wifiAccessPolicy;
-          userChanged = true;
-        }
-        if (userChanged) {
-          await userDoc.save();
-        }
+        req.body.user = userDoc._id;
       }
     }
 
-    if (req.body.salaryStructure !== undefined || req.body.fatherName !== undefined || req.body.age !== undefined) {
+    const rawNextStatus = req.body.userStatus || req.body.status;
+    let normalizedEmpStatus = req.body.status;
+    if (rawNextStatus) {
+      const lowerSt = String(rawNextStatus).trim().toLowerCase();
+      if (lowerSt === 'inactive' || lowerSt === 'suspended' || lowerSt === 'blocked') {
+        normalizedEmpStatus = 'Inactive';
+      } else if (lowerSt === 'pending') {
+        normalizedEmpStatus = 'Pending';
+      } else if (lowerSt === 'active') {
+        normalizedEmpStatus = 'Active';
+      }
+      req.body.status = normalizedEmpStatus;
+    }
+
+    if (userDoc) {
+      let userChanged = false;
+      if (req.body.userRole || req.body.role) {
+        userDoc.role = String(req.body.userRole || req.body.role).toLowerCase();
+        userChanged = true;
+      }
+      if (rawNextStatus) {
+        userDoc.status = String(rawNextStatus).trim().toLowerCase();
+        userChanged = true;
+      }
+      if (req.body.password && req.body.password.trim().length > 0) {
+        userDoc.password = req.body.password.trim();
+        userChanged = true;
+      }
+      if (req.body.personalEmailAddress) {
+        userDoc.email = req.body.personalEmailAddress;
+        userChanged = true;
+      }
+      if (req.body.wifiAccessPolicy !== undefined) {
+        userDoc.wifiAccessPolicy = req.body.wifiAccessPolicy;
+        userChanged = true;
+      }
+      if (userChanged) {
+        await userDoc.save();
+      }
+    }
+
+    if (
+      req.body.salaryStructure !== undefined ||
+      req.body.fatherName !== undefined ||
+      req.body.age !== undefined ||
+      req.body.wifiAccessPolicy !== undefined ||
+      req.body.status !== undefined
+    ) {
       try {
         const { pool } = require('../config/db');
         if (pool) {
           await pool.query(
-            'ALTER TABLE employees ADD COLUMN IF NOT EXISTS salary_structure JSONB, ADD COLUMN IF NOT EXISTS father_name VARCHAR(255), ADD COLUMN IF NOT EXISTS age INTEGER;'
+            "ALTER TABLE employees ADD COLUMN IF NOT EXISTS salary_structure JSONB, ADD COLUMN IF NOT EXISTS father_name VARCHAR(255), ADD COLUMN IF NOT EXISTS age INTEGER, ADD COLUMN IF NOT EXISTS wifi_access_policy VARCHAR(50) DEFAULT 'any', ADD COLUMN IF NOT EXISTS status VARCHAR(50) DEFAULT 'Active';"
           );
           Employee._tableColumns = null;
         }
@@ -232,7 +258,7 @@ exports.updateEmployee = async (req, res) => {
     employee = await Employee.findByIdAndUpdate(req.params.id, req.body, {
       new: true,
       runValidators: true
-    }).populate('user', 'email role status');
+    }).populate('user', 'email role status wifiAccessPolicy');
 
     res.status(200).json({ success: true, data: employee });
   } catch (err) {
