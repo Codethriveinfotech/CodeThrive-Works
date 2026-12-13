@@ -1816,16 +1816,9 @@ const Attendance = () => {
           <div className="att-policy-header">
             <div className="att-policy-title-group">
               <span className="att-policy-badge">Standard Shift</span>
-              <h3>Work Schedule & Guidelines</h3>
+              <h3>Work Schedule &amp; Guidelines</h3>
               <p>Official shift timings, break allowances and attendance policies</p>
             </div>
-            <button 
-              className="btn btn-outline" 
-              onClick={() => setShowCorrectionModal(true)}
-              style={{ fontSize: '0.82rem', padding: '0.5rem 0.9rem', borderRadius: '10px' }}
-            >
-              Request Correction
-            </button>
           </div>
 
           <div className="att-policy-grid">
@@ -1841,13 +1834,13 @@ const Attendance = () => {
             </div>
 
             <div className="att-policy-item">
-              <div className="att-policy-icon" style={{ color: '#34d399' }}>
-                <ShieldCheck size={18} />
+              <div className="att-policy-icon" style={{ color: '#38bdf8' }}>
+                <CalIcon size={18} />
               </div>
               <div className="att-policy-details">
-                <span className="att-policy-label">Grace Window</span>
-                <span className="att-policy-val">15 Minutes (10:15 AM)</span>
-                <span className="att-policy-desc">Marked late if checked in after grace</span>
+                <span className="att-policy-label">Working Days</span>
+                <span className="att-policy-val">Monday – Saturday</span>
+                <span className="att-policy-desc">Sundays off / standard holiday schedule</span>
               </div>
             </div>
 
@@ -1858,18 +1851,18 @@ const Attendance = () => {
               <div className="att-policy-details">
                 <span className="att-policy-label">Break Allowance</span>
                 <span className="att-policy-val">1 Hour 30 Mins / Day</span>
-                <span className="att-policy-desc">Tea 30m & Lunch 1 hour combined</span>
+                <span className="att-policy-desc">Tea 30m &amp; Lunch 1 hour combined</span>
               </div>
             </div>
 
             <div className="att-policy-item">
-              <div className="att-policy-icon" style={{ color: '#38bdf8' }}>
-                <CalIcon size={18} />
+              <div className="att-policy-icon" style={{ color: '#34d399' }}>
+                <ShieldCheck size={18} />
               </div>
               <div className="att-policy-details">
-                <span className="att-policy-label">Working Days</span>
-                <span className="att-policy-val">Monday – Saturday</span>
-                <span className="att-policy-desc">Sundays off / standard holiday schedule</span>
+                <span className="att-policy-label">Grace Window</span>
+                <span className="att-policy-val">15 Minutes (10:15 AM)</span>
+                <span className="att-policy-desc">Marked late if checked in after grace</span>
               </div>
             </div>
           </div>

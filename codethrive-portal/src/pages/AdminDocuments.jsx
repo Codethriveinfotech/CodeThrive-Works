@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react';
-import api from '../utils/api';
+import api, { getFileUrl } from '../utils/api';
 import Card from '../components/common/Card';
 import StatusBadge from '../components/common/StatusBadge';
 import Modal from '../components/common/Modal';
@@ -30,8 +30,8 @@ const AdminDocuments = () => {
   const [uploadData, setUploadData] = useState({
     title: '',
     documentType: 'Offer Letter',
-    isPublic: false,
-    targetEmployeeId: '',
+    isPublic: true,
+    targetEmployeeId: 'company',
     file: null,
     fileName: '',
     fileDataUrl: ''
@@ -161,14 +161,13 @@ const AdminDocuments = () => {
     e.preventDefault();
     if (!uploadData.title) return alert('Please enter a document title');
 
+    const isCompanyScope = !uploadData.targetEmployeeId || uploadData.targetEmployeeId === 'company';
     let assignedEmp = null;
-    if (uploadData.targetEmployeeId && uploadData.targetEmployeeId !== 'company') {
+    if (!isCompanyScope) {
       assignedEmp = employees.find(emp => (emp._id === uploadData.targetEmployeeId || emp.id === uploadData.targetEmployeeId || emp.employeeId === uploadData.targetEmployeeId));
-    } else if (!uploadData.targetEmployeeId && employees.length > 0 && !uploadData.isPublic) {
-      assignedEmp = employees[0];
     }
 
-    const isPub = uploadData.targetEmployeeId === 'company' || uploadData.documentType === 'Company Policy' || uploadData.isPublic;
+    const isPub = isCompanyScope || uploadData.documentType === 'Company Policy' || uploadData.isPublic;
 
     const newDoc = {
       _id: 'doc_' + Date.now(),
@@ -223,8 +222,8 @@ const AdminDocuments = () => {
     setUploadData({
       title: '',
       documentType: 'Offer Letter',
-      isPublic: false,
-      targetEmployeeId: '',
+      isPublic: true,
+      targetEmployeeId: 'company',
       file: null,
       fileName: '',
       fileDataUrl: ''
@@ -325,15 +324,35 @@ const AdminDocuments = () => {
     }
   };
 
-  const handleDownloadDoc = (doc) => {
-    if (doc.fileDataUrl || doc.fileUrl) {
+  const handleDownloadDoc = async (doc) => {
+    const rawUrl = doc.fileDataUrl || (doc.fileUrl ? getFileUrl(doc.fileUrl) : '');
+    if (rawUrl && rawUrl !== '#') {
+      const fileName = doc.fileName || `${doc.title.replace(/\s+/g, '_')}.pdf`;
+      try {
+        if (!rawUrl.startsWith('data:') && !rawUrl.startsWith('blob:')) {
+          const res = await fetch(rawUrl);
+          if (res.ok) {
+            const blob = await res.blob();
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = fileName;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            showToast(`Downloading ${fileName}...`);
+            return;
+          }
+        }
+      } catch {}
       const a = document.createElement('a');
-      a.href = doc.fileDataUrl || doc.fileUrl;
-      a.download = doc.fileName || `${doc.title.replace(/\s+/g, '_')}.pdf`;
+      a.href = rawUrl;
+      a.download = fileName;
+      a.target = '_blank';
+      a.rel = 'noopener noreferrer';
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
-      showToast(`Downloading ${doc.fileName || doc.title}...`);
+      showToast(`Downloading ${fileName}...`);
     } else {
       alert(`Document ${doc.title} (${doc.fileSize || 'PDF'}) is securely registered in CodeThrive Vault.`);
     }

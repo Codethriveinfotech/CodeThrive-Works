@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import api from '../utils/api';
+import api, { getFileUrl } from '../utils/api';
 import Modal from '../components/common/Modal';
 import { useAuth } from '../context/AuthContext';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -11,6 +11,12 @@ import {
 import { formatDate } from '../utils/dateUtils';
 import DailyQuoteBanner from '../components/common/DailyQuoteBanner';
 import './Documents.css';
+
+const COMPANY_DOC_TYPES = [
+  'Offer Letter', 'Employee Handbook', 'Company Policy', 'NDA', 'Leave Form',
+  'Experience Certificate', 'Policy', 'Employee Contract', 'Legal Document',
+  'Tax Document', 'Experience Letter'
+];
 
 const SUPPORTED_CATEGORIES = [
   {
@@ -36,6 +42,15 @@ const SUPPORTED_CATEGORIES = [
     colorClass: 'policy',
     description: 'Additional course or skill certifications (if applicable). Enter the certificate name below while uploading.',
     tags: []
+  },
+  {
+    id: 'Company Documents',
+    name: 'Company Documents',
+    icon: Globe,
+    colorClass: 'company',
+    isAdminIssued: true,
+    description: 'Official company policies, offer letters, handbooks, NDAs & records issued by Admin / HR.',
+    tags: ['Offer Letter', 'Company Policy', 'Employee Handbook', 'NDA', 'Experience Certificate']
   }
 ];
 
@@ -176,23 +191,32 @@ const Documents = () => {
       const localDocs = JSON.parse(localStorage.getItem('cti_local_docs') || '[]');
       const sharedDocs = JSON.parse(localStorage.getItem('cti_shared_documents') || '[]');
 
-      const allMerged = [...docsList, ...sharedDocs, ...localDocs];
       const docMap = new Map();
       const myEmpId = (user?.employeeId || '').toLowerCase();
       const myUserId = String(user?._id || '');
       const myName = (user?.fullName || user?.name || '').trim().toLowerCase();
       const isUserAdmin = ['admin', 'superadmin', 'hr'].includes(user?.role?.toLowerCase());
 
-      allMerged.forEach(d => {
+      // Always keep all backend-authorized docs returned for this employee
+      docsList.forEach(d => {
+        if (d && (d._id || d.id)) {
+          docMap.set(d._id || d.id, d);
+        }
+      });
+
+      // Merge any locally cached or Admin-published shared docs belonging to this employee or company-wide
+      [...sharedDocs, ...localDocs].forEach(d => {
         if (!d || !(d._id || d.id)) return;
         const ownerObj = d.owner || {};
         const belongsToMe =
-          d.isPublic ||
+          d.isPublic === true ||
+          d.isPublic === 'true' ||
+          ownerObj.employeeId === 'COMPANY' ||
           isUserAdmin ||
           (myUserId && (String(ownerObj._id || '') === myUserId || String(d.owner || '') === myUserId || String(d.uploadedBy || '') === myUserId)) ||
           (myEmpId && (ownerObj.employeeId || '').toLowerCase() === myEmpId) ||
           (myName && (ownerObj.fullName || '').trim().toLowerCase() === myName);
-        if (belongsToMe) {
+        if (belongsToMe && !docMap.has(d._id || d.id)) {
           docMap.set(d._id || d.id, d);
         }
       });
@@ -329,12 +353,28 @@ const Documents = () => {
 
   const isAdmin = ['admin', 'superadmin', 'hr'].includes(user?.role?.toLowerCase());
 
+  const isCompanyDoc = (doc) => {
+    if (!doc) return false;
+    return (
+      doc.isPublic === true ||
+      doc.isPublic === 'true' ||
+      doc.owner?.employeeId === 'COMPANY' ||
+      COMPANY_DOC_TYPES.includes(doc.documentType)
+    );
+  };
+
   const isImageDoc = (doc) => {
     if (!doc) return false;
-    const url = (doc.fileUrl || doc.fileName || '').toLowerCase();
-    return url.startsWith('blob:') || 
-           url.startsWith('data:image/') || 
+    const url = (doc.fileDataUrl || doc.fileUrl || doc.fileName || '').toLowerCase();
+    return url.startsWith('blob:') ||
+           url.startsWith('data:image/') ||
            /\.(jpg|jpeg|png|webp|gif|svg)($|\?)/i.test(url);
+  };
+
+  const isPdfDoc = (doc) => {
+    if (!doc) return false;
+    const url = (doc.fileDataUrl || doc.fileUrl || doc.fileName || '').toLowerCase();
+    return url.startsWith('data:application/pdf') || /\.pdf($|\?)/i.test(url);
   };
 
   const getDocUrl = (doc) => {
@@ -344,7 +384,7 @@ const Documents = () => {
     if (doc.fileUrl.startsWith('http') || doc.fileUrl.startsWith('blob:') || doc.fileUrl.startsWith('data:')) {
       return doc.fileUrl;
     }
-    return `http://localhost:5000/${doc.fileUrl}`;
+    return getFileUrl(doc.fileUrl);
   };
 
   const [selectedViewDoc, setSelectedViewDoc] = useState(null);
@@ -359,9 +399,7 @@ const Documents = () => {
     if (!doc) return;
 
     const rawFileName = doc.fileName || `${doc.title ? doc.title.replace(/\s+/g, '_') : 'Document'}.pdf`;
-    const fileUrl = doc.fileUrl?.startsWith('http') || doc.fileUrl?.startsWith('blob:') || doc.fileUrl?.startsWith('data:')
-      ? doc.fileUrl 
-      : (doc.fileUrl ? `http://localhost:5000/${doc.fileUrl}` : null);
+    const fileUrl = getDocUrl(doc) || null;
 
     const triggerDownload = (blobOrUrl, name) => {
       const link = document.createElement('a');
@@ -408,11 +446,8 @@ const Documents = () => {
     if (activeCategory === 'Certificate') {
       return doc.documentType === 'Certificate' || doc.documentType === 'Academic Certificate';
     }
-    if (activeCategory === 'Policy') {
-      return [
-        'Offer Letter', 'Employee Handbook', 'Company Policy', 'NDA', 'Leave Form', 'Experience Certificate',
-        'Policy', 'Employee Contract', 'Legal Document', 'Tax Document', 'Experience Letter'
-      ].includes(doc.documentType);
+    if (activeCategory === 'Company Documents' || activeCategory === 'Policy') {
+      return isCompanyDoc(doc);
     }
     return doc.documentType === activeCategory;
   });
@@ -472,12 +507,7 @@ const Documents = () => {
             const isActive = activeCategory === cat.id;
             const catCount = documents.filter(d => {
               if (cat.id === 'Certificate') return d.documentType === 'Certificate' || d.documentType === 'Academic Certificate';
-              if (cat.id === 'Policy') {
-                return [
-                  'Offer Letter', 'Employee Handbook', 'Company Policy', 'NDA', 'Leave Form', 'Experience Certificate',
-                  'Policy', 'Employee Contract', 'Legal Document', 'Tax Document', 'Experience Letter'
-                ].includes(d.documentType);
-              }
+              if (cat.id === 'Company Documents' || cat.id === 'Policy') return isCompanyDoc(d);
               return d.documentType === cat.id;
             }).length;
 
@@ -519,19 +549,33 @@ const Documents = () => {
                 {/* Chip Bottom Action Row */}
                 <div className="chip-bottom-action-row">
                   <span className="chip-vault-indicator">
-                    <ShieldCheck size={13} color="#94a3b8" /> {cat.id === 'Course Certificate' ? 'If Applicable' : 'Secure Vault'}
+                    <ShieldCheck size={13} color="#94a3b8" /> {cat.isAdminIssued ? 'Issued by Admin' : (cat.id === 'Course Certificate' ? 'If Applicable' : 'Secure Vault')}
                   </span>
-                  <button 
-                    type="button"
-                    className={`chip-upload-btn ${cat.colorClass}`}
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      handleOpenUploadWithCategory(cat.id);
-                    }}
-                    title={`Upload ${cat.name}`}
-                  >
-                    <Plus size={13} /> Quick Upload
-                  </button>
+                  {cat.isAdminIssued ? (
+                    <button
+                      type="button"
+                      className={`chip-upload-btn ${cat.colorClass}`}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setActiveCategory('Company Documents');
+                      }}
+                      title="View Company Documents from Admin"
+                    >
+                      <Eye size={13} /> View Received
+                    </button>
+                  ) : (
+                    <button 
+                      type="button"
+                      className={`chip-upload-btn ${cat.colorClass}`}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        handleOpenUploadWithCategory(cat.id);
+                      }}
+                      title={`Upload ${cat.name}`}
+                    >
+                      <Plus size={13} /> Quick Upload
+                    </button>
+                  )}
                 </div>
               </div>
             );
@@ -556,6 +600,7 @@ const Documents = () => {
         <div className="doc-filter-pills">
           {[
             { id: 'All', label: 'All', icon: Layers },
+            { id: 'Company Documents', label: 'Company Documents', icon: Globe },
             { id: 'ID Proof', label: 'Identity Proofs', icon: UserCheck },
             { id: 'Certificate', label: 'Educational Certificates', icon: GraduationCap },
             { id: 'Course Certificate', label: 'Course Certificates', icon: Award }
@@ -593,7 +638,10 @@ const Documents = () => {
       ) : (
         <div className="doc-cards-grid">
           {filteredDocs.map((doc, index) => {
-            const catObj = SUPPORTED_CATEGORIES.find(c => c.id === doc.documentType) || {
+            const isReceivedFromAdmin = isCompanyDoc(doc);
+            const catObj = SUPPORTED_CATEGORIES.find(c =>
+              c.id === doc.documentType || (c.id === 'Company Documents' && isReceivedFromAdmin)
+            ) || {
               colorClass: 'other',
               icon: FileText
             };
@@ -626,7 +674,9 @@ const Documents = () => {
                     <div className={`doc-icon-wrapper ${catObj.colorClass}`}>
                       <IconComponent size={24} />
                     </div>
-                    <span className={`doc-type-badge ${catObj.colorClass}`}>{doc.documentType}</span>
+                    <span className={`doc-type-badge ${catObj.colorClass}`}>
+                      {isReceivedFromAdmin ? `${doc.documentType} • Admin` : doc.documentType}
+                    </span>
                   </div>
                 )}
 
@@ -701,14 +751,16 @@ const Documents = () => {
                     <Download size={15} /> Download
                   </button>
 
-                  <button 
-                    type="button"
-                    onClick={() => handleDelete(doc._id || doc.id)}
-                    className="btn-card-action btn-delete-action"
-                    title="Delete Document"
-                  >
-                    <Trash2 size={15} /> Delete
-                  </button>
+                  {(!isReceivedFromAdmin || isAdmin) && (
+                    <button 
+                      type="button"
+                      onClick={() => handleDelete(doc._id || doc.id)}
+                      className="btn-card-action btn-delete-action"
+                      title="Delete Document"
+                    >
+                      <Trash2 size={15} /> Delete
+                    </button>
+                  )}
                 </div>
               </motion.div>
             );
@@ -951,27 +1003,35 @@ const Documents = () => {
             </div>
 
             {/* Document Preview Box */}
-            <div style={{ background: '#020617', border: '1px solid rgba(255, 255, 255, 0.1)', borderRadius: '14px', height: '360px', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', position: 'relative', overflow: 'hidden', padding: '1.5rem', textAlign: 'center' }}>
-              {selectedViewDoc.fileUrl && (selectedViewDoc.fileUrl.endsWith('.jpg') || selectedViewDoc.fileUrl.endsWith('.png') || selectedViewDoc.fileUrl.startsWith('blob:')) ? (
-                <img src={selectedViewDoc.fileUrl.startsWith('http') || selectedViewDoc.fileUrl.startsWith('blob:') ? selectedViewDoc.fileUrl : `http://localhost:5000/${selectedViewDoc.fileUrl}`} alt={selectedViewDoc.title} style={{ maxWidth: '100%', maxHeight: '100%', objectFit: 'contain' }} />
+            <div style={{ background: '#020617', border: '1px solid rgba(56, 189, 248, 0.2)', borderRadius: '14px', height: '380px', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', position: 'relative', overflow: 'hidden', padding: isImageDoc(selectedViewDoc) || isPdfDoc(selectedViewDoc) ? '0.5rem' : '1.5rem', textAlign: 'center' }}>
+              {isImageDoc(selectedViewDoc) && getDocUrl(selectedViewDoc) ? (
+                <img src={getDocUrl(selectedViewDoc)} alt={selectedViewDoc.title} style={{ maxWidth: '100%', maxHeight: '100%', objectFit: 'contain', borderRadius: '8px' }} />
+              ) : isPdfDoc(selectedViewDoc) && getDocUrl(selectedViewDoc) ? (
+                <iframe
+                  title={selectedViewDoc.title}
+                  src={getDocUrl(selectedViewDoc)}
+                  style={{ width: '100%', height: '100%', border: 'none', borderRadius: '8px', background: '#fff' }}
+                />
               ) : (
                 <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '0.8rem' }}>
                   <FileText size={64} color="#60a5fa" style={{ filter: 'drop-shadow(0 0 12px rgba(96, 165, 250, 0.4))' }} />
                   <div>
                     <h4 style={{ color: '#f8fafc', margin: '0 0 0.25rem 0' }}>{selectedViewDoc.title}</h4>
-                    <p style={{ color: '#94a3b8', fontSize: '0.85rem', margin: 0 }}>Official Encrypted Document • Ready for Review</p>
+                    <p style={{ color: '#94a3b8', fontSize: '0.85rem', margin: 0 }}>Official Encrypted Document • Ready for Download</p>
                   </div>
-                  <div style={{ display: 'flex', gap: '0.6rem', marginTop: '0.5rem' }}>
-                    <a 
-                      href={selectedViewDoc.fileUrl?.startsWith('http') || selectedViewDoc.fileUrl?.startsWith('blob:') ? selectedViewDoc.fileUrl : `http://localhost:5000/${selectedViewDoc.fileUrl || ''}`}
-                      target="_blank" 
-                      rel="noopener noreferrer"
-                      className="btn-outline-glass"
-                      style={{ fontSize: '0.825rem', padding: '0.4rem 0.9rem' }}
-                    >
-                      Open Full Browser View ↗
-                    </a>
-                  </div>
+                  {getDocUrl(selectedViewDoc) && (
+                    <div style={{ display: 'flex', gap: '0.6rem', marginTop: '0.5rem' }}>
+                      <a 
+                        href={getDocUrl(selectedViewDoc)}
+                        target="_blank" 
+                        rel="noopener noreferrer"
+                        className="btn-outline-glass"
+                        style={{ fontSize: '0.825rem', padding: '0.4rem 0.9rem' }}
+                      >
+                        Open Full Browser View ↗
+                      </a>
+                    </div>
+                  )}
                 </div>
               )}
             </div>
