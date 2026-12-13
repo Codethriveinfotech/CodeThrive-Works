@@ -11,6 +11,7 @@ import TeamsCallWidget from './components/TeamsCallWidget';
 import ScrollToTop from './components/ScrollToTop';
 import PortalAlertHost from './components/common/PortalAlertHost';
 import { prefetchEmployeeRoutes, prefetchAdminRoutes } from './utils/fastCache';
+import { ShieldAlert, Lock } from 'lucide-react';
 import './App.css';
 
 import Login from './pages/Auth/Login';
@@ -208,9 +209,9 @@ const ProtectedRoute = ({ allowedRoles, loginPath = '/employee/login' }) => {
     return <Navigate to={loginPath} replace />;
   }
 
-  // Account status check (default to active for local/demo users)
+  // Account status check: pending/rejected cannot enter; inactive/suspended get read-only archive access
   const status = String(user.status || 'active').toLowerCase();
-  if (status === 'inactive' || status === 'rejected') {
+  if (status === 'pending' || status === 'rejected') {
     return <Navigate to={loginPath} replace />;
   }
 
@@ -240,10 +241,36 @@ const ProtectedRoute = ({ allowedRoles, loginPath = '/employee/login' }) => {
 
 const EmployeeLayout = () => {
   const location = useLocation();
+  const { user } = useAuth();
+  const [blockedAttemptToast, setBlockedAttemptToast] = useState(false);
+
+  const isAccountBlocked = ['inactive', 'suspended', 'blocked'].includes(
+    String(user?.status || '').toLowerCase()
+  );
 
   useEffect(() => {
     prefetchEmployeeRoutes();
   }, []);
+
+  useEffect(() => {
+    const onBlockedAction = () => {
+      setBlockedAttemptToast(true);
+      setTimeout(() => setBlockedAttemptToast(false), 4000);
+    };
+    window.addEventListener('cti_blocked_action', onBlockedAction);
+    return () => window.removeEventListener('cti_blocked_action', onBlockedAction);
+  }, []);
+
+  const lastActiveLabel = user?.lastLogin
+    ? new Date(user.lastLogin).toLocaleString('en-IN', {
+        day: '2-digit',
+        month: 'short',
+        year: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit',
+        hour12: true
+      })
+    : null;
 
   return (
     <div className="app-container">
@@ -251,6 +278,102 @@ const EmployeeLayout = () => {
       <div className="main-wrapper">
         <Topbar />
         <main className="main-content">
+          {isAccountBlocked && (
+            <div
+              role="alert"
+              style={{
+                margin: '0 0 1.15rem 0',
+                padding: '1rem 1.25rem',
+                background: 'linear-gradient(135deg, rgba(127, 29, 29, 0.32) 0%, rgba(15, 23, 42, 0.96) 100%)',
+                border: '1px solid rgba(248, 113, 113, 0.42)',
+                borderLeft: '4px solid #ef4444',
+                borderRadius: '14px',
+                display: 'flex',
+                alignItems: 'flex-start',
+                justifyContent: 'space-between',
+                gap: '1rem',
+                flexWrap: 'wrap',
+                boxShadow: '0 10px 28px rgba(0, 0, 0, 0.35)'
+              }}
+            >
+              <div style={{ display: 'flex', alignItems: 'flex-start', gap: '0.85rem', flex: '1 1 320px' }}>
+                <div
+                  style={{
+                    width: '38px',
+                    height: '38px',
+                    borderRadius: '10px',
+                    background: 'rgba(239, 68, 68, 0.16)',
+                    border: '1px solid rgba(248, 113, 113, 0.38)',
+                    color: '#f87171',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    flexShrink: 0,
+                    marginTop: '1px'
+                  }}
+                >
+                  <ShieldAlert size={20} />
+                </div>
+                <div>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.55rem', flexWrap: 'wrap' }}>
+                    <strong style={{ color: '#fecaca', fontSize: '0.96rem', letterSpacing: '-0.01em' }}>
+                      Account Blocked by Admin — Read-Only Archive Mode
+                    </strong>
+                    <span
+                      style={{
+                        fontSize: '0.7rem',
+                        fontWeight: 700,
+                        textTransform: 'uppercase',
+                        letterSpacing: '0.06em',
+                        padding: '2px 8px',
+                        borderRadius: '999px',
+                        background: 'rgba(239, 68, 68, 0.2)',
+                        border: '1px solid rgba(248, 113, 113, 0.4)',
+                        color: '#fca5a5',
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        gap: '4px'
+                      }}
+                    >
+                      <Lock size={10} /> Blocked
+                    </span>
+                  </div>
+                  <p style={{ margin: '0.35rem 0 0 0', fontSize: '0.84rem', color: '#e2e8f0', lineHeight: 1.55 }}>
+                    Your login access has been blocked by Admin. All your records up to your last active session
+                    {lastActiveLabel ? ` (${lastActiveLabel})` : ''} are preserved below for viewing, but new check-ins, reports, leave requests, and edits are disabled. Please contact HR / Admin to restore access.
+                  </p>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {blockedAttemptToast && (
+            <div
+              style={{
+                position: 'fixed',
+                bottom: '24px',
+                right: '24px',
+                zIndex: 9999,
+                background: '#0f172a',
+                border: '1px solid rgba(248, 113, 113, 0.5)',
+                borderLeft: '4px solid #ef4444',
+                color: '#fecaca',
+                padding: '0.85rem 1.15rem',
+                borderRadius: '12px',
+                boxShadow: '0 14px 35px rgba(0, 0, 0, 0.55)',
+                display: 'flex',
+                alignItems: 'center',
+                gap: '0.6rem',
+                fontSize: '0.84rem',
+                fontWeight: 600,
+                maxWidth: '380px'
+              }}
+            >
+              <Lock size={16} color="#f87171" style={{ flexShrink: 0 }} />
+              <span>Your account is blocked by Admin. New actions &amp; updates are disabled.</span>
+            </div>
+          )}
+
           <ErrorBoundary>
             <PageTransition key={location.pathname}>
               <Suspense fallback={null}>

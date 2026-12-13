@@ -44,6 +44,31 @@ api.interceptors.request.use(
     if (token) {
       config.headers.Authorization = `Bearer ${token}`;
     }
+
+    const method = String(config.method || 'get').toLowerCase();
+    const url = String(config.url || '');
+    const isWriteMethod = ['post', 'put', 'patch', 'delete'].includes(method);
+    const isAuthEndpoint = url.includes('/auth/login') || url.includes('/auth/logout') || url.includes('/auth/admin');
+    if (isWriteMethod && !isAuthEndpoint) {
+      try {
+        const storedUser = JSON.parse(localStorage.getItem('user') || 'null');
+        const st = String(storedUser?.status || '').toLowerCase();
+        if (['inactive', 'suspended', 'blocked'].includes(st)) {
+          window.dispatchEvent(new CustomEvent('cti_blocked_action'));
+          const blockedError = new Error('Your account has been blocked by Admin. New actions are disabled.');
+          blockedError.response = {
+            status: 403,
+            data: {
+              success: false,
+              accountBlocked: true,
+              message: 'Your account has been blocked by Admin. You can view your records up to your last active session, but new actions are disabled.'
+            }
+          };
+          return Promise.reject(blockedError);
+        }
+      } catch {}
+    }
+
     return config;
   },
   (error) => {

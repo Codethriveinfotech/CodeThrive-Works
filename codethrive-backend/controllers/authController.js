@@ -346,15 +346,26 @@ exports.login = async (req, res) => {
     // Check Account Login Status (Active vs Inactive/Suspended/Pending)
     const userSt = (user.status || '').toLowerCase();
     const empSt = (employee?.status || '').toLowerCase();
-    const isInactive = ['inactive', 'suspended'].includes(userSt) || ['inactive', 'suspended'].includes(empSt);
+    const isInactive = ['inactive', 'suspended', 'blocked'].includes(userSt) || ['inactive', 'suspended', 'blocked'].includes(empSt);
     const isPending = userSt === 'pending' || empSt === 'pending';
 
-    if (isInactive || isPending) {
+    if (isPending) {
       return res.status(403).json({
         success: false,
-        message: isInactive
-          ? '🔒 Your portal account has been suspended or marked Inactive by Admin. Please contact HR/Admin to re-enable access.'
-          : '⏳ Your account is currently Pending Approval from Admin. Please wait for verification.'
+        message: '⏳ Your account is currently Pending Approval from Admin. Please wait for verification.'
+      });
+    }
+
+    // If account is Inactive/Suspended (blocked by Admin), verify password first, then grant Read-Only archive access
+    if (isInactive) {
+      const isMatch = await user.matchPassword(password);
+      if (!isMatch) {
+        return res.status(401).json({ success: false, message: 'Incorrect password. Please try again.' });
+      }
+      user.status = ['suspended', 'blocked'].includes(empSt) ? empSt : 'inactive';
+      return await sendTokenResponse(user, 200, res, {
+        isBlocked: true,
+        accountStatus: employee?.status || user.status || 'inactive'
       });
     }
 

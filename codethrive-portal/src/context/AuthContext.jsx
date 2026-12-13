@@ -50,11 +50,15 @@ export const AuthProvider = ({ children }) => {
   }
 
   useEffect(() => {
-    const token = localStorage.getItem('token');
-    const storedUser = localStorage.getItem('user');
-    
-    // Background revalidation (Stale-While-Revalidate): never block page render
-    if (token || storedUser) {
+    let lastChecked = 0;
+    const revalidateMe = () => {
+      const token = localStorage.getItem('token');
+      const storedUser = localStorage.getItem('user');
+      if (!token && !storedUser) return;
+      const now = Date.now();
+      if (now - lastChecked < 8000) return;
+      lastChecked = now;
+
       axios.get('/auth/me', { timeout: 8000 }).then(res => {
         if (res.data?.user) {
           const normalized = normalizeUser(res.data.user);
@@ -64,7 +68,11 @@ export const AuthProvider = ({ children }) => {
       }).catch(_err => {
         // Silently preserve cached user without freezing UI
       });
-    }
+    };
+
+    revalidateMe();
+    window.addEventListener('focus', revalidateMe);
+    return () => window.removeEventListener('focus', revalidateMe);
   }, []);
 
   const isOfflineOrApiMissing = (err) => {
