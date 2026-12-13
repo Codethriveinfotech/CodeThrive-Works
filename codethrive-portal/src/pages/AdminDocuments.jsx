@@ -165,6 +165,12 @@ const AdminDocuments = () => {
     let assignedEmp = null;
     if (!isCompanyScope) {
       assignedEmp = employees.find(emp => (emp._id === uploadData.targetEmployeeId || emp.id === uploadData.targetEmployeeId || emp.employeeId === uploadData.targetEmployeeId));
+      const eSt = String(assignedEmp?.status || '').trim().toLowerCase();
+      const uSt = String(assignedEmp?.user?.status || '').trim().toLowerCase();
+      if (assignedEmp && (['inactive', 'suspended', 'blocked'].includes(eSt) || ['inactive', 'suspended', 'blocked'].includes(uSt))) {
+        alert(`This Employee ID (${assignedEmp.employeeId || ''}) is blocked. Documents cannot be sent or uploaded for this account.`);
+        return;
+      }
     }
 
     const isPub = isCompanyScope || uploadData.documentType === 'Company Policy' || uploadData.isPublic;

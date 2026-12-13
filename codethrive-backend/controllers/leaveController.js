@@ -17,6 +17,13 @@ exports.getMyLeaves = async (req, res) => {
   try {
     const employee = await Employee.findOne({ user: req.user._id });
     if (!employee) return res.status(404).json({ success: false, message: 'Employee not found' });
+    if (['inactive', 'suspended', 'blocked'].includes(String(employee.status || '').trim().toLowerCase())) {
+      return res.status(403).json({
+        success: false,
+        accountBlocked: true,
+        message: `Your account (${employee.employeeId || ''}) is blocked. Leave requests cannot be submitted.`
+      });
+    }
 
     const requests = await LeaveRequest.find({ employee: employee._id }).sort({ createdAt: -1 });
     
@@ -73,6 +80,13 @@ exports.applyLeave = async (req, res) => {
   try {
     const employee = await Employee.findOne({ user: req.user._id });
     if (!employee) return res.status(404).json({ success: false, message: 'Employee not found' });
+    if (['inactive', 'suspended', 'blocked'].includes(String(employee.status || '').trim().toLowerCase())) {
+      return res.status(403).json({
+        success: false,
+        accountBlocked: true,
+        message: `Your account (${employee.employeeId || ''}) is blocked. Leave requests cannot be submitted.`
+      });
+    }
 
     const { leaveType, startDate, endDate, reason } = req.body;
 

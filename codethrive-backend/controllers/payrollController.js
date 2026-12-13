@@ -87,6 +87,13 @@ exports.createIndividualPayroll = async (req, res) => {
     if (!employee) {
       return res.status(404).json({ success: false, message: 'Employee not found' });
     }
+    if (['inactive', 'suspended', 'blocked'].includes(String(employee.status || '').trim().toLowerCase())) {
+      return res.status(403).json({
+        success: false,
+        accountBlocked: true,
+        message: `This Employee ID (${employee.employeeId || ''}) is blocked. Payroll cannot be created for this account.`
+      });
+    }
 
     // Check if payroll for this month already exists for this employee
     const existing = await Payroll.findOne({ employee: employee._id, month });
@@ -176,6 +183,10 @@ exports.bulkGeneratePayroll = async (req, res) => {
     const createdPayrolls = [];
 
     for (const emp of employees) {
+      if (['inactive', 'suspended', 'blocked', 'pending', 'rejected'].includes(String(emp.status || '').trim().toLowerCase())) {
+        skippedCount++;
+        continue;
+      }
       const existing = await Payroll.findOne({ employee: emp._id, month });
       if (existing) {
         skippedCount++;

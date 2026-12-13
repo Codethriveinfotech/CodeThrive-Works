@@ -26,21 +26,17 @@ exports.protect = async (req, res, next) => {
       return res.status(401).json({ success: false, message: 'User not found' });
     }
 
-    if (req.user.status === 'pending' || req.user.status === 'rejected') {
-      return res.status(403).json({ success: false, message: 'Account is pending or rejected' });
+    const userStatusLower = String(req.user.status || '').toLowerCase();
+    if (userStatusLower === 'pending') {
+      return res.status(403).json({ success: false, message: 'Account is pending approval' });
     }
 
-    const userStatusLower = String(req.user.status || '').toLowerCase();
-    if (['inactive', 'suspended', 'blocked'].includes(userStatusLower)) {
-      const isReadOnlyMethod = ['GET', 'HEAD', 'OPTIONS'].includes(req.method);
-      const isLogoutRoute = (req.originalUrl || '').includes('/auth/logout');
-      if (!isReadOnlyMethod && !isLogoutRoute) {
-        return res.status(403).json({
-          success: false,
-          accountBlocked: true,
-          message: '🔒 Your account has been blocked by Admin. You can view your records up to your last active session, but new actions are disabled.'
-        });
-      }
+    if (['inactive', 'suspended', 'blocked', 'rejected'].includes(userStatusLower)) {
+      return res.status(403).json({
+        success: false,
+        accountBlocked: true,
+        message: '🔒 Your account has been blocked by Admin. Login and all portal actions are disabled.'
+      });
     }
 
     next();

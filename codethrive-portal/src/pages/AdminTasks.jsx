@@ -197,8 +197,14 @@ const AdminTasks = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    setSubmitting(true);
     const assignedEmp = employees.find(emp => (emp._id === formData.assignedTo || emp.id === formData.assignedTo));
+    const empSt = String(assignedEmp?.status || '').trim().toLowerCase();
+    const usrSt = String(assignedEmp?.user?.status || '').trim().toLowerCase();
+    if (assignedEmp && (['inactive', 'suspended', 'blocked'].includes(empSt) || ['inactive', 'suspended', 'blocked'].includes(usrSt))) {
+      alert(`This Employee ID (${assignedEmp.employeeId || ''}) is blocked. Tasks cannot be assigned or updated for this account.`);
+      return;
+    }
+    setSubmitting(true);
     
     let updatedTasksList = [];
     if (isEditing) {

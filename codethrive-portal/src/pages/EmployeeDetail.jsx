@@ -718,6 +718,17 @@ const EmployeeDetail = () => {
       const res = await api.get('/attendance/history', { params });
       let records = res?.data?.data || res?.data || [];
       if (Array.isArray(records)) {
+        const empSt = String(emp?.status || '').trim().toLowerCase();
+        const usrSt = String(emp?.user?.status || '').trim().toLowerCase();
+        const empIsBlocked = ['inactive', 'suspended', 'blocked'].includes(empSt) || ['inactive', 'suspended', 'blocked'].includes(usrSt);
+        const rawBlockedAt = emp?.blockedAt || emp?.blocked_at || emp?.user?.blockedAt || emp?.user?.blocked_at;
+        if (empIsBlocked && rawBlockedAt) {
+          const cutoffIso = new Date(rawBlockedAt).toISOString().split('T')[0];
+          records = records.filter(r => {
+            const recIso = r?.date ? String(r.date).split('T')[0] : '';
+            return !recIso || recIso <= cutoffIso;
+          });
+        }
         setEmpAttendanceHistory(records);
       } else {
         setEmpAttendanceHistory([]);
@@ -989,8 +1000,21 @@ const EmployeeDetail = () => {
     }
   };
 
+  const isCurrentEmpBlocked = normalizeAccountStatus(employee?.user?.status || employee?.status) === 'Inactive';
+  const showBlockedPopup = (customMsg) => {
+    const bDate = employee?.blockedAt ? formatDate(employee.blockedAt) : '';
+    alert(
+      customMsg ||
+      `This Employee ID (${employee?.employeeId || 'N/A'}) is blocked${bDate ? ` (since ${bDate})` : ''}. No actions can be performed on this account.`
+    );
+  };
+
   const handleSaveAttendanceRectification = async (e) => {
     if (e && e.preventDefault) e.preventDefault();
+    if (isCurrentEmpBlocked) {
+      showBlockedPopup();
+      return;
+    }
     if (!rectifyForm.date || !rectifyForm.status) {
       alert('Please select both Date and Status');
       return;
@@ -1651,6 +1675,10 @@ const EmployeeDetail = () => {
 
   const handleAssignTask = async (e) => {
     e.preventDefault();
+    if (isCurrentEmpBlocked) {
+      showBlockedPopup();
+      return;
+    }
     if (!taskTitle.trim() || !employee) return;
 
     setIsTaskSubmitting(true);
@@ -1717,6 +1745,10 @@ const EmployeeDetail = () => {
   };
 
   const handleDeleteTask = async (taskId) => {
+    if (isCurrentEmpBlocked) {
+      showBlockedPopup();
+      return;
+    }
     if (!taskId || !employee) return;
     const taskToDelete = (employee.assignedByAdmin?.tasks || []).find(t => t._id === taskId || t.taskId === taskId);
     const taskTitleDisplay = taskToDelete?.title || taskId;
@@ -1756,6 +1788,10 @@ const EmployeeDetail = () => {
   };
 
   const handleUpdateTaskStatus = async (taskObj, newStatus) => {
+    if (isCurrentEmpBlocked) {
+      showBlockedPopup();
+      return;
+    }
     if (!taskObj || !employee) return;
     const targetId = taskObj._id || taskObj.taskId;
     const progressPercentage = newStatus === 'Completed' ? 100 : (newStatus === 'In Progress' ? 50 : 0);
@@ -2547,6 +2583,10 @@ CodeThrive Infotech • Confidential Personnel Archive
   };
 
   const handleGenerateAndIssuePayslip = async () => {
+    if (isCurrentEmpBlocked) {
+      showBlockedPopup();
+      return;
+    }
     if (!employee) return;
     const grossVal = Number(editSalary || employee.salaryAmount) || 0;
     if (grossVal <= 0) {
@@ -3063,6 +3103,51 @@ CodeThrive Infotech • Confidential Personnel Archive
             >
               <X size={15} /> Reject Registration
             </button>
+          </div>
+        </div>
+      )}
+
+      {/* Persistent Blocked Account Banner across ALL tabs */}
+      {isCurrentEmpBlocked && (
+        <div
+          role="alert"
+          style={{
+            background: 'linear-gradient(135deg, rgba(127, 29, 29, 0.34) 0%, rgba(15, 23, 42, 0.96) 100%)',
+            border: '1px solid rgba(248, 113, 113, 0.45)',
+            borderLeft: '4px solid #ef4444',
+            borderRadius: '14px',
+            padding: '0.95rem 1.25rem',
+            marginBottom: '1rem',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            flexWrap: 'wrap',
+            gap: '0.75rem'
+          }}
+        >
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.8rem' }}>
+            <div style={{
+              width: '36px',
+              height: '36px',
+              borderRadius: '10px',
+              background: 'rgba(239, 68, 68, 0.18)',
+              border: '1px solid rgba(248, 113, 113, 0.4)',
+              color: '#f87171',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              flexShrink: 0
+            }}>
+              <Lock size={17} />
+            </div>
+            <div>
+              <div style={{ color: '#fecaca', fontWeight: 700, fontSize: '0.94rem' }}>
+                This Account is Blocked{employee.blockedAt ? ` on ${formatDate(employee.blockedAt)}` : ''} — All Actions Disabled
+              </div>
+              <div style={{ color: '#cbd5e1', fontSize: '0.8rem', marginTop: '2px' }}>
+                Employee ID <strong>{employee.employeeId}</strong> cannot log in. Historical records are preserved up to {employee.blockedAt ? formatDate(employee.blockedAt) : 'the blocked date'}. Tasks, reports, leave requests, attendance updates, documents, and payroll generation are blocked.
+              </div>
+            </div>
           </div>
         </div>
       )}

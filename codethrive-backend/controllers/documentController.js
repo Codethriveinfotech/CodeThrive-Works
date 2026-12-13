@@ -21,11 +21,29 @@ exports.uploadDocument = async (req, res) => {
         if (!targetEmp) {
           targetEmp = await Employee.findOne({ employeeId: requestedTarget }).catch(() => null);
         }
-        if (targetEmp) ownerId = targetEmp._id;
+        if (targetEmp) {
+          if (['inactive', 'suspended', 'blocked'].includes(String(targetEmp.status || '').trim().toLowerCase())) {
+            return res.status(403).json({
+              success: false,
+              accountBlocked: true,
+              message: `This Employee ID (${targetEmp.employeeId || ''}) is blocked. Documents cannot be sent or uploaded for this account.`
+            });
+          }
+          ownerId = targetEmp._id;
+        }
       }
       if (!ownerId) {
         const employee = await Employee.findOne({ user: req.user._id });
-        if (employee) ownerId = employee._id;
+        if (employee) {
+          if (['inactive', 'suspended', 'blocked'].includes(String(employee.status || '').trim().toLowerCase())) {
+            return res.status(403).json({
+              success: false,
+              accountBlocked: true,
+              message: `Your account (${employee.employeeId || ''}) is blocked. Documents cannot be uploaded.`
+            });
+          }
+          ownerId = employee._id;
+        }
       }
     }
 

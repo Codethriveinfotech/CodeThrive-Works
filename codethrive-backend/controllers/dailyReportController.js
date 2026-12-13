@@ -21,6 +21,13 @@ exports.submitReport = async (req, res) => {
   try {
     const employee = await Employee.findOne({ user: req.user._id });
     if (!employee) return res.status(404).json({ success: false, message: 'Employee not found' });
+    if (['inactive', 'suspended', 'blocked'].includes(String(employee.status || '').trim().toLowerCase())) {
+      return res.status(403).json({
+        success: false,
+        accountBlocked: true,
+        message: `Your account (${employee.employeeId || ''}) is blocked. Daily reports cannot be submitted.`
+      });
+    }
 
     let attachmentUrl = null;
     let srcFileUrl = null;
@@ -109,6 +116,13 @@ exports.getMyReports = async (req, res) => {
   try {
     const employee = await Employee.findOne({ user: req.user._id });
     if (!employee) return res.status(404).json({ success: false, message: 'Employee not found' });
+    if (['inactive', 'suspended', 'blocked'].includes(String(employee.status || '').trim().toLowerCase())) {
+      return res.status(403).json({
+        success: false,
+        accountBlocked: true,
+        message: `Your account (${employee.employeeId || ''}) is blocked. Daily reports cannot be submitted.`
+      });
+    }
 
     const rawReports = await DailyReport.find({ employee: employee._id }).sort('-date -createdAt');
     const reports = (rawReports || []).filter(r => !isSeedReport(r));

@@ -19,6 +19,21 @@ const logActivity = async (taskId, userId, action, prev, next, comment = '') => 
 // @access  Private (Admin/HR/TeamLead)
 exports.createTask = async (req, res) => {
   try {
+    if (req.body.assignedTo) {
+      const targetEmp = await Employee.findById(req.body.assignedTo).catch(() => null);
+      const tSt = String(targetEmp?.status || '').trim().toLowerCase();
+      if (targetEmp && ['inactive', 'suspended', 'blocked'].includes(tSt)) {
+        const bDate = targetEmp.blockedAt || targetEmp.blocked_at
+          ? new Date(targetEmp.blockedAt || targetEmp.blocked_at).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' })
+          : '';
+        return res.status(403).json({
+          success: false,
+          accountBlocked: true,
+          message: `This Employee ID (${targetEmp.employeeId || ''}) is blocked${bDate ? ` (since ${bDate})` : ''}. Tasks cannot be created or assigned.`
+        });
+      }
+    }
+
     const existingTasks = await Task.find();
     let maxNum = 100;
     (existingTasks || []).forEach(t => {

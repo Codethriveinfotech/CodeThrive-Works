@@ -209,9 +209,9 @@ const ProtectedRoute = ({ allowedRoles, loginPath = '/employee/login' }) => {
     return <Navigate to={loginPath} replace />;
   }
 
-  // Account status check: pending/rejected cannot enter; inactive/suspended get read-only archive access
+  // Account status check: blocked/inactive/suspended/pending/rejected cannot enter portal
   const status = String(user.status || 'active').toLowerCase();
-  if (status === 'pending' || status === 'rejected') {
+  if (['inactive', 'suspended', 'blocked', 'pending', 'rejected'].includes(status)) {
     return <Navigate to={loginPath} replace />;
   }
 
