@@ -301,10 +301,14 @@ const Attendance = () => {
 
     // 0. Explicit Office Holiday
     if (row.status === 'Office Holiday' || rawStatus === 'Office Holiday') {
+      const cleanRemark = (row.correctionReason || row.remarks || '').trim();
+      const safeRemark = (!cleanRemark || /absent|no punch|cutoff|not checked/i.test(cleanRemark))
+        ? 'Office Holiday'
+        : cleanRemark;
       return {
         status: 'Office Holiday',
-        remarksText: row.correctionReason || row.remarks || 'Office Holiday',
-        remarksType: 'approved',
+        remarksText: safeRemark,
+        remarksType: row.correctionReason ? 'approved' : 'holiday',
         isPending: false
       };
     }
@@ -314,7 +318,7 @@ const Attendance = () => {
       return {
         status: 'Sunday Holiday',
         remarksText: 'Sunday Holiday',
-        remarksType: 'standard',
+        remarksType: 'holiday',
         isPending: false
       };
     }
@@ -324,7 +328,7 @@ const Attendance = () => {
       return {
         status: 'Government Holiday',
         remarksText: `Government Holiday - ${govtHolidayName || row.holidayName || 'Gazetted'}`,
-        remarksType: 'approved',
+        remarksType: 'holiday',
         isPending: false
       };
     }
@@ -1476,7 +1480,7 @@ const Attendance = () => {
     timerLabelText = "Total Work Logged";
   }
 
-  // Dynamic Working Days computation for selectedMonth and selectedYear (Monday-Saturday, excluding Sundays, government holidays & office holidays)
+  // Dynamic Working Days computation for selectedMonth and selectedYear (Monday-Saturday, strictly excluding Sundays & Government Holidays)
   const calculatedWorkingDays = useMemo(() => {
     const daysInMonth = new Date(selectedYear, selectedMonth, 0).getDate();
     let count = 0;
@@ -1486,14 +1490,13 @@ const Attendance = () => {
       const mmdd = `${String(selectedMonth).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
       const dateKey = `${selectedYear}-${String(selectedMonth).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
 
-      // Exclude gazetted Government Holidays (e.g. Deepavali, Pongal, Republic Day)
+      // Exclude gazetted Government Holidays (e.g. Deepavali, Pongal, Christmas)
       if (TN_GOVT_HOLIDAYS[mmdd]) continue;
 
-      // Exclude company declared Office Holidays
       const matchingRow = (monthRegisterRecords || []).find(r => r.dateKey === dateKey);
       if (matchingRow) {
         const rawStatus = (matchingRow.status || matchingRow.displayStatus || '').toLowerCase();
-        if (matchingRow.isOfficeHoliday || rawStatus === 'office holiday' || matchingRow.isGovtHoliday || rawStatus === 'government holiday') {
+        if (matchingRow.isGovtHoliday || rawStatus === 'government holiday') {
           continue;
         }
       }
@@ -1945,8 +1948,8 @@ const Attendance = () => {
                 <th>Date</th>
                 <th>Day</th>
                 <th>Check-In / Out</th>
-                <th>Break</th>
-                <th>Lunch</th>
+                <th className="att-th-center">Break</th>
+                <th className="att-th-center">Lunch</th>
                 {(isAdminHR || isTeamLead) && <th>Employee</th>}
                 <th>Attendance Status</th>
                 <th>Remarks / Shift</th>
@@ -1958,14 +1961,18 @@ const Attendance = () => {
                   const dateKey = row.dateKey || (row.date ? row.date.split('T')[0] : '');
                   let dayName = '';
                   let dateStr = '';
+                  let isSundayRow = false;
                   if (dateKey && /^\d{4}-\d{2}-\d{2}$/.test(dateKey)) {
                     const [y, m, d] = dateKey.split('-').map(Number);
+                    const parsedDt = new Date(y, m - 1, d);
                     dateStr = `${String(d).padStart(2, '0')}/${String(m).padStart(2, '0')}/${y}`;
-                    dayName = new Date(y, m - 1, d).toLocaleDateString('en-US', { weekday: 'long' });
+                    dayName = parsedDt.toLocaleDateString('en-US', { weekday: 'long' });
+                    isSundayRow = parsedDt.getDay() === 0;
                   } else {
                     const dateObj = row.date ? new Date(row.date) : new Date();
                     dayName = dateObj.toLocaleDateString('en-US', { weekday: 'long' });
                     dateStr = formatDate(row.date);
+                    isSundayRow = dateObj.getDay() === 0;
                   }
                   const attInfo = getRowAttendanceInfo(row);
                   const today = new Date();
@@ -1977,9 +1984,13 @@ const Attendance = () => {
                   const lunchSec = isRowToday ? liveLunchDuration : (row.totalLunchDurationInSeconds || 0);
                   const breakFormatted = formatBreakLunch(breakSec);
                   const lunchFormatted = formatBreakLunch(lunchSec);
+                  const isHolidayStatus = ['sunday holiday', 'government holiday', 'office holiday', 'holiday'].includes((attInfo.status || '').toLowerCase());
 
                   return (
-                    <tr key={row._id || dateKey || idx} className={isRowToday ? 'att-row-today' : ''}>
+                    <tr
+                      key={row._id || dateKey || idx}
+                      className={`${isRowToday ? 'att-row-today' : ''} ${isHolidayStatus ? 'att-row-holiday' : ''}`.trim()}
+                    >
                       <td>
                         <div className="att-date-cell">
                           <span className="att-date-primary">{dateStr}</span>
@@ -1988,7 +1999,7 @@ const Attendance = () => {
                       </td>
 
                       <td>
-                        <span className="att-day-badge">{dayName}</span>
+                        <span className={`att-day-text ${isSundayRow ? 'sunday' : ''}`}>{dayName}</span>
                       </td>
 
                       <td>
@@ -1999,27 +2010,29 @@ const Attendance = () => {
                         )}
                       </td>
 
-                      <td>
+                      <td className="att-td-center">
                         {breakFormatted === '–' ? (
                           <span className="att-na-dash">–</span>
                         ) : (
-                          <span className="att-break-badge">{breakFormatted}</span>
+                          <span className="att-break-pill">{breakFormatted}</span>
                         )}
                       </td>
 
-                      <td>
+                      <td className="att-td-center">
                         {lunchFormatted === '–' ? (
                           <span className="att-na-dash">–</span>
                         ) : (
-                          <span className="att-lunch-badge">{lunchFormatted}</span>
+                          <span className="att-lunch-pill">{lunchFormatted}</span>
                         )}
                       </td>
 
                       {(isAdminHR || isTeamLead) && (
                         <td>
-                          <div style={{ display: 'flex', flexDirection: 'column' }}>
-                            <span style={{ fontWeight: 600 }}>{row.employee?.fullName || 'Staff User'}</span>
-                            <span style={{ fontSize: '0.75rem', color: '#64748b' }}>{row.employee?.employeeId || ''}</span>
+                          <div className="att-emp-cell">
+                            <span className="att-emp-name">{row.employee?.fullName || 'Staff User'}</span>
+                            {row.employee?.employeeId && (
+                              <span className="att-emp-id">{row.employee.employeeId}</span>
+                            )}
                           </div>
                         </td>
                       )}
@@ -2029,11 +2042,17 @@ const Attendance = () => {
                       </td>
 
                       <td>
-                        <span className={`att-remarks-badge ${attInfo.remarksType}`}>
-                          {attInfo.isPending && <Clock size={12} />}
-                          {!attInfo.isPending && attInfo.remarksType === 'approved' && <CheckCircle2 size={12} />}
-                          {attInfo.remarksText} {attInfo.isPending && '(Pending)'}
-                        </span>
+                        {attInfo.remarksType === 'standard' || attInfo.remarksType === 'holiday' ? (
+                          <span className={`att-remarks-plain ${attInfo.remarksType}`}>
+                            {attInfo.remarksText}
+                          </span>
+                        ) : (
+                          <span className={`att-remarks-badge ${attInfo.remarksType}`}>
+                            {attInfo.isPending && <Clock size={12} />}
+                            {!attInfo.isPending && attInfo.remarksType === 'approved' && <CheckCircle2 size={12} />}
+                            <span>{attInfo.remarksText}{attInfo.isPending ? ' (Pending)' : ''}</span>
+                          </span>
+                        )}
                       </td>
                     </tr>
                   );
@@ -2056,54 +2075,35 @@ const Attendance = () => {
       {/* --------------------------------------------------------------------------
           5. ATTENDANCE CORRECTION REQUEST MODAL
           -------------------------------------------------------------------------- */}
-      <Modal 
-        isOpen={showCorrectionModal} 
-        onClose={() => setShowCorrectionModal(false)} 
-        maxWidth="720px"
+      <Modal
+        isOpen={showCorrectionModal}
+        onClose={() => setShowCorrectionModal(false)}
+        maxWidth="560px"
         title={
-          <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem' }}>
-            <div style={{ width: '32px', height: '32px', borderRadius: '10px', background: 'linear-gradient(135deg, rgba(56, 189, 248, 0.25), rgba(99, 102, 241, 0.2))', display: 'flex', alignItems: 'center', justifyContent: 'center', border: '1px solid rgba(56, 189, 248, 0.4)' }}>
-              <AlertCircle size={18} color="#38bdf8" />
-            </div>
-            <div>
-              <div style={{ color: '#f8fafc', fontWeight: 700, fontSize: '1.08rem' }}>Request Attendance Correction</div>
-              <div style={{ color: '#94a3b8', fontSize: '0.74rem', fontWeight: 500 }}>Submit timing adjustments for admin verification</div>
-            </div>
-          </div>
+          <span className="corr-modal-title">
+            <span className="corr-title-icon">
+              <AlertCircle size={16} />
+            </span>
+            <span>Request Attendance Correction</span>
+          </span>
         }
       >
-        <form onSubmit={submitCorrection} className="correction-modal-form">
-          <div className="correction-shift-target-card">
-            <div className="target-pill-item">
-              <Clock size={13} color="#818cf8" />
-              <span>Shift: <strong>10:00 AM – 06:00 PM</strong></span>
-            </div>
-            <div className="target-pill-divider"></div>
-            <div className="target-pill-item">
-              <Coffee size={13} color="#fbbf24" />
-              <span>Break Allowance: <strong>1h 30m</strong></span>
-            </div>
-          </div>
-
+        <form onSubmit={submitCorrection} className="exec-modal-form correction-modal-form">
           <div className="correction-fields-grid">
-            <div className="correction-input-group">
-              <label>
-                <CalIcon size={14} color="#38bdf8" /> Target Date <span className="req-star">*</span>
-              </label>
-              <DateInput 
-                className="correction-text-input" 
-                required 
+            <div className="corr-field-group">
+              <label className="form-label-pro">Target Date *</label>
+              <DateInput
+                className="input-field-pro"
+                required
                 value={correctionPayload.date}
-                onChange={e => setCorrectionPayload({ ...correctionPayload, date: e.target.value })} 
+                onChange={e => setCorrectionPayload({ ...correctionPayload, date: e.target.value })}
               />
             </div>
 
-            <div className="correction-input-group">
-              <label>
-                <Clock size={14} color="#a855f7" /> Correction Type <span className="req-star">*</span>
-              </label>
-              <select 
-                className="correction-select-input" 
+            <div className="corr-field-group">
+              <label className="form-label-pro">Correction Type *</label>
+              <select
+                className="input-field-pro"
                 value={correctionPayload.correctionType}
                 onChange={e => setCorrectionPayload({ ...correctionPayload, correctionType: e.target.value })}
               >
@@ -2116,101 +2116,87 @@ const Attendance = () => {
             </div>
           </div>
 
-          <div className="correction-input-group others-note-group">
-            <label>
-              <FileText size={14} color="#38bdf8" /> Reason for Correction <span className="req-star">*</span>
-            </label>
-            <textarea 
-              className="correction-textarea-input" 
-              rows={2} 
-              required 
+          <div className="timing-inputs-row">
+            <div className="corr-field-group">
+              <label className="form-label-pro">Check-In</label>
+              <input
+                type="time"
+                className="input-field-pro"
+                value={correctionPayload.checkInTime}
+                onChange={e => setCorrectionPayload({ ...correctionPayload, checkInTime: e.target.value })}
+              />
+            </div>
+
+            <div className="corr-field-group">
+              <label className="form-label-pro">Check-Out</label>
+              <input
+                type="time"
+                className="input-field-pro"
+                value={correctionPayload.checkOutTime}
+                onChange={e => setCorrectionPayload({ ...correctionPayload, checkOutTime: e.target.value })}
+              />
+            </div>
+
+            <div className="corr-field-group">
+              <label className="form-label-pro">Break (Mins)</label>
+              <input
+                type="number"
+                className="input-field-pro"
+                min="0"
+                max="180"
+                placeholder="30"
+                value={correctionPayload.breakMinutes}
+                onChange={e => setCorrectionPayload({ ...correctionPayload, breakMinutes: e.target.value })}
+              />
+            </div>
+
+            <div className="corr-field-group">
+              <label className="form-label-pro">Lunch (Mins)</label>
+              <input
+                type="number"
+                className="input-field-pro"
+                min="0"
+                max="180"
+                placeholder="60"
+                value={correctionPayload.lunchMinutes}
+                onChange={e => setCorrectionPayload({ ...correctionPayload, lunchMinutes: e.target.value })}
+              />
+            </div>
+          </div>
+
+          <div className="corr-field-group">
+            <label className="form-label-pro">Reason for Correction *</label>
+            <textarea
+              className="input-field-pro"
+              rows={3}
+              required
               placeholder="Explain why this attendance correction is needed..."
               value={correctionPayload.reason || ''}
               onChange={e => setCorrectionPayload({ ...correctionPayload, reason: e.target.value })}
             />
           </div>
 
-          <div className="correction-timing-card">
-            <div className="timing-card-title">Adjust Shift Punches & Durations</div>
-            <div className="timing-inputs-row">
-              <div className="timing-field-box checkin">
-                <label><LogIn size={13} color="#34d399" /> Check-In</label>
-                <input 
-                  type="time" 
-                  value={correctionPayload.checkInTime}
-                  onChange={e => setCorrectionPayload({ ...correctionPayload, checkInTime: e.target.value })} 
-                />
-              </div>
-
-              <div className="timing-field-box checkout">
-                <label><LogOut size={13} color="#f87171" /> Check-Out</label>
-                <input 
-                  type="time" 
-                  value={correctionPayload.checkOutTime}
-                  onChange={e => setCorrectionPayload({ ...correctionPayload, checkOutTime: e.target.value })} 
-                />
-              </div>
-
-              <div className="timing-field-box break-box">
-                <label><Coffee size={13} color="#fbbf24" /> Break (Mins)</label>
-                <input 
-                  type="number" 
-                  min="0"
-                  max="180"
-                  placeholder="30"
-                  value={correctionPayload.breakMinutes}
-                  onChange={e => setCorrectionPayload({ ...correctionPayload, breakMinutes: e.target.value })} 
-                />
-              </div>
-
-              <div className="timing-field-box lunch-box">
-                <label><Utensils size={13} color="#60a5fa" /> Lunch (Mins)</label>
-                <input 
-                  type="number" 
-                  min="0"
-                  max="180"
-                  placeholder="60"
-                  value={correctionPayload.lunchMinutes}
-                  onChange={e => setCorrectionPayload({ ...correctionPayload, lunchMinutes: e.target.value })} 
-                />
-              </div>
-            </div>
-          </div>
-
-          {/* Live Shift Preview Card */}
-          {shiftPreview && (
-            <div className="correction-live-preview-card">
-              <div className="preview-top-row">
-                <span className="preview-tag"><Sparkles size={13} color="#38bdf8" /> Calculated Preview</span>
-                <span className="preview-times">{correctionPayload.checkInTime} → {correctionPayload.checkOutTime}</span>
-              </div>
-              <div className="preview-stats-row">
-                <div className="preview-stat-item">
-                  <span className="preview-stat-lbl">Net Work</span>
-                  <span className="preview-stat-val net">{shiftPreview.netH}h {String(shiftPreview.netM).padStart(2, '0')}m</span>
-                </div>
-                <div className="preview-stat-item">
-                  <span className="preview-stat-lbl">Total Break</span>
-                  <span className="preview-stat-val brk">{shiftPreview.breakTotal}m</span>
-                </div>
-              </div>
-            </div>
-          )}
-
           <div className="correction-modal-footer">
-            <button 
-              type="button" 
-              className="btn-cancel-modal" 
-              onClick={() => setShowCorrectionModal(false)}
-            >
-              Cancel
-            </button>
-            <button 
-              type="submit" 
-              className="btn-submit-modal"
-            >
-              <Sparkles size={15} /> Submit Request
-            </button>
+            <span className="correction-shift-note">
+              {shiftPreview
+                ? `Net Work: ${shiftPreview.netH}h ${String(shiftPreview.netM).padStart(2, '0')}m`
+                : 'Shift: 10:00 AM – 06:00 PM'}
+            </span>
+            <div className="correction-footer-actions">
+              <button
+                type="button"
+                className="btn-cancel-modal"
+                onClick={() => setShowCorrectionModal(false)}
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                className="btn-submit-modal"
+              >
+                Submit Request
+              </button>
+            </div>
           </div>
         </form>
       </Modal>

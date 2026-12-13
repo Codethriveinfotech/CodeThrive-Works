@@ -622,6 +622,7 @@ exports.getAttendanceSummary = async (req, res) => {
       '10-02', // Gandhi Jayanthi
       '10-19', // Ayutha Pooja
       '10-20', // Vijaya Dasami
+      '11-08', // Deepavali
       '12-25', // Christmas
     ];
 
