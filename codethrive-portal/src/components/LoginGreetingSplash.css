@@ -146,18 +146,35 @@
 }
 
 .greeting-company-name {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: nowrap;
+  gap: 0.45rem;
   font-family: 'Outfit', 'Inter', -apple-system, sans-serif;
-  font-size: clamp(1.35rem, 3.8vw, 2.25rem);
-  font-weight: 800;
-  letter-spacing: -0.025em;
+  font-size: clamp(1.1rem, 2.8vw, 1.55rem);
   line-height: 1.15;
   text-transform: uppercase;
   white-space: nowrap;
-  background: linear-gradient(135deg, #ffffff 0%, #38bdf8 55%, #818cf8 100%);
+  filter: drop-shadow(0 3px 12px rgba(0, 198, 255, 0.28));
+  margin-bottom: 0.7rem;
+  text-align: center;
+}
+
+.greeting-brand-main {
+  font-weight: 900;
+  letter-spacing: 1.5px;
+  background: linear-gradient(135deg, #ffffff 0%, #38bdf8 50%, #0072ff 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
-  margin-bottom: 0.45rem;
-  text-align: center;
+}
+
+.greeting-brand-sub {
+  font-weight: 800;
+  letter-spacing: 2px;
+  background: linear-gradient(135deg, #00ff87 0%, #60efff 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
 }
 
 .greeting-logo-glow {
@@ -470,9 +487,12 @@
   .greeting-main-heading {
     font-size: 1.5rem;
   }
-  .greeting-main-heading.time-heading,
-  .greeting-company-name {
+  .greeting-main-heading.time-heading {
     font-size: clamp(1.12rem, 4.8vw, 1.48rem);
+  }
+  .greeting-company-name {
+    font-size: clamp(0.95rem, 4vw, 1.25rem);
+    gap: 0.35rem;
   }
   .greeting-subtitle {
     font-size: 0.85rem;
