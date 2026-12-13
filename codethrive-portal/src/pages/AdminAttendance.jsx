@@ -613,6 +613,11 @@ const AdminAttendance = () => {
 
   // Handle Rectify Modal Open
   const handleOpenRectifyModal = (record = null) => {
+    const isEmpBlk = ['inactive', 'suspended', 'blocked'].includes(String(employee?.status || '').toLowerCase()) || ['inactive', 'suspended', 'blocked'].includes(String(employee?.user?.status || '').toLowerCase());
+    if (isEmpBlk) {
+      alert(`This Employee ID (${employee?.employeeId || ''}) is blocked. Attendance cannot be edited or added for this account.`);
+      return;
+    }
     if (record && record.date) {
       const recDate = typeof record.date === 'string' 
         ? record.date.split('T')[0] 
@@ -938,8 +943,16 @@ const AdminAttendance = () => {
               <span className="aa-hub-staff-name">
                 {employee?.fullName || 'Select Staff'}
               </span>
-              <span className="aa-hub-id-badge">
+              <span
+                className="aa-hub-id-badge"
+                style={(['inactive', 'suspended', 'blocked'].includes(String(employee?.status || '').toLowerCase()) || ['inactive', 'suspended', 'blocked'].includes(String(employee?.user?.status || '').toLowerCase())) ? {
+                  background: 'rgba(239, 68, 68, 0.16)',
+                  borderColor: 'rgba(248, 113, 113, 0.45)',
+                  color: '#fca5a5'
+                } : undefined}
+              >
                 {employee?.employeeId || 'ID'}
+                {(['inactive', 'suspended', 'blocked'].includes(String(employee?.status || '').toLowerCase()) || ['inactive', 'suspended', 'blocked'].includes(String(employee?.user?.status || '').toLowerCase())) ? ' • BLOCKED' : ''}
               </span>
             </div>
           </div>
@@ -954,11 +967,14 @@ const AdminAttendance = () => {
             onChange={e => setSelectedEmployeeId(e.target.value)}
             className="aa-hub-select"
           >
-            {employees.map(emp => (
-              <option key={emp._id || emp.id} value={emp._id || emp.id}>
-                {emp.fullName} ({emp.employeeId || 'ID'} - {emp.designation || 'Staff'})
-              </option>
-            ))}
+            {employees.map(emp => {
+              const isBlk = ['inactive', 'suspended', 'blocked'].includes(String(emp?.status || '').toLowerCase()) || ['inactive', 'suspended', 'blocked'].includes(String(emp?.user?.status || '').toLowerCase());
+              return (
+                <option key={emp._id || emp.id} value={emp._id || emp.id}>
+                  {emp.fullName} ({emp.employeeId || 'ID'} - {emp.designation || 'Staff'}){isBlk ? ' • BLOCKED' : ''}
+                </option>
+              );
+            })}
           </select>
         </div>
       </div>

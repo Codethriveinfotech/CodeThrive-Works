@@ -925,15 +925,27 @@ const AdminDocuments = () => {
               value={uploadData.targetEmployeeId}
               onChange={(e) => {
                 const val = e.target.value;
+                if (val && val !== 'company') {
+                  const chosen = employees.find(emp => (emp._id === val || emp.id === val || emp.employeeId === val));
+                  const isBlk = chosen && (['inactive', 'suspended', 'blocked'].includes(String(chosen?.status || '').toLowerCase()) || ['inactive', 'suspended', 'blocked'].includes(String(chosen?.user?.status || '').toLowerCase()));
+                  if (isBlk) {
+                    alert(`This Employee ID (${chosen.employeeId || ''}) is blocked. Documents cannot be sent or uploaded for this account.`);
+                    setUploadData({ ...uploadData, targetEmployeeId: 'company', isPublic: true });
+                    return;
+                  }
+                }
                 setUploadData({ ...uploadData, targetEmployeeId: val, isPublic: val === 'company' });
               }}
             >
               <option value="company">Public Company Document (All Employees)</option>
-              {employees.map(emp => (
-                <option key={emp._id || emp.id} value={emp._id || emp.id}>
-                  {emp.fullName} ({emp.employeeId || 'Staff'})
-                </option>
-              ))}
+              {employees.map(emp => {
+                const isBlk = ['inactive', 'suspended', 'blocked'].includes(String(emp?.status || '').toLowerCase()) || ['inactive', 'suspended', 'blocked'].includes(String(emp?.user?.status || '').toLowerCase());
+                return (
+                  <option key={emp._id || emp.id} value={emp._id || emp.id}>
+                    {emp.fullName} ({emp.employeeId || 'Staff'}){isBlk ? ' • BLOCKED' : ''}
+                  </option>
+                );
+              })}
             </select>
           </div>
 

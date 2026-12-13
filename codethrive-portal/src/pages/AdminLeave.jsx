@@ -445,9 +445,14 @@ const AdminLeave = () => {
                         <span style={{ fontWeight: 700, color: '#f8fafc', fontSize: '0.92rem', whiteSpace: 'nowrap' }}>
                           {req.employee?.fullName || 'Employee'}
                         </span>
-                        <span style={{ fontSize: '0.78rem', color: '#60a5fa', fontWeight: 600, whiteSpace: 'nowrap' }}>
-                          {req.employee?.employeeId || req.employeeId}
-                        </span>
+                        {(() => {
+                          const isBlk = ['inactive', 'suspended', 'blocked'].includes(String(req.employee?.status || '').toLowerCase()) || ['inactive', 'suspended', 'blocked'].includes(String(req.employee?.user?.status || '').toLowerCase());
+                          return (
+                            <span style={{ fontSize: '0.78rem', color: isBlk ? '#f87171' : '#60a5fa', fontWeight: 700, whiteSpace: 'nowrap' }}>
+                              {req.employee?.employeeId || req.employeeId}{isBlk ? ' • BLOCKED' : ''}
+                            </span>
+                          );
+                        })()}
                       </div>
                     </td>
 

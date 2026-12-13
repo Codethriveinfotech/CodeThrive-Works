@@ -153,6 +153,16 @@ const AdminPayroll = () => {
 
   const _handleEmployeeSelect = (e) => {
     const empId = e.target.value;
+    if (empId) {
+      let chosen = employees.find(item => item._id === empId || item.id === empId);
+      const isBlk = chosen && (['inactive', 'suspended', 'blocked'].includes(String(chosen?.status || '').toLowerCase()) || ['inactive', 'suspended', 'blocked'].includes(String(chosen?.user?.status || '').toLowerCase()));
+      if (isBlk) {
+        alert(`This Employee ID (${chosen.employeeId || ''}) is blocked. Payroll cannot be created for this account.`);
+        setSelectedEmployeeId('');
+        setSelectedEmployee(null);
+        return;
+      }
+    }
     setSelectedEmployeeId(empId);
     if (empId) {
       let emp = employees.find(item => item._id === empId || item.id === empId);
@@ -1429,11 +1439,14 @@ const AdminPayroll = () => {
                     style={{ width: '100%', background: 'rgba(15, 23, 42, 0.9)', border: '1px solid rgba(16, 185, 129, 0.3)', color: '#fff', padding: '0.75rem 1rem', borderRadius: '10px', outline: 'none' }}
                   >
                     <option value="">-- Choose Employee --</option>
-                    {employees.map(emp => (
-                      <option key={emp._id} value={emp._id}>
-                        {emp.fullName} ({emp.employeeId || 'ID N/A'}) - {emp.designation || 'Staff'} ({emp.department || 'General'})
-                      </option>
-                    ))}
+                    {employees.map(emp => {
+                      const isBlk = ['inactive', 'suspended', 'blocked'].includes(String(emp?.status || '').toLowerCase()) || ['inactive', 'suspended', 'blocked'].includes(String(emp?.user?.status || '').toLowerCase());
+                      return (
+                        <option key={emp._id} value={emp._id}>
+                          {emp.fullName} ({emp.employeeId || 'ID N/A'}) - {emp.designation || 'Staff'} ({emp.department || 'General'}){isBlk ? ' • BLOCKED' : ''}
+                        </option>
+                      );
+                    })}
                     {employees.length === 0 && (
                       <option value="" disabled>No registered employees found</option>
                     )}
