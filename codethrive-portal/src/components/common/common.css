@@ -376,42 +376,240 @@ select.input-field-pro option {
   border-top: 1px solid rgba(56, 189, 248, 0.14);
 }
 
-.exec-modal-form .btn-outline-glass {
-  height: 40px;
-  padding: 0 1.15rem;
-  border-radius: 10px;
-  border: 1px solid rgba(56, 189, 248, 0.26);
-  background: rgba(15, 23, 42, 0.85);
-  color: #e2e8f0;
-  font-size: 0.85rem;
-  font-weight: 600;
-  transition: background 0.16s ease, border-color 0.16s ease, color 0.16s ease;
-}
-
-.exec-modal-form .btn-outline-glass:hover {
-  background: rgba(30, 41, 59, 0.95);
-  border-color: rgba(56, 189, 248, 0.48);
-  color: #ffffff;
-  transform: none;
-}
-
-.exec-modal-form .btn-primary-glow {
+.btn-secondary-pro,
+.exec-modal-form .btn-outline-glass,
+.btn-outline-glass {
   height: 40px;
   padding: 0 1.25rem;
   border-radius: 10px;
-  border: 1px solid rgba(56, 189, 248, 0.4);
+  border: 1px solid rgba(56, 189, 248, 0.28);
+  background: rgba(15, 23, 42, 0.9);
+  color: #f8fafc;
+  font-family: inherit;
+  font-size: 0.86rem;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  transition: background 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+}
+
+.btn-secondary-pro:hover:not(:disabled),
+.exec-modal-form .btn-outline-glass:hover:not(:disabled),
+.btn-outline-glass:hover:not(:disabled) {
+  background: rgba(30, 41, 59, 0.96);
+  border-color: rgba(56, 189, 248, 0.55);
+  color: #ffffff;
+  transform: none;
+}
+
+.btn-primary-pro,
+.exec-modal-form .btn-primary-glow,
+.btn-primary-glow {
+  height: 40px;
+  padding: 0 1.35rem;
+  border-radius: 10px;
+  border: 1px solid rgba(56, 189, 248, 0.42);
   background: linear-gradient(135deg, #0284c7 0%, #4f46e5 100%);
   box-shadow: 0 8px 20px -6px rgba(14, 165, 233, 0.45);
   color: #ffffff;
+  font-family: inherit;
   font-size: 0.86rem;
   font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
   transition: filter 0.16s ease, box-shadow 0.16s ease;
 }
 
-.exec-modal-form .btn-primary-glow:hover:not(:disabled) {
+.btn-primary-pro:hover:not(:disabled),
+.exec-modal-form .btn-primary-glow:hover:not(:disabled),
+.btn-primary-glow:hover:not(:disabled) {
   transform: none;
   filter: brightness(1.08);
   box-shadow: 0 10px 24px -6px rgba(56, 189, 248, 0.55);
+}
+
+.btn-secondary-pro:disabled,
+.btn-primary-pro:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* Shared Employee-Grade Read More / Dossier Modal Design */
+.ct-dossier-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.ct-dossier-title-icon {
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
+  background: rgba(56, 189, 248, 0.14);
+  border: 1px solid rgba(56, 189, 248, 0.3);
+  color: #38bdf8;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.ct-dossier-shell {
+  display: flex;
+  flex-direction: column;
+  gap: 1.05rem;
+}
+
+.ct-dossier-summary-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.7rem;
+}
+
+.ct-dossier-summary-grid--4 {
+  grid-template-columns: repeat(auto-fit, minmax(125px, 1fr));
+}
+
+.ct-dossier-kpi-card {
+  background: #070b15;
+  border: 1px solid rgba(56, 189, 248, 0.18);
+  border-radius: 12px;
+  padding: 0.72rem 0.85rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 0.42rem;
+}
+
+.ct-dossier-kpi-label {
+  font-size: 0.66rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #64748b;
+}
+
+.ct-dossier-kpi-value {
+  display: flex;
+  align-items: center;
+  min-height: 26px;
+}
+
+.ct-dossier-duration-stack {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.15rem;
+}
+
+.ct-dossier-main-val {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: #f8fafc;
+}
+
+.ct-dossier-sub-val {
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: #94a3b8;
+}
+
+.ct-dossier-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.24rem 0.65rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  background: rgba(56, 189, 248, 0.12);
+  border: 1px solid rgba(56, 189, 248, 0.28);
+  color: #38bdf8;
+}
+
+.ct-dossier-letter-card {
+  background: #0b1120;
+  border: 1px solid rgba(56, 189, 248, 0.2);
+  border-left: 3px solid #38bdf8;
+  border-radius: 14px;
+  overflow: hidden;
+}
+
+.ct-dossier-letter-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  padding: 0.72rem 1.05rem;
+  background: #070b15;
+  border-bottom: 1px solid rgba(56, 189, 248, 0.14);
+}
+
+.ct-dossier-box-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #38bdf8;
+}
+
+.ct-dossier-applied-date {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: #94a3b8;
+}
+
+.ct-dossier-letter-body {
+  padding: 1.05rem 1.15rem;
+  min-height: 110px;
+  max-height: 270px;
+  overflow-y: auto;
+}
+
+.ct-dossier-box-text {
+  margin: 0;
+  color: #e2e8f0;
+  line-height: 1.7;
+  font-size: 0.92rem;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.ct-dossier-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  padding-top: 0.85rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.ct-dossier-footer-meta {
+  font-size: 0.76rem;
+  font-weight: 500;
+  color: #64748b;
+}
+
+@media (max-width: 560px) {
+  .ct-dossier-summary-grid,
+  .ct-dossier-summary-grid--4 {
+    grid-template-columns: 1fr;
+  }
 }
 
 @media (max-width: 560px) {

@@ -678,143 +678,108 @@ const AdminLeave = () => {
         </div>
       </Card>
 
-      {/* Leave Reason Popup Modal */}
-      {readingReasonModal && (
-        <Modal
-          isOpen={!!readingReasonModal}
-          onClose={() => setReadingReasonModal(null)}
-          title={
-            <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem' }}>
-              <div style={{
-                width: '32px',
-                height: '34px',
-                borderRadius: '9px',
-                background: 'linear-gradient(135deg, rgba(56, 189, 248, 0.18), rgba(99, 102, 241, 0.18))',
-                border: '1px solid rgba(56, 189, 248, 0.35)',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                color: '#38bdf8'
-              }}>
-                <Quote size={17} />
-              </div>
-              <div style={{ display: 'flex', flexDirection: 'column' }}>
-                <span style={{ fontSize: '1.05rem', fontWeight: 700, color: '#f8fafc', letterSpacing: '-0.01em' }}>
-                  Official Leave Application Reason
-                </span>
-                <span style={{ fontSize: '0.78rem', color: '#94a3b8' }}>
-                  Submitted by {readingReasonModal.employee?.fullName || 'Staff Member'}
-                </span>
-              </div>
-            </div>
-          }
-        >
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '1.1rem', paddingTop: '0.25rem' }}>
-            {/* Metadata Pills Grid */}
-            <div style={{ 
-              display: 'grid', 
-              gridTemplateColumns: 'repeat(auto-fit, minmax(130px, 1fr))', 
-              gap: '0.75rem', 
-              background: '#070b15', 
-              padding: '0.95rem 1.1rem', 
-              borderRadius: '14px', 
-              border: '1px solid rgba(255, 255, 255, 0.08)' 
-            }}>
-              <div>
-                <span style={{ fontSize: '0.7rem', color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.05em', display: 'flex', alignItems: 'center', gap: '0.35rem' }}>
-                  <User size={11} style={{ color: '#38bdf8' }} /> Staff Member
-                </span>
-                <div style={{ fontWeight: 700, color: '#f8fafc', fontSize: '0.9rem', marginTop: '3px' }}>
-                  {readingReasonModal.employee?.fullName || 'Employee'}
-                </div>
-                <span style={{ fontSize: '0.74rem', color: '#38bdf8', fontFamily: 'monospace', fontWeight: 600 }}>
-                  {readingReasonModal.employee?.employeeId || readingReasonModal.employeeId}
-                </span>
-              </div>
+      {/* Leave Reason Popup Modal - Employee Dossier Grade */}
+      {readingReasonModal && (() => {
+        const sDate = readingReasonModal.startDate ? new Date(readingReasonModal.startDate) : null;
+        const eDate = readingReasonModal.endDate ? new Date(readingReasonModal.endDate) : sDate;
+        const totalDays =
+          sDate && eDate && !isNaN(sDate.getTime()) && !isNaN(eDate.getTime())
+            ? Math.max(1, Math.round(Math.abs(eDate - sDate) / (1000 * 60 * 60 * 24)) + 1)
+            : 1;
+        const startStr = fmtLeaveDate(readingReasonModal.startDate);
+        const endStr = fmtLeaveDate(readingReasonModal.endDate || readingReasonModal.startDate);
+        const dateLabel = startStr === endStr ? startStr : `${startStr} – ${endStr}`;
+        const rawType = readingReasonModal.leaveType || 'General';
+        const categoryLabel = rawType.toLowerCase().includes('leave') ? rawType : `${rawType} Leave`;
+        const appliedLabel = readingReasonModal.createdAt ? fmtLeaveDate(readingReasonModal.createdAt) : 'Portal Record';
 
-              <div>
-                <span style={{ fontSize: '0.7rem', color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.05em', display: 'flex', alignItems: 'center', gap: '0.35rem' }}>
-                  <Tag size={11} style={{ color: '#fbbf24' }} /> Leave Type
+        return (
+          <Modal
+            isOpen={!!readingReasonModal}
+            onClose={() => setReadingReasonModal(null)}
+            maxWidth="620px"
+            title={
+              <span className="ct-dossier-title">
+                <span className="ct-dossier-title-icon">
+                  <FileText size={16} />
                 </span>
-                <div style={{ fontWeight: 700, color: '#fbbf24', fontSize: '0.9rem', marginTop: '3px' }}>
-                  {readingReasonModal.leaveType}
+                <span>Leave Application Dossier</span>
+              </span>
+            }
+          >
+            <div className="ct-dossier-shell">
+              <div className="ct-dossier-summary-grid ct-dossier-summary-grid--4">
+                <div className="ct-dossier-kpi-card">
+                  <span className="ct-dossier-kpi-label">Staff Member</span>
+                  <div className="ct-dossier-kpi-value ct-dossier-duration-stack">
+                    <span className="ct-dossier-main-val">
+                      <User size={13} color="#38bdf8" />
+                      <span>{readingReasonModal.employee?.fullName || 'Employee'}</span>
+                    </span>
+                    <span className="ct-dossier-sub-val">{readingReasonModal.employee?.employeeId || readingReasonModal.employeeId || 'Staff'}</span>
+                  </div>
                 </div>
-              </div>
 
-              <div>
-                <span style={{ fontSize: '0.7rem', color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.05em', display: 'flex', alignItems: 'center', gap: '0.35rem' }}>
-                  <Calendar size={11} style={{ color: '#38bdf8' }} /> Period
-                </span>
-                <div style={{ fontWeight: 600, color: '#f8fafc', fontSize: '0.86rem', marginTop: '3px' }}>
-                  {fmtLeaveDate(readingReasonModal.startDate)} <span style={{ color: '#94a3b8' }}>→</span> {fmtLeaveDate(readingReasonModal.endDate)}
+                <div className="ct-dossier-kpi-card">
+                  <span className="ct-dossier-kpi-label">Leave Category</span>
+                  <div className="ct-dossier-kpi-value">
+                    <span className="ct-dossier-pill">{categoryLabel}</span>
+                  </div>
+                </div>
+
+                <div className="ct-dossier-kpi-card">
+                  <span className="ct-dossier-kpi-label">Schedule &amp; Duration</span>
+                  <div className="ct-dossier-kpi-value ct-dossier-duration-stack">
+                    <span className="ct-dossier-main-val">
+                      <Clock size={13} color="#38bdf8" />
+                      <span>{totalDays} {totalDays === 1 ? 'Business Day' : 'Business Days'}</span>
+                    </span>
+                    <span className="ct-dossier-sub-val">{dateLabel}</span>
+                  </div>
+                </div>
+
+                <div className="ct-dossier-kpi-card">
+                  <span className="ct-dossier-kpi-label">Approval Status</span>
+                  <div className="ct-dossier-kpi-value">
+                    <StatusBadge status={readingReasonModal.status || 'Pending'} />
+                  </div>
                 </div>
               </div>
 
-              <div>
-                <span style={{ fontSize: '0.7rem', color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.05em', display: 'flex', alignItems: 'center', gap: '0.35rem' }}>
-                  <ShieldCheck size={11} style={{ color: '#34d399' }} /> Review Status
-                </span>
-                <div style={{ marginTop: '4px' }}>
-                  <StatusBadge status={readingReasonModal.status} />
+              <div className="ct-dossier-letter-card">
+                <div className="ct-dossier-letter-head">
+                  <span className="ct-dossier-box-label">
+                    <FileText size={13} />
+                    <span>Official Leave Application</span>
+                  </span>
+                  <span className="ct-dossier-applied-date">
+                    <Calendar size={12} color="#38bdf8" />
+                    <span>Applied: {appliedLabel}</span>
+                  </span>
+                </div>
+                <div className="ct-dossier-letter-body">
+                  <p className="ct-dossier-box-text">
+                    {readingReasonModal.reason || 'No specific remarks provided.'}
+                  </p>
                 </div>
               </div>
-            </div>
 
-            {/* Quotation Statement Card */}
-            <div>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.45rem' }}>
-                <span style={{ fontSize: '0.78rem', fontWeight: 700, color: '#38bdf8', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
-                  Employee Statement &amp; Justification
+              <div className="ct-dossier-footer">
+                <span className="ct-dossier-footer-meta">
+                  Submitted via CodeThrive HR Portal
                 </span>
-                <span style={{ fontSize: '0.72rem', color: '#64748b' }}>
-                  Full submitted remark
-                </span>
-              </div>
-
-              <div style={{
-                position: 'relative',
-                background: '#070b15',
-                border: '1px solid rgba(56, 189, 248, 0.22)',
-                borderLeft: '3px solid #38bdf8',
-                borderRadius: '14px',
-                padding: '1.15rem 1.35rem',
-                overflow: 'hidden'
-              }}>
-                <Quote size={46} style={{
-                  position: 'absolute',
-                  top: '10px',
-                  right: '14px',
-                  color: 'rgba(56, 189, 248, 0.08)',
-                  pointerEvents: 'none'
-                }} />
-
-                <p style={{
-                  position: 'relative',
-                  margin: 0,
-                  color: '#e2e8f0',
-                  fontSize: '0.94rem',
-                  lineHeight: 1.7,
-                  whiteSpace: 'pre-wrap',
-                  fontStyle: 'normal'
-                }}>
-                  {readingReasonModal.reason || 'No specific remarks provided.'}
-                </p>
+                <button
+                  type="button"
+                  className="btn-secondary-pro"
+                  onClick={() => setReadingReasonModal(null)}
+                >
+                  Close
+                </button>
               </div>
             </div>
-
-            {/* Modal Actions */}
-            <div className="modal-actions-footer" style={{ paddingTop: '0.85rem', marginTop: 0 }}>
-              <button 
-                type="button" 
-                className="btn-secondary-pro" 
-                onClick={() => setReadingReasonModal(null)}
-              >
-                Close Statement
-              </button>
-            </div>
-          </div>
-        </Modal>
-      )}
+          </Modal>
+        );
+      })()}
     </motion.div>
   );
 };

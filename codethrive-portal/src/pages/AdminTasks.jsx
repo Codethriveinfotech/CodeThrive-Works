@@ -701,30 +701,74 @@ const AdminTasks = () => {
         <Modal
           isOpen={!!readingTaskModal}
           onClose={() => setReadingTaskModal(null)}
-          title={<><FileText size={18} style={{ color: '#38bdf8' }} /> Task Objective Details</>}
-        >
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '1.1rem' }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.6rem', background: '#070b15', border: '1px solid rgba(255, 255, 255, 0.08)', borderRadius: '12px', padding: '0.8rem 1rem' }}>
-              <span style={{ fontSize: '0.84rem', color: '#94a3b8', fontWeight: 600 }}>
-                Assigned To: <strong style={{ color: '#f8fafc' }}>{resolveAssignee(readingTaskModal)?.fullName || 'Employee'}</strong>
+          maxWidth="600px"
+          title={
+            <span className="ct-dossier-title">
+              <span className="ct-dossier-title-icon">
+                <FileText size={16} />
               </span>
-              <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center' }}>
-                <StatusBadge status={readingTaskModal.priority || 'Medium'} />
-                <StatusBadge status={readingTaskModal.status || 'Assigned'} />
+              <span>Task Objective Dossier</span>
+            </span>
+          }
+        >
+          <div className="ct-dossier-shell">
+            <div className="ct-dossier-summary-grid">
+              <div className="ct-dossier-kpi-card">
+                <span className="ct-dossier-kpi-label">Assigned To</span>
+                <div className="ct-dossier-kpi-value ct-dossier-duration-stack">
+                  <span className="ct-dossier-main-val">
+                    <UserCheck size={13} color="#38bdf8" />
+                    <span>{resolveAssignee(readingTaskModal)?.fullName || 'Employee'}</span>
+                  </span>
+                  <span className="ct-dossier-sub-val">{resolveAssignee(readingTaskModal)?.employeeId || 'Team Member'}</span>
+                </div>
+              </div>
+
+              <div className="ct-dossier-kpi-card">
+                <span className="ct-dossier-kpi-label">Priority &amp; Status</span>
+                <div className="ct-dossier-kpi-value" style={{ gap: '0.4rem', flexWrap: 'wrap' }}>
+                  <StatusBadge status={readingTaskModal.priority || 'Medium'} />
+                  <StatusBadge status={readingTaskModal.status || 'Assigned'} />
+                </div>
+              </div>
+
+              <div className="ct-dossier-kpi-card">
+                <span className="ct-dossier-kpi-label">Target Due Date</span>
+                <div className="ct-dossier-kpi-value ct-dossier-duration-stack">
+                  <span className="ct-dossier-main-val">
+                    <Calendar size={13} color="#fbbf24" />
+                    <span>{readingTaskModal.dueDate ? formatDate(readingTaskModal.dueDate) : 'No Due Date'}</span>
+                  </span>
+                  <span className="ct-dossier-sub-val">Schedule Deadline</span>
+                </div>
               </div>
             </div>
 
-            <div style={{ background: '#070b15', border: '1px solid rgba(56, 189, 248, 0.2)', borderLeft: '3px solid #38bdf8', borderRadius: '14px', padding: '1.1rem 1.2rem' }}>
-              <h3 style={{ margin: '0 0 0.55rem 0', fontSize: '1.1rem', fontWeight: 700, color: '#f8fafc', lineHeight: 1.4 }}>
-                {readingTaskModal.title}
-              </h3>
-              <p style={{ margin: 0, fontSize: '0.9rem', color: '#e2e8f0', lineHeight: 1.65, whiteSpace: 'pre-wrap' }}>
-                {readingTaskModal.description || 'No additional task description provided.'}
-              </p>
+            <div className="ct-dossier-letter-card">
+              <div className="ct-dossier-letter-head">
+                <span className="ct-dossier-box-label">
+                  <FileText size={13} />
+                  <span>Task Objective &amp; Instructions</span>
+                </span>
+                <span className="ct-dossier-applied-date">
+                  <Calendar size={12} color="#38bdf8" />
+                  <span>Assigned: {readingTaskModal.createdAt ? formatDate(readingTaskModal.createdAt) : 'Portal Record'}</span>
+                </span>
+              </div>
+              <div className="ct-dossier-letter-body">
+                <h4 style={{ margin: '0 0 0.55rem 0', fontSize: '1.06rem', fontWeight: 700, color: '#f8fafc', lineHeight: 1.4 }}>
+                  {readingTaskModal.title}
+                </h4>
+                <p className="ct-dossier-box-text">
+                  {readingTaskModal.description || 'No additional task description provided.'}
+                </p>
+              </div>
             </div>
 
-            <div className="modal-actions-footer" style={{ justifyContent: 'space-between', alignItems: 'center', paddingTop: '0.9rem', marginTop: 0 }}>
-              <span style={{ fontSize: '0.84rem', color: '#94a3b8' }}>Due Date: <strong style={{ color: '#fbbf24' }}>{readingTaskModal.dueDate ? formatDate(readingTaskModal.dueDate) : 'No Date'}</strong></span>
+            <div className="ct-dossier-footer">
+              <span className="ct-dossier-footer-meta">
+                Managed via CodeThrive Task Control
+              </span>
               <button
                 type="button"
                 className="btn-secondary-pro"

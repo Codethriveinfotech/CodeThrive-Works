@@ -5584,170 +5584,220 @@ CodeThrive Infotech • Confidential Personnel Archive
       <Modal
         isOpen={!!selectedTaskForModal}
         onClose={() => setSelectedTaskForModal(null)}
-        title={<><CheckSquare size={18} style={{ color: '#38bdf8' }} /> Task Assignment Dossier</>}
+        maxWidth="620px"
+        title={
+          <span className="ct-dossier-title">
+            <span className="ct-dossier-title-icon">
+              <CheckSquare size={16} />
+            </span>
+            <span>Task Assignment Dossier</span>
+          </span>
+        }
       >
-        {selectedTaskForModal && (
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '1.1rem' }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '0.75rem', flexWrap: 'wrap' }}>
-              <h3 style={{ margin: 0, color: '#f8fafc', fontSize: '1.18rem', fontWeight: 700, letterSpacing: '-0.01em' }}>
-                {selectedTaskForModal.title}
-              </h3>
-              <StatusBadge status={selectedTaskForModal.status || 'Assigned'} />
-            </div>
+        {selectedTaskForModal && (() => {
+          const assignedLabel = selectedTaskForModal.assignedAtText || formatDate(selectedTaskForModal.createdAt) || 'Portal Record';
+          const dueLabel = selectedTaskForModal.dueDate ? formatDate(selectedTaskForModal.dueDate) : 'No Due Date';
+          const assignedByLabel =
+            selectedTaskForModal.assignedBy?.fullName ||
+            selectedTaskForModal.assignedBy?.name ||
+            (typeof selectedTaskForModal.assignedBy === 'string' && selectedTaskForModal.assignedBy.length > 20
+              ? 'Admin / Management'
+              : selectedTaskForModal.assignedBy) ||
+            'Admin / Management';
 
-            <div style={{
-              background: '#070b15',
-              border: '1px solid rgba(56, 189, 248, 0.2)',
-              borderLeft: '3px solid #38bdf8',
-              borderRadius: '14px',
-              padding: '1rem 1.15rem'
-            }}>
-              <span style={{ fontSize: '0.72rem', color: '#38bdf8', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.07em', display: 'block', marginBottom: '0.45rem' }}>
-                Task Description &amp; Requirements
-              </span>
-              <p style={{ margin: 0, fontSize: '0.91rem', color: '#e2e8f0', lineHeight: 1.65, whiteSpace: 'pre-wrap' }}>
-                {selectedTaskForModal.description || 'No detailed instructions specified for this task.'}
-              </p>
-            </div>
+          return (
+            <div className="ct-dossier-shell">
+              <div className="ct-dossier-summary-grid">
+                <div className="ct-dossier-kpi-card">
+                  <span className="ct-dossier-kpi-label">Priority Rating</span>
+                  <div className="ct-dossier-kpi-value">
+                    <StatusBadge status={selectedTaskForModal.priority || 'Medium'} />
+                  </div>
+                </div>
 
-            <div style={{
-              background: '#070b15',
-              border: '1px solid rgba(255, 255, 255, 0.08)',
-              borderRadius: '14px',
-              padding: '1rem 1.15rem',
-              display: 'grid',
-              gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))',
-              gap: '0.95rem 1.25rem'
-            }}>
-              <div>
-                <span style={{ fontSize: '0.72rem', color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.05em', fontWeight: 700 }}>Assigned Date</span>
-                <div style={{ fontSize: '0.9rem', color: '#38bdf8', fontWeight: 700, marginTop: '3px' }}>
-                  {selectedTaskForModal.assignedAtText || formatDate(selectedTaskForModal.createdAt)}
+                <div className="ct-dossier-kpi-card">
+                  <span className="ct-dossier-kpi-label">Target Due Date</span>
+                  <div className="ct-dossier-kpi-value ct-dossier-duration-stack">
+                    <span className="ct-dossier-main-val">
+                      <Clock size={13} color="#fbbf24" />
+                      <span>{dueLabel}</span>
+                    </span>
+                    <span className="ct-dossier-sub-val">By {assignedByLabel}</span>
+                  </div>
+                </div>
+
+                <div className="ct-dossier-kpi-card">
+                  <span className="ct-dossier-kpi-label">Task Status</span>
+                  <div className="ct-dossier-kpi-value">
+                    <StatusBadge status={selectedTaskForModal.status || 'Assigned'} />
+                  </div>
                 </div>
               </div>
 
-              <div>
-                <span style={{ fontSize: '0.72rem', color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.05em', fontWeight: 700 }}>Target Due Date</span>
-                <div style={{ fontSize: '0.9rem', color: '#fbbf24', fontWeight: 700, marginTop: '3px' }}>
-                  {formatDate(selectedTaskForModal.dueDate)}
+              <div className="ct-dossier-letter-card">
+                <div className="ct-dossier-letter-head">
+                  <span className="ct-dossier-box-label">
+                    <FileText size={13} />
+                    <span>Task Brief &amp; Requirements</span>
+                  </span>
+                  <span className="ct-dossier-applied-date">
+                    <Calendar size={12} color="#38bdf8" />
+                    <span>Assigned: {assignedLabel}</span>
+                  </span>
+                </div>
+                <div className="ct-dossier-letter-body">
+                  <h4 style={{ margin: '0 0 0.55rem 0', color: '#f8fafc', fontSize: '1.05rem', fontWeight: 700, lineHeight: 1.35 }}>
+                    {selectedTaskForModal.title}
+                  </h4>
+                  <p className="ct-dossier-box-text">
+                    {selectedTaskForModal.description || 'No detailed instructions specified for this task.'}
+                  </p>
                 </div>
               </div>
 
-              <div>
-                <span style={{ fontSize: '0.72rem', color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.05em', fontWeight: 700 }}>Priority Rating</span>
-                <div style={{ fontSize: '0.9rem', color: '#f8fafc', fontWeight: 700, marginTop: '3px' }}>
-                  {selectedTaskForModal.priority || 'Medium'}
+              {/* Admin Task Actions Footer */}
+              <div className="ct-dossier-footer">
+                <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem' }}>
+                  <span style={{ fontSize: '0.82rem', color: '#94a3b8', fontWeight: 600 }}>Update Status:</span>
+                  <select
+                    value={selectedTaskForModal.status || 'Assigned'}
+                    onChange={(e) => handleUpdateTaskStatus(selectedTaskForModal, e.target.value)}
+                    className="input-field-pro"
+                    style={{
+                      width: 'auto',
+                      minWidth: '150px',
+                      padding: '0.45rem 0.85rem',
+                      fontSize: '0.84rem',
+                      fontWeight: 700
+                    }}
+                  >
+                    <option value="Assigned">Assigned</option>
+                    <option value="Pending">Pending</option>
+                    <option value="In Progress">In Progress</option>
+                    <option value="Completed">Completed</option>
+                  </select>
                 </div>
-              </div>
 
-              <div>
-                <span style={{ fontSize: '0.72rem', color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.05em', fontWeight: 700 }}>Assigned By</span>
-                <div style={{ fontSize: '0.9rem', color: '#f8fafc', fontWeight: 700, marginTop: '3px' }}>
-                  {selectedTaskForModal.assignedBy?.fullName || selectedTaskForModal.assignedBy?.name || (typeof selectedTaskForModal.assignedBy === 'string' && selectedTaskForModal.assignedBy.length > 20 ? 'Admin / Management' : selectedTaskForModal.assignedBy) || 'Admin / Management'}
-                </div>
-              </div>
-            </div>
-
-            {/* Admin Task Actions Footer */}
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.75rem', paddingTop: '1rem', borderTop: '1px solid rgba(255, 255, 255, 0.08)' }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem' }}>
-                <span style={{ fontSize: '0.82rem', color: '#94a3b8', fontWeight: 600 }}>Update Status:</span>
-                <select
-                  value={selectedTaskForModal.status || 'Assigned'}
-                  onChange={(e) => handleUpdateTaskStatus(selectedTaskForModal, e.target.value)}
-                  className="input-field-pro"
+                <button
+                  type="button"
+                  onClick={() => handleDeleteTask(selectedTaskForModal._id || selectedTaskForModal.taskId)}
                   style={{
-                    width: 'auto',
-                    minWidth: '150px',
-                    padding: '0.45rem 0.85rem',
-                    fontSize: '0.84rem',
-                    fontWeight: 700
+                    background: 'rgba(239, 68, 68, 0.14)',
+                    border: '1px solid rgba(239, 68, 68, 0.38)',
+                    color: '#fca5a5',
+                    padding: '0.52rem 1rem',
+                    borderRadius: '10px',
+                    fontSize: '0.82rem',
+                    fontWeight: 700,
+                    cursor: 'pointer',
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: '0.4rem',
+                    transition: 'all 0.2s ease'
                   }}
                 >
-                  <option value="Assigned">Assigned</option>
-                  <option value="Pending">Pending</option>
-                  <option value="In Progress">In Progress</option>
-                  <option value="Completed">Completed</option>
-                </select>
+                  <Trash2 size={14} /> Delete This Task
+                </button>
               </div>
-
-              <button
-                type="button"
-                onClick={() => handleDeleteTask(selectedTaskForModal._id || selectedTaskForModal.taskId)}
-                style={{
-                  background: 'rgba(239, 68, 68, 0.14)',
-                  border: '1px solid rgba(239, 68, 68, 0.38)',
-                  color: '#fca5a5',
-                  padding: '0.52rem 1rem',
-                  borderRadius: '10px',
-                  fontSize: '0.82rem',
-                  fontWeight: 700,
-                  cursor: 'pointer',
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  gap: '0.4rem',
-                  transition: 'all 0.2s ease'
-                }}
-              >
-                <Trash2 size={14} /> Delete This Task
-              </button>
             </div>
-          </div>
-        )}
+          );
+        })()}
       </Modal>
 
-      {/* Leave Application Reason Modal */}
+      {/* Leave Application Dossier Modal */}
       <Modal
         isOpen={!!readingLeaveReasonModal}
         onClose={() => setReadingLeaveReasonModal(null)}
-        title={<><Calendar size={18} style={{ color: '#38bdf8' }} /> Leave Application Reason</>}
+        maxWidth="590px"
+        title={
+          <span className="ct-dossier-title">
+            <span className="ct-dossier-title-icon">
+              <FileText size={16} />
+            </span>
+            <span>Leave Application Dossier</span>
+          </span>
+        }
       >
-        {readingLeaveReasonModal && (
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '1.1rem' }}>
-            <div style={{
-              display: 'flex',
-              justifyContent: 'space-between',
-              alignItems: 'center',
-              flexWrap: 'wrap',
-              gap: '0.65rem',
-              background: '#070b15',
-              border: '1px solid rgba(255, 255, 255, 0.08)',
-              borderRadius: '12px',
-              padding: '0.8rem 1rem'
-            }}>
-              <span style={{ fontSize: '0.86rem', fontWeight: 700, color: '#38bdf8' }}>
-                {readingLeaveReasonModal.leaveType || 'General Leave'} &bull;{' '}
-                {readingLeaveReasonModal.dates || (readingLeaveReasonModal.startDate ? `${formatDate(readingLeaveReasonModal.startDate)} - ${formatDate(readingLeaveReasonModal.endDate || readingLeaveReasonModal.startDate)}` : '')}
-              </span>
-              <StatusBadge status={readingLeaveReasonModal.status || 'Pending'} />
-            </div>
+        {readingLeaveReasonModal && (() => {
+          const sDate = readingLeaveReasonModal.startDate ? new Date(readingLeaveReasonModal.startDate) : null;
+          const eDate = readingLeaveReasonModal.endDate ? new Date(readingLeaveReasonModal.endDate) : sDate;
+          const totalDays =
+            sDate && eDate && !isNaN(sDate.getTime()) && !isNaN(eDate.getTime())
+              ? Math.max(1, Math.round(Math.abs(eDate - sDate) / (1000 * 60 * 60 * 24)) + 1)
+              : (Number(readingLeaveReasonModal.days) || 1);
+          const startStr = readingLeaveReasonModal.startDate ? formatDate(readingLeaveReasonModal.startDate) : '';
+          const endStr = readingLeaveReasonModal.endDate ? formatDate(readingLeaveReasonModal.endDate) : startStr;
+          const dateLabel =
+            readingLeaveReasonModal.dates ||
+            (startStr ? (startStr === endStr ? startStr : `${startStr} – ${endStr}`) : 'Schedule Recorded');
+          const appliedLabel = readingLeaveReasonModal.createdAt
+            ? formatDate(readingLeaveReasonModal.createdAt)
+            : 'Portal Record';
+          const rawType = readingLeaveReasonModal.leaveType || 'General';
+          const categoryLabel = rawType.toLowerCase().includes('leave') ? rawType : `${rawType} Leave`;
 
-            <div style={{
-              background: '#070b15',
-              border: '1px solid rgba(56, 189, 248, 0.2)',
-              borderLeft: '3px solid #38bdf8',
-              borderRadius: '14px',
-              padding: '1.05rem 1.15rem'
-            }}>
-              <span style={{ fontSize: '0.72rem', color: '#38bdf8', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.07em', display: 'block', marginBottom: '0.45rem' }}>
-                Employee Leave Justification
-              </span>
-              <p style={{ margin: 0, fontSize: '0.92rem', color: '#e2e8f0', lineHeight: 1.65, whiteSpace: 'pre-wrap' }}>
-                {readingLeaveReasonModal.reason || 'No detailed reason provided.'}
-              </p>
-            </div>
+          return (
+            <div className="ct-dossier-shell">
+              <div className="ct-dossier-summary-grid">
+                <div className="ct-dossier-kpi-card">
+                  <span className="ct-dossier-kpi-label">Leave Category</span>
+                  <div className="ct-dossier-kpi-value">
+                    <span className="ct-dossier-pill">{categoryLabel}</span>
+                  </div>
+                </div>
 
-            <div className="modal-actions-footer" style={{ paddingTop: '0.85rem', marginTop: 0 }}>
-              <button
-                type="button"
-                className="btn-secondary-pro"
-                onClick={() => setReadingLeaveReasonModal(null)}
-              >
-                Close
-              </button>
+                <div className="ct-dossier-kpi-card">
+                  <span className="ct-dossier-kpi-label">Schedule &amp; Duration</span>
+                  <div className="ct-dossier-kpi-value ct-dossier-duration-stack">
+                    <span className="ct-dossier-main-val">
+                      <Clock size={13} color="#38bdf8" />
+                      <span>{totalDays} {totalDays === 1 ? 'Business Day' : 'Business Days'}</span>
+                    </span>
+                    <span className="ct-dossier-sub-val">{dateLabel}</span>
+                  </div>
+                </div>
+
+                <div className="ct-dossier-kpi-card">
+                  <span className="ct-dossier-kpi-label">Approval Status</span>
+                  <div className="ct-dossier-kpi-value">
+                    <StatusBadge status={readingLeaveReasonModal.status || 'Pending'} />
+                  </div>
+                </div>
+              </div>
+
+              <div className="ct-dossier-letter-card">
+                <div className="ct-dossier-letter-head">
+                  <span className="ct-dossier-box-label">
+                    <FileText size={13} />
+                    <span>Official Leave Application</span>
+                  </span>
+                  <span className="ct-dossier-applied-date">
+                    <Calendar size={12} color="#38bdf8" />
+                    <span>Applied: {appliedLabel}</span>
+                  </span>
+                </div>
+                <div className="ct-dossier-letter-body">
+                  <p className="ct-dossier-box-text">
+                    {readingLeaveReasonModal.reason || 'No detailed reason provided.'}
+                  </p>
+                </div>
+              </div>
+
+              <div className="ct-dossier-footer">
+                <span className="ct-dossier-footer-meta">
+                  Submitted via CodeThrive HR Portal
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setReadingLeaveReasonModal(null)}
+                  className="btn-secondary-pro"
+                >
+                  Close
+                </button>
+              </div>
             </div>
-          </div>
-        )}
+          );
+        })()}
       </Modal>
 
       <Modal
