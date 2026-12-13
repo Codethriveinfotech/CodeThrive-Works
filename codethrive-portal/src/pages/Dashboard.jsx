@@ -709,11 +709,11 @@ const Dashboard = () => {
           </h1>
 
           <div className="hero-badges">
-            <span className="hero-badge badge-role">
-              <Briefcase size={13} /> {roleDisplay}
-            </span>
             <span className="hero-badge badge-id">
               <UserCircle size={13} /> ID: {user?.employeeId || user?.id || 'CTI-EMP'}
+            </span>
+            <span className="hero-badge badge-role">
+              <Briefcase size={13} /> {roleDisplay}
             </span>
           </div>
 

@@ -139,11 +139,11 @@ const SettingsModal = ({ isOpen, onClose, isAdmin = false }) => {
     <Modal 
       isOpen={isOpen} 
       onClose={resetModalState} 
-      maxWidth="580px"
+      maxWidth="540px"
       title={
         showPasswordForm ? "Change Password" : 
         showEmailForm ? "Change Username / Email" : 
-        "Portal Workspace Settings"
+        "Workspace Settings"
       }
     >
       {showPasswordForm ? (
@@ -359,7 +359,7 @@ const SettingsModal = ({ isOpen, onClose, isAdmin = false }) => {
         </form>
       ) : (
         <div className="settings-shell">
-          {/* 1. Executive Account Card */}
+          {/* 1. Profile Header Card */}
           <div className="settings-account-card">
             <div className="settings-account-left">
               {(() => {
@@ -377,15 +377,15 @@ const SettingsModal = ({ isOpen, onClose, isAdmin = false }) => {
                       )}
                     </div>
                     <div className="settings-user-meta">
-                      <div className="settings-user-name">{accountDisplayName}</div>
-                      <div className="settings-user-sub">
-                        <span className="settings-user-email" title={user?.email || ''}>
-                          {user?.email || 'user@codethrive.com'}
-                        </span>
+                      <div className="settings-user-title-row">
+                        <span className="settings-user-name">{accountDisplayName}</span>
                         <span className="settings-role-pill">
                           {user?.role || (isAdmin ? 'ADMIN' : 'EMPLOYEE')}
                         </span>
                       </div>
+                      <span className="settings-user-email" title={user?.email || ''}>
+                        {user?.email || 'user@codethrive.com'}
+                      </span>
                     </div>
                   </>
                 );
@@ -400,81 +400,77 @@ const SettingsModal = ({ isOpen, onClose, isAdmin = false }) => {
                 navigate(isAdmin ? '/admin/profile' : '/employee/profile');
               }}
             >
-              <User size={14} /> My Profile <ArrowRight size={13} />
+              <User size={14} /> View Profile <ArrowRight size={13} />
             </button>
           </div>
 
-          {/* 2. Workspace Sync Card */}
-          <div>
-            <div className="settings-section-label">
-              <RefreshCw size={12} color="#34d399" /> Workspace Data Sync
-            </div>
-            <div className="settings-sync-card">
-              <div className="settings-sync-left">
+          {/* 2. Unified Grouped Settings List */}
+          <div className="settings-group-card">
+            <div className="settings-row">
+              <div className="settings-row-left">
                 <div className="settings-tile-icon settings-tile-icon--emerald">
-                  <RefreshCw size={17} className={isRefreshing ? 'spin' : ''} />
+                  <RefreshCw size={16} className={isRefreshing ? 'spin' : ''} />
                 </div>
-                <div>
-                  <div className="settings-tile-title">Refresh Local Workspace</div>
-                  <div className="settings-tile-desc">Sync latest tasks, attendance &amp; payroll records</div>
+                <div className="settings-row-text">
+                  <div className="settings-tile-title">Workspace Data Sync</div>
+                  <div className="settings-tile-desc">Refresh tasks, attendance &amp; payroll records</div>
                 </div>
               </div>
-
-              <button
-                type="button"
-                className="settings-sync-btn"
-                onClick={handleRefreshWorkspace}
-              >
-                <RefreshCw size={14} className={isRefreshing ? 'spin' : ''} /> Sync Now
-              </button>
+              <div className="settings-row-right">
+                <button
+                  type="button"
+                  className="settings-sync-btn"
+                  onClick={handleRefreshWorkspace}
+                >
+                  <RefreshCw size={13} className={isRefreshing ? 'spin' : ''} /> Sync Now
+                </button>
+              </div>
             </div>
+
+            <button
+              type="button"
+              className="settings-row settings-row--clickable"
+              onClick={() => { setShowEmailForm(true); setEmailMsg({ type: '', text: '' }); }}
+              id="settings-change-email-btn"
+            >
+              <div className="settings-row-left">
+                <div className="settings-tile-icon settings-tile-icon--blue">
+                  <User size={16} />
+                </div>
+                <div className="settings-row-text">
+                  <div className="settings-tile-title">Change Username</div>
+                  <div className="settings-tile-desc">Update your portal login email</div>
+                </div>
+              </div>
+              <div className="settings-row-right">
+                <span className="settings-row-chip">Edit</span>
+                <ChevronRight size={16} className="settings-action-chevron" />
+              </div>
+            </button>
+
+            <button
+              type="button"
+              className="settings-row settings-row--clickable"
+              onClick={() => { setShowPasswordForm(true); setPasswordMsg({ type: '', text: '' }); }}
+              id="settings-change-password-btn"
+            >
+              <div className="settings-row-left">
+                <div className="settings-tile-icon settings-tile-icon--indigo">
+                  <Lock size={16} />
+                </div>
+                <div className="settings-row-text">
+                  <div className="settings-tile-title">Change Password</div>
+                  <div className="settings-tile-desc">Update your account security credentials</div>
+                </div>
+              </div>
+              <div className="settings-row-right">
+                <span className="settings-row-chip">Update</span>
+                <ChevronRight size={16} className="settings-action-chevron" />
+              </div>
+            </button>
           </div>
 
-          {/* 3. Account Security & Credentials */}
-          <div>
-            <div className="settings-section-label">
-              <Shield size={12} color="#60a5fa" /> Account Security
-            </div>
-            <div className="settings-security-grid">
-              <button
-                type="button"
-                className="settings-action-tile"
-                onClick={() => { setShowEmailForm(true); setEmailMsg({ type: '', text: '' }); }}
-                id="settings-change-email-btn"
-              >
-                <div className="settings-action-tile-left">
-                  <div className="settings-tile-icon settings-tile-icon--blue">
-                    <User size={16} />
-                  </div>
-                  <div>
-                    <div className="settings-tile-title">Change Username</div>
-                    <div className="settings-tile-desc">Update login email</div>
-                  </div>
-                </div>
-                <ChevronRight size={16} className="settings-action-chevron" />
-              </button>
-
-              <button
-                type="button"
-                className="settings-action-tile"
-                onClick={() => { setShowPasswordForm(true); setPasswordMsg({ type: '', text: '' }); }}
-                id="settings-change-password-btn"
-              >
-                <div className="settings-action-tile-left">
-                  <div className="settings-tile-icon settings-tile-icon--indigo">
-                    <Lock size={16} />
-                  </div>
-                  <div>
-                    <div className="settings-tile-title">Change Password</div>
-                    <div className="settings-tile-desc">Update security key</div>
-                  </div>
-                </div>
-                <ChevronRight size={16} className="settings-action-chevron" />
-              </button>
-            </div>
-          </div>
-
-          {/* 4. Clean Balanced Footer */}
+          {/* 3. Balanced Minimal Footer */}
           <div className="settings-footer">
             <button type="button" className="settings-signout-btn" onClick={handleLogout}>
               <LogOut size={15} /> Sign Out
