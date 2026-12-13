@@ -15,6 +15,7 @@ import {
 import { createOfficialCodeThriveDoc, exportOfficialWordDoc, getCorporateTableStyles } from '../utils/pdfLetterhead';
 import { generatePsgStylePayslipPdf } from '../utils/psgPayslipPdf.js';
 import { Printer } from 'lucide-react';
+import { formatDate } from '../utils/dateUtils';
 import DateInput from '../components/common/DateInput';
 import DailyQuoteBanner from '../components/common/DailyQuoteBanner';
 import './Payroll.css';
@@ -509,62 +510,103 @@ const Payroll = () => {
       </motion.div>
 
       {/* --------------------------------------------------------------------------
-          2. FINANCIAL METRICS GRID (4 METRIC CARDS)
+          2. FINANCIAL METRICS GRID (4 EXECUTIVE KPI CARDS)
          -------------------------------------------------------------------------- */}
       <div className="payroll-metrics-grid">
         <motion.div className="payroll-metric-card emerald" variants={itemVariants} whileHover={{ y: -3 }}>
           <div className="metric-ambient-accent emerald"></div>
+          <div className="metric-corner-glow emerald"></div>
           <div className="payroll-card-top">
-            <span className="metric-title">Total Disbursed (YTD)</span>
+            <div className="metric-label-stack">
+              <span className="metric-title">Total Disbursed (YTD)</span>
+              <span className="metric-sub-caption">Net salary credited</span>
+            </div>
             <div className="metric-icon-wrapper emerald">
-              <Landmark size={18} />
+              <Landmark size={19} />
             </div>
           </div>
-          <span className="metric-val">₹{_totalYTDNet.toLocaleString()}</span>
+          <div className="metric-value-row">
+            <span className="metric-val">₹{_totalYTDNet.toLocaleString()}</span>
+            <span className="metric-pill-code emerald">YTD</span>
+          </div>
+          <div className="metric-visual-track">
+            <div className="metric-visual-fill emerald" style={{ width: _totalYTDNet > 0 ? '100%' : '28%' }}></div>
+          </div>
           <span className="metric-micro-tag emerald">
-            <CheckCircle2 size={12} /> {_totalYTDNet > 0 ? 'Verified Direct Credits' : 'Disbursement Active'}
+            <CheckCircle2 size={13} /> {_totalYTDNet > 0 ? 'Verified Direct Credits' : 'Disbursement Active'}
           </span>
         </motion.div>
 
         <motion.div className="payroll-metric-card blue" variants={itemVariants} whileHover={{ y: -3 }}>
           <div className="metric-ambient-accent blue"></div>
+          <div className="metric-corner-glow blue"></div>
           <div className="payroll-card-top">
-            <span className="metric-title">Gross Earnings</span>
+            <div className="metric-label-stack">
+              <span className="metric-title">Gross Earnings</span>
+              <span className="metric-sub-caption">Basic &amp; allowances</span>
+            </div>
             <div className="metric-icon-wrapper blue">
-              <TrendingUp size={18} />
+              <TrendingUp size={19} />
             </div>
           </div>
-          <span className="metric-val">₹{_totalYTDGross.toLocaleString()}</span>
+          <div className="metric-value-row">
+            <span className="metric-val">₹{_totalYTDGross.toLocaleString()}</span>
+            <span className="metric-pill-code blue">CTC</span>
+          </div>
+          <div className="metric-visual-track">
+            <div className="metric-visual-fill blue" style={{ width: _totalYTDGross > 0 ? '100%' : '28%' }}></div>
+          </div>
           <span className="metric-micro-tag blue">
-            <Sparkles size={12} /> Standard Pay Scale
+            <Sparkles size={13} /> Standard Pay Scale
           </span>
         </motion.div>
 
         <motion.div className="payroll-metric-card amber" variants={itemVariants} whileHover={{ y: -3 }}>
           <div className="metric-ambient-accent amber"></div>
+          <div className="metric-corner-glow amber"></div>
           <div className="payroll-card-top">
-            <span className="metric-title">Statutory Deductions</span>
+            <div className="metric-label-stack">
+              <span className="metric-title">Statutory Deductions</span>
+              <span className="metric-sub-caption">PF, PT &amp; TDS withholdings</span>
+            </div>
             <div className="metric-icon-wrapper amber">
-              <ShieldCheck size={18} />
+              <ShieldCheck size={19} />
             </div>
           </div>
-          <span className="metric-val">₹{_totalYTDDeductions.toLocaleString()}</span>
+          <div className="metric-value-row">
+            <span className="metric-val">₹{_totalYTDDeductions.toLocaleString()}</span>
+            <span className="metric-pill-code amber">TAX</span>
+          </div>
+          <div className="metric-visual-track">
+            <div className="metric-visual-fill amber" style={{ width: _totalYTDDeductions > 0 ? '65%' : '22%' }}></div>
+          </div>
           <span className="metric-micro-tag amber">
-            <ShieldCheck size={12} /> 100% PF &amp; TDS Compliant
+            <ShieldCheck size={13} /> 100% PF &amp; TDS Compliant
           </span>
         </motion.div>
 
         <motion.div className="payroll-metric-card purple" variants={itemVariants} whileHover={{ y: -3 }}>
           <div className="metric-ambient-accent purple"></div>
+          <div className="metric-corner-glow purple"></div>
           <div className="payroll-card-top">
-            <span className="metric-title">Latest Statement</span>
+            <div className="metric-label-stack">
+              <span className="metric-title">Latest Statement</span>
+              <span className="metric-sub-caption">Active payroll cycle</span>
+            </div>
             <div className="metric-icon-wrapper purple">
-              <FileText size={18} />
+              <FileText size={19} />
             </div>
           </div>
-          <span className="metric-val statement-month">{latestPayslip ? latestPayslip.month : 'November 2026'}</span>
+          <div className="metric-value-row">
+            <span className="metric-val statement-month">
+              {latestPayslip ? latestPayslip.month : new Date().toLocaleString('en', { month: 'long', year: 'numeric' })}
+            </span>
+          </div>
+          <div className="metric-visual-track">
+            <div className="metric-visual-fill purple" style={{ width: latestPayslip ? '100%' : '45%' }}></div>
+          </div>
           <span className="metric-micro-tag purple">
-            <Calendar size={12} /> {latestPayslip ? 'Slip Available' : 'Current Pay Cycle'}
+            <Calendar size={13} /> {latestPayslip ? 'Statement Ready' : 'Current Pay Cycle'}
           </span>
         </motion.div>
       </div>
@@ -573,40 +615,24 @@ const Payroll = () => {
           3. PAYSLIPS FILTER TOOLBAR
          -------------------------------------------------------------------------- */}
       <motion.div className="payroll-toolbar-card" variants={itemVariants}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '0.85rem', flex: 1, minWidth: '280px', flexWrap: 'wrap' }}>
-          <div className="payroll-search-box" style={{ flex: 1, minWidth: '220px' }}>
-            <Search size={17} className="search-icon" />
-            <input 
-              type="text" 
+        <div className="payroll-toolbar-left">
+          <div className="payroll-search-box">
+            <Search size={16} className="search-icon" />
+            <input
+              type="text"
               placeholder="Search payslips by ID or month..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
             />
           </div>
 
-          <button 
+          <button
             type="button"
-            className="btn-primary-glow" 
+            className="payroll-claim-cta-btn"
             onClick={() => setIsExpenseModalOpen(true)}
-            style={{
-              background: 'linear-gradient(135deg, #ec4899 0%, #db2777 100%)',
-              boxShadow: '0 4px 18px rgba(236, 72, 153, 0.45)',
-              border: 'none',
-              borderRadius: '12px',
-              padding: '0.62rem 1.25rem',
-              color: '#fff',
-              fontWeight: 700,
-              fontSize: '0.86rem',
-              cursor: 'pointer',
-              whiteSpace: 'nowrap',
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: '0.45rem',
-              flexShrink: 0
-            }}
           >
-            <Receipt size={16} />
-            <span>+ Submit Expense Claim</span>
+            <Receipt size={15} />
+            <span>Submit Expense Claim</span>
           </button>
         </div>
 
@@ -640,20 +666,35 @@ const Payroll = () => {
           4. PAYSLIPS DATA TABLE & RICH EMPTY STATE
          -------------------------------------------------------------------------- */}
       <motion.div className="payroll-table-card" variants={itemVariants}>
+        <div className="payroll-section-header">
+          <div className="payroll-section-title-wrap">
+            <div className="payroll-section-icon cyan">
+              <FileText size={17} />
+            </div>
+            <div>
+              <h3 className="payroll-section-heading">Monthly Salary Statements</h3>
+              <p className="payroll-section-sub">Verified monthly payslips &amp; direct salary transfer records</p>
+            </div>
+          </div>
+          <span className="payroll-count-pill">
+            {filteredPayslips.length} {filteredPayslips.length === 1 ? 'Statement' : 'Statements'}
+          </span>
+        </div>
+
         {(!payslips || payslips.length === 0) ? (
-          <motion.div 
+          <motion.div
             className="payroll-rich-empty-card"
             initial={{ opacity: 0, scale: 0.98 }}
             animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 0.4 }}
+            transition={{ duration: 0.35 }}
           >
             <div className="empty-ambient-glow" />
             <div className="empty-icon-ring-glow">
-              <CreditCard size={38} className="empty-card-icon" />
+              <CreditCard size={34} className="empty-card-icon" />
             </div>
             <h3 className="empty-title">No Payslips Available Yet</h3>
             <p className="empty-desc">
-              Your itemized monthly compensation statements and official PDF payslips will appear here automatically once processed by HR & accounts.
+              Your itemized monthly compensation statements and official PDF payslips will appear here automatically once processed by HR &amp; accounts.
             </p>
           </motion.div>
         ) : filteredPayslips.length === 0 ? (
@@ -667,7 +708,7 @@ const Payroll = () => {
               <thead>
                 <tr>
                   <th>Payslip ID</th>
-                  <th>Month & Period</th>
+                  <th>Month &amp; Period</th>
                   <th>Basic Salary</th>
                   <th>Gross Salary</th>
                   <th>Deductions</th>
@@ -679,12 +720,11 @@ const Payroll = () => {
               <tbody>
                 <AnimatePresence>
                   {filteredPayslips.map(ps => (
-                    <motion.tr 
+                    <motion.tr
                       key={ps._id}
                       initial={{ opacity: 0, y: 10 }}
                       animate={{ opacity: 1, y: 0 }}
                       exit={{ opacity: 0 }}
-                      whileHover={{ background: 'rgba(255, 255, 255, 0.03)' }}
                     >
                       <td>
                         <span className="payslip-code-badge">{ps.payslipId}</span>
@@ -704,11 +744,11 @@ const Payroll = () => {
                       <td style={{ textAlign: 'right' }}>
                         <div className="actions-cell-row">
                           <button className="action-btn-glass" title="View Detailed Breakup" onClick={() => viewPayslip(ps)}>
-                            <FileText size={15} />
+                            <FileText size={14} />
                             <span>View</span>
                           </button>
                           <button className="action-btn-glass" title="Download PDF" onClick={() => initiateDownloadConfirm(ps)}>
-                            <Download size={15} />
+                            <Download size={14} />
                           </button>
                         </div>
                       </td>
@@ -724,92 +764,42 @@ const Payroll = () => {
       {/* --------------------------------------------------------------------------
           4.5 EXPENSE REIMBURSEMENT CLAIMS & BILL SUBMISSION
          -------------------------------------------------------------------------- */}
-      <motion.div className="payroll-table-card" variants={itemVariants} style={{ marginTop: '2.5rem' }}>
-        <div style={{
-          display: 'flex',
-          justifyContent: 'space-between',
-          alignItems: 'center',
-          padding: '1.25rem 1.5rem',
-          borderBottom: '1px solid rgba(255, 255, 255, 0.08)',
-          flexWrap: 'wrap',
-          gap: '1rem',
-          background: 'rgba(15, 23, 42, 0.4)'
-        }}>
-          <div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem' }}>
-              <div style={{
-                width: '32px', height: '32px', borderRadius: '10px',
-                background: 'linear-gradient(135deg, rgba(236, 72, 153, 0.25), rgba(219, 39, 119, 0.15))',
-                display: 'flex', alignItems: 'center', justifyContent: 'center',
-                border: '1px solid rgba(236, 72, 153, 0.4)'
-              }}>
-                <Receipt size={18} color="#ec4899" />
-              </div>
-              <h3 style={{ margin: 0, fontSize: '1.15rem', color: '#f8fafc', fontWeight: 800 }}>
-                Expense Reimbursement Claims & Bills
-              </h3>
+      <motion.div className="payroll-table-card" variants={itemVariants}>
+        <div className="payroll-section-header">
+          <div className="payroll-section-title-wrap">
+            <div className="payroll-section-icon indigo">
+              <Receipt size={17} />
             </div>
-            <p style={{ margin: '0.35rem 0 0 0', fontSize: '0.82rem', color: '#94a3b8' }}>
-              Submit company official expense bills, travel allowances, or equipment receipts for HR reimbursement approval.
-            </p>
+            <div>
+              <h3 className="payroll-section-heading">Expense Reimbursement Claims &amp; Bills</h3>
+              <p className="payroll-section-sub">
+                Official expense bills, travel allowances, or receipts submitted for HR reimbursement approval.
+              </p>
+            </div>
           </div>
 
-          <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', flexWrap: 'wrap' }}>
-            <div style={{
-              display: 'flex', alignItems: 'center', gap: '0.5rem',
-              background: 'rgba(255, 255, 255, 0.04)', padding: '0.4rem 0.85rem',
-              borderRadius: '10px', border: '1px solid rgba(255, 255, 255, 0.08)',
-              fontSize: '0.8rem', color: '#cbd5e1'
-            }}>
-              <span>Total Claimed: <strong style={{ color: '#38bdf8' }}>₹{totalClaimedAmt.toLocaleString()}</strong></span>
-              <span style={{ color: 'rgba(255,255,255,0.2)' }}>|</span>
-              <span>Approved: <strong style={{ color: '#34d399' }}>₹{approvedClaimedAmt.toLocaleString()}</strong></span>
-              {pendingClaimsCount > 0 && (
-                <>
-                  <span style={{ color: 'rgba(255,255,255,0.2)' }}>|</span>
-                  <span style={{ color: '#fbbf24', fontWeight: 700 }}>{pendingClaimsCount} Pending</span>
-                </>
-              )}
-            </div>
-
-            <button
-              type="button"
-              onClick={() => setIsExpenseModalOpen(true)}
-              className="btn-primary-glow"
-              style={{
-                padding: '0.55rem 1.15rem',
-                fontSize: '0.84rem',
-                background: 'linear-gradient(135deg, #ec4899 0%, #db2777 100%)',
-                boxShadow: '0 4px 15px rgba(236, 72, 153, 0.4)',
-                border: 'none',
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '0.45rem'
-              }}
-            >
-              <Plus size={16} />
-              <span>Submit New Bill</span>
-            </button>
+          <div className="expense-summary-strip">
+            <span>Total Claimed: <strong className="exp-val-blue">₹{totalClaimedAmt.toLocaleString()}</strong></span>
+            <span className="exp-divider">|</span>
+            <span>Approved: <strong className="exp-val-green">₹{approvedClaimedAmt.toLocaleString()}</strong></span>
+            {pendingClaimsCount > 0 && (
+              <>
+                <span className="exp-divider">|</span>
+                <span className="exp-val-amber">{pendingClaimsCount} Pending</span>
+              </>
+            )}
           </div>
         </div>
 
         {myClaims.length === 0 ? (
-          <div className="payroll-empty-state" style={{ padding: '3rem 2rem' }}>
-            <div className="empty-icon-ring" style={{ width: '60px', height: '60px', borderRadius: '50%', background: 'rgba(236, 72, 153, 0.1)', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 1rem', border: '1px solid rgba(236, 72, 153, 0.25)' }}>
-              <Receipt size={28} color="#ec4899" />
+          <div className="payroll-empty-state">
+            <div className="empty-icon-ring-glow small">
+              <Receipt size={26} />
             </div>
-            <h4 style={{ color: '#f8fafc', fontSize: '1.05rem', margin: '0 0 0.35rem 0' }}>No Expense Claims Submitted</h4>
-            <p style={{ color: '#94a3b8', fontSize: '0.85rem', maxWidth: '420px', margin: '0 auto 1.25rem' }}>
-              Have you incurred any work-related travel, client hospitality, software or internet expenses? Submit your bills to claim reimbursement.
+            <h4 className="empty-sub-title">No Expense Claims Submitted</h4>
+            <p className="empty-sub-desc">
+              Have you incurred any work-related travel, client hospitality, software or internet expenses? Use the Submit Expense Claim button above to upload bills.
             </p>
-            <button 
-              type="button" 
-              className="btn-primary-glow" 
-              onClick={() => setIsExpenseModalOpen(true)}
-              style={{ background: 'linear-gradient(135deg, #ec4899 0%, #db2777 100%)', padding: '0.55rem 1.25rem' }}
-            >
-              <Plus size={16} /> Claim Expense Reimbursement
-            </button>
           </div>
         ) : (
           <div className="table-responsive">
@@ -833,10 +823,9 @@ const Payroll = () => {
                       initial={{ opacity: 0, y: 10 }}
                       animate={{ opacity: 1, y: 0 }}
                       exit={{ opacity: 0 }}
-                      whileHover={{ background: 'rgba(255, 255, 255, 0.03)' }}
                     >
                       <td>
-                        <span className="payslip-code-badge" style={{ background: 'rgba(236, 72, 153, 0.15)', borderColor: 'rgba(236, 72, 153, 0.3)', color: '#f472b6' }}>
+                        <span className="payslip-code-badge">
                           {claim.billNumber || claim._id?.slice(-8) || 'BILL-REF'}
                         </span>
                       </td>
@@ -844,41 +833,32 @@ const Payroll = () => {
                         <span className="month-text">{formatDate(claim.expenseDate)}</span>
                       </td>
                       <td>
-                        <span style={{
-                          padding: '0.2rem 0.6rem', borderRadius: '6px',
-                          background: 'rgba(56, 189, 248, 0.12)', border: '1px solid rgba(56, 189, 248, 0.3)',
-                          color: '#38bdf8', fontSize: '0.78rem', fontWeight: 600
-                        }}>
+                        <span className="expense-cat-pill">
                           {claim.category}
                         </span>
                       </td>
                       <td>
-                        <span style={{ fontWeight: 800, color: '#34d399', fontSize: '0.94rem' }}>
+                        <span className="net-salary-highlight">
                           ₹{(claim.amount || 0).toLocaleString()}
                         </span>
                       </td>
                       <td>
                         {claim.billReceiptImage ? (
-                          <div 
+                          <button
+                            type="button"
                             onClick={() => setSelectedExpenseDetail(claim)}
-                            style={{ 
-                              display: 'inline-flex', alignItems: 'center', gap: '0.45rem', 
-                              cursor: 'pointer', background: 'rgba(236, 72, 153, 0.1)', 
-                              padding: '0.25rem 0.6rem', borderRadius: '8px', border: '1px solid rgba(236, 72, 153, 0.25)' 
-                            }}
+                            className="receipt-chip-btn"
                             title="Click to view uploaded bill receipt"
                           >
-                            <img 
-                              src={claim.billReceiptImage} 
-                              alt="Receipt" 
-                              style={{ width: '22px', height: '22px', borderRadius: '4px', objectFit: 'cover' }} 
+                            <img
+                              src={claim.billReceiptImage}
+                              alt="Receipt"
+                              className="receipt-chip-thumb"
                             />
-                            <span style={{ fontSize: '0.76rem', color: '#f472b6', fontWeight: 600 }}>
-                              {claim.billFileName || 'View Bill'}
-                            </span>
-                          </div>
+                            <span>{claim.billFileName || 'View Bill'}</span>
+                          </button>
                         ) : (
-                          <span style={{ color: '#64748b', fontSize: '0.8rem' }}>No Bill Attached</span>
+                          <span className="payroll-muted-dash">No Bill Attached</span>
                         )}
                       </td>
                       <td>
@@ -889,10 +869,9 @@ const Payroll = () => {
                           type="button"
                           onClick={() => setSelectedExpenseDetail(claim)}
                           className="action-btn-glass"
-                          style={{ padding: '0.35rem 0.75rem', fontSize: '0.78rem' }}
                         >
-                          <Eye size={13} />
-                          <span>View Details</span>
+                          <Eye size={14} />
+                          <span>View</span>
                         </button>
                       </td>
                     </motion.tr>
@@ -1152,44 +1131,39 @@ const Payroll = () => {
           onClose={() => setIsExpenseModalOpen(false)}
           maxWidth="560px"
           title={
-            <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem' }}>
-              <div style={{ width: '34px', height: '34px', borderRadius: '10px', background: 'linear-gradient(135deg, rgba(236, 72, 153, 0.25), rgba(219, 39, 119, 0.2))', display: 'flex', alignItems: 'center', justifyContent: 'center', border: '1px solid rgba(236, 72, 153, 0.4)' }}>
-                <Receipt size={19} color="#ec4899" />
-              </div>
-              <div>
-                <div style={{ color: '#f8fafc', fontWeight: 700, fontSize: '1.08rem' }}>Submit Expense Claim & Bill</div>
-                <div style={{ color: '#94a3b8', fontSize: '0.74rem', fontWeight: 500 }}>Claim reimbursement for company and project expenses</div>
-              </div>
-            </div>
+            <span className="payroll-modal-title">
+              <span className="payroll-modal-icon">
+                <Receipt size={16} />
+              </span>
+              <span>Submit Expense Claim &amp; Bill</span>
+            </span>
           }
         >
-          <form onSubmit={handleExpenseSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem', padding: '0.5rem 0.2rem' }}>
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1.15rem' }}>
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '0.45rem' }}>
-                <label style={{ fontSize: '0.85rem', fontWeight: 700, color: '#e2e8f0' }}>Expense Category *</label>
+          <form onSubmit={handleExpenseSubmit} className="exec-modal-form">
+            <div className="form-grid-2-pro">
+              <div>
+                <label className="form-label-pro">Expense Category *</label>
                 <select
+                  className="input-field-pro"
                   required
                   value={expenseForm.category}
                   onChange={e => setExpenseForm({ ...expenseForm, category: e.target.value })}
-                  style={{
-                    background: 'rgba(15, 23, 42, 0.85)', color: '#fff', border: '1px solid rgba(255,255,255,0.15)',
-                    borderRadius: '10px', padding: '0.7rem 0.9rem', fontSize: '0.9rem', outline: 'none'
-                  }}
                 >
-                  <option value="Travel & Conveyance">Travel & Conveyance</option>
-                  <option value="Client Meeting & Hospitality">Client Meeting & Hospitality</option>
-                  <option value="Food & Dining">Food & Dining</option>
-                  <option value="Internet & Telephone">Internet & Telephone</option>
-                  <option value="Software & Cloud Subscriptions">Software & Cloud Subscriptions</option>
-                  <option value="Office Supplies & Stationery">Office Supplies & Stationery</option>
-                  <option value="Medical & Health">Medical & Health</option>
+                  <option value="Travel & Conveyance">Travel &amp; Conveyance</option>
+                  <option value="Client Meeting & Hospitality">Client Meeting &amp; Hospitality</option>
+                  <option value="Food & Dining">Food &amp; Dining</option>
+                  <option value="Internet & Telephone">Internet &amp; Telephone</option>
+                  <option value="Software & Cloud Subscriptions">Software &amp; Cloud Subscriptions</option>
+                  <option value="Office Supplies & Stationery">Office Supplies &amp; Stationery</option>
+                  <option value="Medical & Health">Medical &amp; Health</option>
                   <option value="Other Expenses">Other Expenses</option>
                 </select>
               </div>
 
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '0.45rem' }}>
-                <label style={{ fontSize: '0.85rem', fontWeight: 700, color: '#e2e8f0' }}>Expense Date *</label>
+              <div>
+                <label className="form-label-pro">Expense Date *</label>
                 <DateInput
+                  className="input-field-pro"
                   required
                   value={expenseForm.expenseDate}
                   onChange={e => setExpenseForm({ ...expenseForm, expenseDate: e.target.value })}
@@ -1197,123 +1171,77 @@ const Payroll = () => {
               </div>
             </div>
 
-            {/* When Other Expenses is chosen, show input to type specific category name */}
             {expenseForm.category === 'Other Expenses' && (
-              <motion.div 
-                initial={{ opacity: 0, height: 0 }}
-                animate={{ opacity: 1, height: 'auto' }}
-                style={{ display: 'flex', flexDirection: 'column', gap: '0.45rem' }}
-              >
-                <label style={{ fontSize: '0.85rem', fontWeight: 700, color: '#ec4899', display: 'flex', alignItems: 'center', gap: '0.35rem' }}>
-                  <span>Specify Other Expense Name *</span>
-                </label>
+              <div>
+                <label className="form-label-pro">Specify Other Expense Name *</label>
                 <input
                   type="text"
+                  className="input-field-pro"
                   required
                   placeholder="e.g. Server Hardware, Laptop Repair, Courier Charges..."
                   value={expenseForm.customCategory}
                   onChange={e => setExpenseForm({ ...expenseForm, customCategory: e.target.value })}
-                  style={{
-                    background: 'rgba(15, 23, 42, 0.85)', color: '#fff', border: '1px solid rgba(236, 72, 153, 0.4)',
-                    borderRadius: '10px', padding: '0.7rem 0.9rem', fontSize: '0.92rem', outline: 'none'
-                  }}
                 />
-              </motion.div>
+              </div>
             )}
 
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.45rem' }}>
-              <label style={{ fontSize: '0.85rem', fontWeight: 700, color: '#e2e8f0' }}>Claim Amount (₹) *</label>
+            <div>
+              <label className="form-label-pro">Claim Amount (₹) *</label>
               <input
                 type="number"
+                className="input-field-pro"
                 step="0.01"
                 min="1"
                 required
                 placeholder="e.g. 1500"
                 value={expenseForm.amount}
                 onChange={e => setExpenseForm({ ...expenseForm, amount: e.target.value })}
-                style={{
-                  background: 'rgba(15, 23, 42, 0.85)', color: '#fff', border: '1px solid rgba(255,255,255,0.15)',
-                  borderRadius: '10px', padding: '0.7rem 0.9rem', fontSize: '0.92rem', outline: 'none'
-                }}
               />
             </div>
 
-            {/* Bill Image Copy Upload */}
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.45rem' }}>
-              <label style={{ fontSize: '0.85rem', fontWeight: 700, color: '#e2e8f0', display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
-                <UploadCloud size={16} color="#ec4899" />
-                <span>Bill / Receipt Image Copy *</span>
-              </label>
-              
+            <div>
+              <label className="form-label-pro">Bill / Receipt Image Copy *</label>
               {!expenseForm.billReceiptImage ? (
-                <label style={{
-                  display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center',
-                  gap: '0.6rem', padding: '1.75rem 1rem', borderRadius: '14px',
-                  border: '2px dashed rgba(236, 72, 153, 0.45)', background: 'rgba(236, 72, 153, 0.05)',
-                  cursor: 'pointer', transition: 'all 0.2s ease'
-                }}>
-                  <div style={{ width: '46px', height: '46px', borderRadius: '12px', background: 'rgba(236, 72, 153, 0.15)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                    <Image size={24} color="#f472b6" />
+                <label className="payroll-upload-dropzone">
+                  <div className="payroll-upload-icon">
+                    <Image size={22} />
                   </div>
-                  <div style={{ textAlign: 'center' }}>
-                    <span style={{ fontSize: '0.88rem', fontWeight: 700, color: '#f8fafc' }}>Click to Browse or Upload Bill Image</span>
-                    <p style={{ margin: '0.25rem 0 0 0', fontSize: '0.74rem', color: '#94a3b8' }}>Supports PNG, JPG, JPEG, WebP, PDF (Max 10MB)</p>
+                  <div className="payroll-upload-copy">
+                    <strong>Click to Browse or Upload Bill Image</strong>
+                    <span>Supports PNG, JPG, JPEG, WebP, PDF (Max 10MB)</span>
                   </div>
-                  <input 
-                    type="file" 
-                    accept="image/*,application/pdf" 
-                    onChange={handleBillFileUpload} 
-                    style={{ display: 'none' }} 
+                  <input
+                    type="file"
+                    accept="image/*,application/pdf"
+                    onChange={handleBillFileUpload}
+                    style={{ display: 'none' }}
                     required
                   />
                 </label>
               ) : (
-                <div style={{
-                  display: 'flex', alignItems: 'center', justifyContent: 'space-between',
-                  padding: '0.85rem 1.15rem', borderRadius: '12px',
-                  background: 'rgba(16, 185, 129, 0.08)', border: '1px solid rgba(16, 185, 129, 0.3)',
-                  gap: '1rem'
-                }}>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.85rem', minWidth: 0 }}>
+                <div className="payroll-upload-attached">
+                  <div className="payroll-upload-preview">
                     {expenseForm.billReceiptImage.startsWith('data:image') ? (
-                      <img 
-                        src={expenseForm.billReceiptImage} 
-                        alt="Receipt" 
-                        style={{ width: '48px', height: '48px', borderRadius: '8px', objectFit: 'cover', border: '1px solid rgba(255,255,255,0.15)' }} 
-                      />
+                      <img src={expenseForm.billReceiptImage} alt="Receipt" className="payroll-upload-thumb" />
                     ) : (
-                      <div style={{ width: '48px', height: '48px', borderRadius: '8px', background: 'rgba(56, 189, 248, 0.15)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                        <FileText size={22} color="#38bdf8" />
+                      <div className="payroll-upload-thumb pdf">
+                        <FileText size={20} />
                       </div>
                     )}
-                    <div style={{ minWidth: 0 }}>
-                      <div style={{ fontSize: '0.86rem', fontWeight: 700, color: '#34d399', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-                        ✓ Bill Attached Successfully
-                      </div>
-                      <div style={{ fontSize: '0.75rem', color: '#cbd5e1', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-                        {expenseForm.billFileName || 'Receipt Image'}
-                      </div>
+                    <div className="payroll-upload-meta">
+                      <strong>Bill Attached Successfully</strong>
+                      <span>{expenseForm.billFileName || 'Receipt Image'}</span>
                     </div>
                   </div>
-
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexShrink: 0 }}>
-                    <label style={{
-                      padding: '0.35rem 0.75rem', borderRadius: '8px',
-                      background: 'rgba(255,255,255,0.08)', color: '#cbd5e1',
-                      fontSize: '0.75rem', fontWeight: 600, cursor: 'pointer'
-                    }}>
+                  <div className="payroll-upload-actions">
+                    <label className="action-btn-glass" style={{ cursor: 'pointer' }}>
                       Change
-                      <input 
-                        type="file" 
-                        accept="image/*,application/pdf" 
-                        onChange={handleBillFileUpload} 
-                        style={{ display: 'none' }} 
-                      />
+                      <input type="file" accept="image/*,application/pdf" onChange={handleBillFileUpload} style={{ display: 'none' }} />
                     </label>
                     <button
                       type="button"
+                      className="payroll-remove-file-btn"
                       onClick={() => setExpenseForm(prev => ({ ...prev, billReceiptImage: '', billFileName: '' }))}
-                      style={{ background: 'rgba(239, 68, 68, 0.15)', border: 'none', color: '#f87171', padding: '0.35rem 0.65rem', borderRadius: '8px', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '0.3rem', fontSize: '0.75rem', fontWeight: 600 }}
                     >
                       <Trash2 size={13} />
                       <span>Remove</span>
@@ -1323,12 +1251,11 @@ const Payroll = () => {
               )}
             </div>
 
-            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '0.85rem', marginTop: '0.5rem', paddingTop: '1rem', borderTop: '1px solid rgba(255,255,255,0.08)' }}>
+            <div className="modal-actions-footer">
               <button
                 type="button"
                 className="btn-outline-glass"
                 onClick={() => setIsExpenseModalOpen(false)}
-                style={{ padding: '0.6rem 1.25rem' }}
               >
                 Cancel
               </button>
@@ -1336,16 +1263,7 @@ const Payroll = () => {
                 type="submit"
                 disabled={isSubmittingExpense}
                 className="btn-primary-glow"
-                style={{
-                  background: 'linear-gradient(135deg, #ec4899 0%, #db2777 100%)',
-                  boxShadow: '0 4px 15px rgba(236, 72, 153, 0.4)',
-                  padding: '0.6rem 1.5rem',
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  gap: '0.5rem'
-                }}
               >
-                <Sparkles size={16} />
                 <span>{isSubmittingExpense ? 'Submitting...' : 'Submit Claim'}</span>
               </button>
             </div>
@@ -1354,98 +1272,85 @@ const Payroll = () => {
       )}
 
       {/* Expense Detail Popup Modal */}
-      {selectedExpenseDetail && (
-        <div style={{
-          position: 'fixed', top: 0, left: 0, right: 0, bottom: 0,
-          background: 'rgba(0,0,0,0.75)', backdropFilter: 'blur(8px)',
-          display: 'flex', alignItems: 'center', justifyContent: 'center',
-          zIndex: 9999, padding: '1rem'
-        }}>
-          <div style={{
-            background: '#0f172a', border: '1px solid rgba(236,72,153,0.4)',
-            borderRadius: '16px', padding: '1.75rem', maxWidth: '480px', width: '100%',
-            boxShadow: '0 20px 50px rgba(0,0,0,0.6)', color: '#fff'
-          }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.25rem', borderBottom: '1px solid rgba(255,255,255,0.08)', paddingBottom: '0.85rem' }}>
-              <h3 style={{ margin: 0, fontSize: '1.1rem', color: '#ec4899', fontWeight: 800, display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-                <Receipt size={18} />
-                <span>Expense Claim Details</span>
-              </h3>
-              <button 
-                onClick={() => setSelectedExpenseDetail(null)} 
-                style={{ background: 'rgba(255,255,255,0.05)', border: 'none', color: '#94a3b8', borderRadius: '8px', padding: '6px', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}
-              >
-                <X size={18} />
-              </button>
-            </div>
-
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.85rem', marginBottom: '1rem' }}>
-              <div style={{ background: 'rgba(255,255,255,0.03)', padding: '0.75rem', borderRadius: '10px' }}>
-                <div style={{ fontSize: '0.74rem', color: '#94a3b8' }}>Amount</div>
-                <div style={{ fontSize: '1.1rem', fontWeight: 800, color: '#34d399' }}>₹{(selectedExpenseDetail.amount || 0).toLocaleString()}</div>
+      <Modal
+        isOpen={Boolean(selectedExpenseDetail)}
+        onClose={() => setSelectedExpenseDetail(null)}
+        maxWidth="500px"
+        title={
+          <span className="payroll-modal-title">
+            <span className="payroll-modal-icon">
+              <Receipt size={16} />
+            </span>
+            <span>Expense Claim Details</span>
+          </span>
+        }
+      >
+        {selectedExpenseDetail && (
+          <div className="exec-modal-form">
+            <div className="form-grid-2-pro">
+              <div className="expense-detail-kpi">
+                <span className="form-label-pro">Amount</span>
+                <strong className="net-salary-highlight" style={{ fontSize: '1.15rem' }}>
+                  ₹{(selectedExpenseDetail.amount || 0).toLocaleString()}
+                </strong>
               </div>
-              <div style={{ background: 'rgba(255,255,255,0.03)', padding: '0.75rem', borderRadius: '10px' }}>
-                <div style={{ fontSize: '0.74rem', color: '#94a3b8' }}>Category</div>
-                <div style={{ fontSize: '0.88rem', fontWeight: 700, color: '#38bdf8' }}>{selectedExpenseDetail.category}</div>
+              <div className="expense-detail-kpi">
+                <span className="form-label-pro">Category</span>
+                <strong style={{ fontSize: '0.9rem', color: '#38bdf8' }}>{selectedExpenseDetail.category}</strong>
               </div>
-              <div style={{ background: 'rgba(255,255,255,0.03)', padding: '0.75rem', borderRadius: '10px' }}>
-                <div style={{ fontSize: '0.74rem', color: '#94a3b8' }}>Bill / Ref No</div>
-                <div style={{ fontSize: '0.88rem', fontWeight: 700, color: '#cbd5e1' }}>{selectedExpenseDetail.billNumber || selectedExpenseDetail._id}</div>
+              <div className="expense-detail-kpi">
+                <span className="form-label-pro">Bill / Ref No</span>
+                <strong style={{ fontSize: '0.88rem', color: '#e2e8f0' }}>
+                  {selectedExpenseDetail.billNumber || selectedExpenseDetail._id}
+                </strong>
               </div>
-              <div style={{ background: 'rgba(255,255,255,0.03)', padding: '0.75rem', borderRadius: '10px' }}>
-                <div style={{ fontSize: '0.74rem', color: '#94a3b8' }}>Status</div>
-                <div style={{ marginTop: '0.2rem' }}><StatusBadge status={selectedExpenseDetail.status || 'Pending'} /></div>
+              <div className="expense-detail-kpi">
+                <span className="form-label-pro">Status</span>
+                <div><StatusBadge status={selectedExpenseDetail.status || 'Pending'} /></div>
               </div>
             </div>
 
-            {selectedExpenseDetail.billReceiptImage ? (
-              <div style={{ background: 'rgba(255,255,255,0.04)', padding: '1rem', borderRadius: '12px', border: '1px solid rgba(255,255,255,0.08)', marginBottom: '1rem' }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.65rem' }}>
-                  <span style={{ fontSize: '0.78rem', color: '#f472b6', fontWeight: 700, display: 'flex', alignItems: 'center', gap: '0.35rem' }}>
-                    <Image size={14} /> Attached Bill Receipt Copy
-                  </span>
-                  <a 
-                    href={selectedExpenseDetail.billReceiptImage} 
-                    target="_blank" 
-                    rel="noreferrer" 
+            {selectedExpenseDetail.billReceiptImage && (
+              <div className="expense-receipt-viewer">
+                <div className="expense-receipt-head">
+                  <span>Attached Bill Receipt Copy</span>
+                  <a
+                    href={selectedExpenseDetail.billReceiptImage}
+                    target="_blank"
+                    rel="noreferrer"
                     download={selectedExpenseDetail.billFileName || 'Receipt.png'}
-                    style={{ fontSize: '0.74rem', color: '#38bdf8', textDecoration: 'none', fontWeight: 600, display: 'inline-flex', alignItems: 'center', gap: '0.25rem' }}
+                    className="expense-receipt-dl"
                   >
-                    <Download size={12} /> Open Full View
+                    <Download size={13} /> Open Full View
                   </a>
                 </div>
-                <div style={{ maxHeight: '240px', overflow: 'hidden', borderRadius: '8px', border: '1px solid rgba(255,255,255,0.1)', background: '#020617', display: 'flex', justifyContent: 'center', alignItems: 'center' }}>
-                  <img 
-                    src={selectedExpenseDetail.billReceiptImage} 
-                    alt="Receipt Copy" 
-                    style={{ maxWidth: '100%', maxHeight: '240px', objectFit: 'contain' }} 
-                  />
+                <div className="expense-receipt-frame">
+                  <img src={selectedExpenseDetail.billReceiptImage} alt="Receipt Copy" />
                 </div>
               </div>
-            ) : null}
+            )}
 
-            {selectedExpenseDetail.description ? (
-              <div style={{ background: 'rgba(255,255,255,0.04)', padding: '0.85rem', borderRadius: '12px', border: '1px solid rgba(255,255,255,0.06)' }}>
-                <div style={{ fontSize: '0.75rem', color: '#94a3b8', marginBottom: '0.35rem', fontWeight: 700 }}>Notes / Remarks:</div>
-                <div style={{ color: '#f1f5f9', lineHeight: 1.5, fontSize: '0.86rem', wordBreak: 'break-word' }}>
+            {selectedExpenseDetail.description && (
+              <div className="expense-detail-kpi">
+                <span className="form-label-pro">Notes / Remarks</span>
+                <p style={{ margin: 0, color: '#e2e8f0', fontSize: '0.86rem', lineHeight: 1.5 }}>
                   {selectedExpenseDetail.description}
-                </div>
+                </p>
               </div>
-            ) : null}
+            )}
 
-            <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: '1.25rem' }}>
+            <div className="modal-actions-footer">
               <button
                 type="button"
                 onClick={() => setSelectedExpenseDetail(null)}
                 className="btn-primary-glow"
-                style={{ padding: '0.5rem 1.4rem', fontSize: '0.88rem' }}
               >
                 Close
               </button>
             </div>
           </div>
-        </div>
-      )}
+        )}
+      </Modal>
 
     </motion.div>
   );
