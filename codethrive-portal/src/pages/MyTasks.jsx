@@ -9,7 +9,7 @@ import {
   CheckCircle2, Clock, AlertCircle, Play, 
   Search, Filter, Calendar, RefreshCw, LayoutGrid, 
   List, ArrowUpRight, Sparkles, AlertTriangle, ChevronRight,
-  Layers, CheckSquare, Edit3, Eye, X, SlidersHorizontal, Award
+  Layers, CheckSquare, Edit3, Eye, X, SlidersHorizontal, Award, FileText
 } from 'lucide-react';
 import { formatDate } from '../utils/dateUtils';
 import DailyQuoteBanner from '../components/common/DailyQuoteBanner';
@@ -680,37 +680,44 @@ const MyTasks = () => {
                     : `Total Assigned Tasks (${totalTasks})`))
         }
       >
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem', maxHeight: '60vh', overflowY: 'auto' }}>
+        <div className="mytask-breakdown-list">
           {filteredTasks.length === 0 ? (
-            <div style={{ textAlign: 'center', padding: '2rem', color: 'var(--text-muted)' }}>
-              No tasks currently in this category.
+            <div className="mytask-empty-state">
+              <CheckCircle2 size={36} color="#38bdf8" style={{ opacity: 0.55 }} />
+              <p>No tasks currently in this category.</p>
             </div>
           ) : (
             filteredTasks.map(task => (
-              <div 
-                key={task._id}
-                style={{ 
-                  background: 'rgba(15, 23, 42, 0.6)', 
-                  border: '1px solid var(--border-color)', 
-                  borderRadius: '12px', 
-                  padding: '1rem', 
-                  display: 'flex', 
-                  flexDirection: 'column', 
-                  gap: '0.5rem' 
-                }}
-              >
-                <div style={{ display: 'flex', justifyContent: 'flex-end', alignItems: 'center' }}>
-                  <div style={{ display: 'flex', gap: '0.4rem' }}>
+              <div key={task._id} className="mytask-breakdown-card">
+                <div className="mytask-breakdown-top">
+                  <h4 className="mytask-breakdown-title">{task.title}</h4>
+                  <div className="mytask-breakdown-badges">
                     <StatusBadge status={task.priority} />
                     <StatusBadge status={task.status} />
                   </div>
                 </div>
-                <h4 style={{ margin: 0, fontSize: '1rem', color: '#fff' }}>{task.title}</h4>
-                <p style={{ margin: 0, fontSize: '0.85rem', color: 'var(--text-muted)' }}>{task.description}</p>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '0.5rem', paddingTop: '0.5rem', borderTop: '1px dashed var(--border-color)' }}>
-                  <span style={{ fontSize: '0.8rem', color: '#38bdf8' }}>Progress: {task.progressPercentage || 0}%</span>
-                  <button className="btn btn-outline btn-sm" onClick={() => { setIsBreakdownModalOpen(false); openViewDetailsModal(task); }} style={{ borderRadius: '8px', padding: '0.3rem 0.75rem', fontSize: '0.8rem', display: 'flex', alignItems: 'center', gap: '0.3rem' }}>
-                    <Eye size={13} /> Full Overview
+                <p className="mytask-breakdown-desc">
+                  {task.description || 'No detailed instructions provided.'}
+                </p>
+                <div className="mytask-breakdown-footer">
+                  <div className="mytask-breakdown-meta">
+                    <span className="mytask-progress-chip">
+                      Progress: <strong>{task.progressPercentage || 0}%</strong>
+                    </span>
+                    {task.dueDate && (
+                      <span className="mytask-due-chip">
+                        Due: <strong>{formatDate(task.dueDate)}</strong>
+                      </span>
+                    )}
+                  </div>
+                  <button
+                    className="mytask-modal-outline-btn"
+                    onClick={() => {
+                      setIsBreakdownModalOpen(false);
+                      openViewDetailsModal(task);
+                    }}
+                  >
+                    <Eye size={14} /> Full Overview
                   </button>
                 </div>
               </div>
@@ -723,58 +730,85 @@ const MyTasks = () => {
           7. DEDICATED TASK DETAILS OVERVIEW MODAL
          -------------------------------------------------------------------------- */}
       {selectedTaskDetail && (
-        <Modal 
-          isOpen={isDetailModalOpen} 
-          onClose={() => setIsDetailModalOpen(false)} 
+        <Modal
+          isOpen={isDetailModalOpen}
+          onClose={() => setIsDetailModalOpen(false)}
           title="Task Details"
         >
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
-            <div style={{ display: 'flex', justifyContent: 'flex-end', alignItems: 'center', flexWrap: 'wrap', gap: '0.5rem' }}>
-              <div style={{ display: 'flex', gap: '0.5rem' }}>
+          <div className="mytask-detail-shell">
+            <div className="mytask-detail-head">
+              <h3 className="mytask-detail-title">{selectedTaskDetail.title}</h3>
+              <div className="mytask-breakdown-badges">
                 <StatusBadge status={selectedTaskDetail.priority} />
                 <StatusBadge status={selectedTaskDetail.status} />
               </div>
             </div>
 
-            <div>
-              <h3 style={{ margin: '0 0 0.5rem 0', fontSize: '1.25rem', color: '#fff' }}>{selectedTaskDetail.title}</h3>
-              <div style={{ background: 'rgba(15,23,42,0.85)', padding: '1.1rem', borderRadius: '12px', border: '1px solid rgba(255,255,255,0.08)' }}>
-                <span style={{ fontSize: '0.74rem', color: '#818cf8', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.5px', display: 'block', marginBottom: '0.4rem' }}>
-                  Task Description & Instructions:
-                </span>
-                <p style={{ margin: 0, fontSize: '0.92rem', color: '#cbd5e1', lineHeight: 1.6, whiteSpace: 'pre-wrap' }}>
-                  {selectedTaskDetail.description || 'No detailed instructions specified for this deliverable.'}
-                </p>
+            <div className="mytask-detail-desc-box">
+              <span className="mytask-detail-section-label">
+                <FileText size={13} /> Task Description &amp; Instructions
+              </span>
+              <p className="mytask-detail-desc-text">
+                {selectedTaskDetail.description || 'No detailed instructions specified for this deliverable.'}
+              </p>
+            </div>
+
+            <div className="mytask-meta-grid">
+              <div className="mytask-meta-card">
+                <div className="mytask-meta-icon mytask-meta-icon--blue">
+                  <Calendar size={16} />
+                </div>
+                <div>
+                  <span className="mytask-meta-label">Assigned Date</span>
+                  <strong className="mytask-meta-value">
+                    {selectedTaskDetail.createdAt ? formatDate(selectedTaskDetail.createdAt) : 'Today'}
+                  </strong>
+                </div>
+              </div>
+
+              <div className="mytask-meta-card">
+                <div className="mytask-meta-icon mytask-meta-icon--amber">
+                  <Clock size={16} />
+                </div>
+                <div>
+                  <span className="mytask-meta-label">Target Due Date</span>
+                  <strong className="mytask-meta-value mytask-meta-value--amber">
+                    {selectedTaskDetail.dueDate ? formatDate(selectedTaskDetail.dueDate) : 'N/A'}
+                  </strong>
+                </div>
               </div>
             </div>
 
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem', background: 'rgba(15,23,42,0.8)', padding: '1rem', borderRadius: '10px', border: '1px solid var(--border-color)' }}>
-              <div>
-                <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)', display: 'block' }}>Assigned Date</span>
-                <strong style={{ fontSize: '0.9rem', color: '#fff' }}>{selectedTaskDetail.createdAt ? formatDate(selectedTaskDetail.createdAt) : 'Today'}</strong>
+            <div className="mytask-progress-box">
+              <div className="mytask-progress-row">
+                <span className="mytask-progress-title">Current Progress Rate</span>
+                <strong className="mytask-progress-pct">{selectedTaskDetail.progressPercentage || 0}%</strong>
               </div>
-              <div>
-                <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)', display: 'block' }}>Target Due Date</span>
-                <strong style={{ fontSize: '0.9rem', color: '#fbbf24' }}>{selectedTaskDetail.dueDate ? formatDate(selectedTaskDetail.dueDate) : 'N/A'}</strong>
-              </div>
-            </div>
-
-            <div>
-              <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.85rem', marginBottom: '0.4rem' }}>
-                <span style={{ color: 'var(--text-muted)' }}>Current Progress Rate</span>
-                <strong style={{ color: '#38bdf8' }}>{selectedTaskDetail.progressPercentage || 0}%</strong>
-              </div>
-              <div style={{ width: '100%', height: '8px', background: 'rgba(255,255,255,0.1)', borderRadius: '4px', overflow: 'hidden' }}>
-                <div style={{ width: `${selectedTaskDetail.progressPercentage || 0}%`, background: 'linear-gradient(90deg, #6366f1, #38bdf8)', height: '100%' }}></div>
+              <div className="mytask-progress-track">
+                <div
+                  className="mytask-progress-fill"
+                  style={{ width: `${selectedTaskDetail.progressPercentage || 0}%` }}
+                />
               </div>
             </div>
 
-            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '0.75rem', marginTop: '0.5rem' }}>
-              <button className="btn btn-outline" onClick={() => setIsDetailModalOpen(false)} style={{ borderRadius: '10px' }}>
+            <div className="mytask-modal-footer">
+              <button
+                type="button"
+                className="mytask-modal-outline-btn mytask-modal-outline-btn--lg"
+                onClick={() => setIsDetailModalOpen(false)}
+              >
                 Close
               </button>
-              <button className="btn btn-primary" onClick={() => { setIsDetailModalOpen(false); openUpdateModal(selectedTaskDetail); }} style={{ borderRadius: '10px', display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
-                <Edit3 size={15} /> Update Progress & Status
+              <button
+                type="button"
+                className="mytask-modal-primary-btn"
+                onClick={() => {
+                  setIsDetailModalOpen(false);
+                  openUpdateModal(selectedTaskDetail);
+                }}
+              >
+                <Edit3 size={15} /> Update Progress &amp; Status
               </button>
             </div>
           </div>
@@ -796,17 +830,14 @@ const MyTasks = () => {
               <p className="modal-task-desc">{selectedTask.description || 'No description provided.'}</p>
             </div>
 
-            <form onSubmit={handleUpdateTask} style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
-              <div className="form-group">
-                <label style={{ color: '#f1f5f9', fontWeight: '600', marginBottom: '0.4rem', display: 'block' }}>
-                  Update Task Status
-                </label>
+            <form onSubmit={handleUpdateTask} style={{ display: 'flex', flexDirection: 'column', gap: '1.15rem' }}>
+              <div className="form-group" style={{ marginBottom: 0 }}>
+                <label className="mytask-form-label">Update Task Status</label>
                 <select 
-                  className="input-field" 
+                  className="input-field mytask-form-input" 
                   value={updateData.status} 
                   onChange={e => setUpdateData({...updateData, status: e.target.value})} 
                   required
-                  style={{ background: 'rgba(15, 23, 42, 0.8)', color: '#fff', padding: '0.75rem', borderRadius: '10px' }}
                 >
                   <option value="Pending">Pending</option>
                   <option value="Not Started">Not Started</option>
@@ -834,26 +865,23 @@ const MyTasks = () => {
                 />
               </div>
 
-              <div className="form-group">
-                <label style={{ color: '#f1f5f9', fontWeight: '600', marginBottom: '0.4rem', display: 'block' }}>
-                  Update Notes / Remarks (Optional)
-                </label>
+              <div className="form-group" style={{ marginBottom: 0 }}>
+                <label className="mytask-form-label">Update Notes / Remarks (Optional)</label>
                 <textarea 
-                  className="input-field" 
+                  className="input-field mytask-form-input" 
                   rows="3" 
                   placeholder="Describe your current work completed, test results, or blockers..."
                   value={updateData.comment} 
                   onChange={e => setUpdateData({...updateData, comment: e.target.value})}
-                  style={{ background: 'rgba(15, 23, 42, 0.8)', color: '#fff', padding: '0.75rem', borderRadius: '10px' }}
                 ></textarea>
               </div>
 
-              <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '0.75rem', marginTop: '0.5rem' }}>
-                <button type="button" className="btn btn-outline" onClick={() => setIsUpdateModalOpen(false)} style={{ borderRadius: '10px' }}>
+              <div className="mytask-modal-footer">
+                <button type="button" className="mytask-modal-outline-btn mytask-modal-outline-btn--lg" onClick={() => setIsUpdateModalOpen(false)}>
                   Cancel
                 </button>
-                <button type="submit" className="btn btn-primary" style={{ borderRadius: '10px', padding: '0.65rem 1.5rem' }}>
-                  Save & Apply Update
+                <button type="submit" className="mytask-modal-primary-btn">
+                  Save &amp; Apply Update
                 </button>
               </div>
             </form>
