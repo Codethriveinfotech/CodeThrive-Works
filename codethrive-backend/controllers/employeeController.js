@@ -293,10 +293,11 @@ exports.updateEmployee = async (req, res) => {
       }
     }
 
-    employee = await Employee.findByIdAndUpdate(req.params.id, req.body, {
+    await Employee.findByIdAndUpdate(req.params.id, req.body, {
       new: true,
       runValidators: true
-    }).populate('user', 'email role status wifiAccessPolicy blockedAt');
+    });
+    employee = await Employee.findById(req.params.id).populate('user', 'email role status wifiAccessPolicy blockedAt');
 
     // Direct SQL persistence guarantee for status / blocked_at across both tables
     if (normalizedEmpStatus || req.body.wifiAccessPolicy !== undefined) {

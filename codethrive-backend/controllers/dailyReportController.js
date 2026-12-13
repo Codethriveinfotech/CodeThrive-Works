@@ -146,8 +146,8 @@ exports.updateReport = async (req, res) => {
       req.body.attachments = [...(report.attachments || []), fileUrl];
     }
 
-    report = await DailyReport.findByIdAndUpdate(req.params.id, req.body, { new: true, runValidators: true })
-      .populate('employee', 'fullName employeeId department designation');
+    await DailyReport.findByIdAndUpdate(req.params.id, req.body, { new: true, runValidators: true });
+    report = await DailyReport.findById(req.params.id).populate('employee', 'fullName employeeId department designation');
 
     res.status(200).json({ success: true, data: report });
   } catch (err) {
@@ -168,8 +168,8 @@ exports.reviewReport = async (req, res) => {
     if (status) updateFields.status = status;
     if (teamLeadComments !== undefined) updateFields.teamLeadComments = teamLeadComments;
 
-    report = await DailyReport.findByIdAndUpdate(req.params.id, updateFields, { new: true, runValidators: true })
-      .populate('employee', 'fullName employeeId department designation');
+    await DailyReport.findByIdAndUpdate(req.params.id, updateFields, { new: true, runValidators: true });
+    report = await DailyReport.findById(req.params.id).populate('employee', 'fullName employeeId department designation');
 
     // Notify employee of review decision
     if (report.employee) {

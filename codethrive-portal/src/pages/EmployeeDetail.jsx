@@ -5422,16 +5422,28 @@ CodeThrive Infotech • Confidential Personnel Archive
                   <label style={{ fontWeight: 600, color: '#e2e8f0', marginBottom: '8px', display: 'block', fontSize: '0.9rem' }}>
                     Account Login Status
                   </label>
-                  <select className="input-box" value={editStatus} onChange={e => setEditStatus(e.target.value)} style={{ height: '42px', fontSize: '0.9rem' }}>
-                    <option value="Active">Active Account (Allowed to log in)</option>
-                    <option value="Inactive">Inactive / Suspended (Login strictly blocked)</option>
-                    <option value="Pending">Pending Approval (Registration under verification)</option>
-                  </select>
+                  <div style={{ display: 'flex', gap: '0.75rem', alignItems: 'center', flexWrap: 'wrap' }}>
+                    <select className="input-box" value={editStatus} onChange={e => setEditStatus(e.target.value)} style={{ height: '42px', fontSize: '0.9rem', flex: '1 1 280px' }}>
+                      <option value="Active">Active Account (Allowed to log in)</option>
+                      <option value="Inactive">Inactive / Suspended (Login strictly blocked)</option>
+                      <option value="Pending">Pending Approval (Registration under verification)</option>
+                    </select>
+                    <button
+                      type="button"
+                      onClick={handleSaveRoleStatus}
+                      className="btn-primary-pro"
+                      style={{ height: '42px', padding: '0 1.25rem', whiteSpace: 'nowrap' }}
+                    >
+                      <Save size={15} /> Save Status
+                    </button>
+                  </div>
                   <span style={{ fontSize: '0.78rem', color: '#94a3b8', marginTop: '6px', display: 'block', lineHeight: 1.4 }}>
                     {editStatus === 'Active' ? (
-                      <span style={{ color: '#34d399' }}>✓ <strong>Active:</strong> Employee can authenticate and access their portal.</span>
+                      <span style={{ color: '#34d399' }}>✓ <strong>Active:</strong> Employee can authenticate and access all portal actions.</span>
+                    ) : editStatus === 'Pending' ? (
+                      <span style={{ color: '#fbbf24' }}>⏳ <strong>Pending:</strong> Account awaits Admin approval before login is allowed.</span>
                     ) : (
-                      <span style={{ color: '#f87171' }}>⚠️ <strong>Suspended:</strong> Employee cannot log in; any active sessions will be rejected.</span>
+                      <span style={{ color: '#f87171' }}>🔒 <strong>Blocked / Read-Only Archive:</strong> Employee can only view records up to the blocked date; new actions &amp; updates are blocked.</span>
                     )}
                   </span>
                 </div>
