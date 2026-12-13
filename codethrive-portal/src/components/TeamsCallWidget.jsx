@@ -420,7 +420,7 @@ const TeamsCallWidget = () => {
   };
 
   const handleStartCall = (contact, type = 'audio') => {
-    setIsOpen(true);
+    setIsDirectoryOpen(true);
     triggerMobileNotification(contact);
     
     const clean = getCleanPhone(contact.phone || contact.formattedPhone);

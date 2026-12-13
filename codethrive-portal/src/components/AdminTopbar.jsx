@@ -274,7 +274,6 @@ const AdminTopbar = () => {
     setShowNotifDropdown(nextState);
     setShowRegDropdown(false);
     if (hasUnreadNotif) {
-      setHasUnreadNotif(false);
       try {
         localStorage.setItem(getMonthNotifKey(), 'true');
       } catch (err) {
@@ -292,7 +291,6 @@ const AdminTopbar = () => {
     try {
       localStorage.setItem(`cti_wa_month_end_alert_${today.toISOString().slice(0, 10)}`, 'sent');
       localStorage.setItem(getMonthNotifKey(), 'true');
-      setHasUnreadNotif(false);
     } catch (e) {
       console.warn(e);
     }

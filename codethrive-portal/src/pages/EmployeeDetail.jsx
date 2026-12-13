@@ -88,6 +88,18 @@ const TN_GOVT_HOLIDAYS = {
   '12-25': 'Christmas'
 };
 
+const toIsoDate = (dateStr) => {
+  if (!dateStr) return '';
+  const str = String(dateStr).trim().split('T')[0];
+  if (/^\d{4}-\d{2}-\d{2}$/.test(str)) return str;
+  const slashParts = str.split('/');
+  if (slashParts.length === 3) {
+    const [d, m, y] = slashParts;
+    if (y.length === 4) return `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+  }
+  return str;
+};
+
 const getGovtHolidayName = (dateStr) => {
   if (!dateStr) return null;
   const iso = typeof dateStr === 'string' && dateStr.includes('/') ? toIsoDate(dateStr) : String(dateStr);
