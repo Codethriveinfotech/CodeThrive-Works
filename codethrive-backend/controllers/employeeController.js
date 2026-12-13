@@ -37,6 +37,20 @@ exports.getEmployees = async (req, res) => {
       return nameA.localeCompare(nameB);
     });
 
+    // Normalize status consistently across Employee and User records
+    employees.forEach(emp => {
+      const eSt = String(emp.status || '').trim().toLowerCase();
+      const uSt = String(emp.user?.status || '').trim().toLowerCase();
+      if (['inactive', 'suspended', 'blocked'].includes(eSt) || ['inactive', 'suspended', 'blocked'].includes(uSt)) {
+        emp.status = 'Inactive';
+        if (emp.user && typeof emp.user === 'object') emp.user.status = 'inactive';
+      } else if (eSt === 'pending' || uSt === 'pending') {
+        emp.status = 'Pending';
+        if (emp.user && typeof emp.user === 'object') emp.user.status = 'pending';
+      }
+      if (!emp.blockedAt && emp.blocked_at) emp.blockedAt = emp.blocked_at;
+    });
+
     res.status(200).json({ success: true, count: employees.length, data: employees });
   } catch (err) {
     res.status(500).json({ success: false, message: err.message });
@@ -116,6 +130,13 @@ exports.getEmployee = async (req, res) => {
       } else if (!employee.emergencyContact && employee.emergency_contact_details) {
         employee.emergencyContact = employee.emergency_contact_details;
       }
+      const eSt = String(employee.status || '').trim().toLowerCase();
+      const uSt = String(employee.user?.status || '').trim().toLowerCase();
+      if (['inactive', 'suspended', 'blocked'].includes(eSt) || ['inactive', 'suspended', 'blocked'].includes(uSt)) {
+        employee.status = 'Inactive';
+        if (employee.user && typeof employee.user === 'object') employee.user.status = 'inactive';
+      }
+      if (!employee.blockedAt && employee.blocked_at) employee.blockedAt = employee.blocked_at;
     }
     res.status(200).json({ success: true, data: employee });
   } catch (err) {
@@ -198,16 +219,47 @@ exports.updateEmployee = async (req, res) => {
 
     const rawNextStatus = req.body.userStatus || req.body.status;
     let normalizedEmpStatus = req.body.status;
+    let normalizedUserStatus = null;
+    let nextBlockedAt = undefined;
     if (rawNextStatus) {
       const lowerSt = String(rawNextStatus).trim().toLowerCase();
       if (lowerSt === 'inactive' || lowerSt === 'suspended' || lowerSt === 'blocked') {
         normalizedEmpStatus = 'Inactive';
+        normalizedUserStatus = 'inactive';
+        nextBlockedAt = employee.blockedAt || employee.blocked_at || new Date();
       } else if (lowerSt === 'pending') {
         normalizedEmpStatus = 'Pending';
+        normalizedUserStatus = 'pending';
+        nextBlockedAt = null;
       } else if (lowerSt === 'active') {
         normalizedEmpStatus = 'Active';
+        normalizedUserStatus = 'active';
+        nextBlockedAt = null;
       }
       req.body.status = normalizedEmpStatus;
+      if (nextBlockedAt !== undefined) req.body.blockedAt = nextBlockedAt;
+    }
+
+    if (
+      req.body.salaryStructure !== undefined ||
+      req.body.fatherName !== undefined ||
+      req.body.age !== undefined ||
+      req.body.wifiAccessPolicy !== undefined ||
+      req.body.status !== undefined
+    ) {
+      try {
+        const { pool } = require('../config/db');
+        if (pool) {
+          await pool.query(
+            "ALTER TABLE employees ADD COLUMN IF NOT EXISTS salary_structure JSONB, ADD COLUMN IF NOT EXISTS father_name VARCHAR(255), ADD COLUMN IF NOT EXISTS age INTEGER, ADD COLUMN IF NOT EXISTS wifi_access_policy VARCHAR(50) DEFAULT 'any', ADD COLUMN IF NOT EXISTS status VARCHAR(50) DEFAULT 'Active', ADD COLUMN IF NOT EXISTS blocked_at TIMESTAMPTZ;"
+          );
+          await pool.query(
+            "ALTER TABLE users ADD COLUMN IF NOT EXISTS wifi_access_policy VARCHAR(50) DEFAULT 'any', ADD COLUMN IF NOT EXISTS status VARCHAR(50) DEFAULT 'active', ADD COLUMN IF NOT EXISTS blocked_at TIMESTAMPTZ;"
+          );
+          Employee._tableColumns = null;
+          User._tableColumns = null;
+        }
+      } catch (e) {}
     }
 
     if (userDoc) {
@@ -216,8 +268,12 @@ exports.updateEmployee = async (req, res) => {
         userDoc.role = String(req.body.userRole || req.body.role).toLowerCase();
         userChanged = true;
       }
-      if (rawNextStatus) {
-        userDoc.status = String(rawNextStatus).trim().toLowerCase();
+      if (normalizedUserStatus) {
+        userDoc.status = normalizedUserStatus;
+        userChanged = true;
+      }
+      if (nextBlockedAt !== undefined) {
+        userDoc.blockedAt = nextBlockedAt;
         userChanged = true;
       }
       if (req.body.password && req.body.password.trim().length > 0) {
@@ -237,28 +293,34 @@ exports.updateEmployee = async (req, res) => {
       }
     }
 
-    if (
-      req.body.salaryStructure !== undefined ||
-      req.body.fatherName !== undefined ||
-      req.body.age !== undefined ||
-      req.body.wifiAccessPolicy !== undefined ||
-      req.body.status !== undefined
-    ) {
-      try {
-        const { pool } = require('../config/db');
-        if (pool) {
-          await pool.query(
-            "ALTER TABLE employees ADD COLUMN IF NOT EXISTS salary_structure JSONB, ADD COLUMN IF NOT EXISTS father_name VARCHAR(255), ADD COLUMN IF NOT EXISTS age INTEGER, ADD COLUMN IF NOT EXISTS wifi_access_policy VARCHAR(50) DEFAULT 'any', ADD COLUMN IF NOT EXISTS status VARCHAR(50) DEFAULT 'Active';"
-          );
-          Employee._tableColumns = null;
-        }
-      } catch (e) {}
-    }
-
     employee = await Employee.findByIdAndUpdate(req.params.id, req.body, {
       new: true,
       runValidators: true
-    }).populate('user', 'email role status wifiAccessPolicy');
+    }).populate('user', 'email role status wifiAccessPolicy blockedAt');
+
+    // Direct SQL persistence guarantee for status / blocked_at across both tables
+    if (normalizedEmpStatus || req.body.wifiAccessPolicy !== undefined) {
+      try {
+        const { pool } = require('../config/db');
+        if (pool) {
+          if (normalizedEmpStatus) {
+            await pool.query(
+              'UPDATE employees SET status = $1, blocked_at = $2, updated_at = NOW() WHERE id = $3',
+              [normalizedEmpStatus, nextBlockedAt ?? null, String(employee.id || req.params.id)]
+            );
+            if (userDoc) {
+              await pool.query(
+                'UPDATE users SET status = $1, blocked_at = $2, updated_at = NOW() WHERE id = $3',
+                [normalizedUserStatus, nextBlockedAt ?? null, String(userDoc.id || userDoc._id)]
+              );
+            }
+          }
+          employee = await Employee.findById(req.params.id).populate('user', 'email role status wifiAccessPolicy blockedAt');
+        }
+      } catch (sqlErr) {
+        console.warn('Direct status sync fallback warning:', sqlErr.message);
+      }
+    }
 
     res.status(200).json({ success: true, data: employee });
   } catch (err) {

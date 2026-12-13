@@ -293,12 +293,25 @@ const Employees = () => {
     }
   };
 
-  const totalRegistered = employees.filter(
-    e => (e.status || e.user?.status || '').toLowerCase() !== 'pending'
-  ).length;
-  const activeWorking = employees.filter(
-    e => !['inactive', 'pending', 'rejected'].includes((e.status || e.user?.status || '').toLowerCase())
-  ).length;
+  const isEmployeeBlocked = (e) => {
+    const eSt = String(e?.status || '').trim().toLowerCase();
+    const uSt = String(e?.user?.status || '').trim().toLowerCase();
+    return ['inactive', 'suspended', 'blocked'].includes(eSt) || ['inactive', 'suspended', 'blocked'].includes(uSt);
+  };
+
+  const isEmployeePending = (e) => {
+    const eSt = String(e?.status || '').trim().toLowerCase();
+    const uSt = String(e?.user?.status || '').trim().toLowerCase();
+    return eSt === 'pending' || uSt === 'pending';
+  };
+
+  const totalRegistered = employees.filter(e => !isEmployeePending(e)).length;
+  const activeWorking = employees.filter(e => {
+    if (isEmployeeBlocked(e) || isEmployeePending(e)) return false;
+    const eSt = String(e?.status || '').trim().toLowerCase();
+    const uSt = String(e?.user?.status || '').trim().toLowerCase();
+    return eSt !== 'rejected' && uSt !== 'rejected';
+  }).length;
   const departmentsCovered = Math.max(5, new Set(employees.map(e => e.department).filter(Boolean)).size);
 
   // Table Columns strictly matching requirement:
@@ -323,22 +336,47 @@ const Employees = () => {
     },
     {
       header: 'Employee ID',
-      render: (row) => (
-        <span style={{ 
-          background: 'rgba(99, 102, 241, 0.12)', 
-          color: '#a5b4fc', 
-          padding: '0.4rem 0.9rem', 
-          borderRadius: '8px', 
-          fontWeight: 700, 
-          fontSize: '0.84rem', 
-          letterSpacing: '0.04em',
-          border: '1px solid rgba(99, 102, 241, 0.25)',
-          display: 'inline-block',
-          whiteSpace: 'nowrap'
-        }}>
-          {row.employeeId || 'N/A'}
-        </span>
-      )
+      render: (row) => {
+        const blocked = isEmployeeBlocked(row);
+        return (
+          <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.45rem', whiteSpace: 'nowrap' }}>
+            <span style={{ 
+              background: blocked ? 'rgba(239, 68, 68, 0.14)' : 'rgba(99, 102, 241, 0.12)', 
+              color: blocked ? '#fca5a5' : '#a5b4fc', 
+              padding: '0.4rem 0.9rem', 
+              borderRadius: '8px', 
+              fontWeight: 700, 
+              fontSize: '0.84rem', 
+              letterSpacing: '0.04em',
+              border: blocked ? '1px solid rgba(248, 113, 113, 0.42)' : '1px solid rgba(99, 102, 241, 0.25)',
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: '0.35rem',
+              whiteSpace: 'nowrap'
+            }}
+            title={blocked ? 'Login Blocked by Admin' : 'Active Employee ID'}
+            >
+              {blocked && <Lock size={12} color="#f87171" style={{ flexShrink: 0 }} />}
+              <span>{row.employeeId || 'N/A'}</span>
+            </span>
+            {blocked && (
+              <span style={{
+                fontSize: '0.68rem',
+                fontWeight: 800,
+                letterSpacing: '0.05em',
+                textTransform: 'uppercase',
+                padding: '2px 7px',
+                borderRadius: '999px',
+                background: 'rgba(239, 68, 68, 0.18)',
+                border: '1px solid rgba(248, 113, 113, 0.42)',
+                color: '#f87171'
+              }}>
+                Blocked
+              </span>
+            )}
+          </div>
+        );
+      }
     },
     {
       header: 'Phone Number',

@@ -13,7 +13,7 @@ const StatusBadge = ({ status, text }) => {
     statusClass = 'success';
   } else if (['pending', 'in progress', 'review', 'half-day', 'half day', 'late'].includes(s)) {
     statusClass = 'warning';
-  } else if (['inactive', 'rejected', 'failed', 'absent', 'not completed'].includes(s)) {
+  } else if (['inactive', 'blocked', 'suspended', 'rejected', 'failed', 'absent', 'not completed'].includes(s)) {
     statusClass = 'danger';
   } else if (['permission', 'sunday holiday', 'sunday', 'weekly off', 'office holiday'].includes(s)) {
     statusClass = 'purple';

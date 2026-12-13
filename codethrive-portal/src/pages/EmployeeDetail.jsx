@@ -15,7 +15,7 @@ import {
   User, X, Briefcase, FileText, Calendar, Clock, Banknote,
   KeyRound, Plus, Download, Save, ArrowLeft, Mail, Phone, MapPin, Check, FileCheck, Filter, ShieldCheck, Printer, LogIn, LogOut, Coffee, Utensils, CreditCard,
   GraduationCap, Sparkles, Landmark, CheckCircle2, Search, Eye, FileCode, CheckSquare, Layers, AlertCircle, FileArchive, FolderArchive,
-  Trash2, AlignLeft, Settings, Pencil, Wifi, EyeOff, Bell
+  Trash2, AlignLeft, Settings, Pencil, Wifi, EyeOff, Bell, Lock
 } from 'lucide-react';
 import Card from '../components/common/Card';
 import Modal from '../components/common/Modal';
@@ -301,13 +301,15 @@ const DEFAULT_DEMO_EMPLOYEES = [
 // High-performance clean employee normalizer
 const enrichEmployee = (target) => {
   if (!target) return null;
-  const rawSt = String(target.user?.status || target.status || 'Active').trim().toLowerCase();
-  const normalizedStatus = ['inactive', 'suspended', 'blocked'].includes(rawSt)
-    ? 'Inactive'
-    : (rawSt === 'pending' ? 'Pending' : 'Active');
+  const eSt = String(target.status || '').trim().toLowerCase();
+  const uSt = String(target.user?.status || '').trim().toLowerCase();
+  const isBlocked = ['inactive', 'suspended', 'blocked'].includes(eSt) || ['inactive', 'suspended', 'blocked'].includes(uSt);
+  const isPending = !isBlocked && (eSt === 'pending' || uSt === 'pending');
+  const normalizedStatus = isBlocked ? 'Inactive' : (isPending ? 'Pending' : 'Active');
   return {
     ...target,
     status: normalizedStatus,
+    blockedAt: target.blockedAt || target.blocked_at || target.user?.blockedAt || target.user?.blocked_at || null,
     qualification: target.qualification || '',
     collegeName: target.collegeName || '',
     universityName: target.universityName || '',
@@ -2878,9 +2880,40 @@ CodeThrive Infotech • Confidential Personnel Archive
             </div>
 
             <div className="profile-executive-title-row">
-              <span className="profile-emp-id-tag" title="Official Employee Identification">
-                <CreditCard size={14} /> {employee.employeeId || 'CTI-EMP-001'}
+              <span
+                className="profile-emp-id-tag"
+                title={normalizeAccountStatus(employee.user?.status || employee.status) === 'Inactive' ? 'Account Login Blocked by Admin' : 'Official Employee Identification'}
+                style={normalizeAccountStatus(employee.user?.status || employee.status) === 'Inactive' ? {
+                  background: 'rgba(239, 68, 68, 0.14)',
+                  borderColor: 'rgba(248, 113, 113, 0.45)',
+                  color: '#fca5a5'
+                } : undefined}
+              >
+                {normalizeAccountStatus(employee.user?.status || employee.status) === 'Inactive'
+                  ? <Lock size={13} color="#f87171" />
+                  : <CreditCard size={14} />}
+                {' '}{employee.employeeId || 'CTI-EMP-001'}
               </span>
+              {normalizeAccountStatus(employee.user?.status || employee.status) === 'Inactive' && (
+                <span
+                  style={{
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: '0.32rem',
+                    padding: '0.24rem 0.68rem',
+                    borderRadius: '999px',
+                    fontSize: '0.72rem',
+                    fontWeight: 800,
+                    letterSpacing: '0.05em',
+                    textTransform: 'uppercase',
+                    background: 'rgba(239, 68, 68, 0.18)',
+                    border: '1px solid rgba(248, 113, 113, 0.45)',
+                    color: '#f87171'
+                  }}
+                >
+                  <Lock size={11} /> Blocked{employee.blockedAt ? ` (${formatDate(employee.blockedAt)})` : ''}
+                </span>
+              )}
               <span className="title-sep">|</span>
               <span className="profile-designation-serif">{employee.designation || 'Software Engineer'}</span>
             </div>
@@ -5327,8 +5360,15 @@ CodeThrive Infotech • Confidential Personnel Archive
                     <div style={{ fontSize: '0.74rem', color: '#94a3b8', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em' }}>
                       Account Status
                     </div>
-                    <div>
-                      <StatusBadge status={normalizeAccountStatus(employee.user?.status || employee.status)} />
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap' }}>
+                      <StatusBadge
+                        status={normalizeAccountStatus(employee.user?.status || employee.status) === 'Inactive' ? 'Blocked' : normalizeAccountStatus(employee.user?.status || employee.status)}
+                      />
+                      {normalizeAccountStatus(employee.user?.status || employee.status) === 'Inactive' && employee.blockedAt && (
+                        <span style={{ fontSize: '0.74rem', color: '#fca5a5', fontWeight: 600 }}>
+                          on {formatDate(employee.blockedAt)}
+                        </span>
+                      )}
                     </div>
                   </div>
 

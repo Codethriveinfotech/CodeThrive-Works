@@ -27,6 +27,12 @@ const sendTokenResponse = async (user, statusCode, res, extraData = {}) => {
     ? 'CodeThrive Infotech'
     : rawDisplayName;
 
+  const empStLower = String(employee?.status || '').trim().toLowerCase();
+  const userStLower = String(user.status || '').trim().toLowerCase();
+  const effectiveStatus = (['inactive', 'suspended', 'blocked'].includes(empStLower) || ['inactive', 'suspended', 'blocked'].includes(userStLower))
+    ? 'inactive'
+    : (user.status || empStLower || 'active');
+
   res.status(statusCode)
     .cookie('token', token, options)
     .json({
@@ -36,7 +42,9 @@ const sendTokenResponse = async (user, statusCode, res, extraData = {}) => {
         id: user._id,
         email: user.email,
         role: user.role,
-        status: user.status,
+        status: effectiveStatus,
+        blockedAt: employee?.blockedAt || employee?.blocked_at || user.blockedAt || user.blocked_at || null,
+        lastLogin: user.lastLogin || user.last_login || null,
         name: normalizedDisplayName,
         fullName: normalizedDisplayName,
         employeeId: employee ? employee.employeeId : null,

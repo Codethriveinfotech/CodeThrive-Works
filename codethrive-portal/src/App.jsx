@@ -261,6 +261,14 @@ const EmployeeLayout = () => {
     return () => window.removeEventListener('cti_blocked_action', onBlockedAction);
   }, []);
 
+  const blockedDateLabel = user?.blockedAt
+    ? new Date(user.blockedAt).toLocaleDateString('en-IN', {
+        day: '2-digit',
+        month: 'short',
+        year: 'numeric'
+      })
+    : null;
+
   const lastActiveLabel = user?.lastLogin
     ? new Date(user.lastLogin).toLocaleString('en-IN', {
         day: '2-digit',
@@ -317,7 +325,7 @@ const EmployeeLayout = () => {
                 <div>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '0.55rem', flexWrap: 'wrap' }}>
                     <strong style={{ color: '#fecaca', fontSize: '0.96rem', letterSpacing: '-0.01em' }}>
-                      Account Blocked by Admin — Read-Only Archive Mode
+                      Account Blocked by Admin{blockedDateLabel ? ` on ${blockedDateLabel}` : ''} — Read-Only Archive Mode
                     </strong>
                     <span
                       style={{
@@ -339,8 +347,8 @@ const EmployeeLayout = () => {
                     </span>
                   </div>
                   <p style={{ margin: '0.35rem 0 0 0', fontSize: '0.84rem', color: '#e2e8f0', lineHeight: 1.55 }}>
-                    Your login access has been blocked by Admin. All your records up to your last active session
-                    {lastActiveLabel ? ` (${lastActiveLabel})` : ''} are preserved below for viewing, but new check-ins, reports, leave requests, and edits are disabled. Please contact HR / Admin to restore access.
+                    Your account has been blocked by Admin{blockedDateLabel ? ` on ${blockedDateLabel}` : ''}. All your records up to {blockedDateLabel || lastActiveLabel || 'this date'}
+                    {lastActiveLabel && blockedDateLabel ? ` (last active: ${lastActiveLabel})` : ''} are preserved below for viewing, but new check-ins, reports, leave requests, and edits are disabled. Please contact HR / Admin to restore access.
                   </p>
                 </div>
               </div>
