@@ -887,16 +887,16 @@ const AdminPayroll = () => {
 
       {/* Main Content View */}
       {viewMode === 'list' && (
-        <Card style={{ background: 'rgba(15, 23, 42, 0.75)', borderRadius: '20px', border: '1px solid rgba(255, 255, 255, 0.08)', padding: '1.5rem', backdropFilter: 'blur(16px)' }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '1rem', marginBottom: '1.5rem' }}>
-            <div style={{ display: 'flex', alignItems: 'center', background: 'rgba(0, 0, 0, 0.35)', border: '1px solid rgba(255, 255, 255, 0.12)', borderRadius: '12px', padding: '0 1rem', width: '320px' }}>
-              <Search size={18} color="var(--text-muted)" />
+        <Card style={{ background: 'linear-gradient(145deg, rgba(15, 23, 42, 0.88), rgba(11, 17, 32, 0.94))', borderRadius: '20px', border: '1px solid rgba(99, 102, 241, 0.22)', padding: '1.35rem', backdropFilter: 'blur(16px)', boxShadow: '0 14px 34px rgba(0, 0, 0, 0.32)' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '1rem', marginBottom: '1.15rem', padding: '0.85rem 1rem', borderRadius: '14px', background: 'rgba(2, 6, 23, 0.48)', border: '1px solid rgba(148, 163, 184, 0.14)' }}>
+            <div style={{ display: 'flex', alignItems: 'center', background: 'rgba(15, 23, 42, 0.72)', border: '1px solid rgba(148, 163, 184, 0.2)', borderRadius: '11px', padding: '0 0.9rem', width: '320px', maxWidth: '100%' }}>
+              <Search size={17} color="#64748b" />
               <input 
                 type="text"
                 placeholder="Search by Payslip ID or Employee..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                style={{ background: 'transparent', border: 'none', color: '#fff', padding: '0.65rem 0.75rem', outline: 'none', width: '100%', fontSize: '0.88rem' }}
+                style={{ background: 'transparent', border: 'none', color: '#fff', padding: '0.6rem 0.7rem', outline: 'none', width: '100%', fontSize: '0.88rem' }}
               />
             </div>
 
@@ -904,9 +904,9 @@ const AdminPayroll = () => {
               <button 
                 onClick={exportFullPayrollPDF}
                 style={{
-                  padding: '0.45rem 0.85rem', borderRadius: '10px',
-                  background: 'rgba(16, 185, 129, 0.15)', border: '1px solid rgba(16, 185, 129, 0.3)',
-                  color: '#34d399', fontSize: '0.82rem', fontWeight: 600, cursor: 'pointer',
+                  padding: '0.48rem 0.92rem', borderRadius: '10px',
+                  background: 'rgba(16, 185, 129, 0.14)', border: '1px solid rgba(16, 185, 129, 0.35)',
+                  color: '#34d399', fontSize: '0.82rem', fontWeight: 700, cursor: 'pointer',
                   display: 'inline-flex', alignItems: 'center', gap: '0.4rem'
                 }}
               >
@@ -916,113 +916,163 @@ const AdminPayroll = () => {
               <button 
                 onClick={exportFullPayrollExcel}
                 style={{
-                  padding: '0.45rem 0.85rem', borderRadius: '10px',
-                  background: 'rgba(255, 255, 255, 0.08)', border: '1px solid rgba(255, 255, 255, 0.15)',
-                  color: '#fff', fontSize: '0.82rem', fontWeight: 600, cursor: 'pointer',
+                  padding: '0.48rem 0.92rem', borderRadius: '10px',
+                  background: 'rgba(99, 102, 241, 0.12)', border: '1px solid rgba(99, 102, 241, 0.3)',
+                  color: '#c7d2fe', fontSize: '0.82rem', fontWeight: 700, cursor: 'pointer',
                   display: 'inline-flex', alignItems: 'center', gap: '0.4rem'
                 }}
               >
                 <Download size={14} /> Excel
               </button>
-              <span style={{ fontSize: '0.82rem', color: 'var(--text-muted)', marginLeft: '0.5rem' }}>
-                Total: <strong style={{ color: '#fff' }}>{filteredPayrolls.length}</strong>
+              <span style={{ fontSize: '0.8rem', color: '#cbd5e1', padding: '0.42rem 0.8rem', borderRadius: '999px', background: 'rgba(255, 255, 255, 0.05)', border: '1px solid rgba(148, 163, 184, 0.18)', fontWeight: 600 }}>
+                Total: <strong style={{ color: '#38bdf8' }}>{filteredPayrolls.length}</strong>
               </span>
             </div>
           </div>
 
-          <div className="table-responsive" style={{ overflowX: 'auto' }}>
-            <table className="data-table" style={{ width: '100%', borderCollapse: 'separate', borderSpacing: '0 8px' }}>
+          <div className="table-responsive" style={{ overflowX: 'auto', borderRadius: '16px', border: '1px solid rgba(148, 163, 184, 0.15)', background: 'rgba(2, 6, 23, 0.38)' }}>
+            <table className="data-table" style={{ width: '100%', borderCollapse: 'collapse' }}>
               <thead>
-                <tr style={{ color: 'var(--text-muted)', fontSize: '0.82rem', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
-                  <th style={{ padding: '0.8rem 1rem', textAlign: 'left', whiteSpace: 'nowrap' }}>Payslip ID</th>
-                  <th style={{ padding: '0.8rem 1rem', textAlign: 'left' }}>Employee</th>
-                  <th style={{ padding: '0.8rem 1rem', textAlign: 'left' }}>Salary Month</th>
-                  <th style={{ padding: '0.8rem 1rem', textAlign: 'left' }}>Gross Earnings</th>
-                  <th style={{ padding: '0.8rem 1rem', textAlign: 'left' }}>Net Payable</th>
-                  <th style={{ padding: '0.8rem 1rem', textAlign: 'center' }}>Status</th>
-                  <th style={{ padding: '0.8rem 1rem', textAlign: 'right' }}>Actions</th>
+                <tr style={{ background: 'rgba(30, 41, 59, 0.55)', borderBottom: '1px solid rgba(148, 163, 184, 0.16)', color: '#94a3b8', fontSize: '0.76rem', textTransform: 'uppercase', letterSpacing: '0.07em' }}>
+                  <th style={{ padding: '0.9rem 1rem', textAlign: 'left', whiteSpace: 'nowrap', fontWeight: 700 }}>Payslip ID</th>
+                  <th style={{ padding: '0.9rem 1rem', textAlign: 'left', fontWeight: 700 }}>Employee</th>
+                  <th style={{ padding: '0.9rem 1rem', textAlign: 'left', fontWeight: 700 }}>Salary Month</th>
+                  <th style={{ padding: '0.9rem 1rem', textAlign: 'left', fontWeight: 700 }}>Gross Earnings</th>
+                  <th style={{ padding: '0.9rem 1rem', textAlign: 'left', fontWeight: 700 }}>Net Payable</th>
+                  <th style={{ padding: '0.9rem 1rem', textAlign: 'center', fontWeight: 700 }}>Status</th>
+                  <th style={{ padding: '0.9rem 1rem', textAlign: 'right', fontWeight: 700 }}>Actions</th>
                 </tr>
               </thead>
               <tbody>
-                {filteredPayrolls.map((ps, idx) => (
-                  <motion.tr 
-                    key={ps._id}
-                    initial={{ opacity: 0, y: 10 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.3, delay: idx * 0.05 }}
-                    style={{ background: 'rgba(255, 255, 255, 0.03)', borderRadius: '12px', border: '1px solid rgba(255, 255, 255, 0.05)' }}
-                    className="hover-lift"
-                  >
-                    <td style={{ padding: '0.85rem 1rem', borderRadius: '12px 0 0 12px', whiteSpace: 'nowrap' }}>
-                      <span style={{ fontSize: '0.82rem', fontWeight: 600, color: '#34d399', letterSpacing: '0.2px' }}>
-                        {ps.payslipId}
-                      </span>
-                    </td>
-
-                    <td style={{ padding: '1rem' }}>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
-                        <div style={{
-                          width: '36px', height: '36px', borderRadius: '10px',
-                          background: 'linear-gradient(135deg, #10b981, #059669)',
-                          color: '#fff', fontWeight: 700, fontSize: '0.85rem',
-                          display: 'flex', alignItems: 'center', justifyContent: 'center'
-                        }}>
-                          {ps.employee?.fullName?.charAt(0) || 'E'}
+                {filteredPayrolls.length === 0 ? (
+                  <tr>
+                    <td colSpan={7} style={{ padding: '3.25rem 1.5rem', textAlign: 'center' }}>
+                      <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '0.75rem', maxWidth: '420px', margin: '0 auto' }}>
+                        <div style={{ width: '60px', height: '60px', borderRadius: '18px', background: 'rgba(99, 102, 241, 0.12)', border: '1px solid rgba(99, 102, 241, 0.3)', display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: '0 0 24px rgba(99, 102, 241, 0.18)' }}>
+                          <Banknote size={28} color="#818cf8" />
                         </div>
-                        <div>
-                          <span style={{ fontWeight: 700, color: '#fff', display: 'block', fontSize: '0.92rem' }}>{ps.employee?.fullName}</span>
-                          <span style={{ fontSize: '0.78rem', color: '#a7f3d0' }}>{ps.employee?.employeeId}</span>
-                        </div>
+                        <h3 style={{ margin: 0, color: '#f8fafc', fontSize: '1.08rem', fontWeight: 700 }}>
+                          {searchTerm ? 'No Matching Payslips Found' : 'No Payroll Records Yet'}
+                        </h3>
+                        <p style={{ margin: 0, color: '#94a3b8', fontSize: '0.86rem', lineHeight: 1.5 }}>
+                          {searchTerm
+                            ? 'Try clearing your search filter or search using a different Employee name or Payslip ID.'
+                            : 'Generate an individual payslip or run bulk monthly payroll to populate employee disbursement records here.'}
+                        </p>
+                        {!searchTerm && (
+                          <div style={{ display: 'flex', gap: '0.65rem', marginTop: '0.45rem', flexWrap: 'wrap', justifyContent: 'center' }}>
+                            <button
+                              type="button"
+                              onClick={() => setViewMode('individual')}
+                              style={{
+                                padding: '0.52rem 1.05rem', borderRadius: '10px',
+                                background: 'linear-gradient(135deg, #4f46e5, #06b6d4)',
+                                border: 'none', color: '#fff', fontSize: '0.82rem', fontWeight: 700,
+                                cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: '0.4rem',
+                                boxShadow: '0 4px 14px rgba(79, 70, 229, 0.35)'
+                              }}
+                            >
+                              <Plus size={14} /> Generate Payslip
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => setViewMode('bulk')}
+                              style={{
+                                padding: '0.52rem 1.05rem', borderRadius: '10px',
+                                background: 'rgba(255, 255, 255, 0.06)',
+                                border: '1px solid rgba(148, 163, 184, 0.24)', color: '#e2e8f0',
+                                fontSize: '0.82rem', fontWeight: 600, cursor: 'pointer',
+                                display: 'inline-flex', alignItems: 'center', gap: '0.4rem'
+                              }}
+                            >
+                              <Zap size={14} color="#38bdf8" /> Bulk Run
+                            </button>
+                          </div>
+                        )}
                       </div>
                     </td>
+                  </tr>
+                ) : (
+                  filteredPayrolls.map((ps, idx) => (
+                    <motion.tr 
+                      key={ps._id}
+                      initial={{ opacity: 0, y: 10 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ duration: 0.3, delay: idx * 0.05 }}
+                      style={{ background: 'rgba(15, 23, 42, 0.45)', borderBottom: '1px solid rgba(148, 163, 184, 0.1)' }}
+                      className="hover-lift"
+                    >
+                      <td style={{ padding: '0.9rem 1rem', whiteSpace: 'nowrap' }}>
+                        <span style={{ fontSize: '0.82rem', fontWeight: 600, color: '#34d399', letterSpacing: '0.2px' }}>
+                          {ps.payslipId}
+                        </span>
+                      </td>
 
-                    <td style={{ padding: '1rem', fontWeight: 600, color: '#e2e8f0' }}>{ps.month}</td>
-                    <td style={{ padding: '1rem', fontWeight: 600, color: 'var(--text-muted)' }}>₹{(ps.grossSalary || 0).toLocaleString()}</td>
+                      <td style={{ padding: '0.95rem 1rem' }}>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
+                          <div style={{
+                            width: '36px', height: '36px', borderRadius: '10px',
+                            background: 'linear-gradient(135deg, #10b981, #059669)',
+                            color: '#fff', fontWeight: 700, fontSize: '0.85rem',
+                            display: 'flex', alignItems: 'center', justifyContent: 'center'
+                          }}>
+                            {ps.employee?.fullName?.charAt(0) || 'E'}
+                          </div>
+                          <div>
+                            <span style={{ fontWeight: 700, color: '#fff', display: 'block', fontSize: '0.92rem' }}>{ps.employee?.fullName}</span>
+                            <span style={{ fontSize: '0.78rem', color: '#a7f3d0' }}>{ps.employee?.employeeId}</span>
+                          </div>
+                        </div>
+                      </td>
 
-                    <td style={{ padding: '1rem' }}>
-                      <span style={{ fontWeight: 800, color: '#34d399', fontSize: '1rem' }}>
-                        ₹{(ps.netPayable || 0).toLocaleString()}
-                      </span>
-                    </td>
+                      <td style={{ padding: '0.95rem 1rem', fontWeight: 600, color: '#e2e8f0' }}>{ps.month}</td>
+                      <td style={{ padding: '0.95rem 1rem', fontWeight: 600, color: 'var(--text-muted)' }}>₹{(ps.grossSalary || 0).toLocaleString()}</td>
 
-                    <td style={{ padding: '1rem', textAlign: 'center' }}>
-                      <StatusBadge status={ps.status || 'Paid'} />
-                    </td>
+                      <td style={{ padding: '0.95rem 1rem' }}>
+                        <span style={{ fontWeight: 800, color: '#34d399', fontSize: '1rem' }}>
+                          ₹{(ps.netPayable || 0).toLocaleString()}
+                        </span>
+                      </td>
 
-                    <td style={{ padding: '1rem', textAlign: 'right', borderRadius: '0 12px 12px 0' }}>
-                      <div style={{ display: 'flex', gap: '0.5rem', justifyContent: 'flex-end' }}>
-                        <button
-                          onClick={() => {
-                            setSelectedPayslip(ps);
-                            setIsPayslipModalOpen(true);
-                          }}
-                          style={{
-                            padding: '0.45rem 0.85rem', borderRadius: '8px',
-                            background: 'rgba(255, 255, 255, 0.08)', border: '1px solid rgba(255, 255, 255, 0.15)',
-                            color: '#fff', fontSize: '0.8rem', fontWeight: 600, cursor: 'pointer',
-                            display: 'inline-flex', alignItems: 'center', gap: '0.4rem'
-                          }}
-                        >
-                          <Eye size={14} />
-                          <span>View</span>
-                        </button>
-                        <button
-                          onClick={() => downloadPayslipPDF(ps)}
-                          title="Download Official PDF Statement"
-                          style={{
-                            padding: '0.45rem 0.85rem', borderRadius: '8px',
-                            background: 'rgba(16, 185, 129, 0.15)', border: '1px solid rgba(16, 185, 129, 0.3)',
-                            color: '#34d399', fontSize: '0.8rem', fontWeight: 600, cursor: 'pointer',
-                            display: 'inline-flex', alignItems: 'center', gap: '0.4rem'
-                          }}
-                        >
-                          <Download size={14} />
-                          <span>PDF</span>
-                        </button>
-                      </div>
-                    </td>
-                  </motion.tr>
-                ))}
+                      <td style={{ padding: '0.95rem 1rem', textAlign: 'center' }}>
+                        <StatusBadge status={ps.status || 'Paid'} />
+                      </td>
+
+                      <td style={{ padding: '0.95rem 1rem', textAlign: 'right' }}>
+                        <div style={{ display: 'flex', gap: '0.5rem', justifyContent: 'flex-end' }}>
+                          <button
+                            onClick={() => {
+                              setSelectedPayslip(ps);
+                              setIsPayslipModalOpen(true);
+                            }}
+                            style={{
+                              padding: '0.45rem 0.85rem', borderRadius: '8px',
+                              background: 'rgba(255, 255, 255, 0.08)', border: '1px solid rgba(255, 255, 255, 0.15)',
+                              color: '#fff', fontSize: '0.8rem', fontWeight: 600, cursor: 'pointer',
+                              display: 'inline-flex', alignItems: 'center', gap: '0.4rem'
+                            }}
+                          >
+                            <Eye size={14} />
+                            <span>View</span>
+                          </button>
+                          <button
+                            onClick={() => downloadPayslipPDF(ps)}
+                            title="Download Official PDF Statement"
+                            style={{
+                              padding: '0.45rem 0.85rem', borderRadius: '8px',
+                              background: 'rgba(16, 185, 129, 0.15)', border: '1px solid rgba(16, 185, 129, 0.3)',
+                              color: '#34d399', fontSize: '0.8rem', fontWeight: 600, cursor: 'pointer',
+                              display: 'inline-flex', alignItems: 'center', gap: '0.4rem'
+                            }}
+                          >
+                            <Download size={14} />
+                            <span>PDF</span>
+                          </button>
+                        </div>
+                      </td>
+                    </motion.tr>
+                  ))
+                )}
               </tbody>
             </table>
           </div>
