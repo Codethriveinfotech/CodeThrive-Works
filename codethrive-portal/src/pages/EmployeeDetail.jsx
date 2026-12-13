@@ -298,6 +298,13 @@ const DEFAULT_DEMO_EMPLOYEES = [
   }
 ];
 
+const normalizeAccountStatus = (raw) => {
+  const s = String(raw || '').trim().toLowerCase();
+  if (['inactive', 'suspended', 'blocked'].includes(s)) return 'Inactive';
+  if (s === 'pending') return 'Pending';
+  return 'Active';
+};
+
 // High-performance clean employee normalizer
 const enrichEmployee = (target) => {
   if (!target) return null;
@@ -1612,13 +1619,6 @@ const EmployeeDetail = () => {
     } finally {
       setLoading(false);
     }
-  };
-
-  const normalizeAccountStatus = (raw) => {
-    const s = String(raw || '').trim().toLowerCase();
-    if (['inactive', 'suspended', 'blocked'].includes(s)) return 'Inactive';
-    if (s === 'pending') return 'Pending';
-    return 'Active';
   };
 
   const initFormState = (emp) => {
