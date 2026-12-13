@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import Modal from './common/Modal';
-import { Shield, User, RefreshCw, LogOut, Check, Lock, ArrowLeft, Key, Eye, EyeOff, ArrowRight, ChevronRight, Mail, ShieldCheck } from 'lucide-react';
+import { Shield, User, RefreshCw, LogOut, Check, Lock, ArrowLeft, Key, Eye, EyeOff, ArrowRight, ArrowUpRight, Mail, ShieldCheck, Settings } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import api from '../utils/api';
@@ -139,11 +139,19 @@ const SettingsModal = ({ isOpen, onClose, isAdmin = false }) => {
     <Modal 
       isOpen={isOpen} 
       onClose={resetModalState} 
-      maxWidth="600px"
+      maxWidth="620px"
+      className="ct-settings-modal"
       title={
-        showPasswordForm ? "Change Password" : 
-        showEmailForm ? "Change Username / Email" : 
-        "Workspace Settings"
+        <span className="settings-title-wrap">
+          <span className="settings-title-icon">
+            {showPasswordForm ? <Lock size={16} /> : showEmailForm ? <Mail size={16} /> : <Settings size={16} />}
+          </span>
+          <span>
+            {showPasswordForm ? "Change Password" : 
+            showEmailForm ? "Change Username / Email" : 
+            "Workspace Settings"}
+          </span>
+        </span>
       }
     >
       {showPasswordForm ? (
@@ -371,111 +379,121 @@ const SettingsModal = ({ isOpen, onClose, isAdmin = false }) => {
         </form>
       ) : (
         <div className="settings-shell">
-          {/* 1. Profile Header Card */}
+          {/* 1. Profile Hero Card */}
           <div className="settings-account-card">
-            <div className="settings-account-left">
-              {(() => {
-                const rawAccountName = user?.fullName || user?.name || '';
-                const accountDisplayName = (isAdminUser && (!rawAccountName || /^(codethrive\s*admin|admin)$/i.test(rawAccountName.trim())))
-                  ? 'CodeThrive Infotech'
-                  : (rawAccountName || 'CodeThrive Infotech');
-                return (
-                  <>
-                    <div className="settings-avatar">
-                      {user?.profilePhoto ? (
-                        <img src={user.profilePhoto} alt={accountDisplayName} />
-                      ) : (
-                        accountDisplayName.charAt(0).toUpperCase()
-                      )}
-                    </div>
-                    <div className="settings-user-meta">
-                      <div className="settings-user-title-row">
-                        <span className="settings-user-name">{accountDisplayName}</span>
-                        <span className="settings-role-pill">
-                          {user?.role || (isAdmin ? 'ADMIN' : 'EMPLOYEE')}
-                        </span>
-                      </div>
-                      <span className="settings-user-email" title={user?.email || ''}>
-                        {user?.email || 'user@codethrive.com'}
+            {(() => {
+              const rawAccountName = user?.fullName || user?.name || '';
+              const accountDisplayName = (isAdminUser && (!rawAccountName || /^(codethrive\s*admin|admin)$/i.test(rawAccountName.trim())))
+                ? 'CodeThrive Infotech'
+                : (rawAccountName || 'CodeThrive Infotech');
+              return (
+                <>
+                  <div className="settings-avatar">
+                    {user?.profilePhoto ? (
+                      <img src={user.profilePhoto} alt={accountDisplayName} />
+                    ) : (
+                      accountDisplayName.charAt(0).toUpperCase()
+                    )}
+                  </div>
+                  <div className="settings-user-meta">
+                    <div className="settings-user-title-row">
+                      <span className="settings-user-name">{accountDisplayName}</span>
+                      <span className="settings-role-pill">
+                        {user?.role || (isAdmin ? 'ADMIN' : 'EMPLOYEE')}
                       </span>
                     </div>
-                  </>
-                );
-              })()}
-            </div>
+                    <div className="settings-user-subline">
+                      {user?.employeeId && (
+                        <span className="settings-id-badge">ID: {user.employeeId}</span>
+                      )}
+                      <span title={user?.email || ''}>{user?.email || 'user@codethrive.com'}</span>
+                    </div>
+                  </div>
+                </>
+              );
+            })()}
+          </div>
 
+          {/* 2. Symmetric 2x2 Quick Action Tiles */}
+          <div className="settings-tiles-grid">
             <button
               type="button"
-              className="settings-profile-btn"
+              className="settings-hub-card settings-hub-card--cyan"
               onClick={() => {
                 resetModalState();
                 navigate(isAdmin ? '/admin/profile' : '/employee/profile');
               }}
             >
-              <User size={14} /> View Profile <ArrowRight size={13} />
-            </button>
-          </div>
-
-          {/* 2. Unified Grouped Settings List */}
-          <div className="settings-group-card">
-            <div className="settings-row">
-              <div className="settings-row-left">
-                <div className="settings-tile-icon settings-tile-icon--emerald">
-                  <RefreshCw size={16} className={isRefreshing ? 'spin' : ''} />
+              <div className="settings-hub-left">
+                <div className="settings-tile-icon settings-tile-icon--cyan">
+                  <User size={17} />
                 </div>
                 <div className="settings-row-text">
-                  <div className="settings-tile-title">Workspace Data Sync</div>
-                  <div className="settings-tile-desc">Refresh tasks, attendance &amp; payroll records</div>
+                  <div className="settings-tile-title">My Profile</div>
+                  <div className="settings-tile-desc">Personal &amp; bank details</div>
                 </div>
               </div>
-              <div className="settings-row-right">
-                <button
-                  type="button"
-                  className="settings-sync-btn"
-                  onClick={handleRefreshWorkspace}
-                >
-                  <RefreshCw size={13} className={isRefreshing ? 'spin' : ''} /> Sync Now
-                </button>
+              <div className="settings-hub-arrow">
+                <ArrowUpRight size={15} />
               </div>
-            </div>
+            </button>
 
             <button
               type="button"
-              className="settings-row settings-row--clickable"
+              className="settings-hub-card settings-hub-card--emerald"
+              onClick={handleRefreshWorkspace}
+            >
+              <div className="settings-hub-left">
+                <div className="settings-tile-icon settings-tile-icon--emerald">
+                  <RefreshCw size={17} className={isRefreshing ? 'spin' : ''} />
+                </div>
+                <div className="settings-row-text">
+                  <div className="settings-tile-title">Sync Workspace</div>
+                  <div className="settings-tile-desc">Refresh portal data cache</div>
+                </div>
+              </div>
+              <div className="settings-hub-arrow">
+                <RefreshCw size={14} className={isRefreshing ? 'spin' : ''} />
+              </div>
+            </button>
+
+            <button
+              type="button"
+              className="settings-hub-card settings-hub-card--blue"
               onClick={() => { setShowEmailForm(true); setEmailMsg({ type: '', text: '' }); }}
               id="settings-change-email-btn"
             >
-              <div className="settings-row-left">
+              <div className="settings-hub-left">
                 <div className="settings-tile-icon settings-tile-icon--blue">
-                  <Mail size={16} />
+                  <Mail size={17} />
                 </div>
                 <div className="settings-row-text">
                   <div className="settings-tile-title">Change Username</div>
-                  <div className="settings-tile-desc">Update your portal login email</div>
+                  <div className="settings-tile-desc">Update login email</div>
                 </div>
               </div>
-              <div className="settings-row-right">
-                <ChevronRight size={17} className="settings-action-chevron" />
+              <div className="settings-hub-arrow">
+                <ArrowUpRight size={15} />
               </div>
             </button>
 
             <button
               type="button"
-              className="settings-row settings-row--clickable"
+              className="settings-hub-card settings-hub-card--indigo"
               onClick={() => { setShowPasswordForm(true); setPasswordMsg({ type: '', text: '' }); }}
               id="settings-change-password-btn"
             >
-              <div className="settings-row-left">
+              <div className="settings-hub-left">
                 <div className="settings-tile-icon settings-tile-icon--indigo">
-                  <Lock size={16} />
+                  <Lock size={17} />
                 </div>
                 <div className="settings-row-text">
                   <div className="settings-tile-title">Change Password</div>
-                  <div className="settings-tile-desc">Update your account security credentials</div>
+                  <div className="settings-tile-desc">Update security credentials</div>
                 </div>
               </div>
-              <div className="settings-row-right">
-                <ChevronRight size={17} className="settings-action-chevron" />
+              <div className="settings-hub-arrow">
+                <ArrowUpRight size={15} />
               </div>
             </button>
           </div>

@@ -3,7 +3,7 @@ import { X } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import './common.css';
 
-const Modal = ({ isOpen, onClose, title, children, footer, maxWidth, style }) => {
+const Modal = ({ isOpen, onClose, title, children, footer, maxWidth, style, className = '' }) => {
   useEffect(() => {
     if (isOpen) {
       document.body.style.overflow = 'hidden';
@@ -27,7 +27,7 @@ const Modal = ({ isOpen, onClose, title, children, footer, maxWidth, style }) =>
           transition={{ duration: 0.2 }}
         >
           <motion.div 
-            className="ct-modal-content" 
+            className={`ct-modal-content ${className}`.trim()}  
             style={{ ...(maxWidth ? { maxWidth } : {}), ...(style || {}) }}
             onClick={e => e.stopPropagation()}
             initial={{ opacity: 0, scale: 0.95, y: 10 }}
