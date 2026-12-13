@@ -266,16 +266,12 @@ const AdminDocuments = () => {
 
       // 3. Category Tab Filter
       let matchesType = true;
-      if (typeFilter === 'PUBLIC') {
-        matchesType = d.isPublic;
-      } else if (typeFilter === 'PRIVATE') {
-        matchesType = !d.isPublic;
-      } else if (typeFilter === 'ID Proof') {
+      if (typeFilter === 'ID Proof') {
         matchesType = d.documentType === 'ID Proof';
       } else if (typeFilter === 'Academic Certificate') {
         matchesType = (d.documentType === 'Academic Certificate' || d.documentType === 'Certificate' || d.documentType === 'Education');
-      } else if (typeFilter === 'Contracts') {
-        matchesType = [
+      } else if (typeFilter === 'Company Policies') {
+        matchesType = Boolean(d.isPublic) || [
           'Offer Letter', 'Employee Handbook', 'Company Policy', 'NDA', 'Leave Form', 'Experience Certificate',
           'Employee Contract', 'Legal Document', 'Policy', 'Tax Document', 'Experience Letter'
         ].includes(d.documentType);
@@ -423,68 +419,81 @@ const AdminDocuments = () => {
         }
       />
 
-      {/* 2. UNIFIED OBSIDIAN KPI STATS */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(230px, 1fr))', gap: '1rem' }}>
-        {[
-          {
-            label: 'TOTAL VAULT FILES',
-            value: stats.total,
-            sub: selectedEmployeeObj ? `${selectedEmployeeObj.fullName}'s Files` : 'Active Document Records',
-            accent: '#38bdf8',
-            bg: 'rgba(56, 189, 248, 0.14)',
-            border: 'rgba(56, 189, 248, 0.3)',
-            icon: <FileText size={17} color="#38bdf8" />
-          },
-          {
-            label: 'PUBLIC COMPANY POLICIES',
-            value: stats.publicCount,
-            sub: 'Visible to All Staff',
-            accent: '#34d399',
-            bg: 'rgba(16, 185, 129, 0.14)',
-            border: 'rgba(52, 211, 153, 0.3)',
-            icon: <Globe size={17} color="#34d399" />
-          },
-          {
-            label: 'PRIVATE STAFF RECORDS',
-            value: stats.privateCount,
-            sub: 'Confidential Access Only',
-            accent: '#fbbf24',
-            bg: 'rgba(245, 158, 11, 0.14)',
-            border: 'rgba(251, 191, 36, 0.3)',
-            icon: <Lock size={17} color="#fbbf24" />
-          }
-        ].map((kpi) => (
-          <motion.div
-            key={kpi.label}
-            whileHover={{ y: -2 }}
-            style={{
-              background: '#080d1a',
-              border: '1px solid rgba(255, 255, 255, 0.08)',
-              borderTop: `2px solid ${kpi.accent}`,
-              padding: '1.1rem 1.25rem',
-              borderRadius: '16px',
-              display: 'flex',
-              flexDirection: 'column',
-              gap: '0.65rem',
-              boxShadow: '0 8px 24px -10px rgba(0, 0, 0, 0.55)'
-            }}
-          >
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.75rem' }}>
-              <span style={{ color: '#94a3b8', fontSize: '0.71rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.07em' }}>
-                {kpi.label}
+      {/* 2. EXECUTIVE GLASS KPI CARDS */}
+      <div className="payroll-metrics-grid" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))' }}>
+        <motion.div className="payroll-metric-card blue" whileHover={{ y: -3 }}>
+          <div className="metric-ambient-accent blue"></div>
+          <div className="metric-corner-glow blue"></div>
+          <div className="payroll-card-top">
+            <div className="metric-label-stack">
+              <span className="metric-title">Total Vault Files</span>
+              <span className="metric-sub-caption">
+                {selectedEmployeeObj ? `${selectedEmployeeObj.fullName}'s files` : 'Active document records'}
               </span>
-              <div style={{ width: '34px', height: '34px', borderRadius: '10px', background: kpi.bg, border: `1px solid ${kpi.border}`, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
-                {kpi.icon}
-              </div>
             </div>
-            <div style={{ fontSize: '1.65rem', fontWeight: 800, color: '#f8fafc', fontFamily: 'ui-monospace, monospace', lineHeight: 1.05 }}>
-              {kpi.value}
+            <div className="metric-icon-wrapper blue">
+              <FileText size={19} />
             </div>
-            <div style={{ fontSize: '0.77rem', fontWeight: 600, color: kpi.accent, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-              {kpi.sub}
+          </div>
+          <div className="metric-value-row">
+            <span className="metric-val">{stats.total}</span>
+            <span className="metric-pill-code blue">VAULT</span>
+          </div>
+          <div className="metric-visual-track">
+            <div className="metric-visual-fill blue" style={{ width: stats.total > 0 ? '100%' : '26%' }}></div>
+          </div>
+          <span className="metric-micro-tag blue">
+            <Sparkles size={13} /> Enterprise Storage
+          </span>
+        </motion.div>
+
+        <motion.div className="payroll-metric-card emerald" whileHover={{ y: -3 }}>
+          <div className="metric-ambient-accent emerald"></div>
+          <div className="metric-corner-glow emerald"></div>
+          <div className="payroll-card-top">
+            <div className="metric-label-stack">
+              <span className="metric-title">Public Company Policies</span>
+              <span className="metric-sub-caption">Visible to all staff</span>
             </div>
-          </motion.div>
-        ))}
+            <div className="metric-icon-wrapper emerald">
+              <Globe size={19} />
+            </div>
+          </div>
+          <div className="metric-value-row">
+            <span className="metric-val">{stats.publicCount}</span>
+            <span className="metric-pill-code emerald">PUBLIC</span>
+          </div>
+          <div className="metric-visual-track">
+            <div className="metric-visual-fill emerald" style={{ width: stats.publicCount > 0 ? '100%' : '24%' }}></div>
+          </div>
+          <span className="metric-micro-tag emerald">
+            <CheckCircle2 size={13} /> Shared Policies
+          </span>
+        </motion.div>
+
+        <motion.div className="payroll-metric-card amber" whileHover={{ y: -3 }}>
+          <div className="metric-ambient-accent amber"></div>
+          <div className="metric-corner-glow amber"></div>
+          <div className="payroll-card-top">
+            <div className="metric-label-stack">
+              <span className="metric-title">Private Staff Records</span>
+              <span className="metric-sub-caption">Confidential access only</span>
+            </div>
+            <div className="metric-icon-wrapper amber">
+              <Lock size={19} />
+            </div>
+          </div>
+          <div className="metric-value-row">
+            <span className="metric-val">{stats.privateCount}</span>
+            <span className="metric-pill-code amber">PRIVATE</span>
+          </div>
+          <div className="metric-visual-track">
+            <div className="metric-visual-fill amber" style={{ width: stats.privateCount > 0 ? '100%' : '20%' }}></div>
+          </div>
+          <span className="metric-micro-tag amber">
+            <Shield size={13} /> Restricted Access
+          </span>
+        </motion.div>
       </div>
 
       {/* 3. MAIN CONTENT CARD */}
@@ -583,9 +592,7 @@ const AdminDocuments = () => {
                 { key: 'ALL', label: 'All Files' },
                 { key: 'ID Proof', label: 'ID Proofs' },
                 { key: 'Academic Certificate', label: 'Education & Certificates' },
-                { key: 'Contracts', label: 'Contracts & Policies' },
-                { key: 'PUBLIC', label: 'Public Policies' },
-                { key: 'PRIVATE', label: 'Confidential Records' }
+                { key: 'Company Policies', label: 'Company Policies' }
               ].map(tab => (
                 <button
                   key={tab.key}

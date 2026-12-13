@@ -1402,21 +1402,22 @@ const AdminPayroll = () => {
 
       {/* Individual Single Payslip Generator View */}
       {viewMode === 'individual' && (
-        <Card style={{ background: 'rgba(15, 23, 42, 0.85)', borderRadius: '20px', border: '1px solid rgba(16, 185, 129, 0.35)', padding: '2rem', backdropFilter: 'blur(16px)', boxShadow: '0 20px 40px rgba(0,0,0,0.4)' }}>
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', borderBottom: '1px solid rgba(255, 255, 255, 0.1)', paddingBottom: '1.25rem', marginBottom: '1.75rem', flexWrap: 'wrap', gap: '1rem' }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
+        <Card style={{ background: 'linear-gradient(145deg, rgba(15, 23, 42, 0.92), rgba(9, 14, 28, 0.96))', borderRadius: '20px', border: '1px solid rgba(56, 189, 248, 0.24)', padding: '1.75rem', backdropFilter: 'blur(16px)', boxShadow: '0 20px 44px rgba(0,0,0,0.45)' }}>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', borderBottom: '1px solid rgba(148, 163, 184, 0.14)', paddingBottom: '1.15rem', marginBottom: '1.5rem', flexWrap: 'wrap', gap: '1rem' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '0.95rem' }}>
               <div style={{
                 width: '46px', height: '46px', borderRadius: '14px',
-                background: 'linear-gradient(135deg, #10b981 0%, #059669 100%)',
+                background: 'linear-gradient(135deg, rgba(79, 70, 229, 0.35), rgba(6, 182, 212, 0.28))',
+                border: '1px solid rgba(56, 189, 248, 0.4)',
                 display: 'flex', alignItems: 'center', justifyContent: 'center',
-                boxShadow: '0 0 20px rgba(16, 185, 129, 0.4)'
+                boxShadow: '0 0 22px rgba(56, 189, 248, 0.22)'
               }}>
-                <Plus size={24} color="#fff" />
+                <FileCheck size={22} color="#38bdf8" />
               </div>
               <div>
-                <h2 style={{ margin: 0, color: '#fff', fontSize: '1.45rem', fontWeight: 800 }}>Create Single Digital Payslip</h2>
-                <p style={{ margin: '0.2rem 0 0 0', color: '#a7f3d0', fontSize: '0.88rem' }}>
-                  Generate an itemized salary voucher with automated statutory allowances & deductions calculation.
+                <h2 style={{ margin: 0, color: '#f8fafc', fontSize: '1.32rem', fontWeight: 800, letterSpacing: '-0.01em' }}>Create Single Digital Payslip</h2>
+                <p style={{ margin: '0.22rem 0 0 0', color: '#94a3b8', fontSize: '0.86rem' }}>
+                  Generate an itemized salary voucher with automated statutory allowances &amp; deductions calculation.
                 </p>
               </div>
             </div>
@@ -1425,30 +1426,33 @@ const AdminPayroll = () => {
               type="button" 
               onClick={() => setViewMode('list')}
               style={{
-                padding: '0.55rem 1rem', borderRadius: '10px',
-                background: 'rgba(255, 255, 255, 0.06)', border: '1px solid rgba(255, 255, 255, 0.15)',
-                color: 'var(--text-muted)', fontSize: '0.85rem', fontWeight: 600, cursor: 'pointer',
+                padding: '0.55rem 1.05rem', borderRadius: '10px',
+                background: 'rgba(255, 255, 255, 0.05)', border: '1px solid rgba(148, 163, 184, 0.24)',
+                color: '#cbd5e1', fontSize: '0.84rem', fontWeight: 600, cursor: 'pointer',
                 display: 'flex', alignItems: 'center', gap: '0.4rem'
               }}
             >
-              <X size={16} />
-              <span>Cancel & Close</span>
+              <X size={15} />
+              <span>Cancel &amp; Close</span>
             </button>
           </div>
 
-          <form onSubmit={_handleSingleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '1.75rem' }}>
+          <form onSubmit={_handleSingleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
             
             {/* 1. Employee Selection & Basic Period */}
-            <div style={{ background: 'rgba(255, 255, 255, 0.03)', border: '1px solid rgba(255, 255, 255, 0.08)', borderRadius: '16px', padding: '1.4rem' }}>
-              <h3 style={{ margin: '0 0 1.2rem 0', color: '#fff', fontSize: '1.05rem', fontWeight: 700, display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-                <Users size={18} color="#10b981" />
-                <span>1. Select Staff Member & Pay Period</span>
-              </h3>
+            <div style={{ background: 'rgba(2, 6, 23, 0.46)', border: '1px solid rgba(148, 163, 184, 0.14)', borderRadius: '16px', padding: '1.35rem 1.45rem' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '0.55rem', marginBottom: '1.15rem', paddingBottom: '0.75rem', borderBottom: '1px solid rgba(148, 163, 184, 0.1)' }}>
+                <div style={{ width: '28px', height: '28px', borderRadius: '8px', background: 'rgba(56, 189, 248, 0.14)', border: '1px solid rgba(56, 189, 248, 0.3)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                  <Users size={15} color="#38bdf8" />
+                </div>
+                <h3 style={{ margin: 0, color: '#f1f5f9', fontSize: '0.96rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.04em' }}>
+                  1. Select Staff Member &amp; Pay Period
+                </h3>
+              </div>
 
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '1.25rem' }}>
-                
-                <div className="form-group" style={{ gridColumn: 'span 2' }}>
-                  <label className="field-label" style={{ color: '#e2e8f0', fontWeight: 600, marginBottom: '0.4rem', display: 'block', fontSize: '0.85rem' }}>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: '1.1rem' }}>
+                <div className="form-group" style={{ gridColumn: '1 / -1' }}>
+                  <label className="field-label" style={{ color: '#cbd5e1', fontWeight: 600, marginBottom: '0.45rem', display: 'block', fontSize: '0.82rem', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
                     Employee Target *
                   </label>
                   <select 
@@ -1456,7 +1460,7 @@ const AdminPayroll = () => {
                     value={selectedEmployeeId} 
                     onChange={_handleEmployeeSelect}
                     required
-                    style={{ width: '100%', background: 'rgba(15, 23, 42, 0.9)', border: '1px solid rgba(16, 185, 129, 0.3)', color: '#fff', padding: '0.75rem 1rem', borderRadius: '10px', outline: 'none' }}
+                    style={{ width: '100%', background: '#0b1222', border: '1px solid rgba(56, 189, 248, 0.32)', color: '#f8fafc', padding: '0.72rem 1rem', borderRadius: '11px', outline: 'none', fontSize: '0.9rem', fontWeight: 500 }}
                   >
                     <option value="">-- Choose Employee --</option>
                     {employees.map(emp => {
@@ -1474,14 +1478,14 @@ const AdminPayroll = () => {
                 </div>
 
                 <div className="form-group">
-                  <label className="field-label" style={{ color: '#e2e8f0', fontWeight: 600, marginBottom: '0.4rem', display: 'block', fontSize: '0.85rem' }}>Salary Month *</label>
+                  <label className="field-label" style={{ color: '#cbd5e1', fontWeight: 600, marginBottom: '0.45rem', display: 'block', fontSize: '0.82rem', textTransform: 'uppercase', letterSpacing: '0.04em' }}>Salary Month *</label>
                   <select 
                     className="input-box"
                     name="month"
                     value={formData.month} 
                     onChange={_handleChange}
                     required
-                    style={{ width: '100%', background: 'rgba(15, 23, 42, 0.9)', border: '1px solid rgba(255, 255, 255, 0.12)', color: '#fff', padding: '0.75rem 1rem', borderRadius: '10px', outline: 'none' }}
+                    style={{ width: '100%', background: '#0b1222', border: '1px solid rgba(148, 163, 184, 0.22)', color: '#f8fafc', padding: '0.72rem 1rem', borderRadius: '11px', outline: 'none', fontSize: '0.9rem' }}
                   >
                     {monthsList.map(m => (
                       <option key={m} value={m}>{m}</option>
@@ -1490,7 +1494,7 @@ const AdminPayroll = () => {
                 </div>
 
                 <div className="form-group">
-                  <label className="field-label" style={{ color: '#e2e8f0', fontWeight: 600, marginBottom: '0.4rem', display: 'block', fontSize: '0.85rem' }}>Salary Year *</label>
+                  <label className="field-label" style={{ color: '#cbd5e1', fontWeight: 600, marginBottom: '0.45rem', display: 'block', fontSize: '0.82rem', textTransform: 'uppercase', letterSpacing: '0.04em' }}>Salary Year *</label>
                   <input 
                     type="number" 
                     name="year"
@@ -1498,35 +1502,35 @@ const AdminPayroll = () => {
                     value={formData.year} 
                     onChange={_handleChange}
                     required 
-                    style={{ width: '100%', background: 'rgba(15, 23, 42, 0.9)', border: '1px solid rgba(255, 255, 255, 0.12)', color: '#fff', padding: '0.75rem 1rem', borderRadius: '10px', outline: 'none' }}
+                    style={{ width: '100%', background: '#0b1222', border: '1px solid rgba(148, 163, 184, 0.22)', color: '#f8fafc', padding: '0.72rem 1rem', borderRadius: '11px', outline: 'none', fontSize: '0.9rem' }}
                   />
                 </div>
 
                 <div className="form-group">
-                  <label className="field-label" style={{ color: '#e2e8f0', fontWeight: 600, marginBottom: '0.4rem', display: 'block', fontSize: '0.85rem' }}>Disbursement Date *</label>
+                  <label className="field-label" style={{ color: '#cbd5e1', fontWeight: 600, marginBottom: '0.45rem', display: 'block', fontSize: '0.82rem', textTransform: 'uppercase', letterSpacing: '0.04em' }}>Payment Status</label>
+                  <select 
+                    className="input-box" 
+                    name="status"
+                    value={formData.status} 
+                    onChange={_handleChange}
+                    style={{ width: '100%', background: '#0b1222', border: '1px solid rgba(148, 163, 184, 0.22)', color: '#f8fafc', padding: '0.72rem 1rem', borderRadius: '11px', outline: 'none', fontSize: '0.9rem' }}
+                  >
+                    <option value="Paid">Paid</option>
+                    <option value="Processing">Processing</option>
+                    <option value="Pending">Pending</option>
+                  </select>
+                </div>
+
+                <div className="form-group" style={{ gridColumn: '1 / -1' }}>
+                  <label className="field-label" style={{ color: '#cbd5e1', fontWeight: 600, marginBottom: '0.45rem', display: 'block', fontSize: '0.82rem', textTransform: 'uppercase', letterSpacing: '0.04em' }}>Disbursement Date *</label>
                   <DateInput 
                     name="paymentDate"
                     className="input-box" 
                     value={formData.paymentDate} 
                     onChange={_handleChange}
                     required 
-                    style={{ width: '100%', background: 'rgba(15, 23, 42, 0.9)', border: '1px solid rgba(255, 255, 255, 0.12)', color: '#fff', padding: '0.75rem 1rem', borderRadius: '10px', outline: 'none' }}
+                    style={{ width: '100%', maxWidth: '320px', background: '#0b1222', border: '1px solid rgba(148, 163, 184, 0.22)', color: '#f8fafc', padding: '0.72rem 1rem', borderRadius: '11px', outline: 'none', fontSize: '0.9rem' }}
                   />
-                </div>
-
-                <div className="form-group">
-                  <label className="field-label" style={{ color: '#e2e8f0', fontWeight: 600, marginBottom: '0.4rem', display: 'block', fontSize: '0.85rem' }}>Payment Status</label>
-                  <select 
-                    className="input-box" 
-                    name="status"
-                    value={formData.status} 
-                    onChange={_handleChange}
-                    style={{ width: '100%', background: 'rgba(15, 23, 42, 0.9)', border: '1px solid rgba(255, 255, 255, 0.12)', color: '#fff', padding: '0.75rem 1rem', borderRadius: '10px', outline: 'none' }}
-                  >
-                    <option value="Paid">Paid</option>
-                    <option value="Processing">Processing</option>
-                    <option value="Pending">Pending</option>
-                  </select>
                 </div>
               </div>
             </div>
