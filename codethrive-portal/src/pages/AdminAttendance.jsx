@@ -1426,16 +1426,16 @@ const AdminAttendance = () => {
       <Modal
         isOpen={!!editingAttendanceRecord}
         onClose={() => setEditingAttendanceRecord(null)}
-        title={<><Clock size={18} style={{ marginRight: '0.5rem', color: '#38bdf8' }} /> Edit Attendance — {employee?.fullName}</>}
+        title={<><Clock size={18} style={{ color: '#38bdf8' }} /> Edit Attendance — {employee?.fullName}</>}
       >
-        <form onSubmit={handleSaveAttendanceRectification} style={{ display: 'flex', flexDirection: 'column', gap: '0.9rem', maxHeight: '72vh', overflowY: 'auto', paddingRight: '4px' }}>
-          <div className="form-grid-2" style={{ gap: '0.85rem' }}>
+        <form onSubmit={handleSaveAttendanceRectification} className="exec-modal-form" style={{ maxHeight: '72vh', overflowY: 'auto', paddingRight: '4px' }}>
+          <div className="form-grid-2-pro">
             <div className="form-field">
-              <label style={{ color: '#38bdf8', fontWeight: 600, fontSize: '0.82rem', marginBottom: '0.3rem', display: 'block' }}>
+              <label className="form-label-pro">
                 Attendance Date (DD/MM/YYYY) *
               </label>
               <DateInput 
-                className="input-box" 
+                className="input-field-pro" 
                 value={rectifyForm.date} 
                 onChange={e => handleRectifyDateChange(e.target.value)} 
                 required 
@@ -1443,14 +1443,13 @@ const AdminAttendance = () => {
             </div>
 
             <div className="form-field">
-              <label style={{ color: '#38bdf8', fontWeight: 600, fontSize: '0.82rem', marginBottom: '0.3rem', display: 'block' }}>
+              <label className="form-label-pro">
                 Attendance Status *
               </label>
               <select 
-                className="input-box" 
+                className="input-field-pro" 
                 value={rectifyForm.status} 
                 onChange={e => handleRectifyStatusChange(e.target.value)}
-                style={{ height: '42px', fontSize: '0.86rem' }}
               >
                 <option value="Present">Present (Full Day Approved)</option>
                 <option value="Work From Home">Work From Home (WFH)</option>
@@ -1466,73 +1465,69 @@ const AdminAttendance = () => {
             </div>
           </div>
 
-          <div className="form-grid-2" style={{ gap: '0.85rem' }}>
+          <div className="form-grid-2-pro">
             <div className="form-field">
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.3rem' }}>
-                <label style={{ fontWeight: 600, fontSize: '0.82rem', color: '#cbd5e1' }}>Check-In Time</label>
-                <span style={{ fontSize: '0.7rem', color: '#94a3b8' }}>Std: 09:30 AM</span>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                <label className="form-label-pro">Check-In Time</label>
+                <span style={{ fontSize: '0.7rem', color: '#64748b' }}>Std: 09:30 AM</span>
               </div>
               <input 
                 type="time" 
-                className="input-box" 
+                className="input-field-pro" 
                 value={rectifyForm.inTime} 
                 onChange={e => setRectifyForm({ ...rectifyForm, inTime: e.target.value })} 
-                style={{ height: '40px', fontSize: '0.86rem' }}
               />
             </div>
 
             <div className="form-field">
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.3rem' }}>
-                <label style={{ fontWeight: 600, fontSize: '0.82rem', color: '#cbd5e1' }}>Check-Out Time</label>
-                <span style={{ fontSize: '0.7rem', color: '#94a3b8' }}>Std: 06:30 PM</span>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                <label className="form-label-pro">Check-Out Time</label>
+                <span style={{ fontSize: '0.7rem', color: '#64748b' }}>Std: 06:30 PM</span>
               </div>
               <input 
                 type="time" 
-                className="input-box" 
+                className="input-field-pro" 
                 value={rectifyForm.outTime} 
                 onChange={e => setRectifyForm({ ...rectifyForm, outTime: e.target.value })} 
-                style={{ height: '40px', fontSize: '0.86rem' }}
               />
             </div>
           </div>
 
           {/* Break & Lunch Durations */}
-          <div className="form-grid-2" style={{ gap: '0.85rem' }}>
+          <div className="form-grid-2-pro">
             <div className="form-field">
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.3rem' }}>
-                <label style={{ fontWeight: 600, fontSize: '0.82rem', color: '#fbbf24', display: 'flex', alignItems: 'center', gap: '0.3rem' }}>
-                  ☕ Break Duration (Mins)
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                <label className="form-label-pro" style={{ color: '#fbbf24' }}>
+                  Break Duration (Mins)
                 </label>
-                <span style={{ fontSize: '0.7rem', color: '#fbbf24' }}>Refreshment</span>
+                <span style={{ fontSize: '0.7rem', color: '#94a3b8' }}>Refreshment</span>
               </div>
               <input 
                 type="number" 
                 min="0"
                 max="300"
-                className="input-box" 
+                className="input-field-pro" 
                 placeholder="e.g. 30"
                 value={rectifyForm.breakMinutes} 
                 onChange={e => setRectifyForm({ ...rectifyForm, breakMinutes: e.target.value })} 
-                style={{ height: '40px', fontSize: '0.86rem' }}
               />
             </div>
 
             <div className="form-field">
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.3rem' }}>
-                <label style={{ fontWeight: 600, fontSize: '0.82rem', color: '#60a5fa', display: 'flex', alignItems: 'center', gap: '0.3rem' }}>
-                  🍽️ Lunch Duration (Mins)
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                <label className="form-label-pro" style={{ color: '#38bdf8' }}>
+                  Lunch Duration (Mins)
                 </label>
-                <span style={{ fontSize: '0.7rem', color: '#60a5fa' }}>Lunch Break</span>
+                <span style={{ fontSize: '0.7rem', color: '#94a3b8' }}>Lunch Break</span>
               </div>
               <input 
                 type="number" 
                 min="0"
                 max="300"
-                className="input-box" 
+                className="input-field-pro" 
                 placeholder="e.g. 60"
                 value={rectifyForm.lunchMinutes} 
                 onChange={e => setRectifyForm({ ...rectifyForm, lunchMinutes: e.target.value })} 
-                style={{ height: '40px', fontSize: '0.86rem' }}
               />
             </div>
           </div>
@@ -1552,10 +1547,11 @@ const AdminAttendance = () => {
             const netM = netMin % 60;
             return (
               <div style={{
-                background: 'linear-gradient(135deg, rgba(15, 23, 42, 0.8), rgba(30, 41, 59, 0.7))',
-                border: '1px solid rgba(56, 189, 248, 0.3)',
-                borderRadius: '10px',
-                padding: '0.65rem 0.95rem',
+                background: '#070b15',
+                border: '1px solid rgba(56, 189, 248, 0.25)',
+                borderLeft: '3px solid #38bdf8',
+                borderRadius: '12px',
+                padding: '0.75rem 1rem',
                 fontSize: '0.82rem',
                 color: '#cbd5e1',
                 display: 'flex',
@@ -1573,50 +1569,40 @@ const AdminAttendance = () => {
           })()}
 
           <div className="form-field">
-            <label style={{ fontWeight: 600, fontSize: '0.82rem', color: '#cbd5e1', marginBottom: '0.3rem', display: 'block' }}>
+            <label className="form-label-pro">
               Remarks / Reason (Optional)
             </label>
             <input 
               type="text" 
               placeholder="e.g. Timing adjustment approved by management" 
-              className="input-box" 
+              className="input-field-pro" 
               value={rectifyForm.reason} 
               onChange={e => setRectifyForm({ ...rectifyForm, reason: e.target.value })} 
-              style={{ height: '40px', fontSize: '0.86rem' }}
             />
           </div>
 
           {/* Modal Action Footer */}
-          <div style={{
+          <div className="modal-actions-footer" style={{
             position: 'sticky',
             bottom: 0,
-            background: 'rgba(15, 23, 42, 0.98)',
-            backdropFilter: 'blur(8px)',
-            display: 'flex',
-            justifyContent: 'flex-end',
-            gap: '0.75rem',
-            paddingTop: '0.75rem',
+            background: '#080d1a',
+            paddingTop: '0.85rem',
             paddingBottom: '0.25rem',
-            borderTop: '1px solid rgba(255, 255, 255, 0.1)',
+            marginTop: 0,
             zIndex: 10
           }}>
             <button 
               type="button" 
-              className="btn btn-outline" 
+              className="btn-secondary-pro" 
               onClick={() => setEditingAttendanceRecord(null)}
-              style={{ padding: '0.55rem 1.1rem', fontSize: '0.84rem', cursor: 'pointer' }}
             >
               Cancel
             </button>
             <button 
               type="submit" 
-              className="btn btn-primary" 
+              className="btn-primary-pro" 
               disabled={isSavingAttendanceRectification}
               style={{
-                background: 'linear-gradient(135deg, #0284c7 0%, #0369a1 100%)',
-                boxShadow: '0 4px 14px rgba(2, 132, 199, 0.4)',
-                padding: '0.55rem 1.3rem',
-                fontSize: '0.84rem',
                 cursor: isSavingAttendanceRectification ? 'not-allowed' : 'pointer'
               }}
             >

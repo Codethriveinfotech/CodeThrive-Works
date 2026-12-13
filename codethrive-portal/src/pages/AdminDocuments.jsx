@@ -824,100 +824,77 @@ const AdminDocuments = () => {
       </Card>
 
       {/* 5. DOCUMENT DETAILS & PREVIEW MODAL */}
-      {selectedDocPreview && (
-        <div style={{
-          position: 'fixed', top: 0, left: 0, right: 0, bottom: 0,
-          background: 'rgba(0,0,0,0.8)', backdropFilter: 'blur(8px)',
-          display: 'flex', alignItems: 'center', justifyContent: 'center',
-          zIndex: 9999, padding: '1rem'
-        }}>
-          <div style={{
-            background: '#0f172a', border: '1px solid rgba(99,102,241,0.4)',
-            borderRadius: '18px', padding: '1.75rem', maxWidth: '520px', width: '100%',
-            boxShadow: '0 20px 50px rgba(0,0,0,0.65)', color: '#fff'
-          }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.25rem', borderBottom: '1px solid rgba(255,255,255,0.08)', paddingBottom: '0.85rem' }}>
-              <h3 style={{ margin: 0, fontSize: '1.15rem', color: '#818cf8', fontWeight: 800, display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-                <FileText size={20} />
-                <span>Document Details</span>
-              </h3>
-              <button 
-                onClick={() => setSelectedDocPreview(null)} 
-                style={{ background: 'rgba(255,255,255,0.05)', border: 'none', color: '#94a3b8', borderRadius: '8px', padding: '6px', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}
+      <Modal
+        isOpen={!!selectedDocPreview}
+        onClose={() => setSelectedDocPreview(null)}
+        title={<><FileText size={18} style={{ color: '#38bdf8' }} /> Document Details</>}
+      >
+        {selectedDocPreview && (
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '1.1rem' }}>
+            <div style={{
+              background: '#070b15',
+              border: '1px solid rgba(56, 189, 248, 0.2)',
+              borderLeft: '3px solid #38bdf8',
+              borderRadius: '14px',
+              padding: '0.95rem 1.1rem'
+            }}>
+              <div style={{ fontSize: '0.72rem', color: '#38bdf8', textTransform: 'uppercase', fontWeight: 700, letterSpacing: '0.06em' }}>Document Title</div>
+              <div style={{ fontSize: '1.08rem', fontWeight: 700, color: '#f8fafc', marginTop: '0.25rem' }}>{selectedDocPreview.title}</div>
+            </div>
+
+            <div className="form-grid-2-pro">
+              <div style={{ background: '#070b15', border: '1px solid rgba(255,255,255,0.08)', padding: '0.85rem 1rem', borderRadius: '12px' }}>
+                <div style={{ fontSize: '0.72rem', color: '#94a3b8', textTransform: 'uppercase', fontWeight: 700 }}>Category</div>
+                <div style={{ fontSize: '0.9rem', fontWeight: 700, color: '#38bdf8', marginTop: '0.2rem' }}>{selectedDocPreview.documentType}</div>
+              </div>
+
+              <div style={{ background: '#070b15', border: '1px solid rgba(255,255,255,0.08)', padding: '0.85rem 1rem', borderRadius: '12px' }}>
+                <div style={{ fontSize: '0.72rem', color: '#94a3b8', textTransform: 'uppercase', fontWeight: 700 }}>File Size &amp; Format</div>
+                <div style={{ fontSize: '0.9rem', fontWeight: 700, color: '#34d399', marginTop: '0.2rem' }}>{selectedDocPreview.fileSize || 'PDF / Image'}</div>
+              </div>
+
+              <div style={{ background: '#070b15', border: '1px solid rgba(255,255,255,0.08)', padding: '0.85rem 1rem', borderRadius: '12px' }}>
+                <div style={{ fontSize: '0.72rem', color: '#94a3b8', textTransform: 'uppercase', fontWeight: 700 }}>Personnel / Owner</div>
+                <div style={{ fontSize: '0.9rem', fontWeight: 700, color: '#f8fafc', marginTop: '0.2rem' }}>{selectedDocPreview.owner?.fullName || 'Company Document'}</div>
+                <div style={{ fontSize: '0.74rem', color: '#64748b' }}>{selectedDocPreview.owner?.employeeId || 'Official Record'}</div>
+              </div>
+
+              <div style={{ background: '#070b15', border: '1px solid rgba(255,255,255,0.08)', padding: '0.85rem 1rem', borderRadius: '12px' }}>
+                <div style={{ fontSize: '0.72rem', color: '#94a3b8', textTransform: 'uppercase', fontWeight: 700 }}>Status</div>
+                <div style={{ fontSize: '0.9rem', fontWeight: 700, color: '#34d399', display: 'flex', alignItems: 'center', gap: '0.35rem', marginTop: '0.25rem' }}>
+                  <CheckCircle2 size={14} /> Verified &amp; Synced
+                </div>
+              </div>
+            </div>
+
+            {selectedDocPreview.fileDataUrl && selectedDocPreview.fileDataUrl.startsWith('data:image/') ? (
+              <div style={{ background: '#070b15', padding: '0.75rem', borderRadius: '12px', border: '1px solid rgba(255,255,255,0.08)', textAlign: 'center', maxHeight: '220px', overflow: 'hidden' }}>
+                <img src={selectedDocPreview.fileDataUrl} alt="Preview" style={{ maxWidth: '100%', maxHeight: '190px', objectFit: 'contain' }} />
+              </div>
+            ) : null}
+
+            <div className="modal-actions-footer" style={{ paddingTop: '0.9rem', marginTop: 0 }}>
+              <button
+                type="button"
+                className="btn-secondary-pro"
+                onClick={() => setSelectedDocPreview(null)}
               >
-                <X size={18} />
+                Close
+              </button>
+
+              <button
+                type="button"
+                className="btn-primary-pro"
+                onClick={() => handleDownloadDoc(selectedDocPreview)}
+                style={{ display: 'inline-flex', alignItems: 'center', gap: '0.45rem' }}
+              >
+                <Download size={15} />
+                <span>Download Document</span>
               </button>
             </div>
-
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
-              <div>
-                <div style={{ fontSize: '0.74rem', color: '#94a3b8', textTransform: 'uppercase', fontWeight: 700, letterSpacing: '0.04em' }}>Document Title</div>
-                <div style={{ fontSize: '1.05rem', fontWeight: 800, color: '#f8fafc', marginTop: '0.2rem' }}>{selectedDocPreview.title}</div>
-              </div>
-
-              <div className="form-grid-2-pro">
-                <div style={{ background: 'rgba(255,255,255,0.03)', padding: '0.75rem', borderRadius: '10px' }}>
-                  <div style={{ fontSize: '0.74rem', color: '#94a3b8' }}>Category</div>
-                  <div style={{ fontSize: '0.88rem', fontWeight: 700, color: '#38bdf8' }}>{selectedDocPreview.documentType}</div>
-                </div>
-
-                <div style={{ background: 'rgba(255,255,255,0.03)', padding: '0.75rem', borderRadius: '10px' }}>
-                  <div style={{ fontSize: '0.74rem', color: '#94a3b8' }}>File Size & Format</div>
-                  <div style={{ fontSize: '0.88rem', fontWeight: 700, color: '#34d399' }}>{selectedDocPreview.fileSize || '1.5 MB PDF'}</div>
-                </div>
-
-                <div style={{ background: 'rgba(255,255,255,0.03)', padding: '0.75rem', borderRadius: '10px' }}>
-                  <div style={{ fontSize: '0.74rem', color: '#94a3b8' }}>Personnel / Owner</div>
-                  <div style={{ fontSize: '0.88rem', fontWeight: 700, color: '#f8fafc' }}>{selectedDocPreview.owner?.fullName || 'Staff Member'}</div>
-                  <div style={{ fontSize: '0.74rem', color: '#94a3b8' }}>{selectedDocPreview.owner?.employeeId || 'ID: CTI8272026'}</div>
-                </div>
-
-                <div style={{ background: 'rgba(255,255,255,0.03)', padding: '0.75rem', borderRadius: '10px' }}>
-                  <div style={{ fontSize: '0.74rem', color: '#94a3b8' }}>Status</div>
-                  <div style={{ fontSize: '0.88rem', fontWeight: 700, color: '#34d399', display: 'flex', alignItems: 'center', gap: '0.3rem', marginTop: '0.2rem' }}>
-                    <CheckCircle2 size={14} /> Verified & Synced
-                  </div>
-                </div>
-              </div>
-
-              {selectedDocPreview.fileDataUrl && selectedDocPreview.fileDataUrl.startsWith('data:image/') ? (
-                <div style={{ background: '#020617', padding: '0.75rem', borderRadius: '10px', border: '1px solid rgba(255,255,255,0.1)', textAlign: 'center', maxHeight: '200px', overflow: 'hidden' }}>
-                  <img src={selectedDocPreview.fileDataUrl} alt="Preview" style={{ maxWidth: '100%', maxHeight: '180px', objectFit: 'contain' }} />
-                </div>
-              ) : null}
-
-              <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '0.75rem', marginTop: '0.75rem', paddingTop: '0.85rem', borderTop: '1px solid rgba(255,255,255,0.08)' }}>
-                <button
-                  type="button"
-                  onClick={() => setSelectedDocPreview(null)}
-                  style={{
-                    padding: '0.55rem 1.25rem', borderRadius: '9px',
-                    background: 'rgba(255,255,255,0.08)', border: 'none', color: '#cbd5e1',
-                    fontSize: '0.88rem', fontWeight: 600, cursor: 'pointer'
-                  }}
-                >
-                  Close
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => handleDownloadDoc(selectedDocPreview)}
-                  style={{
-                    padding: '0.55rem 1.4rem', borderRadius: '9px',
-                    background: 'linear-gradient(135deg, #6366f1, #4f46e5)',
-                    border: 'none', color: '#fff', fontSize: '0.88rem', fontWeight: 700,
-                    cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: '0.45rem',
-                    boxShadow: '0 4px 15px rgba(99,102,241,0.4)'
-                  }}
-                >
-                  <Download size={15} />
-                  <span>Download Document</span>
-                </button>
-              </div>
-            </div>
           </div>
-        </div>
-      )}
+        )}
+      </Modal>
 
       {/* 6. UPLOAD DOCUMENT MODAL */}
       <Modal 
@@ -925,60 +902,57 @@ const AdminDocuments = () => {
         onClose={() => setIsUploadModalOpen(false)} 
         title={
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem' }}>
-            <Upload size={20} color="#818cf8" />
+            <Upload size={19} color="#38bdf8" />
             <span>Upload Document to Vault</span>
           </div>
         }
       >
-        <form onSubmit={handleUploadSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
+        <form onSubmit={handleUploadSubmit} className="exec-modal-form">
           
           {/* Target Employee Selector */}
-          <div className="form-group">
-            <label className="field-label" style={{ fontWeight: 700, color: '#e2e8f0', fontSize: '0.88rem', marginBottom: '6px', display: 'block' }}>
+          <div className="form-group" style={{ marginBottom: 0 }}>
+            <label className="form-label-pro">
               Assign to Personnel / Scope *
             </label>
             <select
-              className="input-box"
+              className="input-field-pro"
               value={uploadData.targetEmployeeId}
               onChange={(e) => {
                 const val = e.target.value;
                 setUploadData({ ...uploadData, targetEmployeeId: val, isPublic: val === 'company' });
               }}
-              style={{ height: '42px', fontSize: '0.9rem' }}
             >
-              <option value="company">🌐 Public Company Policy (All Employees)</option>
+              <option value="company">Public Company Document (All Employees)</option>
               {employees.map(emp => (
                 <option key={emp._id || emp.id} value={emp._id || emp.id}>
-                  👤 {emp.fullName} ({emp.employeeId || 'Staff'})
+                  {emp.fullName} ({emp.employeeId || 'Staff'})
                 </option>
               ))}
             </select>
           </div>
 
-          <div className="form-group">
-            <label className="field-label" style={{ fontWeight: 700, color: '#e2e8f0', fontSize: '0.88rem', marginBottom: '6px', display: 'block' }}>
+          <div className="form-group" style={{ marginBottom: 0 }}>
+            <label className="form-label-pro">
               Document Title *
             </label>
             <input 
-              type="text" className="input-box" 
+              type="text" className="input-field-pro" 
               placeholder="e.g. Offer Letter / NDA / Company Policy / Experience Certificate"
               value={uploadData.title}
               onChange={(e) => setUploadData({ ...uploadData, title: e.target.value })}
               required
-              style={{ height: '42px', fontSize: '0.9rem' }}
             />
           </div>
 
           <div className="form-grid-2-pro">
-            <div className="form-group">
-              <label className="field-label" style={{ fontWeight: 700, color: '#e2e8f0', fontSize: '0.88rem', marginBottom: '6px', display: 'block' }}>
+            <div className="form-group" style={{ marginBottom: 0 }}>
+              <label className="form-label-pro">
                 Company Document Category
               </label>
               <select 
-                className="input-box"
+                className="input-field-pro"
                 value={uploadData.documentType}
                 onChange={(e) => setUploadData({ ...uploadData, documentType: e.target.value })}
-                style={{ height: '42px', fontSize: '0.88rem' }}
               >
                 <option value="Offer Letter">Offer Letter</option>
                 <option value="Employee Handbook">Employee Handbook</option>
@@ -989,40 +963,39 @@ const AdminDocuments = () => {
               </select>
             </div>
 
-            <div className="form-group">
-              <label className="field-label" style={{ fontWeight: 700, color: '#e2e8f0', fontSize: '0.88rem', marginBottom: '6px', display: 'block' }}>
+            <div className="form-group" style={{ marginBottom: 0 }}>
+              <label className="form-label-pro">
                 Access Level
               </label>
               <select 
-                className="input-box"
+                className="input-field-pro"
                 value={uploadData.isPublic ? 'public' : 'private'}
                 onChange={(e) => setUploadData({ ...uploadData, isPublic: e.target.value === 'public' })}
-                style={{ height: '42px', fontSize: '0.88rem' }}
               >
-                <option value="private">🔒 Private / Confidential</option>
-                <option value="public">🌐 Public (All Staff Access)</option>
+                <option value="private">Private / Confidential</option>
+                <option value="public">Public (All Staff Access)</option>
               </select>
             </div>
           </div>
 
-          <div className="form-group">
-            <label className="field-label" style={{ fontWeight: 700, color: '#e2e8f0', fontSize: '0.88rem', marginBottom: '6px', display: 'block' }}>
+          <div className="form-group" style={{ marginBottom: 0 }}>
+            <label className="form-label-pro">
               Select File Copy (PDF, PNG, JPG)
             </label>
             <label style={{
-              border: '2px dashed rgba(99, 102, 241, 0.35)',
+              border: '1.5px dashed rgba(56, 189, 248, 0.35)',
               borderRadius: '14px',
-              padding: '1.5rem',
+              padding: '1.35rem',
               textAlign: 'center',
-              background: 'rgba(99, 102, 241, 0.05)',
+              background: '#070b15',
               cursor: 'pointer',
               display: 'block'
             }}>
-              <Upload size={28} color="#818cf8" style={{ marginBottom: '0.4rem' }} />
-              <p style={{ margin: 0, color: '#e2e8f0', fontSize: '0.88rem', fontWeight: 600 }}>
+              <Upload size={26} color="#38bdf8" style={{ marginBottom: '0.4rem' }} />
+              <p style={{ margin: 0, color: '#f8fafc', fontSize: '0.88rem', fontWeight: 600 }}>
                 {uploadData.fileName ? `✓ Attached: ${uploadData.fileName}` : 'Click to choose file or drag document here'}
               </p>
-              <span style={{ fontSize: '0.75rem', color: '#94a3b8' }}>Max file size 25 MB</span>
+              <span style={{ fontSize: '0.75rem', color: '#64748b' }}>Max file size 25 MB</span>
               <input 
                 type="file" 
                 accept="application/pdf,image/*" 
@@ -1032,13 +1005,13 @@ const AdminDocuments = () => {
             </label>
           </div>
 
-          <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '0.85rem', marginTop: '0.5rem', paddingTop: '1rem', borderTop: '1px solid rgba(255, 255, 255, 0.08)' }}>
-            <button type="button" className="btn btn-outline" onClick={() => setIsUploadModalOpen(false)}>
+          <div className="modal-actions-footer">
+            <button type="button" className="btn-secondary-pro" onClick={() => setIsUploadModalOpen(false)}>
               Cancel
             </button>
-            <button type="submit" className="btn btn-primary" style={{ display: 'inline-flex', alignItems: 'center', gap: '0.45rem' }}>
-              <Sparkles size={16} />
-              <span>Confirm & Save Document</span>
+            <button type="submit" className="btn-primary-pro" style={{ display: 'inline-flex', alignItems: 'center', gap: '0.45rem' }}>
+              <Sparkles size={15} />
+              <span>Confirm &amp; Save Document</span>
             </button>
           </div>
         </form>

@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react';
-import api from '../utils/api';
+import api, { getFileUrl } from '../utils/api';
 import Card from '../components/common/Card';
 import StatusBadge from '../components/common/StatusBadge';
 import DataTable from '../components/common/DataTable';
@@ -481,31 +481,35 @@ const AdminReports = () => {
       </Card>
 
       {/* REPORT PREVIEW MODAL */}
-      <Modal isOpen={isModalOpen} onClose={() => setIsModalOpen(false)} title="Daily Work Report Details">
+      <Modal
+        isOpen={isModalOpen}
+        onClose={() => setIsModalOpen(false)}
+        title={<><FileText size={18} style={{ color: '#38bdf8' }} /> Daily Work Report Details</>}
+      >
         {selectedReport && (
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '1.15rem' }}>
             
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', paddingBottom: '1rem', borderBottom: '1px solid rgba(255, 255, 255, 0.08)' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', paddingBottom: '0.9rem', borderBottom: '1px solid rgba(255, 255, 255, 0.08)', flexWrap: 'wrap', gap: '0.5rem' }}>
               <div>
-                <h3 style={{ margin: '0 0 0.25rem 0', color: '#ffffff' }}>{selectedReport.employee?.fullName}</h3>
-                <span style={{ color: '#94a3b8', fontSize: '0.88rem' }}>{selectedReport.employee?.department} &bull; ID: {selectedReport.employee?.employeeId}</span>
+                <h3 style={{ margin: '0 0 0.25rem 0', color: '#f8fafc', fontSize: '1.12rem', fontWeight: 700 }}>{selectedReport.employee?.fullName}</h3>
+                <span style={{ color: '#94a3b8', fontSize: '0.85rem' }}>{selectedReport.employee?.department} &bull; ID: <strong style={{ color: '#38bdf8' }}>{selectedReport.employee?.employeeId}</strong></span>
               </div>
               <div style={{ textAlign: 'right' }}>
-                <span style={{ display: 'block', fontWeight: 700, color: '#818cf8', fontFamily: 'monospace', marginBottom: '4px' }}>Date: {formatDate(selectedReport.date)}</span>
+                <span style={{ display: 'block', fontWeight: 700, color: '#38bdf8', fontFamily: 'monospace', marginBottom: '4px', fontSize: '0.84rem' }}>Date: {formatDate(selectedReport.date)}</span>
                 <StatusBadge status={selectedReport.status} />
               </div>
             </div>
 
             {/* Project Title & Status Banner */}
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', background: 'rgba(15, 23, 42, 0.5)', padding: '0.75rem 1rem', borderRadius: '12px', border: '1px solid rgba(255, 255, 255, 0.06)' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', background: '#070b15', padding: '0.85rem 1.05rem', borderRadius: '14px', border: '1px solid rgba(255, 255, 255, 0.08)' }}>
               <div>
-                <span style={{ fontSize: '0.75rem', textTransform: 'uppercase', color: '#64748b', fontWeight: 800 }}>Project Title</span>
-                <h4 style={{ margin: '0.15rem 0 0 0', color: '#60a5fa', fontWeight: 700, fontSize: '1.05rem' }}>
+                <span style={{ fontSize: '0.71rem', textTransform: 'uppercase', letterSpacing: '0.06em', color: '#94a3b8', fontWeight: 700 }}>Project Title</span>
+                <h4 style={{ margin: '0.2rem 0 0 0', color: '#38bdf8', fontWeight: 700, fontSize: '1.02rem' }}>
                   {selectedReport.projectTitle || 'General Project'}
                 </h4>
               </div>
               <div style={{ textAlign: 'right' }}>
-                <span style={{ fontSize: '0.75rem', textTransform: 'uppercase', color: '#64748b', fontWeight: 800, display: 'block' }}>Process Status</span>
+                <span style={{ fontSize: '0.71rem', textTransform: 'uppercase', letterSpacing: '0.06em', color: '#94a3b8', fontWeight: 700, display: 'block', marginBottom: '4px' }}>Process Status</span>
                 <StatusBadge status={selectedReport.progressStatus || 'Completed'} />
               </div>
             </div>
@@ -513,23 +517,24 @@ const AdminReports = () => {
             {/* RECEIVED PROJECT SOURCE CODE (SRC) FILE CARD */}
             {(selectedReport.srcFileUrl || selectedReport.srcFileName || (selectedReport.attachments && selectedReport.attachments.length > 0)) ? (
               <div style={{
-                background: 'linear-gradient(135deg, rgba(147, 51, 234, 0.15) 0%, rgba(59, 130, 246, 0.1) 100%)',
-                border: '1px solid rgba(168, 85, 247, 0.4)',
+                background: '#070b15',
+                border: '1px solid rgba(56, 189, 248, 0.25)',
+                borderLeft: '3px solid #38bdf8',
                 borderRadius: '14px',
-                padding: '1.15rem 1.25rem',
+                padding: '1.05rem 1.15rem',
                 display: 'flex',
                 flexDirection: 'column',
                 gap: '0.85rem'
               }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-                    <FolderArchive size={18} color="#c084fc" />
-                    <span style={{ fontWeight: 800, color: '#f3e8ff', fontSize: '0.85rem', letterSpacing: '0.04em', textTransform: 'uppercase' }}>
+                    <FolderArchive size={17} color="#38bdf8" />
+                    <span style={{ fontWeight: 700, color: '#38bdf8', fontSize: '0.78rem', letterSpacing: '0.06em', textTransform: 'uppercase' }}>
                       Received Project Source (SRC) File
                     </span>
                   </div>
                   {selectedReport.srcFileSize && (
-                    <span style={{ fontSize: '0.75rem', background: 'rgba(168, 85, 247, 0.25)', color: '#f3e8ff', padding: '3px 9px', borderRadius: '6px', fontWeight: 700 }}>
+                    <span style={{ fontSize: '0.74rem', background: 'rgba(56, 189, 248, 0.14)', border: '1px solid rgba(56, 189, 248, 0.28)', color: '#38bdf8', padding: '2px 9px', borderRadius: '6px', fontWeight: 700 }}>
                       {selectedReport.srcFileSize}
                     </span>
                   )}
@@ -537,47 +542,40 @@ const AdminReports = () => {
 
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.85rem' }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem' }}>
-                    <div style={{ width: '38px', height: '38px', borderRadius: '10px', background: 'rgba(147, 51, 234, 0.25)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                      <FileCode size={20} color="#60a5fa" />
+                    <div style={{ width: '38px', height: '38px', borderRadius: '10px', background: 'rgba(56, 189, 248, 0.14)', border: '1px solid rgba(56, 189, 248, 0.25)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                      <FileCode size={19} color="#38bdf8" />
                     </div>
                     <div>
-                      <span style={{ display: 'block', fontWeight: 700, color: '#ffffff', fontSize: '0.95rem' }}>
+                      <span style={{ display: 'block', fontWeight: 700, color: '#f8fafc', fontSize: '0.94rem' }}>
                         {selectedReport.srcFileName || 'project_source_archive.zip'}
                       </span>
-                      <span style={{ fontSize: '0.75rem', color: '#cbd5e1' }}>
-                        Uploaded today by employee with worklog
+                      <span style={{ fontSize: '0.74rem', color: '#94a3b8' }}>
+                        Uploaded with daily worklog submission
                       </span>
                     </div>
                   </div>
 
                   <a
-                    href={(selectedReport.srcFileUrl || selectedReport.attachments?.[0])?.startsWith('http')
-                      ? (selectedReport.srcFileUrl || selectedReport.attachments?.[0])
-                      : `http://localhost:5000${selectedReport.srcFileUrl || selectedReport.attachments?.[0]}`}
+                    href={getFileUrl(selectedReport.srcFileUrl || selectedReport.attachments?.[0])}
                     target="_blank"
                     rel="noopener noreferrer"
                     download={selectedReport.srcFileName || 'source_code.zip'}
+                    className="btn-primary-pro"
                     style={{
                       display: 'inline-flex',
                       alignItems: 'center',
-                      gap: '0.5rem',
-                      background: 'linear-gradient(135deg, #9333ea 0%, #7c3aed 100%)',
-                      color: '#ffffff',
-                      padding: '0.6rem 1.25rem',
-                      borderRadius: '10px',
-                      fontWeight: 700,
-                      fontSize: '0.88rem',
-                      textDecoration: 'none',
-                      boxShadow: '0 4px 14px rgba(147, 51, 234, 0.4)',
-                      cursor: 'pointer'
+                      gap: '0.45rem',
+                      padding: '0.58rem 1.15rem',
+                      fontSize: '0.84rem',
+                      textDecoration: 'none'
                     }}
                   >
-                    <Download size={16} /> Download Employee SRC
+                    <Download size={15} /> Download Employee SRC
                   </a>
                 </div>
               </div>
             ) : (
-              <div style={{ padding: '0.75rem 1rem', background: 'rgba(30, 41, 59, 0.4)', borderRadius: '10px', border: '1px solid rgba(255, 255, 255, 0.05)', display: 'flex', alignItems: 'center', gap: '0.5rem', color: '#64748b', fontSize: '0.85rem' }}>
+              <div style={{ padding: '0.8rem 1rem', background: '#070b15', borderRadius: '12px', border: '1px solid rgba(255, 255, 255, 0.06)', display: 'flex', alignItems: 'center', gap: '0.5rem', color: '#64748b', fontSize: '0.84rem' }}>
                 <FolderArchive size={15} /> No SRC file was attached with this report submission.
               </div>
             )}
@@ -585,12 +583,12 @@ const AdminReports = () => {
             {/* Tasks Worked */}
             {selectedReport.tasksWorked && (
               <div>
-                <h5 style={{ color: '#818cf8', marginBottom: '0.4rem', fontSize: '0.8rem', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
+                <h5 style={{ color: '#38bdf8', marginBottom: '0.45rem', fontSize: '0.74rem', textTransform: 'uppercase', letterSpacing: '0.06em', fontWeight: 700 }}>
                   Tasks Worked On
                 </h5>
-                <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.4rem' }}>
+                <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.45rem' }}>
                   {selectedReport.tasksWorked.split(',').map((t, idx) => (
-                    <span key={idx} style={{ background: 'rgba(99, 102, 241, 0.15)', color: '#c7d2fe', border: '1px solid rgba(99, 102, 241, 0.3)', padding: '3px 8px', borderRadius: '6px', fontSize: '0.8rem', fontWeight: 600 }}>
+                    <span key={idx} style={{ background: 'rgba(56, 189, 248, 0.1)', color: '#bae6fd', border: '1px solid rgba(56, 189, 248, 0.25)', padding: '3px 9px', borderRadius: '7px', fontSize: '0.8rem', fontWeight: 600 }}>
                       {t.trim()}
                     </span>
                   ))}
@@ -600,8 +598,8 @@ const AdminReports = () => {
 
             {/* Work Summary */}
             <div>
-              <h5 style={{ color: '#818cf8', marginBottom: '0.5rem', fontSize: '0.8rem', textTransform: 'uppercase', letterSpacing: '0.04em' }}>Work Summary</h5>
-              <div style={{ lineHeight: 1.6, padding: '1rem', background: 'rgba(15, 23, 42, 0.6)', borderRadius: '12px', border: '1px solid rgba(255, 255, 255, 0.08)', color: '#ffffff' }}>
+              <h5 style={{ color: '#38bdf8', marginBottom: '0.45rem', fontSize: '0.74rem', textTransform: 'uppercase', letterSpacing: '0.06em', fontWeight: 700 }}>Work Summary</h5>
+              <div style={{ lineHeight: 1.65, padding: '1rem 1.15rem', background: '#070b15', borderRadius: '14px', border: '1px solid rgba(56, 189, 248, 0.18)', borderLeft: '3px solid #38bdf8', color: '#e2e8f0', fontSize: '0.9rem' }}>
                 {selectedReport.workSummary || selectedReport.summary}
               </div>
             </div>
@@ -609,16 +607,16 @@ const AdminReports = () => {
             {/* Issues Faced */}
             {selectedReport.issuesFaced && selectedReport.issuesFaced !== 'None' && (
               <div>
-                <h5 style={{ color: '#f87171', marginBottom: '0.4rem', fontSize: '0.8rem', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
+                <h5 style={{ color: '#f87171', marginBottom: '0.4rem', fontSize: '0.74rem', textTransform: 'uppercase', letterSpacing: '0.06em', fontWeight: 700 }}>
                   Issues / Blockers Faced
                 </h5>
-                <div style={{ lineHeight: 1.5, padding: '0.85rem 1rem', background: 'rgba(239, 68, 68, 0.1)', borderRadius: '10px', border: '1px solid rgba(239, 68, 68, 0.25)', color: '#fca5a5', fontSize: '0.88rem' }}>
+                <div style={{ lineHeight: 1.55, padding: '0.85rem 1rem', background: 'rgba(239, 68, 68, 0.08)', borderRadius: '12px', border: '1px solid rgba(239, 68, 68, 0.28)', borderLeft: '3px solid #f87171', color: '#fca5a5', fontSize: '0.88rem' }}>
                   {selectedReport.issuesFaced}
                 </div>
               </div>
             )}
 
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '0.5rem' }}>
+            <div className="modal-actions-footer" style={{ justifyContent: 'space-between', alignItems: 'center', paddingTop: '0.9rem', marginTop: 0 }}>
               <div style={{ display: 'flex', gap: '0.5rem' }}>
                 {(!selectedReport.status || selectedReport.status.toLowerCase() === 'pending' || selectedReport.status.toLowerCase() === 'submitted') && (
                   <>
@@ -631,7 +629,7 @@ const AdminReports = () => {
                   </>
                 )}
               </div>
-              <button className="btn btn-outline" onClick={() => setIsModalOpen(false)}>Close</button>
+              <button className="btn-secondary-pro" onClick={() => setIsModalOpen(false)}>Close</button>
             </div>
 
 

@@ -577,13 +577,28 @@ const Dashboard = () => {
     e.preventDefault();
     if (!taskToUpdate) return;
 
+    const pct = Number(updateData.progressPercentage ?? 0);
+    const syncedStatus = pct === 100 ? 'Completed' : (pct > 0 ? 'In Progress' : (updateData.status || 'Pending'));
+    const syncedPct = syncedStatus === 'Completed' ? 100 : (syncedStatus === 'Pending' && pct === 100 ? 0 : pct);
+    const payload = { ...updateData, status: syncedStatus, progressPercentage: syncedPct };
+
     try {
-      const res = await api.put(`/tasks/${taskToUpdate._id}/progress`, updateData);
+      const res = await api.put(`/tasks/${taskToUpdate._id}/progress`, payload);
       const updated = res.data?.data;
-      setTasksData(prev => prev.map(t => t._id === taskToUpdate._id ? (updated || { ...t, ...updateData }) : t));
+      const merged = updated || { ...taskToUpdate, ...payload };
+      setTasksData(prev => prev.map(t => t._id === taskToUpdate._id ? merged : t));
+
+      const sharedTasks = JSON.parse(localStorage.getItem('cti_shared_tasks') || '[]');
+      const idx = sharedTasks.findIndex(st => st._id === taskToUpdate._id);
+      if (idx > -1) {
+        sharedTasks[idx] = { ...sharedTasks[idx], status: merged.status, progressPercentage: merged.progressPercentage };
+        localStorage.setItem('cti_shared_tasks', JSON.stringify(sharedTasks));
+      }
+      window.dispatchEvent(new CustomEvent('cti_tasks_updated'));
       setIsUpdateModalOpen(false);
     } catch (err) {
-      setTasksData(prev => prev.map(t => t._id === taskToUpdate._id ? { ...t, ...updateData } : t));
+      setTasksData(prev => prev.map(t => t._id === taskToUpdate._id ? { ...t, ...payload } : t));
+      window.dispatchEvent(new CustomEvent('cti_tasks_updated'));
       setIsUpdateModalOpen(false);
     }
   };

@@ -1231,36 +1231,18 @@ const AdminPayroll = () => {
             </div>
           )}
 
-          {/* Clean Description Popup Modal */}
-          {selectedClaimDetail && (
-            <div style={{
-              position: 'fixed', top: 0, left: 0, right: 0, bottom: 0,
-              background: 'rgba(0,0,0,0.75)', backdropFilter: 'blur(8px)',
-              display: 'flex', alignItems: 'center', justifyContent: 'center',
-              zIndex: 9999, padding: '1rem'
-            }}>
-              <div style={{
-                background: '#0f172a', border: '1px solid rgba(236,72,153,0.4)',
-                borderRadius: '16px', padding: '1.5rem', maxWidth: '460px', width: '100%',
-                boxShadow: '0 20px 50px rgba(0,0,0,0.6)', color: '#fff'
-              }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem', borderBottom: '1px solid rgba(255,255,255,0.08)', paddingBottom: '0.75rem' }}>
-                  <h3 style={{ margin: 0, fontSize: '1.1rem', color: '#ec4899', fontWeight: 800, display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
-                    <FileText size={18} />
-                    <span>Expense Claim Description & Reason</span>
-                  </h3>
-                  <button 
-                    onClick={() => setSelectedClaimDetail(null)} 
-                    style={{ background: 'rgba(255,255,255,0.05)', border: 'none', color: '#94a3b8', borderRadius: '8px', padding: '6px', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}
-                  >
-                    <X size={18} />
-                  </button>
-                </div>
-
+          {/* Unified Obsidian Expense Claim Detail Modal */}
+          <Modal
+            isOpen={!!selectedClaimDetail}
+            onClose={() => setSelectedClaimDetail(null)}
+            title={<><FileText size={18} style={{ color: '#38bdf8' }} /> Expense Claim Description &amp; Reason</>}
+          >
+            {selectedClaimDetail && (
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
                 {selectedClaimDetail.billReceiptImage && (
-                  <div style={{ background: 'rgba(255,255,255,0.04)', padding: '0.85rem', borderRadius: '12px', border: '1px solid rgba(255,255,255,0.08)', marginBottom: '0.75rem' }}>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.5rem' }}>
-                      <span style={{ fontSize: '0.78rem', color: '#f472b6', fontWeight: 700 }}>
+                  <div style={{ background: '#070b15', padding: '0.9rem 1rem', borderRadius: '14px', border: '1px solid rgba(56, 189, 248, 0.2)' }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.55rem' }}>
+                      <span style={{ fontSize: '0.76rem', color: '#38bdf8', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.05em' }}>
                         Attached Bill Receipt Copy
                       </span>
                       <a 
@@ -1268,12 +1250,12 @@ const AdminPayroll = () => {
                         target="_blank" 
                         rel="noreferrer" 
                         download={selectedClaimDetail.billFileName || 'Receipt.png'}
-                        style={{ fontSize: '0.74rem', color: '#38bdf8', textDecoration: 'none', fontWeight: 600 }}
+                        style={{ fontSize: '0.76rem', color: '#38bdf8', textDecoration: 'none', fontWeight: 700 }}
                       >
                         Download / Full View ↗
                       </a>
                     </div>
-                    <div style={{ maxHeight: '220px', overflow: 'hidden', borderRadius: '8px', background: '#020617', display: 'flex', justifyContent: 'center', alignItems: 'center' }}>
+                    <div style={{ maxHeight: '220px', overflow: 'hidden', borderRadius: '10px', background: '#020617', border: '1px solid rgba(255,255,255,0.06)', display: 'flex', justifyContent: 'center', alignItems: 'center' }}>
                       <img 
                         src={selectedClaimDetail.billReceiptImage} 
                         alt="Receipt" 
@@ -1283,28 +1265,34 @@ const AdminPayroll = () => {
                   </div>
                 )}
 
-                <div style={{ background: 'rgba(255,255,255,0.04)', padding: '1rem', borderRadius: '12px', border: '1px solid rgba(255,255,255,0.06)', margin: '0.5rem 0' }}>
-                  <div style={{ fontSize: '0.74rem', color: '#94a3b8', marginBottom: '0.25rem' }}>Category & Details:</div>
-                  <div style={{ color: '#38bdf8', fontWeight: 700, marginBottom: '0.5rem', fontSize: '0.92rem' }}>
+                <div style={{
+                  background: '#070b15',
+                  padding: '1rem 1.15rem',
+                  borderRadius: '14px',
+                  border: '1px solid rgba(56, 189, 248, 0.22)',
+                  borderLeft: '3px solid #38bdf8'
+                }}>
+                  <div style={{ fontSize: '0.72rem', color: '#94a3b8', textTransform: 'uppercase', fontWeight: 700, letterSpacing: '0.05em', marginBottom: '0.3rem' }}>Category &amp; Details</div>
+                  <div style={{ color: '#38bdf8', fontWeight: 700, marginBottom: '0.55rem', fontSize: '0.94rem' }}>
                     {selectedClaimDetail.category} • ₹{(selectedClaimDetail.amount || 0).toLocaleString()}
                   </div>
-                  <div style={{ color: '#f1f5f9', lineHeight: 1.6, fontSize: '0.9rem', wordBreak: 'break-word' }}>
+                  <div style={{ color: '#e2e8f0', lineHeight: 1.6, fontSize: '0.9rem', wordBreak: 'break-word' }}>
                     {selectedClaimDetail.description || 'Employee attached bill receipt for reimbursement claim.'}
                   </div>
                 </div>
 
-                <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: '1.25rem' }}>
+                <div className="modal-actions-footer" style={{ paddingTop: '0.85rem', marginTop: 0 }}>
                   <button
+                    type="button"
                     onClick={() => setSelectedClaimDetail(null)}
-                    className="btn btn-primary"
-                    style={{ padding: '0.45rem 1.25rem', borderRadius: '8px', fontSize: '0.88rem', fontWeight: 600 }}
+                    className="btn-secondary-pro"
                   >
                     Close
                   </button>
                 </div>
               </div>
-            </div>
-          )}
+            )}
+          </Modal>
         </Card>
       )}
 
@@ -1656,57 +1644,58 @@ const AdminPayroll = () => {
         </Card>
       )}
 
-      {/* Digital Payslip Modal - PSG Hospital Style Format */}
+      {/* Digital Payslip Modal - Unified CodeThrive Obsidian Format */}
       {selectedPayslip && (
         <Modal 
           isOpen={isPayslipModalOpen} 
           onClose={() => setIsPayslipModalOpen(false)} 
+          maxWidth="760px"
           title={
             <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem' }}>
-              <ShieldCheck size={22} color="#10b981" />
+              <ShieldCheck size={20} color="#38bdf8" />
               <span>Official Payslip — {selectedPayslip.payslipId}</span>
             </div>
           }
         >
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '0', background: '#0c1222', borderRadius: '16px', border: '1.5px solid rgba(16, 185, 129, 0.4)', overflow: 'hidden', fontFamily: "'Consolas', 'Courier New', monospace" }}>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '0', background: '#070b15', borderRadius: '16px', border: '1px solid rgba(56, 189, 248, 0.28)', overflow: 'hidden' }}>
             
             {/* ═══ Top Header Bar ═══ */}
             <div style={{ 
-              background: 'linear-gradient(135deg, #0f172a, #1e293b)', 
-              padding: '1rem 1.5rem', 
-              display: 'flex', justifyContent: 'space-between', alignItems: 'center',
-              borderBottom: '2px solid #10b981'
+              background: '#080d1a', 
+              padding: '1.1rem 1.45rem', 
+              display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.75rem',
+              borderBottom: '2px solid rgba(56, 189, 248, 0.4)'
             }}>
               <div>
-                <h2 style={{ margin: 0, fontSize: '1.15rem', color: '#10b981', fontWeight: 800, letterSpacing: '1px' }}>CODETHRIVE INFOTECH, COIMBATORE</h2>
-                <p style={{ margin: '0.15rem 0 0 0', fontSize: '0.78rem', color: '#94a3b8', letterSpacing: '0.5px' }}>No.1 Srihari Nivas, Indira Nagar, Sungam, Coimbatore - 641045</p>
+                <h2 style={{ margin: 0, fontSize: '1.08rem', color: '#38bdf8', fontWeight: 800, letterSpacing: '0.04em' }}>CODETHRIVE INFOTECH, COIMBATORE</h2>
+                <p style={{ margin: '0.2rem 0 0 0', fontSize: '0.76rem', color: '#94a3b8' }}>No.1 Srihari Nivas, Indira Nagar, Sungam, Coimbatore - 641045</p>
               </div>
               <div style={{ textAlign: 'right' }}>
-                <div style={{ fontSize: '1rem', fontWeight: 800, color: '#f8fafc', letterSpacing: '2px' }}>PAYSLIP</div>
-                <div style={{ fontSize: '0.82rem', color: '#a7f3d0', fontWeight: 600 }}>Month: {selectedPayslip.month}</div>
+                <div style={{ fontSize: '0.95rem', fontWeight: 800, color: '#f8fafc', letterSpacing: '0.12em' }}>PAYSLIP</div>
+                <div style={{ fontSize: '0.82rem', color: '#38bdf8', fontWeight: 600 }}>Month: {selectedPayslip.month}</div>
                 <div style={{ fontSize: '0.72rem', color: '#64748b', fontFamily: 'monospace' }}>S.No: {selectedPayslip.payslipId}</div>
               </div>
             </div>
 
             {/* ═══ Employee Identity Row ═══ */}
             <div style={{ 
-              display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '0',
-              background: 'rgba(16, 185, 129, 0.06)', 
+              display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: '0.75rem',
+              background: 'rgba(56, 189, 248, 0.05)', 
               borderBottom: '1px solid rgba(255,255,255,0.08)',
-              padding: '0.8rem 1.5rem'
+              padding: '0.85rem 1.45rem'
             }}>
               <div>
-                <span style={{ fontSize: '0.68rem', color: '#64748b', textTransform: 'uppercase', letterSpacing: '0.5px' }}>EMP NO</span>
-                <div style={{ fontWeight: 800, color: '#10b981', fontSize: '0.92rem' }}>{selectedPayslip.employee?.employeeId || 'N/A'}</div>
+                <span style={{ fontSize: '0.68rem', color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.06em', fontWeight: 700 }}>EMP NO</span>
+                <div style={{ fontWeight: 800, color: '#38bdf8', fontSize: '0.92rem', fontFamily: 'monospace' }}>{selectedPayslip.employee?.employeeId || 'N/A'}</div>
               </div>
               <div>
-                <span style={{ fontSize: '0.68rem', color: '#64748b', textTransform: 'uppercase', letterSpacing: '0.5px' }}>NAME</span>
+                <span style={{ fontSize: '0.68rem', color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.06em', fontWeight: 700 }}>NAME</span>
                 <div style={{ fontWeight: 800, color: '#f8fafc', fontSize: '0.92rem' }}>{selectedPayslip.employee?.fullName || 'N/A'}</div>
               </div>
               <div>
-                <span style={{ fontSize: '0.68rem', color: '#64748b', textTransform: 'uppercase', letterSpacing: '0.5px' }}>DEPT / DESIGNATION</span>
-                <div style={{ color: '#e2e8f0', fontSize: '0.82rem' }}>{selectedPayslip.employee?.department || '-'}</div>
-                <div style={{ color: '#a7f3d0', fontSize: '0.78rem' }}>{selectedPayslip.employee?.designation || '-'}</div>
+                <span style={{ fontSize: '0.68rem', color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.06em', fontWeight: 700 }}>DEPT / DESIGNATION</span>
+                <div style={{ color: '#e2e8f0', fontSize: '0.82rem', fontWeight: 600 }}>{selectedPayslip.employee?.department || '-'}</div>
+                <div style={{ color: '#38bdf8', fontSize: '0.78rem' }}>{selectedPayslip.employee?.designation || '-'}</div>
               </div>
             </div>
 
@@ -1813,33 +1802,33 @@ const AdminPayroll = () => {
             {/* ═══ Summary Footer: GROSS | TOT DED | NET ═══ */}
             <div style={{ 
               display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', 
-              background: 'rgba(16, 185, 129, 0.08)', 
-              borderBottom: '2px dashed rgba(16, 185, 129, 0.3)',
-              padding: '0.8rem 1.5rem'
+              background: 'rgba(56, 189, 248, 0.06)', 
+              borderBottom: '1px solid rgba(56, 189, 248, 0.25)',
+              padding: '0.9rem 1.45rem'
             }}>
               <div style={{ textAlign: 'center' }}>
-                <div style={{ fontSize: '0.68rem', color: '#64748b', textTransform: 'uppercase', fontWeight: 700, letterSpacing: '0.5px' }}>GROSS AMT</div>
+                <div style={{ fontSize: '0.68rem', color: '#94a3b8', textTransform: 'uppercase', fontWeight: 700, letterSpacing: '0.06em' }}>GROSS AMT</div>
                 <div style={{ fontSize: '1.15rem', fontWeight: 800, color: '#f8fafc', fontFamily: 'monospace' }}>₹{(selectedPayslip.grossSalary || 0).toLocaleString()}</div>
               </div>
-              <div style={{ textAlign: 'center', borderLeft: '1px solid rgba(255,255,255,0.06)', borderRight: '1px solid rgba(255,255,255,0.06)' }}>
-                <div style={{ fontSize: '0.68rem', color: '#64748b', textTransform: 'uppercase', fontWeight: 700, letterSpacing: '0.5px' }}>TOT DED</div>
+              <div style={{ textAlign: 'center', borderLeft: '1px solid rgba(255,255,255,0.08)', borderRight: '1px solid rgba(255,255,255,0.08)' }}>
+                <div style={{ fontSize: '0.68rem', color: '#94a3b8', textTransform: 'uppercase', fontWeight: 700, letterSpacing: '0.06em' }}>TOT DED</div>
                 <div style={{ fontSize: '1.15rem', fontWeight: 800, color: '#f87171', fontFamily: 'monospace' }}>₹{(selectedPayslip.deductions || 0).toLocaleString()}</div>
               </div>
               <div style={{ textAlign: 'center' }}>
-                <div style={{ fontSize: '0.68rem', color: '#64748b', textTransform: 'uppercase', fontWeight: 700, letterSpacing: '0.5px' }}>NET AMT</div>
-                <div style={{ fontSize: '1.35rem', fontWeight: 800, color: '#34d399', fontFamily: 'monospace', textShadow: '0 0 15px rgba(52,211,153,0.3)' }}>₹{(selectedPayslip.netPayable || 0).toLocaleString()}</div>
+                <div style={{ fontSize: '0.68rem', color: '#94a3b8', textTransform: 'uppercase', fontWeight: 700, letterSpacing: '0.06em' }}>NET AMT</div>
+                <div style={{ fontSize: '1.35rem', fontWeight: 800, color: '#34d399', fontFamily: 'monospace' }}>₹{(selectedPayslip.netPayable || 0).toLocaleString()}</div>
               </div>
             </div>
 
             {/* ═══ Action Buttons ═══ */}
-            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '0.75rem', padding: '1rem 1.5rem', background: 'rgba(15, 23, 42, 0.5)' }}>
-              <button type="button" className="btn btn-outline" onClick={() => downloadPayslipPDF(selectedPayslip)} style={{ display: 'inline-flex', alignItems: 'center', gap: '0.4rem', fontSize: '0.82rem' }}>
+            <div style={{ display: 'flex', justifyContent: 'flex-end', flexWrap: 'wrap', gap: '0.75rem', padding: '1rem 1.45rem', background: '#080d1a' }}>
+              <button type="button" className="btn-secondary-pro" onClick={() => downloadPayslipPDF(selectedPayslip)} style={{ display: 'inline-flex', alignItems: 'center', gap: '0.4rem', fontSize: '0.84rem' }}>
                 <Download size={15} /> PDF
               </button>
-              <button type="button" className="btn btn-outline" onClick={() => window.print()} style={{ display: 'inline-flex', alignItems: 'center', gap: '0.4rem', fontSize: '0.82rem' }}>
+              <button type="button" className="btn-secondary-pro" onClick={() => window.print()} style={{ display: 'inline-flex', alignItems: 'center', gap: '0.4rem', fontSize: '0.84rem' }}>
                 <Printer size={15} /> Print
               </button>
-              <button type="button" className="btn btn-primary" onClick={() => setIsPayslipModalOpen(false)} style={{ fontSize: '0.82rem' }}>
+              <button type="button" className="btn-primary-pro" onClick={() => setIsPayslipModalOpen(false)} style={{ fontSize: '0.84rem' }}>
                 Done
               </button>
             </div>

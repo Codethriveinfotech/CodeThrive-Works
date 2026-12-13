@@ -45,14 +45,26 @@ const AdminTasks = () => {
     fetchData();
 
     const handleTaskSync = () => {
-      fetchData();
+      fetchData(true);
     };
+    const handleVisibility = () => {
+      if (document.visibilityState === 'visible') fetchData(true);
+    };
+
+    const pollInterval = setInterval(() => {
+      if (document.visibilityState === 'visible') fetchData(true);
+    }, 8000);
 
     window.addEventListener('cti_tasks_updated', handleTaskSync);
     window.addEventListener('storage', handleTaskSync);
+    window.addEventListener('focus', handleTaskSync);
+    document.addEventListener('visibilitychange', handleVisibility);
     return () => {
+      clearInterval(pollInterval);
       window.removeEventListener('cti_tasks_updated', handleTaskSync);
       window.removeEventListener('storage', handleTaskSync);
+      window.removeEventListener('focus', handleTaskSync);
+      document.removeEventListener('visibilitychange', handleVisibility);
     };
   }, []);
 
@@ -67,9 +79,9 @@ const AdminTasks = () => {
     return false;
   };
 
-  const fetchData = async () => {
+  const fetchData = async (silent = false) => {
     try {
-      setLoading(true);
+      if (!silent) setLoading(true);
       let tasksData = [];
       let empsData = [];
       let apiSuccess = false;
@@ -590,34 +602,34 @@ const AdminTasks = () => {
         onClose={() => setIsModalOpen(false)} 
         title={
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem' }}>
-            <Sparkles size={20} color="#818cf8" />
+            <Sparkles size={19} color="#38bdf8" />
             <span>{isEditing ? 'Edit Task Details' : 'Create & Assign New Task'}</span>
           </div>
         }
       >
-        <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '1.4rem' }}>
+        <form onSubmit={handleSubmit} className="exec-modal-form">
           <div className="form-group" style={{ marginBottom: 0 }}>
-            <label className="field-label">
-              <FileText size={15} color="#818cf8" />
+            <label className="form-label-pro" style={{ display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
+              <FileText size={14} color="#38bdf8" />
               <span>Task Title *</span>
             </label>
-            <input type="text" className="input-box" name="title" value={formData.title} onChange={handleChange} required placeholder="" />
+            <input type="text" className="input-field-pro" name="title" value={formData.title} onChange={handleChange} required placeholder="Enter concise task title..." />
           </div>
           
           <div className="form-group" style={{ marginBottom: 0 }}>
-            <label className="field-label">
-              <AlignLeft size={15} color="#818cf8" />
-              <span>Task Description & Instructions</span>
+            <label className="form-label-pro" style={{ display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
+              <AlignLeft size={14} color="#38bdf8" />
+              <span>Task Description &amp; Instructions</span>
             </label>
-            <textarea className="input-box" name="description" rows="3" value={formData.description} onChange={handleChange} placeholder="Provide detailed guidelines, key deliverables, and context for the employee..."></textarea>
+            <textarea className="input-field-pro" name="description" rows="3" value={formData.description} onChange={handleChange} placeholder="Provide detailed guidelines, key deliverables, and context for the employee..." style={{ resize: 'vertical', minHeight: '88px' }}></textarea>
           </div>
           
           <div className="form-group" style={{ marginBottom: 0 }}>
-            <label className="field-label">
-              <UserCheck size={15} color="#818cf8" />
+            <label className="form-label-pro" style={{ display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
+              <UserCheck size={14} color="#38bdf8" />
               <span>Assign To Employee *</span>
             </label>
-            <select className="input-box" name="assignedTo" value={formData.assignedTo} onChange={handleChange} required>
+            <select className="input-field-pro" name="assignedTo" value={formData.assignedTo} onChange={handleChange} required>
               <option value="">-- Choose Team Member --</option>
               {employees.map(emp => (
                 <option key={emp._id} value={emp._id}>{emp.fullName} ({emp.employeeId}) • {emp.department || 'Operations'}</option>
@@ -627,34 +639,34 @@ const AdminTasks = () => {
 
           <div className="form-grid-2-pro">
             <div className="form-group" style={{ marginBottom: 0 }}>
-              <label className="field-label">
-                <AlertCircle size={15} color="#818cf8" />
+              <label className="form-label-pro" style={{ display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
+                <AlertCircle size={14} color="#38bdf8" />
                 <span>Priority Level</span>
               </label>
-              <select className="input-box" name="priority" value={formData.priority} onChange={handleChange}>
+              <select className="input-field-pro" name="priority" value={formData.priority} onChange={handleChange}>
                 <option value="Low">Low Priority</option>
                 <option value="Medium">Medium Priority</option>
                 <option value="High">High Priority</option>
-                <option value="Urgent">🔥 Urgent Priority</option>
+                <option value="Urgent">Urgent Priority</option>
               </select>
             </div>
             
             <div className="form-group" style={{ marginBottom: 0 }}>
-              <label className="field-label">
-                <Calendar size={15} color="#818cf8" />
+              <label className="form-label-pro" style={{ display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
+                <Calendar size={14} color="#38bdf8" />
                 <span>Target Due Date</span>
               </label>
-              <DateInput className="input-box" name="dueDate" value={formData.dueDate} onChange={handleChange} />
+              <DateInput className="input-field-pro" name="dueDate" value={formData.dueDate} onChange={handleChange} />
             </div>
           </div>
 
           {isEditing && (
             <div className="form-group" style={{ marginBottom: 0 }}>
-              <label className="field-label">
-                <CheckCircle2 size={15} color="#818cf8" />
+              <label className="form-label-pro" style={{ display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
+                <CheckCircle2 size={14} color="#38bdf8" />
                 <span>Current Task Status</span>
               </label>
-              <select className="input-box" name="status" value={formData.status} onChange={handleChange}>
+              <select className="input-field-pro" name="status" value={formData.status} onChange={handleChange}>
                 <option value="Assigned">Assigned</option>
                 <option value="Pending">Pending</option>
                 <option value="In Progress">In Progress</option>
@@ -663,42 +675,21 @@ const AdminTasks = () => {
             </div>
           )}
           
-          <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '1rem', marginTop: '0.8rem', paddingTop: '1rem', borderTop: '1px solid rgba(255, 255, 255, 0.08)' }}>
+          <div className="modal-actions-footer">
             <button 
               type="button" 
-              className="btn btn-outline" 
+              className="btn-secondary-pro" 
               onClick={() => setIsModalOpen(false)}
-              style={{
-                padding: '0.75rem 1.4rem',
-                borderRadius: '12px',
-                background: 'rgba(255, 255, 255, 0.05)',
-                border: '1px solid rgba(255, 255, 255, 0.15)',
-                color: '#cbd5e1',
-                fontWeight: 600,
-                cursor: 'pointer'
-              }}
             >
               Cancel
             </button>
             <button 
               type="submit" 
-              className="btn btn-primary" 
+              className="btn-primary-pro" 
               disabled={submitting}
-              style={{
-                padding: '0.75rem 1.6rem',
-                borderRadius: '12px',
-                background: 'linear-gradient(135deg, #6366f1 0%, #4f46e5 100%)',
-                border: 'none',
-                color: '#ffffff',
-                fontWeight: 700,
-                boxShadow: '0 4px 15px rgba(99, 102, 241, 0.4)',
-                display: 'flex',
-                alignItems: 'center',
-                gap: '0.5rem',
-                cursor: 'pointer'
-              }}
+              style={{ display: 'inline-flex', alignItems: 'center', gap: '0.5rem' }}
             >
-              <Sparkles size={16} />
+              <Sparkles size={15} />
               <span>{submitting ? 'Saving...' : (isEditing ? 'Save Task Changes' : 'Assign Task Now')}</span>
             </button>
           </div>
@@ -710,12 +701,12 @@ const AdminTasks = () => {
         <Modal
           isOpen={!!readingTaskModal}
           onClose={() => setReadingTaskModal(null)}
-          title="Task Objective Details"
+          title={<><FileText size={18} style={{ color: '#38bdf8' }} /> Task Objective Details</>}
         >
           <div style={{ display: 'flex', flexDirection: 'column', gap: '1.1rem' }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.5rem' }}>
-              <span style={{ fontSize: '0.84rem', color: '#cbd5e1', fontWeight: 600 }}>
-                Assigned To: <strong style={{ color: '#ffffff' }}>{resolveAssignee(readingTaskModal)?.fullName || 'Employee'}</strong>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.6rem', background: '#070b15', border: '1px solid rgba(255, 255, 255, 0.08)', borderRadius: '12px', padding: '0.8rem 1rem' }}>
+              <span style={{ fontSize: '0.84rem', color: '#94a3b8', fontWeight: 600 }}>
+                Assigned To: <strong style={{ color: '#f8fafc' }}>{resolveAssignee(readingTaskModal)?.fullName || 'Employee'}</strong>
               </span>
               <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center' }}>
                 <StatusBadge status={readingTaskModal.priority || 'Medium'} />
@@ -723,22 +714,21 @@ const AdminTasks = () => {
               </div>
             </div>
 
-            <div style={{ background: 'rgba(15, 23, 42, 0.78)', border: '1px solid rgba(255, 255, 255, 0.08)', borderRadius: '12px', padding: '1.1rem' }}>
-              <h3 style={{ margin: '0 0 0.6rem 0', fontSize: '1.08rem', color: '#ffffff', lineHeight: 1.4 }}>
+            <div style={{ background: '#070b15', border: '1px solid rgba(56, 189, 248, 0.2)', borderLeft: '3px solid #38bdf8', borderRadius: '14px', padding: '1.1rem 1.2rem' }}>
+              <h3 style={{ margin: '0 0 0.55rem 0', fontSize: '1.1rem', fontWeight: 700, color: '#f8fafc', lineHeight: 1.4 }}>
                 {readingTaskModal.title}
               </h3>
-              <p style={{ margin: 0, fontSize: '0.9rem', color: '#cbd5e1', lineHeight: 1.65, whiteSpace: 'pre-wrap' }}>
+              <p style={{ margin: 0, fontSize: '0.9rem', color: '#e2e8f0', lineHeight: 1.65, whiteSpace: 'pre-wrap' }}>
                 {readingTaskModal.description || 'No additional task description provided.'}
               </p>
             </div>
 
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '0.82rem', color: '#94a3b8' }}>
-              <span>Due Date: <strong style={{ color: '#fbbf24' }}>{readingTaskModal.dueDate ? formatDate(readingTaskModal.dueDate) : 'No Date'}</strong></span>
+            <div className="modal-actions-footer" style={{ justifyContent: 'space-between', alignItems: 'center', paddingTop: '0.9rem', marginTop: 0 }}>
+              <span style={{ fontSize: '0.84rem', color: '#94a3b8' }}>Due Date: <strong style={{ color: '#fbbf24' }}>{readingTaskModal.dueDate ? formatDate(readingTaskModal.dueDate) : 'No Date'}</strong></span>
               <button
                 type="button"
-                className="btn btn-outline"
+                className="btn-secondary-pro"
                 onClick={() => setReadingTaskModal(null)}
-                style={{ padding: '0.45rem 1rem', borderRadius: '8px' }}
               >
                 Close
               </button>

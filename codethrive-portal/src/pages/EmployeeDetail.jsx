@@ -583,12 +583,89 @@ const EmployeeDetail = () => {
     fetchEmployeeData();
   }, [id]);
 
+  const syncEmployeeTasksOnly = async (targetEmp) => {
+    const emp = targetEmp || employee;
+    if (!emp?._id && !emp?.employeeId) return;
+    try {
+      const taskRes = await api.get('/tasks').catch(() => null);
+      let allTasks = taskRes?.data?.data || taskRes?.data || [];
+      if (!Array.isArray(allTasks)) allTasks = [];
+
+      const isSeedT = (t) => {
+        const title = t?.title || '';
+        return title.includes('OAuth Authentication & JWT Refresh Tokens') ||
+               title.includes('Glassmorphic Admin Dashboard Theme') ||
+               title.includes('End-to-End API Integration Testing') ||
+               title.includes('Implement Neon PostgreSQL Migration');
+      };
+
+      try {
+        const localTasks = JSON.parse(localStorage.getItem('cti_admin_tasks') || '[]');
+        if (Array.isArray(localTasks)) {
+          localTasks.forEach(lt => {
+            if (!allTasks.some(t => t._id === lt._id)) allTasks.push(lt);
+          });
+        }
+        const sharedTasks = JSON.parse(localStorage.getItem('cti_shared_tasks') || '[]');
+        if (Array.isArray(sharedTasks)) {
+          sharedTasks.forEach(st => {
+            if (!allTasks.some(t => t._id === st._id)) allTasks.push(st);
+          });
+        }
+      } catch {}
+
+      if (allTasks.length > 0) {
+        const empTasks = allTasks.filter(t =>
+          !isSeedT(t) && (
+            t.assignedTo?._id === emp._id ||
+            t.assignedTo?.employeeId === emp.employeeId ||
+            t.assignedTo === emp._id ||
+            t.assignedTo === emp.employeeId
+          )
+        );
+        empTasks.sort((a, b) => new Date(b.createdAt || b.dueDate || 0) - new Date(a.createdAt || a.dueDate || 0));
+        setEmployee(prev => prev ? ({
+          ...prev,
+          assignedByAdmin: { ...prev.assignedByAdmin, tasks: empTasks }
+        }) : prev);
+        setSelectedTaskForModal(prevModal => {
+          if (!prevModal) return prevModal;
+          const fresh = empTasks.find(t => (t._id && t._id === prevModal._id) || (t.taskId && t.taskId === prevModal.taskId));
+          return fresh || prevModal;
+        });
+      }
+    } catch {}
+  };
+
   useEffect(() => {
     if (employee?._id || employee?.employeeId) {
       fetchEmployeeAttendance(employee);
       fetchEmployeeCorrections(employee);
     }
   }, [employee?._id, employee?.employeeId, selectedAuditMonth]);
+
+  useEffect(() => {
+    if (!employee?._id && !employee?.employeeId) return;
+    const handleTaskSync = () => syncEmployeeTasksOnly(employee);
+    const handleVisibility = () => {
+      if (document.visibilityState === 'visible') syncEmployeeTasksOnly(employee);
+    };
+    const poll = setInterval(() => {
+      if (document.visibilityState === 'visible') syncEmployeeTasksOnly(employee);
+    }, 8000);
+
+    window.addEventListener('cti_tasks_updated', handleTaskSync);
+    window.addEventListener('storage', handleTaskSync);
+    window.addEventListener('focus', handleTaskSync);
+    document.addEventListener('visibilitychange', handleVisibility);
+    return () => {
+      clearInterval(poll);
+      window.removeEventListener('cti_tasks_updated', handleTaskSync);
+      window.removeEventListener('storage', handleTaskSync);
+      window.removeEventListener('focus', handleTaskSync);
+      document.removeEventListener('visibilitychange', handleVisibility);
+    };
+  }, [employee?._id, employee?.employeeId]);
 
   const fetchEmployeeCorrections = async (emp) => {
     if (!emp) return;
@@ -5507,72 +5584,84 @@ CodeThrive Infotech • Confidential Personnel Archive
       <Modal
         isOpen={!!selectedTaskForModal}
         onClose={() => setSelectedTaskForModal(null)}
-        title={<><CheckSquare size={18} style={{ marginRight: '0.5rem', color: 'var(--primary-light)' }} /> Task Assignment Dossier</>}
+        title={<><CheckSquare size={18} style={{ color: '#38bdf8' }} /> Task Assignment Dossier</>}
       >
         {selectedTaskForModal && (
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
-            <div style={{ display: 'flex', justifyContent: 'flex-end', alignItems: 'center' }}>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '1.1rem' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '0.75rem', flexWrap: 'wrap' }}>
+              <h3 style={{ margin: 0, color: '#f8fafc', fontSize: '1.18rem', fontWeight: 700, letterSpacing: '-0.01em' }}>
+                {selectedTaskForModal.title}
+              </h3>
               <StatusBadge status={selectedTaskForModal.status || 'Assigned'} />
             </div>
 
-            <div>
-              <h3 style={{ margin: '0 0 0.5rem 0', color: '#fff', fontSize: '1.15rem' }}>{selectedTaskForModal.title}</h3>
-              <div style={{ background: 'rgba(15, 23, 42, 0.75)', border: '1px solid rgba(255, 255, 255, 0.08)', borderRadius: '10px', padding: '0.85rem 1rem' }}>
-                <span style={{ fontSize: '0.74rem', color: '#818cf8', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.5px', display: 'block', marginBottom: '0.35rem' }}>
-                  Task Description & Requirements:
-                </span>
-                <p style={{ margin: 0, fontSize: '0.9rem', color: '#cbd5e1', lineHeight: 1.6, whiteSpace: 'pre-wrap' }}>
-                  {selectedTaskForModal.description || 'No detailed instructions specified for this task.'}
-                </p>
-              </div>
+            <div style={{
+              background: '#070b15',
+              border: '1px solid rgba(56, 189, 248, 0.2)',
+              borderLeft: '3px solid #38bdf8',
+              borderRadius: '14px',
+              padding: '1rem 1.15rem'
+            }}>
+              <span style={{ fontSize: '0.72rem', color: '#38bdf8', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.07em', display: 'block', marginBottom: '0.45rem' }}>
+                Task Description &amp; Requirements
+              </span>
+              <p style={{ margin: 0, fontSize: '0.91rem', color: '#e2e8f0', lineHeight: 1.65, whiteSpace: 'pre-wrap' }}>
+                {selectedTaskForModal.description || 'No detailed instructions specified for this task.'}
+              </p>
             </div>
 
-            <div style={{ background: 'rgba(15, 23, 42, 0.6)', borderRadius: '12px', padding: '1rem', display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.85rem' }}>
+            <div style={{
+              background: '#070b15',
+              border: '1px solid rgba(255, 255, 255, 0.08)',
+              borderRadius: '14px',
+              padding: '1rem 1.15rem',
+              display: 'grid',
+              gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))',
+              gap: '0.95rem 1.25rem'
+            }}>
               <div>
-                <span style={{ fontSize: '0.74rem', color: '#94a3b8', textTransform: 'uppercase', fontWeight: 600 }}>Assigned Date & Time</span>
-                <div style={{ fontSize: '0.88rem', color: '#38bdf8', fontWeight: 600, marginTop: '2px' }}>
+                <span style={{ fontSize: '0.72rem', color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.05em', fontWeight: 700 }}>Assigned Date</span>
+                <div style={{ fontSize: '0.9rem', color: '#38bdf8', fontWeight: 700, marginTop: '3px' }}>
                   {selectedTaskForModal.assignedAtText || formatDate(selectedTaskForModal.createdAt)}
                 </div>
               </div>
 
               <div>
-                <span style={{ fontSize: '0.74rem', color: '#94a3b8', textTransform: 'uppercase', fontWeight: 600 }}>Target Due Date</span>
-                <div style={{ fontSize: '0.88rem', color: '#fbbf24', fontWeight: 600, marginTop: '2px' }}>
+                <span style={{ fontSize: '0.72rem', color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.05em', fontWeight: 700 }}>Target Due Date</span>
+                <div style={{ fontSize: '0.9rem', color: '#fbbf24', fontWeight: 700, marginTop: '3px' }}>
                   {formatDate(selectedTaskForModal.dueDate)}
                 </div>
               </div>
 
               <div>
-                <span style={{ fontSize: '0.74rem', color: '#94a3b8', textTransform: 'uppercase', fontWeight: 600 }}>Priority Rating</span>
-                <div style={{ fontSize: '0.88rem', color: '#fff', fontWeight: 600, marginTop: '2px' }}>
-                  {selectedTaskForModal.priority}
+                <span style={{ fontSize: '0.72rem', color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.05em', fontWeight: 700 }}>Priority Rating</span>
+                <div style={{ fontSize: '0.9rem', color: '#f8fafc', fontWeight: 700, marginTop: '3px' }}>
+                  {selectedTaskForModal.priority || 'Medium'}
                 </div>
               </div>
 
               <div>
-                <span style={{ fontSize: '0.74rem', color: '#94a3b8', textTransform: 'uppercase', fontWeight: 600 }}>Assigned By</span>
-                <div style={{ fontSize: '0.88rem', color: '#fff', fontWeight: 600, marginTop: '2px' }}>
+                <span style={{ fontSize: '0.72rem', color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.05em', fontWeight: 700 }}>Assigned By</span>
+                <div style={{ fontSize: '0.9rem', color: '#f8fafc', fontWeight: 700, marginTop: '3px' }}>
                   {selectedTaskForModal.assignedBy?.fullName || selectedTaskForModal.assignedBy?.name || (typeof selectedTaskForModal.assignedBy === 'string' && selectedTaskForModal.assignedBy.length > 20 ? 'Admin / Management' : selectedTaskForModal.assignedBy) || 'Admin / Management'}
                 </div>
               </div>
             </div>
 
             {/* Admin Task Actions Footer */}
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.75rem', marginTop: '0.5rem', paddingTop: '1rem', borderTop: '1px solid rgba(255, 255, 255, 0.08)' }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '0.55rem' }}>
-                <span style={{ fontSize: '0.82rem', color: 'var(--text-muted)', fontWeight: 600 }}>Update Status:</span>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.75rem', paddingTop: '1rem', borderTop: '1px solid rgba(255, 255, 255, 0.08)' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem' }}>
+                <span style={{ fontSize: '0.82rem', color: '#94a3b8', fontWeight: 600 }}>Update Status:</span>
                 <select
                   value={selectedTaskForModal.status || 'Assigned'}
                   onChange={(e) => handleUpdateTaskStatus(selectedTaskForModal, e.target.value)}
+                  className="input-field-pro"
                   style={{
-                    background: 'rgba(15, 23, 42, 0.95)',
-                    color: '#fff',
-                    border: '1px solid rgba(99, 102, 241, 0.45)',
-                    borderRadius: '8px',
-                    padding: '0.4rem 0.75rem',
-                    fontSize: '0.82rem',
-                    fontWeight: 700,
-                    cursor: 'pointer'
+                    width: 'auto',
+                    minWidth: '150px',
+                    padding: '0.45rem 0.85rem',
+                    fontSize: '0.84rem',
+                    fontWeight: 700
                   }}
                 >
                   <option value="Assigned">Assigned</option>
@@ -5586,13 +5675,13 @@ CodeThrive Infotech • Confidential Personnel Archive
                 type="button"
                 onClick={() => handleDeleteTask(selectedTaskForModal._id || selectedTaskForModal.taskId)}
                 style={{
-                  background: 'rgba(239, 68, 68, 0.15)',
-                  border: '1px solid rgba(239, 68, 68, 0.35)',
-                  color: '#f87171',
-                  padding: '0.5rem 1rem',
-                  borderRadius: '8px',
+                  background: 'rgba(239, 68, 68, 0.14)',
+                  border: '1px solid rgba(239, 68, 68, 0.38)',
+                  color: '#fca5a5',
+                  padding: '0.52rem 1rem',
+                  borderRadius: '10px',
                   fontSize: '0.82rem',
-                  fontWeight: 600,
+                  fontWeight: 700,
                   cursor: 'pointer',
                   display: 'inline-flex',
                   alignItems: 'center',
@@ -5607,34 +5696,52 @@ CodeThrive Infotech • Confidential Personnel Archive
         )}
       </Modal>
 
-      {/* Daily Report Inspection Modal */}
+      {/* Leave Application Reason Modal */}
       <Modal
         isOpen={!!readingLeaveReasonModal}
         onClose={() => setReadingLeaveReasonModal(null)}
-        title={<><Calendar size={18} style={{ marginRight: '0.5rem', color: 'var(--primary-light)' }} /> Leave Application Reason</>}
+        title={<><Calendar size={18} style={{ color: '#38bdf8' }} /> Leave Application Reason</>}
       >
         {readingLeaveReasonModal && (
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.5rem' }}>
-              <span style={{ fontSize: '0.85rem', fontWeight: 700, color: '#a5b4fc' }}>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '1.1rem' }}>
+            <div style={{
+              display: 'flex',
+              justifyContent: 'space-between',
+              alignItems: 'center',
+              flexWrap: 'wrap',
+              gap: '0.65rem',
+              background: '#070b15',
+              border: '1px solid rgba(255, 255, 255, 0.08)',
+              borderRadius: '12px',
+              padding: '0.8rem 1rem'
+            }}>
+              <span style={{ fontSize: '0.86rem', fontWeight: 700, color: '#38bdf8' }}>
                 {readingLeaveReasonModal.leaveType || 'General Leave'} &bull;{' '}
                 {readingLeaveReasonModal.dates || (readingLeaveReasonModal.startDate ? `${formatDate(readingLeaveReasonModal.startDate)} - ${formatDate(readingLeaveReasonModal.endDate || readingLeaveReasonModal.startDate)}` : '')}
               </span>
               <StatusBadge status={readingLeaveReasonModal.status || 'Pending'} />
             </div>
 
-            <div style={{ background: 'rgba(15, 23, 42, 0.78)', border: '1px solid rgba(255, 255, 255, 0.08)', borderRadius: '10px', padding: '1rem' }}>
+            <div style={{
+              background: '#070b15',
+              border: '1px solid rgba(56, 189, 248, 0.2)',
+              borderLeft: '3px solid #38bdf8',
+              borderRadius: '14px',
+              padding: '1.05rem 1.15rem'
+            }}>
+              <span style={{ fontSize: '0.72rem', color: '#38bdf8', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.07em', display: 'block', marginBottom: '0.45rem' }}>
+                Employee Leave Justification
+              </span>
               <p style={{ margin: 0, fontSize: '0.92rem', color: '#e2e8f0', lineHeight: 1.65, whiteSpace: 'pre-wrap' }}>
                 {readingLeaveReasonModal.reason || 'No detailed reason provided.'}
               </p>
             </div>
 
-            <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
+            <div className="modal-actions-footer" style={{ paddingTop: '0.85rem', marginTop: 0 }}>
               <button
                 type="button"
-                className="btn btn-outline"
+                className="btn-secondary-pro"
                 onClick={() => setReadingLeaveReasonModal(null)}
-                style={{ padding: '0.45rem 1rem', borderRadius: '8px' }}
               >
                 Close
               </button>
@@ -5646,35 +5753,44 @@ CodeThrive Infotech • Confidential Personnel Archive
       <Modal
         isOpen={!!selectedReportForModal}
         onClose={() => setSelectedReportForModal(null)}
-        title={<><FileText size={18} style={{ marginRight: '0.5rem', color: 'var(--primary-light)' }} /> Daily Work Report & Deliverable Review</>}
+        title={<><FileText size={18} style={{ color: '#38bdf8' }} /> Daily Work Report &amp; Deliverable Review</>}
       >
         {selectedReportForModal && (
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-              <span style={{ fontSize: '0.82rem', color: '#38bdf8', fontWeight: 700 }}>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '1.1rem' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.5rem' }}>
+              <span style={{ fontSize: '0.82rem', color: '#38bdf8', fontWeight: 700, background: 'rgba(56, 189, 248, 0.1)', border: '1px solid rgba(56, 189, 248, 0.25)', padding: '0.28rem 0.7rem', borderRadius: '8px' }}>
                 Report Date: {formatDate(selectedReportForModal.date || selectedReportForModal.createdAt)}
               </span>
               <StatusBadge status={selectedReportForModal.status || 'Submitted'} />
             </div>
 
             <div>
-              <h3 style={{ margin: '0 0 0.4rem 0', color: '#fff', fontSize: '1.15rem' }}>
+              <h3 style={{ margin: '0 0 0.35rem 0', color: '#f8fafc', fontSize: '1.15rem', fontWeight: 700 }}>
                 {selectedReportForModal.title || selectedReportForModal.tasksWorked || 'Daily Development Sprint'}
               </h3>
-              <span style={{ fontSize: '0.82rem', color: 'var(--text-muted)' }}>
-                Time Logged: <strong>{selectedReportForModal.hoursWorked || selectedReportForModal.hoursLogged || '8h 00m'}</strong>
+              <span style={{ fontSize: '0.82rem', color: '#94a3b8' }}>
+                Time Logged: <strong style={{ color: '#e2e8f0' }}>{selectedReportForModal.hoursWorked || selectedReportForModal.hoursLogged || '8h 00m'}</strong>
               </span>
             </div>
 
-            <div style={{ background: 'rgba(15, 23, 42, 0.6)', borderRadius: '12px', padding: '1.1rem', display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
+            <div style={{
+              background: '#070b15',
+              border: '1px solid rgba(56, 189, 248, 0.2)',
+              borderLeft: '3px solid #38bdf8',
+              borderRadius: '14px',
+              padding: '1.05rem 1.15rem',
+              display: 'flex',
+              flexDirection: 'column',
+              gap: '0.9rem'
+            }}>
               <div>
-                <span style={{ fontSize: '0.75rem', color: '#94a3b8', textTransform: 'uppercase', fontWeight: 700 }}>Work Accomplished</span>
-                <p style={{ margin: '0.2rem 0 0 0', fontSize: '0.88rem', color: '#e2e8f0', lineHeight: 1.5 }}>
+                <span style={{ fontSize: '0.72rem', color: '#38bdf8', textTransform: 'uppercase', letterSpacing: '0.07em', fontWeight: 700 }}>Work Accomplished</span>
+                <p style={{ margin: '0.25rem 0 0 0', fontSize: '0.9rem', color: '#e2e8f0', lineHeight: 1.6, whiteSpace: 'pre-wrap' }}>
                   {selectedReportForModal.workSummary || selectedReportForModal.tasksWorked || 'Completed daily module deliverables.'}
                 </p>
               </div>
 
-              <div>
+              <div style={{ borderTop: '1px solid rgba(255, 255, 255, 0.06)', paddingTop: '0.75rem' }}>
                 {(() => {
                   const modalBlocker = (selectedReportForModal.issuesFaced || selectedReportForModal.blockers || '').trim();
                   const modalHasBlocker = modalBlocker && 
@@ -5685,10 +5801,10 @@ CodeThrive Infotech • Confidential Personnel Archive
 
                   return (
                     <>
-                      <span style={{ fontSize: '0.75rem', color: '#94a3b8', textTransform: 'uppercase', fontWeight: 700, display: 'flex', alignItems: 'center', gap: '0.35rem' }}>
+                      <span style={{ fontSize: '0.72rem', color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.07em', fontWeight: 700, display: 'flex', alignItems: 'center', gap: '0.35rem' }}>
                         {modalHasBlocker ? <AlertCircle size={13} color="#f87171" /> : <CheckCircle2 size={13} color="#34d399" />} Blockers / Issues Faced
                       </span>
-                      <p style={{ margin: '0.2rem 0 0 0', fontSize: '0.88rem', color: modalHasBlocker ? '#f87171' : '#34d399', lineHeight: 1.5, fontWeight: modalHasBlocker ? 600 : 500 }}>
+                      <p style={{ margin: '0.25rem 0 0 0', fontSize: '0.88rem', color: modalHasBlocker ? '#f87171' : '#34d399', lineHeight: 1.5, fontWeight: modalHasBlocker ? 600 : 500 }}>
                         {selectedReportForModal.issuesFaced || selectedReportForModal.blockers || 'None reported.'}
                       </p>
                     </>
@@ -5697,51 +5813,29 @@ CodeThrive Infotech • Confidential Personnel Archive
               </div>
 
               {selectedReportForModal.tomorrowsPlan && (
-                <div>
-                  <span style={{ fontSize: '0.75rem', color: '#94a3b8', textTransform: 'uppercase', fontWeight: 700 }}>Next Day's Plan</span>
-                  <p style={{ margin: '0.2rem 0 0 0', fontSize: '0.88rem', color: '#93c5fd', lineHeight: 1.5 }}>
+                <div style={{ borderTop: '1px solid rgba(255, 255, 255, 0.06)', paddingTop: '0.75rem' }}>
+                  <span style={{ fontSize: '0.72rem', color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.07em', fontWeight: 700 }}>Next Day&apos;s Plan</span>
+                  <p style={{ margin: '0.25rem 0 0 0', fontSize: '0.88rem', color: '#93c5fd', lineHeight: 1.55 }}>
                     {selectedReportForModal.tomorrowsPlan}
                   </p>
                 </div>
               )}
             </div>
 
-            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '0.75rem', marginTop: '0.5rem' }}>
+            <div className="modal-actions-footer" style={{ paddingTop: '0.9rem', marginTop: 0 }}>
               <button
                 type="button"
+                className="btn-secondary-pro"
                 onClick={() => exportSingleDailyReportPDF(selectedReportForModal)}
-                style={{
-                  background: 'rgba(56, 189, 248, 0.1)',
-                  border: '1px solid rgba(56, 189, 248, 0.3)',
-                  color: '#38bdf8',
-                  padding: '0.65rem 1.25rem',
-                  borderRadius: '10px',
-                  fontSize: '0.85rem',
-                  cursor: 'pointer',
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  gap: '0.45rem',
-                  fontWeight: 600
-                }}
+                style={{ borderColor: 'rgba(56, 189, 248, 0.3)', color: '#38bdf8', background: 'rgba(56, 189, 248, 0.08)', display: 'inline-flex', alignItems: 'center', gap: '0.45rem' }}
               >
                 <FileText size={15} /> Download Report (PDF)
               </button>
               <button
                 type="button"
+                className="btn-primary-pro"
                 onClick={() => handleDownloadSRC(selectedReportForModal)}
-                style={{
-                  background: 'linear-gradient(135deg, #0284c7 0%, #0369a1 100%)',
-                  border: 'none',
-                  color: '#ffffff',
-                  padding: '0.65rem 1.25rem',
-                  borderRadius: '10px',
-                  fontSize: '0.85rem',
-                  cursor: 'pointer',
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  gap: '0.45rem',
-                  fontWeight: 700
-                }}
+                style={{ display: 'inline-flex', alignItems: 'center', gap: '0.45rem' }}
               >
                 <Download size={15} /> Download SRC / Deliverable
               </button>
@@ -5754,16 +5848,16 @@ CodeThrive Infotech • Confidential Personnel Archive
       <Modal
         isOpen={!!selectedPayslipForModal}
         onClose={() => setSelectedPayslipForModal(null)}
-        title={<><Banknote size={18} style={{ marginRight: '0.5rem', color: '#10b981' }} /> Official Salary Statement — {selectedPayslipForModal?.month || selectedPayslipForModal?.monthCode}</>}
+        title={<><Banknote size={18} style={{ color: '#38bdf8' }} /> Official Salary Statement — {selectedPayslipForModal?.month || selectedPayslipForModal?.monthCode}</>}
       >
         {selectedPayslipForModal && (
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '1.15rem' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.5rem' }}>
               <div>
-                <span style={{ fontSize: '0.78rem', background: 'rgba(56, 189, 248, 0.15)', color: '#38bdf8', padding: '3px 8px', borderRadius: '6px', fontFamily: 'monospace', fontWeight: 700 }}>
+                <span style={{ fontSize: '0.78rem', background: 'rgba(56, 189, 248, 0.14)', border: '1px solid rgba(56, 189, 248, 0.3)', color: '#38bdf8', padding: '3px 9px', borderRadius: '6px', fontFamily: 'monospace', fontWeight: 700 }}>
                   {selectedPayslipForModal.payslipId || 'PSL-2026'}
                 </span>
-                <span style={{ fontSize: '0.85rem', color: '#cbd5e1', marginLeft: '0.75rem' }}>
+                <span style={{ fontSize: '0.86rem', color: '#e2e8f0', marginLeft: '0.75rem', fontWeight: 600 }}>
                   {employee.fullName} ({employee.employeeId})
                 </span>
               </div>
@@ -5771,32 +5865,32 @@ CodeThrive Infotech • Confidential Personnel Archive
             </div>
 
             {/* Bank & Payment Info Box */}
-            <div style={{ background: 'rgba(15, 23, 42, 0.6)', borderRadius: '10px', padding: '0.85rem 1rem', display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '0.75rem', fontSize: '0.82rem' }}>
+            <div style={{ background: '#070b15', border: '1px solid rgba(255, 255, 255, 0.08)', borderRadius: '14px', padding: '0.95rem 1.1rem', display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '0.85rem', fontSize: '0.82rem' }}>
               <div>
-                <span style={{ color: '#94a3b8', display: 'block', textTransform: 'uppercase', fontSize: '0.72rem' }}>Bank Name</span>
-                <strong style={{ color: '#fff' }}>{employee.bankName || 'Canara Bank'}</strong>
+                <span style={{ color: '#94a3b8', display: 'block', textTransform: 'uppercase', fontSize: '0.71rem', fontWeight: 700 }}>Bank Name</span>
+                <strong style={{ color: '#f8fafc' }}>{employee.bankName || 'Canara Bank'}</strong>
               </div>
               <div>
-                <span style={{ color: '#94a3b8', display: 'block', textTransform: 'uppercase', fontSize: '0.72rem' }}>Account Number</span>
-                <strong style={{ color: '#fff', fontFamily: 'monospace' }}>{employee.accountNumber || '50200088991122'}</strong>
+                <span style={{ color: '#94a3b8', display: 'block', textTransform: 'uppercase', fontSize: '0.71rem', fontWeight: 700 }}>Account Number</span>
+                <strong style={{ color: '#f8fafc', fontFamily: 'monospace' }}>{employee.accountNumber || '50200088991122'}</strong>
               </div>
               <div>
-                <span style={{ color: '#94a3b8', display: 'block', textTransform: 'uppercase', fontSize: '0.72rem' }}>IFSC / PAN</span>
-                <strong style={{ color: '#fff', fontFamily: 'monospace' }}>{employee.ifscCode || 'CNRB0001234'} • {employee.panNumber || 'ABCDE1234F'}</strong>
+                <span style={{ color: '#94a3b8', display: 'block', textTransform: 'uppercase', fontSize: '0.71rem', fontWeight: 700 }}>IFSC / PAN</span>
+                <strong style={{ color: '#f8fafc', fontFamily: 'monospace' }}>{employee.ifscCode || 'CNRB0001234'} • {employee.panNumber || 'ABCDE1234F'}</strong>
               </div>
               <div>
-                <span style={{ color: '#94a3b8', display: 'block', textTransform: 'uppercase', fontSize: '0.72rem' }}>Disbursement Date</span>
+                <span style={{ color: '#94a3b8', display: 'block', textTransform: 'uppercase', fontSize: '0.71rem', fontWeight: 700 }}>Disbursement Date</span>
                 <strong style={{ color: '#38bdf8' }}>{formatDate(selectedPayslipForModal.paymentDate)}</strong>
               </div>
             </div>
 
             {/* Earnings & Deductions Breakdown Tables */}
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
-              <div style={{ background: 'rgba(30, 41, 59, 0.45)', borderRadius: '10px', padding: '0.9rem', border: '1px solid rgba(255, 255, 255, 0.06)' }}>
-                <span style={{ fontSize: '0.74rem', fontWeight: 700, color: '#38bdf8', textTransform: 'uppercase', display: 'block', marginBottom: '0.5rem' }}>
+            <div className="form-grid-2-pro">
+              <div style={{ background: '#070b15', borderRadius: '14px', padding: '1rem', border: '1px solid rgba(56, 189, 248, 0.18)' }}>
+                <span style={{ fontSize: '0.74rem', fontWeight: 700, color: '#38bdf8', textTransform: 'uppercase', letterSpacing: '0.06em', display: 'block', marginBottom: '0.6rem' }}>
                   Earnings Component
                 </span>
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '0.35rem', fontSize: '0.82rem' }}>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '0.4rem', fontSize: '0.82rem' }}>
                   <div style={{ display: 'flex', justifyContent: 'space-between', color: '#cbd5e1' }}>
                     <span>Basic Salary</span>
                     <strong style={{ color: '#fff', fontFamily: 'monospace' }}>₹{(selectedPayslipForModal.basicSalary || 0).toLocaleString()}</strong>
@@ -5806,7 +5900,7 @@ CodeThrive Infotech • Confidential Personnel Archive
                     <strong style={{ color: '#fff', fontFamily: 'monospace' }}>₹{(selectedPayslipForModal.allowanceDetails?.hra || 0).toLocaleString()}</strong>
                   </div>
                   <div style={{ display: 'flex', justifyContent: 'space-between', color: '#cbd5e1' }}>
-                    <span>Travel & Conveyance</span>
+                    <span>Travel &amp; Conveyance</span>
                     <strong style={{ color: '#fff', fontFamily: 'monospace' }}>₹{(selectedPayslipForModal.allowanceDetails?.travel || 0).toLocaleString()}</strong>
                   </div>
                   <div style={{ display: 'flex', justifyContent: 'space-between', color: '#cbd5e1' }}>
@@ -5823,18 +5917,18 @@ CodeThrive Infotech • Confidential Personnel Archive
                       <strong style={{ fontFamily: 'monospace' }}>+₹{Number(selectedPayslipForModal.bonus).toLocaleString()}</strong>
                     </div>
                   )}
-                  <div style={{ display: 'flex', justifyContent: 'space-between', paddingTop: '0.45rem', marginTop: '0.35rem', borderTop: '1px solid rgba(255,255,255,0.08)', fontWeight: 700, color: '#fff' }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', paddingTop: '0.5rem', marginTop: '0.35rem', borderTop: '1px solid rgba(255,255,255,0.08)', fontWeight: 700, color: '#fff' }}>
                     <span>GROSS EARNINGS</span>
                     <span style={{ fontFamily: 'monospace', color: '#38bdf8' }}>₹{(selectedPayslipForModal.grossSalary || 0).toLocaleString()}</span>
                   </div>
                 </div>
               </div>
 
-              <div style={{ background: 'rgba(30, 41, 59, 0.45)', borderRadius: '10px', padding: '0.9rem', border: '1px solid rgba(255, 255, 255, 0.06)' }}>
-                <span style={{ fontSize: '0.74rem', fontWeight: 700, color: '#f87171', textTransform: 'uppercase', display: 'block', marginBottom: '0.5rem' }}>
+              <div style={{ background: '#070b15', borderRadius: '14px', padding: '1rem', border: '1px solid rgba(248, 113, 113, 0.2)' }}>
+                <span style={{ fontSize: '0.74rem', fontWeight: 700, color: '#f87171', textTransform: 'uppercase', letterSpacing: '0.06em', display: 'block', marginBottom: '0.6rem' }}>
                   Deductions Component
                 </span>
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '0.35rem', fontSize: '0.82rem' }}>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '0.4rem', fontSize: '0.82rem' }}>
                   <div style={{ display: 'flex', justifyContent: 'space-between', color: '#cbd5e1' }}>
                     <span>Provident Fund (PF)</span>
                     <strong style={{ color: '#f87171', fontFamily: 'monospace' }}>-₹{(selectedPayslipForModal.deductionDetails?.pf || 0).toLocaleString()}</strong>
@@ -5853,7 +5947,7 @@ CodeThrive Infotech • Confidential Personnel Archive
                       <strong style={{ fontFamily: 'monospace' }}>-₹{Number(selectedPayslipForModal.deductionDetails.leaveDeduction).toLocaleString()}</strong>
                     </div>
                   )}
-                  <div style={{ display: 'flex', justifyContent: 'space-between', paddingTop: '0.45rem', marginTop: '0.35rem', borderTop: '1px solid rgba(255,255,255,0.08)', fontWeight: 700, color: '#fff' }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', paddingTop: '0.5rem', marginTop: '0.35rem', borderTop: '1px solid rgba(255,255,255,0.08)', fontWeight: 700, color: '#fff' }}>
                     <span>TOTAL DEDUCTIONS</span>
                     <span style={{ fontFamily: 'monospace', color: '#f87171' }}>-₹{(selectedPayslipForModal.deductions || 0).toLocaleString()}</span>
                   </div>
@@ -5863,27 +5957,29 @@ CodeThrive Infotech • Confidential Personnel Archive
 
             {/* Net Salary Highlight Callout */}
             <div style={{
-              background: 'linear-gradient(135deg, rgba(16, 185, 129, 0.12) 0%, rgba(5, 150, 105, 0.12) 100%)',
+              background: 'linear-gradient(135deg, rgba(16, 185, 129, 0.12) 0%, rgba(5, 150, 105, 0.08) 100%)',
               border: '1px solid rgba(16, 185, 129, 0.35)',
-              borderRadius: '12px',
+              borderRadius: '14px',
               padding: '1rem 1.25rem',
               display: 'flex',
               justifyContent: 'space-between',
-              alignItems: 'center'
+              alignItems: 'center',
+              flexWrap: 'wrap',
+              gap: '0.75rem'
             }}>
               <div>
-                <span style={{ fontSize: '0.74rem', color: '#94a3b8', textTransform: 'uppercase', fontWeight: 600, display: 'block' }}>Net Take-Home Salary Disbursed</span>
-                <span style={{ fontSize: '1.4rem', fontWeight: 800, color: 'var(--success)', fontFamily: 'monospace' }}>
+                <span style={{ fontSize: '0.72rem', color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.06em', fontWeight: 700, display: 'block' }}>Net Take-Home Salary Disbursed</span>
+                <span style={{ fontSize: '1.45rem', fontWeight: 800, color: '#34d399', fontFamily: 'monospace' }}>
                   ₹{(selectedPayslipForModal.netPayable || 0).toLocaleString()}
                 </span>
               </div>
-              <span style={{ fontSize: '0.78rem', background: 'rgba(16, 185, 129, 0.25)', color: '#34d399', padding: '4px 10px', borderRadius: '8px', fontWeight: 700 }}>
+              <span style={{ fontSize: '0.76rem', background: 'rgba(16, 185, 129, 0.2)', border: '1px solid rgba(16, 185, 129, 0.35)', color: '#34d399', padding: '5px 11px', borderRadius: '8px', fontWeight: 700 }}>
                 Verified by CodeThrive Vault
               </span>
             </div>
 
             {/* Modal Footer Controls */}
-            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '0.75rem', marginTop: '0.5rem' }}>
+            <div className="modal-actions-footer" style={{ paddingTop: '0.9rem', marginTop: 0 }}>
               <button
                 type="button"
                 onClick={() => downloadSinglePayslipPDF(selectedPayslipForModal)}
@@ -5891,14 +5987,15 @@ CodeThrive Infotech • Confidential Personnel Archive
                   background: 'linear-gradient(135deg, #10b981 0%, #059669 100%)',
                   border: 'none',
                   color: '#ffffff',
-                  padding: '0.65rem 1.3rem',
-                  borderRadius: '10px',
+                  padding: '0.68rem 1.35rem',
+                  borderRadius: '12px',
                   fontSize: '0.86rem',
                   cursor: 'pointer',
                   display: 'inline-flex',
                   alignItems: 'center',
                   gap: '0.45rem',
-                  fontWeight: 700
+                  fontWeight: 700,
+                  boxShadow: '0 6px 18px rgba(16, 185, 129, 0.3)'
                 }}
               >
                 <Printer size={15} /> Download Official PDF
@@ -5908,20 +6005,18 @@ CodeThrive Infotech • Confidential Personnel Archive
         )}
       </Modal>
 
-      {/* Attendance Edit Modal — Clean, Compact & Perfectly Fitted */}
+      {/* Attendance Edit Modal — Unified Obsidian Theme */}
       <Modal
         isOpen={!!editingAttendanceRecord}
         onClose={() => setEditingAttendanceRecord(null)}
-        title={<><Clock size={18} style={{ marginRight: '0.5rem', color: '#38bdf8' }} /> Edit Attendance — {employee?.fullName}</>}
+        title={<><Clock size={18} style={{ color: '#38bdf8' }} /> Edit Attendance — {employee?.fullName}</>}
       >
-        <form onSubmit={handleSaveAttendanceRectification} style={{ display: 'flex', flexDirection: 'column', gap: '0.9rem', maxHeight: '72vh', overflowY: 'auto', paddingRight: '4px' }}>
-          <div className="form-grid-2" style={{ gap: '0.85rem' }}>
+        <form onSubmit={handleSaveAttendanceRectification} className="exec-modal-form" style={{ maxHeight: '72vh', overflowY: 'auto', paddingRight: '4px' }}>
+          <div className="form-grid-2-pro">
             <div className="form-field">
-              <label style={{ color: '#38bdf8', fontWeight: 600, fontSize: '0.82rem', marginBottom: '0.3rem', display: 'block' }}>
-                Attendance Date (DD/MM/YYYY) *
-              </label>
+              <label className="form-label-pro">Attendance Date (DD/MM/YYYY) *</label>
               <DateInput 
-                className="input-box" 
+                className="input-field-pro" 
                 value={rectifyForm.date} 
                 onChange={e => handleRectifyDateChange(e.target.value)} 
                 required 
@@ -5929,14 +6024,11 @@ CodeThrive Infotech • Confidential Personnel Archive
             </div>
 
             <div className="form-field">
-              <label style={{ color: '#38bdf8', fontWeight: 600, fontSize: '0.82rem', marginBottom: '0.3rem', display: 'block' }}>
-                Attendance Status *
-              </label>
+              <label className="form-label-pro">Attendance Status *</label>
               <select 
-                className="input-box" 
+                className="input-field-pro" 
                 value={rectifyForm.status} 
                 onChange={e => handleRectifyStatusChange(e.target.value)}
-                style={{ height: '42px', fontSize: '0.86rem' }}
               >
                 <option value="Present">Present (Full Day Approved)</option>
                 <option value="Work From Home">Work From Home (WFH)</option>
@@ -5952,73 +6044,65 @@ CodeThrive Infotech • Confidential Personnel Archive
             </div>
           </div>
 
-          <div className="form-grid-2" style={{ gap: '0.85rem' }}>
+          <div className="form-grid-2-pro">
             <div className="form-field">
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.3rem' }}>
-                <label style={{ fontWeight: 600, fontSize: '0.82rem', color: '#cbd5e1' }}>Check-In Time</label>
-                <span style={{ fontSize: '0.7rem', color: '#94a3b8' }}>Std: 09:30 AM</span>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                <label className="form-label-pro">Check-In Time</label>
+                <span style={{ fontSize: '0.7rem', color: '#64748b' }}>Std: 09:30 AM</span>
               </div>
               <input 
                 type="time" 
-                className="input-box" 
+                className="input-field-pro" 
                 value={rectifyForm.inTime} 
                 onChange={e => setRectifyForm({ ...rectifyForm, inTime: e.target.value })} 
-                style={{ height: '40px', fontSize: '0.86rem' }}
               />
             </div>
 
             <div className="form-field">
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.3rem' }}>
-                <label style={{ fontWeight: 600, fontSize: '0.82rem', color: '#cbd5e1' }}>Check-Out Time</label>
-                <span style={{ fontSize: '0.7rem', color: '#94a3b8' }}>Std: 06:30 PM</span>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                <label className="form-label-pro">Check-Out Time</label>
+                <span style={{ fontSize: '0.7rem', color: '#64748b' }}>Std: 06:30 PM</span>
               </div>
               <input 
                 type="time" 
-                className="input-box" 
+                className="input-field-pro" 
                 value={rectifyForm.outTime} 
                 onChange={e => setRectifyForm({ ...rectifyForm, outTime: e.target.value })} 
-                style={{ height: '40px', fontSize: '0.86rem' }}
               />
             </div>
           </div>
 
           {/* Break & Lunch Durations */}
-          <div className="form-grid-2" style={{ gap: '0.85rem' }}>
+          <div className="form-grid-2-pro">
             <div className="form-field">
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.3rem' }}>
-                <label style={{ fontWeight: 600, fontSize: '0.82rem', color: '#fbbf24', display: 'flex', alignItems: 'center', gap: '0.3rem' }}>
-                  ☕ Break Duration (Mins)
-                </label>
-                <span style={{ fontSize: '0.7rem', color: '#fbbf24' }}>Refreshment</span>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                <label className="form-label-pro" style={{ color: '#fbbf24' }}>Break Duration (Mins)</label>
+                <span style={{ fontSize: '0.7rem', color: '#94a3b8' }}>Refreshment</span>
               </div>
               <input 
                 type="number" 
                 min="0"
                 max="300"
-                className="input-box" 
+                className="input-field-pro" 
                 placeholder="e.g. 30"
                 value={rectifyForm.breakMinutes} 
                 onChange={e => setRectifyForm({ ...rectifyForm, breakMinutes: e.target.value })} 
-                style={{ height: '40px', fontSize: '0.86rem' }}
               />
             </div>
 
             <div className="form-field">
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.3rem' }}>
-                <label style={{ fontWeight: 600, fontSize: '0.82rem', color: '#60a5fa', display: 'flex', alignItems: 'center', gap: '0.3rem' }}>
-                  🍽️ Lunch Duration (Mins)
-                </label>
-                <span style={{ fontSize: '0.7rem', color: '#60a5fa' }}>Lunch Break</span>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                <label className="form-label-pro" style={{ color: '#38bdf8' }}>Lunch Duration (Mins)</label>
+                <span style={{ fontSize: '0.7rem', color: '#94a3b8' }}>Lunch Break</span>
               </div>
               <input 
                 type="number" 
                 min="0"
                 max="300"
-                className="input-box" 
+                className="input-field-pro" 
                 placeholder="e.g. 60"
                 value={rectifyForm.lunchMinutes} 
                 onChange={e => setRectifyForm({ ...rectifyForm, lunchMinutes: e.target.value })} 
-                style={{ height: '40px', fontSize: '0.86rem' }}
               />
             </div>
           </div>
@@ -6038,10 +6122,11 @@ CodeThrive Infotech • Confidential Personnel Archive
             const netM = netMin % 60;
             return (
               <div style={{
-                background: 'linear-gradient(135deg, rgba(15, 23, 42, 0.8), rgba(30, 41, 59, 0.7))',
-                border: '1px solid rgba(56, 189, 248, 0.3)',
-                borderRadius: '10px',
-                padding: '0.65rem 0.95rem',
+                background: '#070b15',
+                border: '1px solid rgba(56, 189, 248, 0.25)',
+                borderLeft: '3px solid #38bdf8',
+                borderRadius: '12px',
+                padding: '0.75rem 1rem',
                 fontSize: '0.82rem',
                 color: '#cbd5e1',
                 display: 'flex',
@@ -6059,57 +6144,38 @@ CodeThrive Infotech • Confidential Personnel Archive
           })()}
 
           <div className="form-field">
-            <label style={{ fontWeight: 600, fontSize: '0.82rem', color: '#cbd5e1', marginBottom: '0.3rem', display: 'block' }}>
-              Remarks / Reason (Optional)
-            </label>
+            <label className="form-label-pro">Remarks / Reason (Optional)</label>
             <input 
               type="text" 
               placeholder="e.g. Timing adjustment approved by management" 
-              className="input-box" 
+              className="input-field-pro" 
               value={rectifyForm.reason} 
               onChange={e => setRectifyForm({ ...rectifyForm, reason: e.target.value })} 
-              style={{ height: '40px', fontSize: '0.86rem' }}
             />
           </div>
 
-          {/* Sticky Modal Action Footer with Guaranteed Visibility */}
-          <div style={{
+          {/* Sticky Modal Action Footer */}
+          <div className="modal-actions-footer" style={{
             position: 'sticky',
             bottom: 0,
-            background: 'rgba(15, 23, 42, 0.98)',
-            backdropFilter: 'blur(8px)',
-            display: 'flex',
-            justifyContent: 'flex-end',
-            gap: '0.75rem',
-            paddingTop: '0.75rem',
+            background: '#080d1a',
+            paddingTop: '0.85rem',
             paddingBottom: '0.25rem',
-            borderTop: '1px solid rgba(255, 255, 255, 0.1)',
+            marginTop: 0,
             zIndex: 10
           }}>
             <button 
               type="button" 
-              className="btn btn-outline" 
+              className="btn-secondary-pro" 
               onClick={() => setEditingAttendanceRecord(null)}
-              style={{ padding: '0.55rem 1.1rem', fontSize: '0.84rem', cursor: 'pointer' }}
             >
               Cancel
             </button>
             <button 
               type="submit" 
-              className="btn btn-primary" 
+              className="btn-primary-pro" 
               disabled={isSavingAttendanceRectification}
-              style={{
-                background: 'linear-gradient(135deg, #0284c7 0%, #0369a1 100%)',
-                boxShadow: '0 4px 14px rgba(2, 132, 199, 0.4)',
-                border: 'none',
-                padding: '0.55rem 1.4rem',
-                fontSize: '0.84rem',
-                fontWeight: 700,
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '0.45rem',
-                cursor: 'pointer'
-              }}
+              style={{ display: 'inline-flex', alignItems: 'center', gap: '0.45rem' }}
             >
               <Save size={15} /> {isSavingAttendanceRectification ? 'Saving...' : 'Save Attendance Record'}
             </button>

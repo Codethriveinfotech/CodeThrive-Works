@@ -687,14 +687,14 @@ const AdminLeave = () => {
             <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem' }}>
               <div style={{
                 width: '32px',
-                height: '32px',
-                borderRadius: '8px',
-                background: 'linear-gradient(135deg, rgba(99, 102, 241, 0.2), rgba(168, 85, 247, 0.2))',
-                border: '1px solid rgba(99, 102, 241, 0.4)',
+                height: '34px',
+                borderRadius: '9px',
+                background: 'linear-gradient(135deg, rgba(56, 189, 248, 0.18), rgba(99, 102, 241, 0.18))',
+                border: '1px solid rgba(56, 189, 248, 0.35)',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
-                color: '#818cf8'
+                color: '#38bdf8'
               }}>
                 <Quote size={17} />
               </div>
@@ -715,19 +715,19 @@ const AdminLeave = () => {
               display: 'grid', 
               gridTemplateColumns: 'repeat(auto-fit, minmax(130px, 1fr))', 
               gap: '0.75rem', 
-              background: 'linear-gradient(135deg, rgba(30, 41, 59, 0.5), rgba(15, 23, 42, 0.75))', 
-              padding: '0.9rem 1.1rem', 
-              borderRadius: '12px', 
+              background: '#070b15', 
+              padding: '0.95rem 1.1rem', 
+              borderRadius: '14px', 
               border: '1px solid rgba(255, 255, 255, 0.08)' 
             }}>
               <div>
                 <span style={{ fontSize: '0.7rem', color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.05em', display: 'flex', alignItems: 'center', gap: '0.35rem' }}>
-                  <User size={11} style={{ color: '#60a5fa' }} /> Staff Member
+                  <User size={11} style={{ color: '#38bdf8' }} /> Staff Member
                 </span>
                 <div style={{ fontWeight: 700, color: '#f8fafc', fontSize: '0.9rem', marginTop: '3px' }}>
                   {readingReasonModal.employee?.fullName || 'Employee'}
                 </div>
-                <span style={{ fontSize: '0.74rem', color: '#818cf8', fontFamily: 'monospace' }}>
+                <span style={{ fontSize: '0.74rem', color: '#38bdf8', fontFamily: 'monospace', fontWeight: 600 }}>
                   {readingReasonModal.employee?.employeeId || readingReasonModal.employeeId}
                 </span>
               </div>
@@ -743,7 +743,7 @@ const AdminLeave = () => {
 
               <div>
                 <span style={{ fontSize: '0.7rem', color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.05em', display: 'flex', alignItems: 'center', gap: '0.35rem' }}>
-                  <Calendar size={11} style={{ color: '#a78bfa' }} /> Period
+                  <Calendar size={11} style={{ color: '#38bdf8' }} /> Period
                 </span>
                 <div style={{ fontWeight: 600, color: '#f8fafc', fontSize: '0.86rem', marginTop: '3px' }}>
                   {fmtLeaveDate(readingReasonModal.startDate)} <span style={{ color: '#94a3b8' }}>→</span> {fmtLeaveDate(readingReasonModal.endDate)}
@@ -763,8 +763,8 @@ const AdminLeave = () => {
             {/* Quotation Statement Card */}
             <div>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.45rem' }}>
-                <span style={{ fontSize: '0.82rem', fontWeight: 600, color: '#cbd5e1' }}>
-                  Employee Statement & Justification
+                <span style={{ fontSize: '0.78rem', fontWeight: 700, color: '#38bdf8', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
+                  Employee Statement &amp; Justification
                 </span>
                 <span style={{ fontSize: '0.72rem', color: '#64748b' }}>
                   Full submitted remark
@@ -773,19 +773,18 @@ const AdminLeave = () => {
 
               <div style={{
                 position: 'relative',
-                background: 'linear-gradient(135deg, rgba(15, 23, 42, 0.85), rgba(30, 41, 59, 0.65))',
-                border: '1px solid rgba(99, 102, 241, 0.28)',
-                borderLeft: '4px solid #6366f1',
-                borderRadius: '12px',
-                padding: '1.2rem 1.4rem',
-                boxShadow: '0 10px 28px rgba(0, 0, 0, 0.4)',
+                background: '#070b15',
+                border: '1px solid rgba(56, 189, 248, 0.22)',
+                borderLeft: '3px solid #38bdf8',
+                borderRadius: '14px',
+                padding: '1.15rem 1.35rem',
                 overflow: 'hidden'
               }}>
-                <Quote size={48} style={{
+                <Quote size={46} style={{
                   position: 'absolute',
                   top: '10px',
                   right: '14px',
-                  color: 'rgba(99, 102, 241, 0.08)',
+                  color: 'rgba(56, 189, 248, 0.08)',
                   pointerEvents: 'none'
                 }} />
 
@@ -804,20 +803,11 @@ const AdminLeave = () => {
             </div>
 
             {/* Modal Actions */}
-            <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: '0.5rem', paddingTop: '0.75rem', borderTop: '1px solid rgba(255, 255, 255, 0.06)' }}>
+            <div className="modal-actions-footer" style={{ paddingTop: '0.85rem', marginTop: 0 }}>
               <button 
                 type="button" 
-                className="btn btn-outline" 
-                onClick={() => setReadingReasonModal(null)} 
-                style={{ 
-                  padding: '0.55rem 1.5rem', 
-                  fontSize: '0.88rem',
-                  fontWeight: 600,
-                  borderRadius: '9px',
-                  borderColor: 'rgba(99, 102, 241, 0.35)',
-                  background: 'rgba(99, 102, 241, 0.08)',
-                  color: '#e2e8f0'
-                }}
+                className="btn-secondary-pro" 
+                onClick={() => setReadingReasonModal(null)}
               >
                 Close Statement
               </button>

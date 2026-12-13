@@ -6,7 +6,7 @@ import {
   Search, Filter, User, Briefcase, Eye, Building2,
   UserCheck, X, UserPlus, Mail, Phone,
   ShieldCheck, KeyRound, EyeOff, Loader2, Download,
-  CheckCircle2, XCircle, Bell
+  CheckCircle2, XCircle, Bell, BadgeCheck, Lock
 } from 'lucide-react';
 import Card from '../components/common/Card';
 import DataTable from '../components/common/DataTable';
@@ -643,19 +643,19 @@ const Employees = () => {
         </Card>
       </div>
 
-      {/* Register New Employee Modal - Exact same fields & order as Register.jsx */}
+      {/* Register New Employee Modal - Exact 2-column layout, fields, icons & placeholders matching Register.jsx */}
       {showAddModal && (
         <div className="workspace-360-overlay" onClick={() => setShowAddModal(false)}>
-          <div className="admin-modal-box" onClick={e => e.stopPropagation()} style={{ maxWidth: '620px' }}>
+          <div className="admin-modal-box" onClick={e => e.stopPropagation()} style={{ maxWidth: '720px' }}>
             <div className="admin-modal-header">
               <div className="admin-modal-title-group">
                 <div className="admin-modal-icon-badge">
-                  <UserPlus size={22} />
+                  <UserPlus size={21} />
                 </div>
                 <div>
                   <h3 className="admin-modal-title">Register New Employee</h3>
                   <p className="admin-modal-subtitle">
-                    Create credentials and profile in the exact registration order
+                    Create portal credentials and official workspace profile
                   </p>
                 </div>
               </div>
@@ -671,13 +671,13 @@ const Employees = () => {
 
             {regError && (
               <div style={{ 
-                margin: '1rem 0 0.5rem 0', 
+                margin: '0 0 1rem 0', 
                 padding: '0.75rem 1rem', 
                 background: 'rgba(239, 68, 68, 0.1)', 
-                border: '1px solid rgba(239, 68, 68, 0.3)', 
+                border: '1px solid rgba(239, 68, 68, 0.35)', 
                 borderRadius: '10px', 
-                color: '#f87171', 
-                fontSize: '0.85rem' 
+                color: '#fca5a5', 
+                fontSize: '0.84rem' 
               }}>
                 {regError}
               </div>
@@ -685,121 +685,139 @@ const Employees = () => {
 
             {regSuccess && (
               <div style={{ 
-                margin: '1rem 0 0.5rem 0', 
+                margin: '0 0 1rem 0', 
                 padding: '0.75rem 1rem', 
-                background: 'rgba(16, 185, 129, 0.1)', 
-                border: '1px solid rgba(16, 185, 129, 0.3)', 
+                background: 'rgba(16, 185, 129, 0.12)', 
+                border: '1px solid rgba(16, 185, 129, 0.35)', 
                 borderRadius: '10px', 
                 color: '#34d399', 
-                fontSize: '0.85rem' 
+                fontSize: '0.84rem' 
               }}>
                 {regSuccess}
               </div>
             )}
 
-            <form onSubmit={handleRegisterNewEmployee} className="reg-emp-grid" style={{ marginTop: '1rem' }}>
+            <form onSubmit={handleRegisterNewEmployee} className="reg-emp-grid">
               {/* 1. Full Name * */}
-              <div className="reg-emp-field" style={{ gridColumn: '1 / -1' }}>
+              <div className="reg-emp-field">
                 <label className="reg-emp-label">
-                  <User size={13} className="reg-emp-label-icon" /> Full Name <span className="reg-emp-req">*</span>
+                  Full Name <span className="reg-emp-req">*</span>
                 </label>
-                <input 
-                  type="text" 
-                  required 
-                  placeholder="" 
-                  className="reg-emp-input" 
-                  value={newEmpData.fullName} 
-                  onChange={e => setNewEmpData({...newEmpData, fullName: e.target.value})} 
-                />
+                <div className="reg-emp-input-wrap">
+                  <User size={15} className="reg-emp-input-icon" />
+                  <input 
+                    type="text" 
+                    required 
+                    placeholder="Full Name" 
+                    className="reg-emp-input" 
+                    value={newEmpData.fullName} 
+                    onChange={e => setNewEmpData({...newEmpData, fullName: e.target.value})} 
+                  />
+                </div>
               </div>
 
               {/* 2. Employee ID * */}
-              <div className="reg-emp-field" style={{ gridColumn: '1 / -1' }}>
+              <div className="reg-emp-field">
                 <label className="reg-emp-label">
-                  <ShieldCheck size={13} className="reg-emp-label-icon" /> Employee ID <span className="reg-emp-req">*</span>
+                  Employee ID <span className="reg-emp-req">*</span>
                 </label>
-                <input 
-                  type="text" 
-                  required 
-                  placeholder="" 
-                  className="reg-emp-input" 
-                  value={newEmpData.employeeId} 
-                  onChange={e => setNewEmpData({...newEmpData, employeeId: e.target.value})} 
-                />
+                <div className="reg-emp-input-wrap">
+                  <BadgeCheck size={15} className="reg-emp-input-icon" />
+                  <input 
+                    type="text" 
+                    required 
+                    placeholder="e.g. CTI-2026-001" 
+                    className="reg-emp-input" 
+                    value={newEmpData.employeeId} 
+                    onChange={e => setNewEmpData({...newEmpData, employeeId: e.target.value})} 
+                  />
+                </div>
               </div>
 
               {/* 3. Department * */}
-              <div className="reg-emp-field" style={{ gridColumn: '1 / -1' }}>
+              <div className="reg-emp-field">
                 <label className="reg-emp-label">
-                  <Building2 size={13} className="reg-emp-label-icon" /> Department <span className="reg-emp-req">*</span>
+                  Department <span className="reg-emp-req">*</span>
                 </label>
-                <input 
-                  type="text" 
-                  required
-                  placeholder="" 
-                  className="reg-emp-input" 
-                  value={newEmpData.department} 
-                  onChange={e => setNewEmpData({...newEmpData, department: e.target.value})} 
-                />
+                <div className="reg-emp-input-wrap">
+                  <Building2 size={15} className="reg-emp-input-icon" />
+                  <input 
+                    type="text" 
+                    required
+                    placeholder="e.g. Engineering" 
+                    className="reg-emp-input" 
+                    value={newEmpData.department} 
+                    onChange={e => setNewEmpData({...newEmpData, department: e.target.value})} 
+                  />
+                </div>
               </div>
 
               {/* 4. Designation * */}
-              <div className="reg-emp-field" style={{ gridColumn: '1 / -1' }}>
-                <label className="reg-emp-label">
-                  <Briefcase size={13} className="reg-emp-label-icon" /> Designation <span className="reg-emp-req">*</span>
-                </label>
-                <input 
-                  type="text" 
-                  required
-                  placeholder="" 
-                  className="reg-emp-input" 
-                  value={newEmpData.designation} 
-                  onChange={e => setNewEmpData({...newEmpData, designation: e.target.value})} 
-                />
-              </div>
-
-              {/* 4. Email ID * */}
-              <div className="reg-emp-field" style={{ gridColumn: '1 / -1' }}>
-                <label className="reg-emp-label">
-                  <Mail size={13} className="reg-emp-label-icon" /> Email ID <span className="reg-emp-req">*</span>
-                </label>
-                <input 
-                  type="email" 
-                  required 
-                  placeholder="" 
-                  className="reg-emp-input" 
-                  value={newEmpData.emailId} 
-                  onChange={e => setNewEmpData({...newEmpData, emailId: e.target.value})} 
-                />
-              </div>
-
-              {/* 5. Phone Number * */}
-              <div className="reg-emp-field" style={{ gridColumn: '1 / -1' }}>
-                <label className="reg-emp-label">
-                  <Phone size={13} className="reg-emp-label-icon" /> Phone Number <span className="reg-emp-req">*</span>
-                </label>
-                <input 
-                  type="tel" 
-                  required
-                  placeholder="" 
-                  className="reg-emp-input" 
-                  value={newEmpData.phoneNumber} 
-                  onChange={e => setNewEmpData({...newEmpData, phoneNumber: e.target.value})} 
-                />
-              </div>
-
-              {/* 6. Create Password * */}
               <div className="reg-emp-field">
                 <label className="reg-emp-label">
-                  <KeyRound size={13} className="reg-emp-label-icon" /> Create Password <span className="reg-emp-req">*</span>
+                  Designation <span className="reg-emp-req">*</span>
                 </label>
                 <div className="reg-emp-input-wrap">
+                  <Briefcase size={15} className="reg-emp-input-icon" />
+                  <input 
+                    type="text" 
+                    required
+                    placeholder="e.g. Software Developer" 
+                    className="reg-emp-input" 
+                    value={newEmpData.designation} 
+                    onChange={e => setNewEmpData({...newEmpData, designation: e.target.value})} 
+                  />
+                </div>
+              </div>
+
+              {/* 5. Email ID * */}
+              <div className="reg-emp-field">
+                <label className="reg-emp-label">
+                  Email ID <span className="reg-emp-req">*</span>
+                </label>
+                <div className="reg-emp-input-wrap">
+                  <Mail size={15} className="reg-emp-input-icon" />
+                  <input 
+                    type="email" 
+                    required 
+                    placeholder="name@codethrive.com" 
+                    className="reg-emp-input" 
+                    value={newEmpData.emailId} 
+                    onChange={e => setNewEmpData({...newEmpData, emailId: e.target.value})} 
+                  />
+                </div>
+              </div>
+
+              {/* 6. Phone Number * */}
+              <div className="reg-emp-field">
+                <label className="reg-emp-label">
+                  Phone Number <span className="reg-emp-req">*</span>
+                </label>
+                <div className="reg-emp-input-wrap">
+                  <Phone size={15} className="reg-emp-input-icon" />
+                  <input 
+                    type="tel" 
+                    required
+                    placeholder="+91 98765 43210" 
+                    className="reg-emp-input" 
+                    value={newEmpData.phoneNumber} 
+                    onChange={e => setNewEmpData({...newEmpData, phoneNumber: e.target.value})} 
+                  />
+                </div>
+              </div>
+
+              {/* 7. Create Password * */}
+              <div className="reg-emp-field">
+                <label className="reg-emp-label">
+                  Create Password <span className="reg-emp-req">*</span>
+                </label>
+                <div className="reg-emp-input-wrap">
+                  <Lock size={15} className="reg-emp-input-icon" />
                   <input 
                     type={showPassword ? "text" : "password"} 
                     required
-                    placeholder="Enter password" 
-                    className="reg-emp-input" 
-                    style={{ paddingRight: '2.5rem' }}
+                    placeholder="Min. 8 chars + symbol" 
+                    className="reg-emp-input reg-emp-input--pwd" 
                     value={newEmpData.password} 
                     onChange={e => setNewEmpData({...newEmpData, password: e.target.value})} 
                   />
@@ -815,18 +833,18 @@ const Employees = () => {
                 </div>
               </div>
 
-              {/* 7. Confirm Password * */}
+              {/* 8. Confirm Password * */}
               <div className="reg-emp-field">
                 <label className="reg-emp-label">
-                  <KeyRound size={13} className="reg-emp-label-icon" /> Confirm Password <span className="reg-emp-req">*</span>
+                  Confirm Password <span className="reg-emp-req">*</span>
                 </label>
                 <div className="reg-emp-input-wrap">
+                  <ShieldCheck size={15} className="reg-emp-input-icon" />
                   <input 
                     type={showConfirmPassword ? "text" : "password"} 
                     required
                     placeholder="Re-enter password" 
-                    className="reg-emp-input" 
-                    style={{ paddingRight: '2.5rem' }}
+                    className="reg-emp-input reg-emp-input--pwd" 
                     value={newEmpData.confirmPassword} 
                     onChange={e => setNewEmpData({...newEmpData, confirmPassword: e.target.value})} 
                   />
@@ -877,17 +895,17 @@ const Employees = () => {
       {/* New Registration Requests Modal */}
       {showRequestsModal && (
         <div className="workspace-360-overlay" onClick={() => setShowRequestsModal(false)}>
-          <div className="admin-modal-box" onClick={e => e.stopPropagation()} style={{ maxWidth: '680px', width: '92%' }}>
+          <div className="admin-modal-box" onClick={e => e.stopPropagation()} style={{ maxWidth: '700px', width: '92%' }}>
             <div className="admin-modal-header">
               <div className="admin-modal-title-group">
-                <div className="admin-modal-icon-badge" style={{ background: 'rgba(245, 158, 11, 0.18)', color: '#fbbf24' }}>
+                <div className="admin-modal-icon-badge" style={{ background: 'linear-gradient(135deg, rgba(245, 158, 11, 0.2), rgba(217, 119, 6, 0.14))', border: '1px solid rgba(245, 158, 11, 0.38)', color: '#fbbf24', boxShadow: '0 0 18px rgba(245, 158, 11, 0.16)' }}>
                   <Bell size={20} />
                 </div>
                 <div>
-                  <h2 style={{ margin: 0, fontSize: '1.15rem', color: '#f8fafc' }}>
+                  <h2 className="admin-modal-title" style={{ fontSize: '1.15rem' }}>
                     New Employee Registration Requests
                   </h2>
-                  <p style={{ margin: '2px 0 0 0', fontSize: '0.8rem', color: '#94a3b8' }}>
+                  <p className="admin-modal-subtitle">
                     Review newly registered employee accounts and approve or reject portal access.
                   </p>
                 </div>
@@ -902,19 +920,19 @@ const Employees = () => {
               </button>
             </div>
 
-            <div style={{ padding: '1.25rem', maxHeight: '65vh', overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
+            <div style={{ maxHeight: '62vh', overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: '0.85rem', paddingRight: '0.2rem' }}>
               {pendingRegistrations.length === 0 ? (
                 <div style={{
-                  padding: '2.5rem 1rem',
+                  padding: '2.5rem 1.25rem',
                   textAlign: 'center',
                   color: '#94a3b8',
-                  background: 'rgba(15, 23, 42, 0.45)',
+                  background: '#070b15',
                   borderRadius: '14px',
-                  border: '1px solid rgba(255, 255, 255, 0.06)'
+                  border: '1px solid rgba(56, 189, 248, 0.15)'
                 }}>
-                  <CheckCircle2 size={34} color="#10b981" style={{ margin: '0 auto 0.6rem auto', display: 'block', opacity: 0.85 }} />
-                  <div style={{ fontWeight: 700, fontSize: '0.96rem', color: '#f1f5f9' }}>No Pending Registration Requests</div>
-                  <div style={{ fontSize: '0.8rem', marginTop: '4px' }}>All employee registration requests have been reviewed.</div>
+                  <CheckCircle2 size={34} color="#34d399" style={{ margin: '0 auto 0.65rem auto', display: 'block', opacity: 0.9 }} />
+                  <div style={{ fontWeight: 700, fontSize: '0.96rem', color: '#f8fafc' }}>No Pending Registration Requests</div>
+                  <div style={{ fontSize: '0.82rem', marginTop: '4px', color: '#64748b' }}>All employee registration requests have been reviewed.</div>
                 </div>
               ) : (
                 pendingRegistrations.map(emp => {
@@ -924,10 +942,11 @@ const Employees = () => {
                     <div
                       key={empId}
                       style={{
-                        background: 'rgba(15, 23, 42, 0.78)',
-                        border: '1px solid rgba(245, 158, 11, 0.35)',
-                        borderRadius: '12px',
-                        padding: '0.95rem 1.1rem',
+                        background: '#070b15',
+                        border: '1px solid rgba(56, 189, 248, 0.22)',
+                        borderLeft: '3px solid #f59e0b',
+                        borderRadius: '14px',
+                        padding: '1rem 1.15rem',
                         display: 'flex',
                         justifyContent: 'space-between',
                         alignItems: 'center',
@@ -945,18 +964,18 @@ const Employees = () => {
                               {emp.fullName}
                             </span>
                             <span style={{
-                              fontSize: '0.74rem',
+                              fontSize: '0.73rem',
                               fontWeight: 700,
-                              color: '#a5b4fc',
-                              background: 'rgba(99, 102, 241, 0.16)',
-                              border: '1px solid rgba(99, 102, 241, 0.3)',
-                              padding: '1px 8px',
+                              color: '#38bdf8',
+                              background: 'rgba(56, 189, 248, 0.12)',
+                              border: '1px solid rgba(56, 189, 248, 0.28)',
+                              padding: '2px 8px',
                               borderRadius: '6px'
                             }}>
                               {emp.employeeId}
                             </span>
                           </div>
-                          <div style={{ fontSize: '0.78rem', color: '#94a3b8', marginTop: '3px' }}>
+                          <div style={{ fontSize: '0.78rem', color: '#94a3b8', marginTop: '4px' }}>
                             {emp.designation || 'Employee'} &bull; {emp.personalEmailAddress || emp.email || '-'} &bull; {emp.personalPhoneNumber || emp.phoneNumber || '-'}
                           </div>
                         </div>
@@ -968,7 +987,7 @@ const Employees = () => {
                           disabled={isBusy}
                           onClick={() => handleApproveRegistration(emp)}
                           style={{
-                            padding: '0.48rem 0.95rem',
+                            padding: '0.5rem 1rem',
                             borderRadius: '10px',
                             fontSize: '0.8rem',
                             fontWeight: 700,
@@ -979,7 +998,7 @@ const Employees = () => {
                             background: 'linear-gradient(135deg, #10b981, #059669)',
                             border: 'none',
                             color: '#ffffff',
-                            boxShadow: '0 4px 12px rgba(16, 185, 129, 0.35)'
+                            boxShadow: '0 4px 12px rgba(16, 185, 129, 0.3)'
                           }}
                         >
                           <CheckCircle2 size={14} /> {isBusy ? 'Approving...' : 'Approve'}
@@ -989,7 +1008,7 @@ const Employees = () => {
                           disabled={isBusy}
                           onClick={() => setRejectConfirm({ isOpen: true, employee: emp })}
                           style={{
-                            padding: '0.48rem 0.95rem',
+                            padding: '0.5rem 1rem',
                             borderRadius: '10px',
                             fontSize: '0.8rem',
                             fontWeight: 700,
@@ -997,8 +1016,8 @@ const Employees = () => {
                             display: 'inline-flex',
                             alignItems: 'center',
                             gap: '0.4rem',
-                            background: 'rgba(239, 68, 68, 0.16)',
-                            border: '1px solid rgba(239, 68, 68, 0.45)',
+                            background: 'rgba(239, 68, 68, 0.14)',
+                            border: '1px solid rgba(239, 68, 68, 0.4)',
                             color: '#fca5a5'
                           }}
                         >

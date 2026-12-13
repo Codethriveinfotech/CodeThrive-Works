@@ -76,18 +76,36 @@ exports.updateTaskProgress = async (req, res) => {
     const prevProgress = task.progressPercentage;
     const prevStatus = task.status;
 
-    if (progressPercentage !== undefined) task.progressPercentage = progressPercentage;
-    if (status !== undefined) task.status = status;
+    let nextProgress = progressPercentage !== undefined ? Number(progressPercentage) : task.progressPercentage;
+    let nextStatus = status !== undefined ? status : task.status;
+
+    if (status === 'Completed' || nextProgress >= 100) {
+      nextStatus = 'Completed';
+      nextProgress = 100;
+    } else if (nextProgress > 0 && nextProgress < 100) {
+      nextStatus = 'In Progress';
+    } else if (status === 'In Progress' && (nextProgress <= 0 || nextProgress >= 100)) {
+      nextStatus = 'In Progress';
+      nextProgress = 50;
+    } else if (status === 'Pending' || nextProgress <= 0) {
+      nextStatus = 'Pending';
+      nextProgress = 0;
+    }
+
+    task.progressPercentage = Math.max(0, Math.min(100, Number(nextProgress) || 0));
+    task.status = nextStatus;
 
     await task.save();
+    await task.populate('assignedTo', 'employeeId name fullName');
+    await task.populate('assignedBy', 'name email');
 
     // Log the change safely
     try {
-      if (prevProgress !== progressPercentage) {
-        await logActivity(task._id, req.user._id, 'Progress Updated', `${prevProgress}%`, `${progressPercentage}%`, comment);
+      if (prevProgress !== task.progressPercentage) {
+        await logActivity(task._id, req.user._id, 'Progress Updated', `${prevProgress}%`, `${task.progressPercentage}%`, comment);
       }
-      if (prevStatus !== status) {
-        await logActivity(task._id, req.user._id, 'Status Changed', prevStatus, status, comment);
+      if (prevStatus !== task.status) {
+        await logActivity(task._id, req.user._id, 'Status Changed', prevStatus, task.status, comment);
       }
     } catch (logErr) {
       console.warn('Task activity log skipped:', logErr.message);

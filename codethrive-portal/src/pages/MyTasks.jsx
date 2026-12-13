@@ -197,14 +197,17 @@ const MyTasks = () => {
     e.preventDefault();
     if (!selectedTask) return;
 
+    let apiTask = null;
     try {
-      await api.put(`/tasks/${selectedTask._id}/progress`, updateData).catch(() => null);
+      const res = await api.put(`/tasks/${selectedTask._id}/progress`, updateData).catch(() => null);
+      apiTask = res?.data?.data || null;
     } catch (e) {}
 
     const updatedTask = {
       ...selectedTask,
-      progressPercentage: updateData.progressPercentage,
-      status: updateData.status,
+      ...(apiTask || {}),
+      progressPercentage: apiTask?.progressPercentage ?? updateData.progressPercentage,
+      status: apiTask?.status || updateData.status,
       lastUpdated: new Date().toISOString()
     };
 
@@ -212,13 +215,19 @@ const MyTasks = () => {
 
     // Update shared tasks storage so Admin sees the progress in real-time
     const sharedTasks = JSON.parse(localStorage.getItem('cti_shared_tasks') || '[]');
-    const updatedShared = sharedTasks.map(t => (t._id === selectedTask._id || t.taskId === selectedTask.taskId) ? updatedTask : t);
+    const existsInShared = sharedTasks.some(t => t._id === selectedTask._id || t.taskId === selectedTask.taskId);
+    const updatedShared = existsInShared
+      ? sharedTasks.map(t => (t._id === selectedTask._id || t.taskId === selectedTask.taskId) ? updatedTask : t)
+      : [updatedTask, ...sharedTasks];
     localStorage.setItem('cti_shared_tasks', JSON.stringify(updatedShared));
 
     const empIdKey = user?._id || user?.id || user?.employeeId;
     if (empIdKey) {
       const localCached = JSON.parse(localStorage.getItem(`cti_tasks_${empIdKey}`) || '[]');
-      const updatedLocal = localCached.map(t => (t._id === selectedTask._id || t.taskId === selectedTask.taskId) ? updatedTask : t);
+      const existsInLocal = localCached.some(t => t._id === selectedTask._id || t.taskId === selectedTask.taskId);
+      const updatedLocal = existsInLocal
+        ? localCached.map(t => (t._id === selectedTask._id || t.taskId === selectedTask.taskId) ? updatedTask : t)
+        : [updatedTask, ...localCached];
       localStorage.setItem(`cti_tasks_${empIdKey}`, JSON.stringify(updatedLocal));
     }
 
