@@ -365,8 +365,8 @@ exports.login = async (req, res) => {
         success: false,
         accountBlocked: isInactive,
         message: isInactive
-          ? `🔒 Your portal account has been blocked by Admin${blockedDateStr ? ` on ${blockedDateStr}` : ''}. Login access is disabled. Please contact HR/Admin.`
-          : '⏳ Your account is currently Pending Approval from Admin. Please wait for verification.'
+          ? `Your account has been blocked by Admin${blockedDateStr ? ` on ${blockedDateStr}` : ''}. Login access is disabled until Admin reactivates your account. Please contact Admin.`
+          : 'Your account is currently Pending Approval from Admin. Please wait for verification.'
       });
     }
 

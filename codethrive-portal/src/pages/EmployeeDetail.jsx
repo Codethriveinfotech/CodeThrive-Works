@@ -317,6 +317,13 @@ const enrichEmployee = (target) => {
     ...target,
     status: normalizedStatus,
     blockedAt: target.blockedAt || target.blocked_at || target.user?.blockedAt || target.user?.blocked_at || null,
+    blockedPeriods: (() => {
+      let bp = target.blockedPeriods || target.blocked_periods;
+      if (typeof bp === 'string') {
+        try { bp = JSON.parse(bp); } catch { bp = []; }
+      }
+      return Array.isArray(bp) ? bp : [];
+    })(),
     qualification: target.qualification || '',
     collegeName: target.collegeName || '',
     universityName: target.universityName || '',
@@ -870,6 +877,10 @@ const EmployeeDetail = () => {
   };
 
   const handleOpenRectifyModal = (record = null) => {
+    if (isCurrentEmpBlocked) {
+      showBlockedPopup(`This Employee ID (${employee?.employeeId || ''}) is blocked. Attendance cannot be edited or added.`);
+      return;
+    }
     setActiveCorrectionId(null);
     if (record && record.date) {
       const recDate = typeof record.date === 'string' 
@@ -2031,12 +2042,59 @@ CodeThrive Infotech • Confidential Personnel Archive
 
     const rows = [];
 
+    // Resolve blocked cutoff & historical blocked ranges
+    const eStLow = String(employee?.status || '').trim().toLowerCase();
+    const uStLow = String(employee?.user?.status || '').trim().toLowerCase();
+    const empBlockedNow = ['inactive', 'suspended', 'blocked'].includes(eStLow) || ['inactive', 'suspended', 'blocked'].includes(uStLow);
+    const activeBlockedIso = empBlockedNow && (employee?.blockedAt || employee?.blocked_at)
+      ? new Date(employee.blockedAt || employee.blocked_at).toISOString().split('T')[0]
+      : null;
+
+    let rawPeriods = employee?.blockedPeriods || employee?.blocked_periods || [];
+    if (typeof rawPeriods === 'string') {
+      try { rawPeriods = JSON.parse(rawPeriods); } catch { rawPeriods = []; }
+    }
+    if (!Array.isArray(rawPeriods)) rawPeriods = [];
+    const closedBlockedRanges = rawPeriods
+      .filter(p => p && p.from)
+      .map(p => ({
+        fromIso: new Date(p.from).toISOString().split('T')[0],
+        toIso: p.to ? new Date(p.to).toISOString().split('T')[0] : null
+      }));
+
     // Loop descending from endDay down to startDay (newest at top)
     for (let d = endDay; d >= startDay; d--) {
       const y = targetYear;
       const m = String(targetMonth).padStart(2, '0');
       const dayStr = String(d).padStart(2, '0');
       const dateKey = `${y}-${m}-${dayStr}`;
+
+      // Stop creating rows on/after the blocked date while currently blocked
+      if (activeBlockedIso && dateKey >= activeBlockedIso) {
+        continue;
+      }
+
+      // Mark dates inside historical blocked period (when unlocked later) as "Blocked"
+      const inClosedBlockedRange = closedBlockedRanges.some(
+        r => r.toIso && dateKey >= r.fromIso && dateKey <= r.toIso
+      );
+      if (inClosedBlockedRange) {
+        rows.push({
+          _id: `blocked_${dateKey}`,
+          dateKey,
+          date: `${dateKey}T12:00:00.000Z`,
+          displayStatus: 'Blocked',
+          status: 'Blocked',
+          firstLoginTime: null,
+          lastLogoutTime: null,
+          totalWorkDurationInSeconds: 0,
+          totalBreakDurationInSeconds: 0,
+          totalLunchDurationInSeconds: 0,
+          isBlockedPeriod: true
+        });
+        continue;
+      }
+
       const dateIsoNoon = `${dateKey}T12:00:00.000Z`;
       const dayOfWeek = new Date(targetYear, targetMonth - 1, d).getDay(); // 0 is Sunday
       const mmdd = `${m}-${dayStr}`;
@@ -3145,7 +3203,7 @@ CodeThrive Infotech • Confidential Personnel Archive
                 This Account is Blocked{employee.blockedAt ? ` on ${formatDate(employee.blockedAt)}` : ''} — All Actions Disabled
               </div>
               <div style={{ color: '#cbd5e1', fontSize: '0.8rem', marginTop: '2px' }}>
-                Employee ID <strong>{employee.employeeId}</strong> cannot log in. Historical records are preserved up to {employee.blockedAt ? formatDate(employee.blockedAt) : 'the blocked date'}. Tasks, reports, leave requests, attendance updates, documents, and payroll generation are blocked.
+                Employee ID <strong>{employee.employeeId}</strong> cannot log in. Historical records are preserved up to {employee.blockedAt ? formatDate(employee.blockedAt) : 'the blocked date'}.
               </div>
             </div>
           </div>
@@ -4771,7 +4829,11 @@ CodeThrive Infotech • Confidential Personnel Archive
                     {
                       header: 'Actions',
                       accessor: '_actions',
-                      render: row => (
+                      render: row => row.isBlockedPeriod ? (
+                        <span style={{ color: '#f87171', fontSize: '0.76rem', fontWeight: 700, display: 'inline-flex', alignItems: 'center', gap: '0.3rem' }}>
+                          <Lock size={12} /> Blocked
+                        </span>
+                      ) : (
                         <button 
                           className="btn btn-outline"
                           onClick={() => handleOpenRectifyModal(row)}
@@ -5287,24 +5349,31 @@ CodeThrive Infotech • Confidential Personnel Archive
 
                       <button
                         type="button"
-                        onClick={handleGenerateAndIssuePayslip}
+                        onClick={() => {
+                          if (isCurrentEmpBlocked) {
+                            showBlockedPopup(`This Employee ID (${employee.employeeId}) is blocked. Payroll cannot be created for this account.`);
+                            return;
+                          }
+                          handleGenerateAndIssuePayslip();
+                        }}
                         disabled={isIssuingPayslip}
                         style={{
-                          background: 'linear-gradient(135deg, #10b981 0%, #059669 100%)',
-                          border: 'none',
-                          color: '#ffffff',
+                          background: isCurrentEmpBlocked ? 'rgba(239, 68, 68, 0.2)' : 'linear-gradient(135deg, #10b981 0%, #059669 100%)',
+                          border: isCurrentEmpBlocked ? '1px solid rgba(248, 113, 113, 0.45)' : 'none',
+                          color: isCurrentEmpBlocked ? '#fca5a5' : '#ffffff',
                           padding: '0.65rem 1.4rem',
                           borderRadius: '10px',
                           fontSize: '0.88rem',
-                          cursor: 'pointer',
+                          cursor: isCurrentEmpBlocked ? 'not-allowed' : 'pointer',
                           display: 'inline-flex',
                           alignItems: 'center',
                           gap: '0.45rem',
                           fontWeight: 700,
-                          boxShadow: '0 4px 14px rgba(16, 185, 129, 0.35)'
+                          boxShadow: isCurrentEmpBlocked ? 'none' : '0 4px 14px rgba(16, 185, 129, 0.35)'
                         }}
                       >
-                        <CheckCircle2 size={16} /> {isIssuingPayslip ? 'Generating...' : `Issue Payslip for ${issuePayMonth}`}
+                        {isCurrentEmpBlocked ? <Lock size={15} /> : <CheckCircle2 size={16} />}
+                        {isIssuingPayslip ? 'Generating...' : `Issue Payslip for ${issuePayMonth}`}
                       </button>
                     </div>
                   </div>

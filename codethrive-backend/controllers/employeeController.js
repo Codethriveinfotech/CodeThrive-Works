@@ -49,6 +49,11 @@ exports.getEmployees = async (req, res) => {
         if (emp.user && typeof emp.user === 'object') emp.user.status = 'pending';
       }
       if (!emp.blockedAt && emp.blocked_at) emp.blockedAt = emp.blocked_at;
+      if (!emp.blockedPeriods && emp.blocked_periods) emp.blockedPeriods = emp.blocked_periods;
+      if (typeof emp.blockedPeriods === 'string') {
+        try { emp.blockedPeriods = JSON.parse(emp.blockedPeriods); } catch { emp.blockedPeriods = []; }
+      }
+      if (!Array.isArray(emp.blockedPeriods)) emp.blockedPeriods = [];
     });
 
     res.status(200).json({ success: true, count: employees.length, data: employees });
@@ -137,6 +142,11 @@ exports.getEmployee = async (req, res) => {
         if (employee.user && typeof employee.user === 'object') employee.user.status = 'inactive';
       }
       if (!employee.blockedAt && employee.blocked_at) employee.blockedAt = employee.blocked_at;
+      if (!employee.blockedPeriods && employee.blocked_periods) employee.blockedPeriods = employee.blocked_periods;
+      if (typeof employee.blockedPeriods === 'string') {
+        try { employee.blockedPeriods = JSON.parse(employee.blockedPeriods); } catch { employee.blockedPeriods = []; }
+      }
+      if (!Array.isArray(employee.blockedPeriods)) employee.blockedPeriods = [];
     }
     res.status(200).json({ success: true, data: employee });
   } catch (err) {
@@ -221,12 +231,23 @@ exports.updateEmployee = async (req, res) => {
     let normalizedEmpStatus = req.body.status;
     let normalizedUserStatus = null;
     let nextBlockedAt = undefined;
+    let existingPeriods = employee.blockedPeriods || employee.blocked_periods || [];
+    if (typeof existingPeriods === 'string') {
+      try { existingPeriods = JSON.parse(existingPeriods); } catch { existingPeriods = []; }
+    }
+    if (!Array.isArray(existingPeriods)) existingPeriods = [];
+    let nextBlockedPeriods = [...existingPeriods];
+
     if (rawNextStatus) {
       const lowerSt = String(rawNextStatus).trim().toLowerCase();
+      const nowIso = new Date().toISOString();
       if (lowerSt === 'inactive' || lowerSt === 'suspended' || lowerSt === 'blocked') {
         normalizedEmpStatus = 'Inactive';
         normalizedUserStatus = 'inactive';
         nextBlockedAt = employee.blockedAt || employee.blocked_at || new Date();
+        if (!nextBlockedPeriods.some(p => p && p.from && !p.to)) {
+          nextBlockedPeriods.push({ from: new Date(nextBlockedAt).toISOString(), to: null });
+        }
       } else if (lowerSt === 'pending') {
         normalizedEmpStatus = 'Pending';
         normalizedUserStatus = 'pending';
@@ -235,9 +256,11 @@ exports.updateEmployee = async (req, res) => {
         normalizedEmpStatus = 'Active';
         normalizedUserStatus = 'active';
         nextBlockedAt = null;
+        nextBlockedPeriods = nextBlockedPeriods.map(p => (p && p.from && !p.to) ? { ...p, to: nowIso } : p);
       }
       req.body.status = normalizedEmpStatus;
       if (nextBlockedAt !== undefined) req.body.blockedAt = nextBlockedAt;
+      req.body.blockedPeriods = nextBlockedPeriods;
     }
 
     if (
@@ -251,7 +274,7 @@ exports.updateEmployee = async (req, res) => {
         const { pool } = require('../config/db');
         if (pool) {
           await pool.query(
-            "ALTER TABLE employees ADD COLUMN IF NOT EXISTS salary_structure JSONB, ADD COLUMN IF NOT EXISTS father_name VARCHAR(255), ADD COLUMN IF NOT EXISTS age INTEGER, ADD COLUMN IF NOT EXISTS wifi_access_policy VARCHAR(50) DEFAULT 'any', ADD COLUMN IF NOT EXISTS status VARCHAR(50) DEFAULT 'Active', ADD COLUMN IF NOT EXISTS blocked_at TIMESTAMPTZ;"
+            "ALTER TABLE employees ADD COLUMN IF NOT EXISTS salary_structure JSONB, ADD COLUMN IF NOT EXISTS father_name VARCHAR(255), ADD COLUMN IF NOT EXISTS age INTEGER, ADD COLUMN IF NOT EXISTS wifi_access_policy VARCHAR(50) DEFAULT 'any', ADD COLUMN IF NOT EXISTS status VARCHAR(50) DEFAULT 'Active', ADD COLUMN IF NOT EXISTS blocked_at TIMESTAMPTZ, ADD COLUMN IF NOT EXISTS blocked_periods JSONB DEFAULT '[]'::jsonb;"
           );
           await pool.query(
             "ALTER TABLE users ADD COLUMN IF NOT EXISTS wifi_access_policy VARCHAR(50) DEFAULT 'any', ADD COLUMN IF NOT EXISTS status VARCHAR(50) DEFAULT 'active', ADD COLUMN IF NOT EXISTS blocked_at TIMESTAMPTZ;"
@@ -306,8 +329,8 @@ exports.updateEmployee = async (req, res) => {
         if (pool) {
           if (normalizedEmpStatus) {
             await pool.query(
-              'UPDATE employees SET status = $1, blocked_at = $2, updated_at = NOW() WHERE id = $3',
-              [normalizedEmpStatus, nextBlockedAt ?? null, String(employee.id || req.params.id)]
+              'UPDATE employees SET status = $1, blocked_at = $2, blocked_periods = $3::jsonb, updated_at = NOW() WHERE id = $4',
+              [normalizedEmpStatus, nextBlockedAt ?? null, JSON.stringify(nextBlockedPeriods), String(employee.id || req.params.id)]
             );
             if (userDoc) {
               await pool.query(
