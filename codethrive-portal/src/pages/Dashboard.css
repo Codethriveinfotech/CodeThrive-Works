@@ -673,16 +673,80 @@
     margin-top: 1.15rem !important;
     padding-top: 1.05rem !important;
     border-top: 1px solid rgba(148, 163, 184, 0.14) !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    box-sizing: border-box !important;
+  }
+
+  .metric-card {
+    min-width: 0 !important;
+    max-width: 100% !important;
+    box-sizing: border-box !important;
+    overflow: hidden !important;
+  }
+
+  .metric-content {
+    min-width: 0 !important;
+  }
+
+  .metric-subtext {
+    font-size: 0.67rem !important;
+    white-space: normal !important;
+    line-height: 1.25 !important;
+    word-break: break-word !important;
+  }
+
+  .workspace-grid,
+  .workspace-grid > *,
+  .timer-widget,
+  .dash-pulse-card,
+  .dashboard-pulse-stack {
+    min-width: 0 !important;
+    max-width: 100% !important;
+    width: 100% !important;
+    box-sizing: border-box !important;
+  }
+
+  .timer-widget {
+    padding: 1.15rem 1rem !important;
+    overflow: hidden !important;
+  }
+
+  .timer-header {
+    gap: 0.5rem !important;
+    flex-wrap: wrap !important;
+  }
+
+  .timer-status {
+    font-size: 0.78rem !important;
+    white-space: nowrap !important;
+  }
+
+  .timer-breakdown-grid {
+    padding: 0.65rem 0.5rem !important;
+    gap: 0.35rem !important;
+  }
+
+  .timer-breakdown-grid .tb-value {
+    font-size: 0.78rem !important;
+    white-space: nowrap !important;
   }
 
   .shift-gauge-stats {
-    flex-wrap: wrap !important;
-    gap: 0.35rem 0.6rem !important;
-    font-size: 0.76rem !important;
+    flex-direction: column !important;
+    align-items: flex-start !important;
+    gap: 0.28rem !important;
+    font-size: 0.78rem !important;
+    max-width: 100% !important;
   }
 
   .shift-gauge-stats strong {
     white-space: nowrap !important;
+  }
+
+  .dash-pulse-card {
+    padding: 1rem 0.9rem !important;
+    overflow: hidden !important;
   }
 
   .weekly-rhythm-pulse .dpc-header {
