@@ -160,9 +160,16 @@ const MyProfile = () => {
 
   const handleCompanySave = async (e) => {
     e.preventDefault();
+    const parsedCapabilities = Array.isArray(companyFormData.coreCapabilities)
+      ? companyFormData.coreCapabilities
+      : String(companyFormData.coreCapabilities || '')
+          .split(',')
+          .map(s => s.trim())
+          .filter(Boolean);
     const updated = {
       ...companyProfile,
       ...companyFormData,
+      coreCapabilities: parsedCapabilities,
       leadershipMembers: (companyFormData.leadershipMembers && companyFormData.leadershipMembers.length > 0)
         ? companyFormData.leadershipMembers
         : (companyProfile.leadershipMembers || [])
@@ -1898,27 +1905,47 @@ const MyProfile = () => {
 
             <div className="form-group" style={{ gridColumn: 'span 2' }}>
               <label>About Company</label>
-              <textarea className="input-field" rows="3" value={companyFormData.aboutCompany || ''} onChange={e => setCompanyFormData({ ...companyFormData, aboutCompany: e.target.value })}></textarea>
+              <textarea
+                className="input-field"
+                rows={6}
+                style={{ minHeight: '150px', lineHeight: 1.65, padding: '0.85rem 1rem', resize: 'vertical', whiteSpace: 'pre-wrap' }}
+                value={companyFormData.aboutCompany || ''}
+                onChange={e => setCompanyFormData({ ...companyFormData, aboutCompany: e.target.value })}
+              ></textarea>
             </div>
 
-            <div className="form-group">
+            <div className="form-group" style={{ gridColumn: 'span 2' }}>
               <label>Our Vision</label>
-              <textarea className="input-field" rows="2" value={companyFormData.visionStatement || ''} onChange={e => setCompanyFormData({ ...companyFormData, visionStatement: e.target.value })}></textarea>
+              <textarea
+                className="input-field"
+                rows={5}
+                style={{ minHeight: '130px', lineHeight: 1.65, padding: '0.85rem 1rem', resize: 'vertical', whiteSpace: 'pre-wrap' }}
+                value={companyFormData.visionStatement || ''}
+                onChange={e => setCompanyFormData({ ...companyFormData, visionStatement: e.target.value })}
+              ></textarea>
             </div>
 
-            <div className="form-group">
+            <div className="form-group" style={{ gridColumn: 'span 2' }}>
               <label>Our Mission</label>
-              <textarea className="input-field" rows="2" value={companyFormData.missionStatement || ''} onChange={e => setCompanyFormData({ ...companyFormData, missionStatement: e.target.value })}></textarea>
+              <textarea
+                className="input-field"
+                rows={5}
+                style={{ minHeight: '130px', lineHeight: 1.65, padding: '0.85rem 1rem', resize: 'vertical', whiteSpace: 'pre-wrap' }}
+                value={companyFormData.missionStatement || ''}
+                onChange={e => setCompanyFormData({ ...companyFormData, missionStatement: e.target.value })}
+              ></textarea>
             </div>
 
             <div className="form-group" style={{ gridColumn: 'span 2' }}>
               <label>Core Services &amp; Capabilities (Comma Separated)</label>
-              <input
-                type="text"
+              <textarea
                 className="input-field"
+                rows={3}
+                placeholder="e.g. Custom Web & Mobile Apps, Enterprise SaaS & HRMS, Cloud & DevOps, UI/UX Design"
+                style={{ minHeight: '95px', lineHeight: 1.6, padding: '0.85rem 1rem', resize: 'vertical' }}
                 value={Array.isArray(companyFormData.coreCapabilities) ? companyFormData.coreCapabilities.join(', ') : (companyFormData.coreCapabilities || '')}
-                onChange={e => setCompanyFormData({ ...companyFormData, coreCapabilities: e.target.value.split(',').map(s => s.trim()).filter(Boolean) })}
-              />
+                onChange={e => setCompanyFormData({ ...companyFormData, coreCapabilities: e.target.value })}
+              ></textarea>
             </div>
 
             {/* 3. Registered Headquarters & Official Contact */}
@@ -1928,7 +1955,14 @@ const MyProfile = () => {
 
             <div className="form-group" style={{ gridColumn: 'span 2' }}>
               <label>Corporate HQ Address *</label>
-              <textarea className="input-field" rows="2" value={companyFormData.headquarters || ''} onChange={e => setCompanyFormData({ ...companyFormData, headquarters: e.target.value })} required></textarea>
+              <textarea
+                className="input-field"
+                rows={3}
+                style={{ minHeight: '95px', lineHeight: 1.6, padding: '0.85rem 1rem', resize: 'vertical', whiteSpace: 'pre-wrap' }}
+                value={companyFormData.headquarters || ''}
+                onChange={e => setCompanyFormData({ ...companyFormData, headquarters: e.target.value })}
+                required
+              ></textarea>
             </div>
 
             <div className="form-group">
