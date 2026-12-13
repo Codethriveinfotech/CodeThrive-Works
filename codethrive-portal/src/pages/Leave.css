@@ -428,13 +428,106 @@
 .duration-preview-box {
   display: flex;
   align-items: center;
-  gap: 0.5rem;
-  background: rgba(59, 130, 246, 0.1);
-  border: 1px solid rgba(59, 130, 246, 0.25);
-  padding: 0.75rem 1rem;
-  border-radius: 12px;
-  font-size: 0.875rem;
-  color: #93c5fd;
+  gap: 0.55rem;
+  background: rgba(56, 189, 248, 0.08);
+  border: 1px solid rgba(56, 189, 248, 0.25);
+  padding: 0.72rem 0.95rem;
+  border-radius: 10px;
+  font-size: 0.86rem;
+  color: #bae6fd;
+}
+
+/* Leave Reason Details Modal */
+.leave-reason-modal-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.leave-reason-title-icon {
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
+  background: rgba(56, 189, 248, 0.14);
+  border: 1px solid rgba(56, 189, 248, 0.3);
+  color: #38bdf8;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.leave-reason-shell {
+  display: flex;
+  flex-direction: column;
+  gap: 1.05rem;
+}
+
+.leave-reason-meta-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.leave-reason-date-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.36rem 0.78rem;
+  border-radius: 9px;
+  background: #070b15;
+  border: 1px solid rgba(56, 189, 248, 0.2);
+  color: #cbd5e1;
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
+.leave-reason-message-box {
+  background: #0b1120;
+  border: 1px solid rgba(56, 189, 248, 0.2);
+  border-radius: 14px;
+  padding: 1.1rem 1.2rem;
+  min-height: 110px;
+  max-height: 270px;
+  overflow-y: auto;
+}
+
+.leave-reason-box-label {
+  display: block;
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #38bdf8;
+  margin-bottom: 0.55rem;
+}
+
+.leave-reason-box-text {
+  margin: 0;
+  color: #e2e8f0;
+  line-height: 1.65;
+  font-size: 0.92rem;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.leave-reason-close-btn {
+  height: 40px;
+  padding: 0 1.35rem;
+  border-radius: 10px;
+  border: 1px solid rgba(56, 189, 248, 0.3);
+  background: rgba(15, 23, 42, 0.88);
+  color: #f8fafc;
+  font-size: 0.86rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.16s ease, border-color 0.16s ease;
+}
+
+.leave-reason-close-btn:hover {
+  background: rgba(30, 41, 59, 0.95);
+  border-color: rgba(56, 189, 248, 0.55);
 }
 
 

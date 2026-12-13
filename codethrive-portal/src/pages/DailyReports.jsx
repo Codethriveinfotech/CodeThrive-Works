@@ -1131,9 +1131,9 @@ const DailyReports = () => {
               onChange={e => setFormData({...formData, progressStatus: e.target.value})}
               required
             >
-              <option value="Pending">⏳ Pending</option>
-              <option value="In Progress">🔄 In Progress</option>
-              <option value="Completed">✅ Completed</option>
+              <option value="Pending">Pending</option>
+              <option value="In Progress">In Progress</option>
+              <option value="Completed">Completed</option>
             </select>
           </div>
 
@@ -1171,7 +1171,7 @@ const DailyReports = () => {
             ) : (
               <div className="simple-upload-file-ready">
                 <div className="simple-upload-info">
-                  <FolderArchive size={18} color="#c084fc" />
+                  <FolderArchive size={18} color="#38bdf8" />
                   <span className="simple-upload-name">{selectedFile.name}</span>
                   <span className="simple-upload-size">
                     ({selectedFile.size < 1024 * 1024 
@@ -1396,7 +1396,7 @@ const DailyReports = () => {
             {isCompressing ? (
               <div className="simple-upload-bar" style={{ opacity: 0.8, cursor: 'wait' }}>
                 <div className="simple-upload-info">
-                  <Loader2 size={18} style={{ animation: 'spin 1s linear infinite' }} color="#c084fc" />
+                  <Loader2 size={18} style={{ animation: 'spin 1s linear infinite' }} color="#38bdf8" />
                   <span className="simple-upload-text">Processing file...</span>
                 </div>
               </div>
@@ -1404,18 +1404,17 @@ const DailyReports = () => {
               <div 
                 className="simple-upload-bar"
                 onClick={() => srcFileInputRef.current?.click()}
-                style={{ borderColor: 'rgba(168, 85, 247, 0.35)' }}
               >
                 <div className="simple-upload-info">
-                  <UploadCloud size={20} className="simple-upload-icon" style={{ color: '#c084fc' }} />
-                  <span className="simple-upload-text">Choose file (PDF, Word, ZIP, Code) or drag & drop</span>
+                  <UploadCloud size={20} className="simple-upload-icon" />
+                  <span className="simple-upload-text">Choose file (PDF, Word, ZIP, Code) or drag &amp; drop</span>
                 </div>
-                <span className="simple-upload-btn-chip" style={{ background: 'rgba(147, 51, 234, 0.25)', borderColor: 'rgba(168, 85, 247, 0.4)', color: '#e9d5ff' }}>Browse File</span>
+                <span className="simple-upload-btn-chip">Browse File</span>
               </div>
             ) : (
-              <div className="simple-upload-file-ready" style={{ borderColor: '#a855f7' }}>
+              <div className="simple-upload-file-ready">
                 <div className="simple-upload-info">
-                  <FolderArchive size={18} color="#c084fc" />
+                  <FolderArchive size={18} color="#38bdf8" />
                   <span className="simple-upload-name">{srcSelectedFile.name}</span>
                   <span className="simple-upload-size">
                     ({srcSelectedFile.size < 1024 * 1024 
@@ -1453,7 +1452,6 @@ const DailyReports = () => {
               type="submit" 
               className="btn-primary-glow" 
               disabled={isSrcSubmitting || isCompressing}
-              style={{ background: 'linear-gradient(135deg, #9333ea 0%, #6366f1 100%)', border: 'none' }}
             >
               {isSrcSubmitting ? 'Uploading to Admin...' : (isCompressing ? 'Compressing...' : 'Submit SRC Document')}
             </button>

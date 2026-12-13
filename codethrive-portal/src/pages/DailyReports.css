@@ -1024,29 +1024,34 @@
 
 .form-label-pro {
   display: block;
-  font-size: 0.8rem;
+  font-size: 0.76rem;
   font-weight: 700;
-  color: #94a3b8;
+  color: #cbd5e1;
   text-transform: uppercase;
-  letter-spacing: 0.03em;
-  margin-bottom: 0.4rem;
+  letter-spacing: 0.04em;
+  margin-bottom: 0.42rem;
 }
 
 .input-field-pro {
   width: 100%;
-  padding: 0.75rem 1rem;
-  background: rgba(15, 23, 42, 0.7);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  border-radius: 12px;
+  padding: 0.72rem 0.95rem;
+  background: #070b15;
+  border: 1px solid rgba(56, 189, 248, 0.22);
+  border-radius: 10px;
   color: #f8fafc;
   font-size: 0.9rem;
   outline: none;
-  transition: all 0.2s ease;
+  transition: border-color 0.18s ease, box-shadow 0.18s ease, background 0.18s ease;
+}
+
+.input-field-pro:hover {
+  border-color: rgba(56, 189, 248, 0.38);
 }
 
 .input-field-pro:focus {
-  border-color: #3b82f6;
-  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.15);
+  background: #0b1120;
+  border-color: #38bdf8;
+  box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.16);
 }
 
 /* Input With Icon Wrappers & Live Time Wrappers */
@@ -1164,23 +1169,24 @@
   pointer-events: none;
 }
 
-/* Simple, Compact File Upload Box */
+/* Simple, Compact File Upload Box - CodeThrive Cyan-Indigo Obsidian */
 .simple-upload-bar {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0.75rem 1rem;
-  background: rgba(15, 23, 42, 0.75);
-  border: 1px dashed rgba(255, 255, 255, 0.18);
+  padding: 0.78rem 1rem;
+  background: #070b15;
+  border: 1px dashed rgba(56, 189, 248, 0.3);
   border-radius: 12px;
   cursor: pointer;
-  transition: all 0.22s ease;
+  transition: background 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
 }
 
 .simple-upload-bar:hover {
-  background: rgba(99, 102, 241, 0.1);
-  border-color: #818cf8;
+  background: #0b1120;
+  border-color: rgba(56, 189, 248, 0.55);
   border-style: solid;
+  box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.12);
 }
 
 .simple-upload-info {
@@ -1191,28 +1197,30 @@
 }
 
 .simple-upload-icon {
-  color: #818cf8;
+  color: #38bdf8;
   flex-shrink: 0;
 }
 
 .simple-upload-text {
-  font-size: 0.88rem;
+  font-size: 0.87rem;
   color: #cbd5e1;
 }
 
 .simple-upload-btn-chip {
-  font-size: 0.75rem;
+  font-size: 0.76rem;
   font-weight: 700;
-  color: #818cf8;
-  background: rgba(99, 102, 241, 0.15);
-  border: 1px solid rgba(99, 102, 241, 0.3);
-  padding: 0.28rem 0.75rem;
+  color: #38bdf8;
+  background: rgba(56, 189, 248, 0.12);
+  border: 1px solid rgba(56, 189, 248, 0.34);
+  padding: 0.3rem 0.8rem;
   border-radius: 8px;
   white-space: nowrap;
+  transition: background 0.18s ease, color 0.18s ease, border-color 0.18s ease;
 }
 
 .simple-upload-bar:hover .simple-upload-btn-chip {
-  background: #6366f1;
+  background: linear-gradient(135deg, #0284c7 0%, #4f46e5 100%);
+  border-color: rgba(56, 189, 248, 0.5);
   color: #ffffff;
 }
 
@@ -1220,9 +1228,9 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0.65rem 1rem;
-  background: rgba(147, 51, 234, 0.12);
-  border: 1px solid rgba(168, 85, 247, 0.4);
+  padding: 0.7rem 1rem;
+  background: rgba(56, 189, 248, 0.08);
+  border: 1px solid rgba(56, 189, 248, 0.4);
   border-radius: 12px;
 }
 
@@ -1284,9 +1292,9 @@
   display: flex;
   justify-content: flex-end;
   gap: 0.85rem;
-  margin-top: 0.75rem;
+  margin-top: 0.5rem;
   padding-top: 1rem;
-  border-top: 1px solid rgba(255, 255, 255, 0.07);
+  border-top: 1px solid rgba(56, 189, 248, 0.14);
 }
 
 /* Document View Modal Content */

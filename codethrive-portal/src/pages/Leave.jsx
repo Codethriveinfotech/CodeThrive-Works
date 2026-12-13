@@ -621,59 +621,50 @@ Reason / Notes: ${leaveRecord.reason}`;
       </Modal>
 
       {/* Read Full Leave Reason Modal */}
-      {readingReasonModal && (
-        <div style={{
-          position: 'fixed', top: 0, left: 0, right: 0, bottom: 0,
-          background: 'rgba(0,0,0,0.75)', backdropFilter: 'blur(8px)',
-          display: 'flex', alignItems: 'center', justifyContent: 'center',
-          zIndex: 9999, padding: '1rem'
-        }}>
-          <div style={{
-            background: '#0f172a', border: '1px solid rgba(56, 189, 248, 0.4)',
-            borderRadius: '16px', padding: '1.75rem', maxWidth: '520px', width: '100%',
-            boxShadow: '0 20px 50px rgba(0,0,0,0.6)', color: '#fff'
-          }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.25rem', borderBottom: '1px solid rgba(255,255,255,0.08)', paddingBottom: '0.85rem' }}>
-              <h3 style={{ margin: 0, fontSize: '1.12rem', color: '#38bdf8', fontWeight: 800, display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-                <FileText size={18} />
-                <span>Leave Application Reason</span>
-              </h3>
-              <button 
-                onClick={() => setReadingReasonModal(null)} 
-                style={{ background: 'rgba(255,255,255,0.05)', border: 'none', color: '#94a3b8', borderRadius: '8px', padding: '6px', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}
-              >
-                <X size={18} />
-              </button>
-            </div>
-
-            <div style={{ display: 'flex', gap: '0.75rem', marginBottom: '1rem', flexWrap: 'wrap' }}>
+      <Modal
+        isOpen={Boolean(readingReasonModal)}
+        onClose={() => setReadingReasonModal(null)}
+        maxWidth="540px"
+        title={
+          <span className="leave-reason-modal-title">
+            <span className="leave-reason-title-icon">
+              <FileText size={16} />
+            </span>
+            <span>Leave Application Reason</span>
+          </span>
+        }
+      >
+        {readingReasonModal && (
+          <div className="leave-reason-shell">
+            <div className="leave-reason-meta-bar">
               <span className={`leave-type-pill ${readingReasonModal.leaveType?.toLowerCase() || 'casual'}`}>
                 {readingReasonModal.leaveType} Leave
               </span>
-              <span style={{ fontSize: '0.84rem', color: '#94a3b8', display: 'flex', alignItems: 'center', gap: '0.35rem' }}>
-                <Calendar size={13} /> {formatDate(readingReasonModal.startDate)} - {formatDate(readingReasonModal.endDate)}
+              <span className="leave-reason-date-pill">
+                <Calendar size={14} color="#38bdf8" />
+                <span>{formatDate(readingReasonModal.startDate)} – {formatDate(readingReasonModal.endDate)}</span>
               </span>
             </div>
 
-            <div style={{ background: 'rgba(255,255,255,0.04)', padding: '1.25rem', borderRadius: '12px', border: '1px solid rgba(255,255,255,0.06)', minHeight: '100px', maxHeight: '250px', overflowY: 'auto' }}>
-              <p style={{ margin: 0, color: '#f1f5f9', lineHeight: 1.6, fontSize: '0.94rem', whiteSpace: 'pre-wrap', wordBreak: 'break-word' }}>
+            <div className="leave-reason-message-box">
+              <span className="leave-reason-box-label">Application Message</span>
+              <p className="leave-reason-box-text">
                 {readingReasonModal.reason || 'No specific reason provided.'}
               </p>
             </div>
 
-            <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: '1.25rem' }}>
+            <div className="modal-actions-footer" style={{ marginTop: 0 }}>
               <button
                 type="button"
                 onClick={() => setReadingReasonModal(null)}
-                className="btn-primary-glow"
-                style={{ padding: '0.5rem 1.4rem', fontSize: '0.88rem' }}
+                className="leave-reason-close-btn"
               >
                 Close
               </button>
             </div>
           </div>
-        </div>
-      )}
+        )}
+      </Modal>
 
       {/* WhatsApp Sent / Direct Link Toast Banner */}
       {submittedLeaveWhatsAppUrl && (
