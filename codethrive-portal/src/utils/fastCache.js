@@ -81,6 +81,7 @@ export const prefetchAdminRoutes = () => {
         import('../pages/AdminDocuments').catch(() => {});
         import('../pages/AdminAttendance').catch(() => {});
         import('../pages/EmployeeDetail').catch(() => {});
+        import('../pages/MyProfile').catch(() => {});
       });
     }
   } catch (e) {}

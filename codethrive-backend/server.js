@@ -4,6 +4,7 @@ const cors = require('cors');
 const helmet = require('helmet');
 const cookieParser = require('cookie-parser');
 const rateLimit = require('express-rate-limit');
+const zlib = require('zlib');
 const { connectDB, query } = require('./config/db');
 const path = require('path');
 
@@ -40,6 +41,36 @@ app.use(cookieParser());
 
 // Security headers
 app.use(helmet({ crossOriginResourcePolicy: false }));
+
+// Lightweight gzip compression for JSON API responses (>1KB) to speed up page loads
+app.use((req, res, next) => {
+  const acceptEncoding = String(req.headers['accept-encoding'] || '');
+  if (!acceptEncoding.includes('gzip')) return next();
+
+  const originalJson = res.json.bind(res);
+  res.json = (body) => {
+    try {
+      const payload = JSON.stringify(body);
+      if (payload.length < 1024 || res.headersSent) {
+        return originalJson(body);
+      }
+      zlib.gzip(payload, (err, compressed) => {
+        if (err || res.headersSent) {
+          return originalJson(body);
+        }
+        res.setHeader('Content-Type', 'application/json; charset=utf-8');
+        res.setHeader('Content-Encoding', 'gzip');
+        res.setHeader('Vary', 'Accept-Encoding');
+        res.setHeader('Content-Length', compressed.length);
+        res.send(compressed);
+      });
+      return res;
+    } catch {
+      return originalJson(body);
+    }
+  };
+  next();
+});
 
 // Enable CORS
 app.use(cors({
