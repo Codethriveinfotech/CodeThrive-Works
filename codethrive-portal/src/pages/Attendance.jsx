@@ -1107,8 +1107,9 @@ const Attendance = () => {
 
   const submitCorrection = async (e) => {
     e.preventDefault();
-    const finalReason = correctionPayload.correctionType === 'Others' 
-      ? (correctionPayload.customType || correctionPayload.reason || 'Other Correction')
+    const customName = (correctionPayload.customType || '').trim();
+    const finalReason = correctionPayload.correctionType === 'Others'
+      ? `${customName || 'Other Correction'}${correctionPayload.reason ? ` - ${correctionPayload.reason}` : ''}`
       : `${correctionPayload.correctionType}${correctionPayload.reason ? ` - ${correctionPayload.reason}` : ''}`;
     
     const payload = {
@@ -2078,7 +2079,7 @@ const Attendance = () => {
       <Modal
         isOpen={showCorrectionModal}
         onClose={() => setShowCorrectionModal(false)}
-        maxWidth="560px"
+        maxWidth="620px"
         title={
           <span className="corr-modal-title">
             <span className="corr-title-icon">
@@ -2105,7 +2106,14 @@ const Attendance = () => {
               <select
                 className="input-field-pro"
                 value={correctionPayload.correctionType}
-                onChange={e => setCorrectionPayload({ ...correctionPayload, correctionType: e.target.value })}
+                onChange={e => {
+                  const val = e.target.value;
+                  setCorrectionPayload({
+                    ...correctionPayload,
+                    correctionType: val,
+                    customType: val === 'Others' ? correctionPayload.customType : ''
+                  });
+                }}
               >
                 <option value="Missed Check-In">Missed Check-In</option>
                 <option value="Missed Check-Out">Missed Check-Out</option>
@@ -2115,6 +2123,20 @@ const Attendance = () => {
               </select>
             </div>
           </div>
+
+          {correctionPayload.correctionType === 'Others' && (
+            <div className="corr-field-group">
+              <label className="form-label-pro">Specify Correction Type *</label>
+              <input
+                type="text"
+                className="input-field-pro"
+                required
+                placeholder="Enter custom correction type..."
+                value={correctionPayload.customType || ''}
+                onChange={e => setCorrectionPayload({ ...correctionPayload, customType: e.target.value })}
+              />
+            </div>
+          )}
 
           <div className="timing-inputs-row">
             <div className="corr-field-group">
@@ -2177,26 +2199,19 @@ const Attendance = () => {
           </div>
 
           <div className="correction-modal-footer">
-            <span className="correction-shift-note">
-              {shiftPreview
-                ? `Net Work: ${shiftPreview.netH}h ${String(shiftPreview.netM).padStart(2, '0')}m`
-                : 'Shift: 10:00 AM – 06:00 PM'}
-            </span>
-            <div className="correction-footer-actions">
-              <button
-                type="button"
-                className="btn-cancel-modal"
-                onClick={() => setShowCorrectionModal(false)}
-              >
-                Cancel
-              </button>
-              <button
-                type="submit"
-                className="btn-submit-modal"
-              >
-                Submit Request
-              </button>
-            </div>
+            <button
+              type="button"
+              className="btn-cancel-modal"
+              onClick={() => setShowCorrectionModal(false)}
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              className="btn-submit-modal"
+            >
+              Submit Request
+            </button>
           </div>
         </form>
       </Modal>

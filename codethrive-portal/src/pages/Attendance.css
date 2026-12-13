@@ -1123,11 +1123,15 @@
 
 .timing-inputs-row {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: 1.45fr 1.45fr 0.82fr 0.82fr;
   gap: 0.75rem;
 }
 
-@media (max-width: 560px) {
+.timing-inputs-row .input-field-pro {
+  padding: 0.68rem 0.72rem;
+}
+
+@media (max-width: 580px) {
   .correction-fields-grid,
   .timing-inputs-row {
     grid-template-columns: 1fr 1fr;
@@ -1143,29 +1147,12 @@
 .correction-modal-footer {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 0.85rem;
+  justify-content: flex-end;
+  gap: 0.7rem;
   flex-wrap: wrap;
   margin-top: 0.2rem;
   padding-top: 0.9rem;
   border-top: 1px solid rgba(255, 255, 255, 0.08);
-}
-
-.correction-shift-note {
-  font-size: 0.78rem;
-  font-weight: 600;
-  color: #38bdf8;
-  background: rgba(56, 189, 248, 0.08);
-  border: 1px solid rgba(56, 189, 248, 0.22);
-  padding: 0.32rem 0.7rem;
-  border-radius: 8px;
-}
-
-.correction-footer-actions {
-  display: flex;
-  align-items: center;
-  gap: 0.65rem;
-  margin-left: auto;
 }
 
 .btn-cancel-modal {
@@ -1313,6 +1300,7 @@
 }
 
 .att-date-primary {
+  font-size: 0.85rem;
   font-weight: 700;
   color: #f8fafc;
 }
@@ -1323,7 +1311,7 @@
 }
 
 .att-day-text {
-  font-size: 0.84rem;
+  font-size: 0.85rem;
   font-weight: 500;
   color: #cbd5e1;
 }
@@ -1333,11 +1321,11 @@
 }
 
 .att-shift-time {
-  font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-  font-size: 0.82rem;
-  font-weight: 600;
+  font-family: inherit;
+  font-size: 0.85rem;
+  font-weight: 500;
   color: #e2e8f0;
-  letter-spacing: 0.01em;
+  letter-spacing: 0;
 }
 
 .att-break-pill,
@@ -1345,11 +1333,11 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-width: 52px;
-  font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-  font-size: 0.78rem;
+  min-width: 54px;
+  font-family: inherit;
+  font-size: 0.85rem;
   font-weight: 600;
-  padding: 0.2rem 0.55rem;
+  padding: 0.24rem 0.62rem;
   border-radius: 6px;
 }
 
