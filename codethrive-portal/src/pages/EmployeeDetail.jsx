@@ -3444,11 +3444,50 @@ CodeThrive Infotech • Confidential Personnel Archive
               )}
 
               {/* Assign New Task Panel */}
-              <div className="form-panel" style={{ background: 'rgba(15, 23, 42, 0.85)', border: '1px solid rgba(99, 102, 241, 0.3)', borderRadius: '16px', padding: '1.5rem' }}>
-                <h4 style={{ margin: '0 0 1.25rem 0', fontSize: '1.05rem', color: 'var(--primary-light)', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-                  <CheckSquare size={18} color="#818cf8" /> Assign New Task to {employee.fullName}
-                </h4>
-                <form onSubmit={handleAssignTask} style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
+              <div
+                className="form-panel"
+                style={{
+                  background: 'rgba(15, 23, 42, 0.85)',
+                  border: isCurrentEmpBlocked ? '1px solid rgba(248, 113, 113, 0.45)' : '1px solid rgba(99, 102, 241, 0.3)',
+                  borderRadius: '16px',
+                  padding: '1.5rem'
+                }}
+              >
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.6rem', marginBottom: '1.25rem' }}>
+                  <h4 style={{ margin: 0, fontSize: '1.05rem', color: isCurrentEmpBlocked ? '#fca5a5' : 'var(--primary-light)', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+                    {isCurrentEmpBlocked ? <Lock size={17} color="#f87171" /> : <CheckSquare size={18} color="#818cf8" />}
+                    Assign New Task to {employee.fullName}
+                  </h4>
+                  {isCurrentEmpBlocked && (
+                    <span style={{
+                      fontSize: '0.72rem',
+                      fontWeight: 800,
+                      textTransform: 'uppercase',
+                      letterSpacing: '0.05em',
+                      padding: '3px 10px',
+                      borderRadius: '999px',
+                      background: 'rgba(239, 68, 68, 0.18)',
+                      border: '1px solid rgba(248, 113, 113, 0.45)',
+                      color: '#f87171',
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: '0.35rem'
+                    }}>
+                      <Lock size={11} /> Blocked — Disabled
+                    </span>
+                  )}
+                </div>
+                <form
+                  onSubmit={handleAssignTask}
+                  onClickCapture={(e) => {
+                    if (isCurrentEmpBlocked) {
+                      e.preventDefault();
+                      e.stopPropagation();
+                      showBlockedPopup(`This Employee ID (${employee.employeeId}) is blocked. Nothing can be created or performed for this account.`);
+                    }
+                  }}
+                  style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem', opacity: isCurrentEmpBlocked ? 0.65 : 1, cursor: isCurrentEmpBlocked ? 'not-allowed' : undefined }}
+                >
                   {/* Row 1: Task Title */}
                   <div className="form-field" style={{ width: '100%' }}>
                     <label className="field-label" style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', marginBottom: '0.4rem', color: '#cbd5e1', fontWeight: 600, fontSize: '0.88rem' }}>

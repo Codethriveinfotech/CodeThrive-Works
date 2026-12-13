@@ -191,8 +191,23 @@ const AdminTasks = () => {
     window.dispatchEvent(new CustomEvent('cti_tasks_updated'));
   };
 
+  const isEmpBlocked = (emp) => {
+    const eSt = String(emp?.status || '').trim().toLowerCase();
+    const uSt = String(emp?.user?.status || '').trim().toLowerCase();
+    return ['inactive', 'suspended', 'blocked'].includes(eSt) || ['inactive', 'suspended', 'blocked'].includes(uSt);
+  };
+
   const handleChange = (e) => {
-    setFormData({ ...formData, [e.target.name]: e.target.value });
+    const { name, value } = e.target;
+    if (name === 'assignedTo' && value) {
+      const chosen = employees.find(emp => (emp._id === value || emp.id === value));
+      if (chosen && isEmpBlocked(chosen)) {
+        alert(`This Employee ID (${chosen.employeeId || ''}) is blocked. No tasks can be created or performed for this account.`);
+        setFormData({ ...formData, assignedTo: '' });
+        return;
+      }
+    }
+    setFormData({ ...formData, [name]: value });
   };
 
   const handleSubmit = async (e) => {
@@ -637,9 +652,14 @@ const AdminTasks = () => {
             </label>
             <select className="input-field-pro" name="assignedTo" value={formData.assignedTo} onChange={handleChange} required>
               <option value="">-- Choose Team Member --</option>
-              {employees.map(emp => (
-                <option key={emp._id} value={emp._id}>{emp.fullName} ({emp.employeeId}) • {emp.department || 'Operations'}</option>
-              ))}
+              {employees.map(emp => {
+                const blocked = isEmpBlocked(emp);
+                return (
+                  <option key={emp._id} value={emp._id}>
+                    {emp.fullName} ({emp.employeeId}) • {emp.department || 'Operations'}{blocked ? ' • BLOCKED' : ''}
+                  </option>
+                );
+              })}
             </select>
           </div>
 
