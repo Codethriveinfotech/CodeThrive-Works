@@ -2296,6 +2296,79 @@
     align-items: flex-start !important;
     gap: 1rem !important;
   }
+
+  .executive-header-ribbon {
+    flex-direction: column !important;
+    align-items: center !important;
+    text-align: center !important;
+    gap: 0.55rem !important;
+  }
+
+  .ribbon-brand,
+  .ribbon-status-group {
+    justify-content: center !important;
+    flex-wrap: wrap !important;
+  }
+
+  .profile-header-main-row {
+    flex-direction: column !important;
+    align-items: center !important;
+    text-align: center !important;
+    gap: 0.95rem !important;
+  }
+
+  .profile-identity-info {
+    align-items: center !important;
+    width: 100% !important;
+    min-width: 0 !important;
+  }
+
+  .profile-name-row,
+  .profile-executive-title-row {
+    justify-content: center !important;
+    flex-wrap: wrap !important;
+    gap: 0.45rem !important;
+  }
+
+  .profile-user-name {
+    font-size: 1.38rem !important;
+    text-align: center !important;
+  }
+
+  .profile-contact-tenure-bar {
+    width: 100% !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 0.6rem !important;
+  }
+
+  .executive-contact-pill {
+    width: 100% !important;
+    max-width: 100% !important;
+    box-sizing: border-box !important;
+    text-align: left !important;
+  }
+
+  .pill-text-col {
+    min-width: 0 !important;
+    flex: 1 !important;
+  }
+
+  .pill-val {
+    font-size: 0.82rem !important;
+    word-break: break-all !important;
+  }
+
+  .profile-header-actions {
+    width: 100% !important;
+    display: flex !important;
+    justify-content: center !important;
+  }
+
+  .btn-executive-edit {
+    width: 100% !important;
+    justify-content: center !important;
+  }
 }
 
 /* ==========================================================================
