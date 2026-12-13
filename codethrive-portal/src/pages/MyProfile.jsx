@@ -1868,9 +1868,14 @@ const MyProfile = () => {
       </Modal>
 
       {/* EDIT COMPANY ENTERPRISE PROFILE MODAL */}
-      <Modal isOpen={isCompanyEditModalOpen} onClose={() => setIsCompanyEditModalOpen(false)} title="Edit Company Enterprise Profile">
+      <Modal isOpen={isCompanyEditModalOpen} onClose={() => setIsCompanyEditModalOpen(false)} title="Edit Company Profile">
         <form onSubmit={handleCompanySave} style={{ display: 'flex', flexDirection: 'column', gap: '1.2rem' }}>
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
+            {/* 1. Company Hero Header */}
+            <h4 style={{ gridColumn: 'span 2', margin: '0.1rem 0 0 0', borderBottom: '1px solid rgba(255,255,255,0.1)', paddingBottom: '0.4rem', color: '#38bdf8', fontSize: '0.88rem', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
+              Company Header
+            </h4>
+
             <div className="form-group" style={{ gridColumn: 'span 2' }}>
               <label>Company Legal Name *</label>
               <input type="text" className="input-field" value={companyFormData.companyName || ''} onChange={e => setCompanyFormData({ ...companyFormData, companyName: e.target.value })} required />
@@ -1881,93 +1886,33 @@ const MyProfile = () => {
               <input type="text" className="input-field" value={companyFormData.tagline || ''} onChange={e => setCompanyFormData({ ...companyFormData, tagline: e.target.value })} required />
             </div>
 
-            <div className="form-group">
-              <label>Core Services & Domain *</label>
-              <input type="text" className="input-field" placeholder="e.g. Enterprise IT & Software" value={companyFormData.coreServicesDomain || ''} onChange={e => setCompanyFormData({ ...companyFormData, coreServicesDomain: e.target.value })} required />
+            <div className="form-group" style={{ gridColumn: 'span 2' }}>
+              <label>Industry Sector</label>
+              <input type="text" className="input-field" placeholder="e.g. IT Services & Software Solutions" value={companyFormData.industrySector || ''} onChange={e => setCompanyFormData({ ...companyFormData, industrySector: e.target.value })} />
             </div>
 
-            <div className="form-group">
-              <label>Headquarters & Hub Title *</label>
-              <input type="text" className="input-field" placeholder="e.g. Coimbatore Tech Park HQ" value={companyFormData.headquartersHub || ''} onChange={e => setCompanyFormData({ ...companyFormData, headquartersHub: e.target.value })} required />
-            </div>
-
-            <div className="form-group">
-              <label>Headquarters State / Country Region *</label>
-              <input type="text" className="input-field" placeholder="e.g. Tamil Nadu, India" value={companyFormData.headquartersRegion || ''} onChange={e => setCompanyFormData({ ...companyFormData, headquartersRegion: e.target.value })} required />
-            </div>
-
-            <div className="form-group">
-              <label>Founded Year</label>
-              <input type="text" className="input-field" placeholder="e.g. 2024" value={companyFormData.foundedYear || ''} onChange={e => setCompanyFormData({ ...companyFormData, foundedYear: e.target.value })} />
-            </div>
-
-            <div className="form-group">
-              <label>Workforce Strength</label>
-              <input type="text" className="input-field" placeholder="e.g. 25+ Active Tech Specialists" value={companyFormData.employeeCount || ''} onChange={e => setCompanyFormData({ ...companyFormData, employeeCount: e.target.value })} />
-            </div>
-
-            <div className="form-group">
-              <label>Official Website</label>
-              <input type="text" className="input-field" placeholder="e.g. https://codethrive.com" value={companyFormData.website || ''} onChange={e => setCompanyFormData({ ...companyFormData, website: e.target.value })} />
-            </div>
-
-            <div className="form-group">
-              <label>Udyam Registration Number (Udhayam) *</label>
-              <input type="text" className="input-field" value={companyFormData.registrationNumber || ''} onChange={e => setCompanyFormData({ ...companyFormData, registrationNumber: e.target.value })} placeholder="" required />
-            </div>
-
-            <div className="form-group">
-              <label>GSTIN Number *</label>
-              <input type="text" className="input-field" value={companyFormData.gstin || ''} onChange={e => setCompanyFormData({ ...companyFormData, gstin: e.target.value })} required />
-            </div>
-
-            <div className="form-group">
-              <label>Corporate PAN Number</label>
-              <input type="text" className="input-field" placeholder="e.g. AABCC1234D" value={companyFormData.panNumber || ''} onChange={e => setCompanyFormData({ ...companyFormData, panNumber: e.target.value.toUpperCase() })} />
-            </div>
-
-            <div className="form-group">
-              <label>Corporate Phone *</label>
-              <input type="text" className="input-field" value={companyFormData.officialPhone || ''} onChange={e => setCompanyFormData({ ...companyFormData, officialPhone: e.target.value })} required />
-            </div>
-
-            <div className="form-group">
-              <label>Official Email *</label>
-              <input type="email" className="input-field" value={companyFormData.officialEmail || ''} onChange={e => setCompanyFormData({ ...companyFormData, officialEmail: e.target.value })} required />
-            </div>
-
-            <div className="form-group">
-              <label>Support Email</label>
-              <input type="email" className="input-field" placeholder="e.g. supportcti@gmail.com" value={companyFormData.supportEmail || ''} onChange={e => setCompanyFormData({ ...companyFormData, supportEmail: e.target.value })} />
-            </div>
+            {/* 2. Company Overview, Vision & Mission */}
+            <h4 style={{ gridColumn: 'span 2', margin: '0.6rem 0 0 0', borderBottom: '1px solid rgba(255,255,255,0.1)', paddingBottom: '0.4rem', color: '#38bdf8', fontSize: '0.88rem', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
+              Company Overview, Vision &amp; Mission
+            </h4>
 
             <div className="form-group" style={{ gridColumn: 'span 2' }}>
-              <label>Working Hours &amp; Shift Window</label>
-              <input type="text" className="input-field" placeholder="e.g. Mon - Sat • 09:30 AM - 06:30 PM IST" value={companyFormData.operatingHours || ''} onChange={e => setCompanyFormData({ ...companyFormData, operatingHours: e.target.value })} />
-            </div>
-
-            <div className="form-group" style={{ gridColumn: 'span 2' }}>
-              <label>Corporate HQ Address *</label>
-              <textarea className="input-field" rows="2" value={companyFormData.headquarters || ''} onChange={e => setCompanyFormData({ ...companyFormData, headquarters: e.target.value })} required></textarea>
-            </div>
-
-            <div className="form-group" style={{ gridColumn: 'span 2' }}>
-              <label>About Company Overview</label>
+              <label>About Company</label>
               <textarea className="input-field" rows="3" value={companyFormData.aboutCompany || ''} onChange={e => setCompanyFormData({ ...companyFormData, aboutCompany: e.target.value })}></textarea>
             </div>
 
             <div className="form-group">
-              <label>Company Vision</label>
+              <label>Our Vision</label>
               <textarea className="input-field" rows="2" value={companyFormData.visionStatement || ''} onChange={e => setCompanyFormData({ ...companyFormData, visionStatement: e.target.value })}></textarea>
             </div>
 
             <div className="form-group">
-              <label>Company Mission</label>
+              <label>Our Mission</label>
               <textarea className="input-field" rows="2" value={companyFormData.missionStatement || ''} onChange={e => setCompanyFormData({ ...companyFormData, missionStatement: e.target.value })}></textarea>
             </div>
 
             <div className="form-group" style={{ gridColumn: 'span 2' }}>
-              <label>Core Capabilities (Comma Separated)</label>
+              <label>Core Services &amp; Capabilities (Comma Separated)</label>
               <input
                 type="text"
                 className="input-field"
@@ -1976,9 +1921,49 @@ const MyProfile = () => {
               />
             </div>
 
-            {/* Corporate Banking Details Section */}
-            <h4 style={{ gridColumn: 'span 2', margin: '0.8rem 0 0 0', borderBottom: '1px solid rgba(255,255,255,0.1)', paddingBottom: '0.4rem', color: '#38bdf8', fontSize: '0.95rem' }}>
-              🏦 Corporate Banking & Financial Vault Details
+            {/* 3. Registered Headquarters & Official Contact */}
+            <h4 style={{ gridColumn: 'span 2', margin: '0.6rem 0 0 0', borderBottom: '1px solid rgba(255,255,255,0.1)', paddingBottom: '0.4rem', color: '#38bdf8', fontSize: '0.88rem', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
+              Registered Headquarters &amp; Official Contact
+            </h4>
+
+            <div className="form-group" style={{ gridColumn: 'span 2' }}>
+              <label>Corporate HQ Address *</label>
+              <textarea className="input-field" rows="2" value={companyFormData.headquarters || ''} onChange={e => setCompanyFormData({ ...companyFormData, headquarters: e.target.value })} required></textarea>
+            </div>
+
+            <div className="form-group">
+              <label>Official Email *</label>
+              <input type="email" className="input-field" value={companyFormData.officialEmail || ''} onChange={e => setCompanyFormData({ ...companyFormData, officialEmail: e.target.value })} required />
+            </div>
+
+            <div className="form-group">
+              <label>Official Contact *</label>
+              <input type="text" className="input-field" value={companyFormData.officialPhone || ''} onChange={e => setCompanyFormData({ ...companyFormData, officialPhone: e.target.value })} required />
+            </div>
+
+            <div className="form-group" style={{ gridColumn: 'span 2' }}>
+              <label>Official Website</label>
+              <input type="text" className="input-field" placeholder="e.g. https://codethriveinfotech.in" value={companyFormData.website || ''} onChange={e => setCompanyFormData({ ...companyFormData, website: e.target.value })} />
+            </div>
+
+            {/* 4. Statutory & Tax Registrations */}
+            <h4 style={{ gridColumn: 'span 2', margin: '0.6rem 0 0 0', borderBottom: '1px solid rgba(255,255,255,0.1)', paddingBottom: '0.4rem', color: '#34d399', fontSize: '0.88rem', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
+              Statutory &amp; Tax Registrations
+            </h4>
+
+            <div className="form-group">
+              <label>Udyam Registered *</label>
+              <input type="text" className="input-field" value={companyFormData.registrationNumber || ''} onChange={e => setCompanyFormData({ ...companyFormData, registrationNumber: e.target.value })} placeholder="" required />
+            </div>
+
+            <div className="form-group">
+              <label>GST Number *</label>
+              <input type="text" className="input-field" value={companyFormData.gstin || ''} onChange={e => setCompanyFormData({ ...companyFormData, gstin: e.target.value })} required />
+            </div>
+
+            {/* 5. Corporate Banking & Financial Details */}
+            <h4 style={{ gridColumn: 'span 2', margin: '0.6rem 0 0 0', borderBottom: '1px solid rgba(255,255,255,0.1)', paddingBottom: '0.4rem', color: '#38bdf8', fontSize: '0.88rem', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
+              Corporate Banking &amp; Financial Details
             </h4>
 
             <div className="form-group">
