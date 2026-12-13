@@ -624,46 +624,89 @@ Reason / Notes: ${leaveRecord.reason}`;
       <Modal
         isOpen={Boolean(readingReasonModal)}
         onClose={() => setReadingReasonModal(null)}
-        maxWidth="540px"
+        maxWidth="590px"
         title={
           <span className="leave-reason-modal-title">
             <span className="leave-reason-title-icon">
               <FileText size={16} />
             </span>
-            <span>Leave Application Reason</span>
+            <span>Leave Application Dossier</span>
           </span>
         }
       >
-        {readingReasonModal && (
-          <div className="leave-reason-shell">
-            <div className="leave-reason-meta-bar">
-              <span className={`leave-type-pill ${readingReasonModal.leaveType?.toLowerCase() || 'casual'}`}>
-                {readingReasonModal.leaveType} Leave
-              </span>
-              <span className="leave-reason-date-pill">
-                <Calendar size={14} color="#38bdf8" />
-                <span>{formatDate(readingReasonModal.startDate)} – {formatDate(readingReasonModal.endDate)}</span>
-              </span>
-            </div>
+        {readingReasonModal && (() => {
+          const totalDays = calcDays(readingReasonModal.startDate, readingReasonModal.endDate) || 1;
+          const startStr = formatDate(readingReasonModal.startDate);
+          const endStr = formatDate(readingReasonModal.endDate);
+          const dateLabel = startStr === endStr ? startStr : `${startStr} – ${endStr}`;
+          const appliedLabel = readingReasonModal.createdAt
+            ? formatDate(readingReasonModal.createdAt)
+            : 'Portal Record';
 
-            <div className="leave-reason-message-box">
-              <span className="leave-reason-box-label">Application Message</span>
-              <p className="leave-reason-box-text">
-                {readingReasonModal.reason || 'No specific reason provided.'}
-              </p>
-            </div>
+          return (
+            <div className="leave-reason-shell">
+              <div className="leave-reason-summary-grid">
+                <div className="leave-reason-kpi-card">
+                  <span className="leave-reason-kpi-label">Leave Category</span>
+                  <div className="leave-reason-kpi-value">
+                    <span className={`leave-type-pill ${readingReasonModal.leaveType?.toLowerCase() || 'casual'}`}>
+                      {readingReasonModal.leaveType} Leave
+                    </span>
+                  </div>
+                </div>
 
-            <div className="modal-actions-footer" style={{ marginTop: 0 }}>
-              <button
-                type="button"
-                onClick={() => setReadingReasonModal(null)}
-                className="leave-reason-close-btn"
-              >
-                Close
-              </button>
+                <div className="leave-reason-kpi-card">
+                  <span className="leave-reason-kpi-label">Schedule &amp; Duration</span>
+                  <div className="leave-reason-kpi-value leave-reason-duration-stack">
+                    <span className="leave-reason-days-count">
+                      <Clock size={13} color="#38bdf8" />
+                      <span>{totalDays} {totalDays === 1 ? 'Business Day' : 'Business Days'}</span>
+                    </span>
+                    <span className="leave-reason-dates-sub">{dateLabel}</span>
+                  </div>
+                </div>
+
+                <div className="leave-reason-kpi-card">
+                  <span className="leave-reason-kpi-label">Approval Status</span>
+                  <div className="leave-reason-kpi-value">
+                    <StatusBadge status={readingReasonModal.status || 'Pending'} />
+                  </div>
+                </div>
+              </div>
+
+              <div className="leave-reason-letter-card">
+                <div className="leave-reason-letter-head">
+                  <span className="leave-reason-box-label">
+                    <FileText size={13} />
+                    <span>Official Leave Application</span>
+                  </span>
+                  <span className="leave-reason-applied-date">
+                    <Calendar size={12} color="#38bdf8" />
+                    <span>Applied: {appliedLabel}</span>
+                  </span>
+                </div>
+                <div className="leave-reason-letter-body">
+                  <p className="leave-reason-box-text">
+                    {readingReasonModal.reason || 'No specific reason provided.'}
+                  </p>
+                </div>
+              </div>
+
+              <div className="leave-reason-footer">
+                <span className="leave-reason-footer-meta">
+                  Submitted via CodeThrive HR Portal
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setReadingReasonModal(null)}
+                  className="leave-reason-close-btn"
+                >
+                  Close
+                </button>
+              </div>
             </div>
-          </div>
-        )}
+          );
+        })()}
       </Modal>
 
       {/* WhatsApp Sent / Direct Link Toast Banner */}
