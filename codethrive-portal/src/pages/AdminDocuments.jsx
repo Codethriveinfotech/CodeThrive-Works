@@ -284,9 +284,14 @@ const AdminDocuments = () => {
   // Dynamic KPI Stats based on current view
   const stats = useMemo(() => {
     const total = filteredDocs.length;
-    const publicCount = filteredDocs.filter(d => d.isPublic).length;
-    const privateCount = total - publicCount;
-    return { total, publicCount, privateCount };
+    const publicCount = filteredDocs.filter(d => d.isPublic || [
+      'Offer Letter', 'Employee Handbook', 'Company Policy', 'NDA', 'Leave Form', 'Experience Certificate',
+      'Employee Contract', 'Legal Document', 'Policy', 'Tax Document', 'Experience Letter'
+    ].includes(d.documentType)).length;
+    const idProofCount = filteredDocs.filter(d => d.documentType === 'ID Proof').length;
+    const eduCount = filteredDocs.filter(d => ['Academic Certificate', 'Certificate', 'Education'].includes(d.documentType)).length;
+    const privateCount = total - filteredDocs.filter(d => d.isPublic).length;
+    return { total, publicCount, idProofCount, eduCount, privateCount };
   }, [filteredDocs]);
 
   const selectedEmployeeObj = useMemo(() => {
@@ -420,7 +425,7 @@ const AdminDocuments = () => {
       />
 
       {/* 2. EXECUTIVE GLASS KPI CARDS */}
-      <div className="payroll-metrics-grid" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))' }}>
+      <div className="payroll-metrics-grid">
         <motion.div className="payroll-metric-card blue" whileHover={{ y: -3 }}>
           <div className="metric-ambient-accent blue"></div>
           <div className="metric-corner-glow blue"></div>
@@ -452,7 +457,7 @@ const AdminDocuments = () => {
           <div className="metric-corner-glow emerald"></div>
           <div className="payroll-card-top">
             <div className="metric-label-stack">
-              <span className="metric-title">Public Company Policies</span>
+              <span className="metric-title">Company Policies</span>
               <span className="metric-sub-caption">Visible to all staff</span>
             </div>
             <div className="metric-icon-wrapper emerald">
@@ -461,13 +466,13 @@ const AdminDocuments = () => {
           </div>
           <div className="metric-value-row">
             <span className="metric-val">{stats.publicCount}</span>
-            <span className="metric-pill-code emerald">PUBLIC</span>
+            <span className="metric-pill-code emerald">POLICY</span>
           </div>
           <div className="metric-visual-track">
             <div className="metric-visual-fill emerald" style={{ width: stats.publicCount > 0 ? '100%' : '24%' }}></div>
           </div>
           <span className="metric-micro-tag emerald">
-            <CheckCircle2 size={13} /> Shared Policies
+            <CheckCircle2 size={13} /> Shared Documents
           </span>
         </motion.div>
 
@@ -476,22 +481,46 @@ const AdminDocuments = () => {
           <div className="metric-corner-glow amber"></div>
           <div className="payroll-card-top">
             <div className="metric-label-stack">
-              <span className="metric-title">Private Staff Records</span>
-              <span className="metric-sub-caption">Confidential access only</span>
+              <span className="metric-title">ID Proofs</span>
+              <span className="metric-sub-caption">Identity verification files</span>
             </div>
             <div className="metric-icon-wrapper amber">
-              <Lock size={19} />
+              <BadgeCheck size={19} />
             </div>
           </div>
           <div className="metric-value-row">
-            <span className="metric-val">{stats.privateCount}</span>
-            <span className="metric-pill-code amber">PRIVATE</span>
+            <span className="metric-val">{stats.idProofCount}</span>
+            <span className="metric-pill-code amber">KYC</span>
           </div>
           <div className="metric-visual-track">
-            <div className="metric-visual-fill amber" style={{ width: stats.privateCount > 0 ? '100%' : '20%' }}></div>
+            <div className="metric-visual-fill amber" style={{ width: stats.idProofCount > 0 ? '100%' : '20%' }}></div>
           </div>
           <span className="metric-micro-tag amber">
-            <Shield size={13} /> Restricted Access
+            <Shield size={13} /> Verified Identity
+          </span>
+        </motion.div>
+
+        <motion.div className="payroll-metric-card purple" whileHover={{ y: -3 }}>
+          <div className="metric-ambient-accent purple"></div>
+          <div className="metric-corner-glow purple"></div>
+          <div className="payroll-card-top">
+            <div className="metric-label-stack">
+              <span className="metric-title">Education &amp; Certificates</span>
+              <span className="metric-sub-caption">Academic &amp; course proofs</span>
+            </div>
+            <div className="metric-icon-wrapper purple">
+              <Award size={19} />
+            </div>
+          </div>
+          <div className="metric-value-row">
+            <span className="metric-val">{stats.eduCount}</span>
+            <span className="metric-pill-code purple">EDU</span>
+          </div>
+          <div className="metric-visual-track">
+            <div className="metric-visual-fill purple" style={{ width: stats.eduCount > 0 ? '100%' : '22%' }}></div>
+          </div>
+          <span className="metric-micro-tag purple">
+            <FileCheck size={13} /> Staff Credentials
           </span>
         </motion.div>
       </div>
