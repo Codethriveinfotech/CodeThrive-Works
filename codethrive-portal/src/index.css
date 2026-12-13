@@ -596,7 +596,6 @@ body.light-mode .search-results-popover {
 @media (max-width: 768px) {
   .dashboard-grid,
   .emp-metrics-grid,
-  .reports-metrics-grid,
   .reports-toolbar-card,
   .hero-right-actions,
   .grid-2col,

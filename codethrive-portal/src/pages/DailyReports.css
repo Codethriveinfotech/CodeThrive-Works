@@ -1457,8 +1457,37 @@
   }
 
   .reports-metrics-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 0.65rem;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 0.65rem !important;
+  }
+
+  .metric-card-exec {
+    padding: 0.85rem 0.78rem !important;
+    gap: 0.6rem !important;
+    border-radius: 14px !important;
+    flex-direction: column !important;
+    align-items: flex-start !important;
+  }
+
+  .metric-card-exec .metric-icon-box {
+    width: 34px !important;
+    height: 34px !important;
+    border-radius: 10px !important;
+  }
+
+  .metric-card-exec .metric-label {
+    font-size: 0.66rem !important;
+    letter-spacing: 0.04em !important;
+  }
+
+  .metric-card-exec .metric-number {
+    font-size: 1.25rem !important;
+  }
+
+  .metric-card-exec .metric-trend,
+  .metric-card-exec .metric-sub {
+    font-size: 0.67rem !important;
+    line-height: 1.25 !important;
   }
 
   .reports-toolbar-card {
