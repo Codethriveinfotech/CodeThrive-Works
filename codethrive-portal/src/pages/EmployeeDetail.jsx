@@ -5015,7 +5015,7 @@ CodeThrive Infotech • Confidential Personnel Archive
                     </div>
 
                     <div className="form-field">
-                      <label style={{ color: '#f87171', fontWeight: 600 }}>Attendance / LOP Deductions (₹)</label>
+                      <label style={{ color: '#f87171', fontWeight: 600 }}>Attendance / LOP Deductions</label>
                       <input 
                         type="number"
                         placeholder="0"
