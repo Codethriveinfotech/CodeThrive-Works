@@ -1173,16 +1173,15 @@ const Dashboard = () => {
         }
         footer={
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', width: '100%' }}>
-            <span style={{ fontSize: '0.85rem', color: 'var(--text-muted)' }}>
+            <span style={{ fontSize: '0.84rem', color: '#94a3b8' }}>
               Showing {modalTasks.length} {taskModalType?.toLowerCase()} task(s)
             </span>
             <button 
-              className="btn btn-primary" 
+              className="dash-modal-primary-btn" 
               onClick={() => {
                 setIsTaskModalOpen(false);
                 navigate(`/employee/tasks?filter=${taskModalType || 'All'}`);
               }}
-              style={{ borderRadius: '10px', display: 'flex', alignItems: 'center', gap: '0.5rem' }}
             >
               Open Full Tasks Page <ExternalLink size={14} />
             </button>
@@ -1199,14 +1198,14 @@ const Dashboard = () => {
           ) : (
             modalTasks.map(task => (
               <div key={task._id} className="task-breakdown-item">
-                <div className="breakdown-header" style={{ justifyContent: 'flex-end' }}>
-                  <div style={{ display: 'flex', gap: '0.4rem' }}>
+                <div className="breakdown-header">
+                  <h4 className="breakdown-title">{task.title}</h4>
+                  <div style={{ display: 'flex', gap: '0.4rem', flexShrink: 0 }}>
                     <StatusBadge status={task.priority} />
                     <StatusBadge status={task.status} />
                   </div>
                 </div>
 
-                <h4 className="breakdown-title">{task.title}</h4>
                 <p className="breakdown-desc">{task.description || 'No detailed instructions provided.'}</p>
 
                 <div className="breakdown-footer">
@@ -1215,9 +1214,8 @@ const Dashboard = () => {
                     {task.dueDate && <span>Due: <strong style={{ color: '#fbbf24' }}>{formatDate(task.dueDate)}</strong></span>}
                   </div>
                   <button 
-                    className="btn btn-outline btn-sm" 
+                    className="dash-modal-outline-btn" 
                     onClick={() => openUpdateModal(task)}
-                    style={{ borderRadius: '8px', padding: '0.35rem 0.85rem', fontSize: '0.8rem', display: 'flex', alignItems: 'center', gap: '0.35rem' }}
                   >
                     <Edit3 size={13} /> Update Status
                   </button>
@@ -1235,20 +1233,20 @@ const Dashboard = () => {
           onClose={() => setIsUpdateModalOpen(false)} 
           title="Update Task Progress"
         >
-          <div style={{ marginBottom: '1rem', padding: '0.85rem', background: 'rgba(15, 23, 42, 0.7)', borderRadius: '10px' }}>
-            <h4 style={{ margin: '0 0 0.3rem 0', color: '#fff' }}>{taskToUpdate.title}</h4>
-            <p style={{ margin: 0, fontSize: '0.85rem', color: 'var(--text-muted)' }}>{taskToUpdate.description}</p>
+          <div style={{ marginBottom: '1rem', padding: '0.9rem 1rem', background: '#0b1120', border: '1px solid rgba(56, 189, 248, 0.2)', borderRadius: '12px' }}>
+            <h4 style={{ margin: '0 0 0.3rem 0', color: '#f8fafc' }}>{taskToUpdate.title}</h4>
+            <p style={{ margin: 0, fontSize: '0.84rem', color: '#94a3b8' }}>{taskToUpdate.description}</p>
           </div>
           
-          <form onSubmit={handleUpdateTaskFromDashboard} style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
+          <form onSubmit={handleUpdateTaskFromDashboard} style={{ display: 'flex', flexDirection: 'column', gap: '1.15rem' }}>
             <div className="form-group">
-              <label style={{ color: '#f1f5f9', fontWeight: '600', marginBottom: '0.4rem', display: 'block' }}>Status</label>
+              <label style={{ color: '#cbd5e1', fontWeight: '600', fontSize: '0.85rem', marginBottom: '0.4rem', display: 'block' }}>Status</label>
               <select 
                 className="input-field" 
                 value={updateData.status} 
                 onChange={e => setUpdateData({...updateData, status: e.target.value})} 
                 required
-                style={{ background: 'rgba(15, 23, 42, 0.8)', color: '#fff', padding: '0.65rem', borderRadius: '8px' }}
+                style={{ background: '#070b15', borderColor: 'rgba(56, 189, 248, 0.22)', color: '#f8fafc', padding: '0.68rem 0.9rem', borderRadius: '10px' }}
               >
                 <option value="Not Started">Not Started</option>
                 <option value="In Progress">In Progress</option>
@@ -1260,21 +1258,21 @@ const Dashboard = () => {
             </div>
 
             <div className="form-group">
-              <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.85rem', fontWeight: '600', marginBottom: '0.4rem' }}>
-                <span>Completion Percentage</span>
+              <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.85rem', fontWeight: '600', marginBottom: '0.45rem' }}>
+                <span style={{ color: '#cbd5e1' }}>Completion Percentage</span>
                 <span style={{ color: '#38bdf8' }}>{updateData.progressPercentage}%</span>
               </div>
               <input 
                 type="range" min="0" max="100" step="5"
                 value={updateData.progressPercentage} 
                 onChange={e => setUpdateData({...updateData, progressPercentage: parseInt(e.target.value)})}
-                style={{ width: '100%', accentColor: '#6366f1' }}
+                style={{ width: '100%', accentColor: '#38bdf8' }}
               />
             </div>
 
-            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '0.75rem' }}>
-              <button type="button" className="btn btn-outline" onClick={() => setIsUpdateModalOpen(false)}>Cancel</button>
-              <button type="submit" className="btn btn-primary">Save Changes</button>
+            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '0.75rem', paddingTop: '0.75rem', borderTop: '1px solid rgba(56, 189, 248, 0.14)' }}>
+              <button type="button" className="dash-modal-outline-btn" style={{ height: '40px', padding: '0 1.15rem' }} onClick={() => setIsUpdateModalOpen(false)}>Cancel</button>
+              <button type="submit" className="dash-modal-primary-btn">Save Changes</button>
             </div>
           </form>
         </Modal>

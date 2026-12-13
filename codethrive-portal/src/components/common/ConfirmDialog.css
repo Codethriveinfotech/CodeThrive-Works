@@ -19,17 +19,30 @@
   position: relative;
   width: 100%;
   max-width: 440px;
-  background: linear-gradient(150deg, #0e1726 0%, #080d19 100%);
-  border: 1.5px solid rgba(255, 255, 255, 0.12);
-  border-radius: 24px;
+  background: linear-gradient(165deg, rgba(14, 21, 37, 0.99) 0%, rgba(7, 11, 22, 0.99) 100%);
+  border: 1px solid rgba(56, 189, 248, 0.28);
+  border-radius: 20px;
   padding: 2.2rem 2rem 1.8rem;
   text-align: center;
-  box-shadow: 
-    0 25px 60px -10px rgba(0, 0, 0, 0.85),
-    0 0 40px rgba(239, 68, 68, 0.12);
+  overflow: hidden;
+  box-shadow:
+    0 28px 70px -15px rgba(0, 0, 0, 0.92),
+    0 0 0 1px rgba(99, 102, 241, 0.14),
+    0 0 42px -12px rgba(56, 189, 248, 0.22);
   display: flex;
   flex-direction: column;
   align-items: center;
+}
+
+.ct-confirm-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, #38bdf8 0%, #6366f1 50%, #34d399 100%);
+  pointer-events: none;
 }
 
 .ct-confirm-close-btn {
