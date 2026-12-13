@@ -154,6 +154,31 @@ const MyTasks = () => {
     setIsBreakdownModalOpen(true);
   };
 
+  const deriveStatusFromProgress = (pct) => {
+    if (pct >= 100) return 'Completed';
+    if (pct <= 0) return 'Pending';
+    return 'In Progress';
+  };
+
+  const handleStatusSelectChange = (newStatus) => {
+    setUpdateData(prev => {
+      let nextPct = prev.progressPercentage;
+      if (newStatus === 'Completed') nextPct = 100;
+      else if (newStatus === 'Pending') nextPct = 0;
+      else if (newStatus === 'In Progress' && (nextPct <= 0 || nextPct >= 100)) nextPct = 50;
+      return { ...prev, status: newStatus, progressPercentage: nextPct };
+    });
+  };
+
+  const handleProgressSliderChange = (rawPct) => {
+    const clamped = Math.max(0, Math.min(100, Number(rawPct) || 0));
+    setUpdateData(prev => ({
+      ...prev,
+      progressPercentage: clamped,
+      status: deriveStatusFromProgress(clamped)
+    }));
+  };
+
   const openUpdateModal = (task) => {
     setSelectedTask(task);
     const rawStatus = task.status;
@@ -545,7 +570,10 @@ const MyTasks = () => {
         /* GRID VIEW */
         <div className="tasks-grid-view">
           <AnimatePresence>
-            {filteredTasks.map(task => (
+            {filteredTasks.map(task => {
+              const isCompletedTask = ['completed', 'approved'].includes(String(task.status || '').toLowerCase());
+              const dueClass = isCompletedTask ? 'completed-due' : (new Date(task.dueDate) < new Date() ? 'overdue' : 'due');
+              return (
               <motion.div 
                 key={task._id} 
                 className="task-card-modern"
@@ -556,14 +584,14 @@ const MyTasks = () => {
                 transition={{ duration: 0.25 }}
               >
                 <div className="task-card-top">
-                  <div className="task-card-header" style={{ justifyContent: 'flex-end' }}>
+                  <div className="task-card-header">
+                    <h3 className="task-card-title">{task.title}</h3>
                     <div className="task-badges-right">
                       <StatusBadge status={task.priority} />
                       <StatusBadge status={task.status} />
                     </div>
                   </div>
 
-                  <h3 className="task-card-title">{task.title}</h3>
                   <p className="task-card-description">
                     {task.description || 'No detailed instructions provided for this task.'}
                   </p>
@@ -572,11 +600,11 @@ const MyTasks = () => {
                 <div className="task-card-progress">
                   <div className="progress-label-flex">
                     <span>Task Progress</span>
-                    <span style={{ color: '#38bdf8' }}>{task.progressPercentage || 0}%</span>
+                    <span style={{ color: isCompletedTask ? '#34d399' : '#38bdf8', fontWeight: 700 }}>{task.progressPercentage || 0}%</span>
                   </div>
                   <div className="mini-track-bar">
                     <div 
-                      className="mini-track-fill" 
+                      className={`mini-track-fill ${isCompletedTask ? 'completed' : ''}`}
                       style={{ width: `${task.progressPercentage || 0}%` }}
                     />
                   </div>
@@ -589,15 +617,15 @@ const MyTasks = () => {
                       <span>Assigned: {task.createdAt ? formatDate(task.createdAt) : 'Today'}</span>
                     </div>
                     {task.dueDate && (
-                      <div className={`task-date-row ${new Date(task.dueDate) < new Date() ? 'overdue' : 'due'}`}>
+                      <div className={`task-date-row ${dueClass}`}>
                         <Clock size={13} />
                         <span>Due: {formatDate(task.dueDate)}</span>
                       </div>
                     )}
                   </div>
 
-                  <div style={{ display: 'flex', gap: '0.5rem' }}>
-                    <button className="btn btn-outline" onClick={() => openViewDetailsModal(task)} style={{ padding: '0.4rem 0.75rem', fontSize: '0.8rem', borderRadius: '10px', display: 'flex', alignItems: 'center', gap: '0.3rem' }}>
+                  <div className="task-card-actions">
+                    <button className="btn-view-task" onClick={() => openViewDetailsModal(task)}>
                       <Eye size={14} /> View
                     </button>
                     <button className="btn-update-task" onClick={() => openUpdateModal(task)}>
@@ -606,14 +634,18 @@ const MyTasks = () => {
                   </div>
                 </div>
               </motion.div>
-            ))}
+              );
+            })}
           </AnimatePresence>
         </div>
       ) : (
         /* LIST VIEW */
         <div className="tasks-list-view">
           <AnimatePresence>
-            {filteredTasks.map(task => (
+            {filteredTasks.map(task => {
+              const isCompletedTask = ['completed', 'approved'].includes(String(task.status || '').toLowerCase());
+              const dueClass = isCompletedTask ? 'completed-due' : (new Date(task.dueDate) < new Date() ? 'overdue' : 'due');
+              return (
               <motion.div 
                 key={task._id} 
                 className="task-row-modern"
@@ -637,24 +669,24 @@ const MyTasks = () => {
                   <div className="task-row-progress-box">
                     <div className="progress-label-flex">
                       <span>Progress</span>
-                      <span>{task.progressPercentage || 0}%</span>
+                      <span style={{ color: isCompletedTask ? '#34d399' : '#38bdf8' }}>{task.progressPercentage || 0}%</span>
                     </div>
                     <div className="mini-track-bar">
-                      <div className="mini-track-fill" style={{ width: `${task.progressPercentage || 0}%` }} />
+                      <div className={`mini-track-fill ${isCompletedTask ? 'completed' : ''}`} style={{ width: `${task.progressPercentage || 0}%` }} />
                     </div>
                   </div>
 
                   <div className="task-dates-group">
                     {task.dueDate && (
-                      <div className="task-date-row due">
+                      <div className={`task-date-row ${dueClass}`}>
                         <Clock size={13} />
                         <span>{formatDate(task.dueDate)}</span>
                       </div>
                     )}
                   </div>
 
-                  <div style={{ display: 'flex', gap: '0.5rem' }}>
-                    <button className="btn btn-outline" onClick={() => openViewDetailsModal(task)} style={{ padding: '0.4rem 0.75rem', fontSize: '0.8rem', borderRadius: '10px', display: 'flex', alignItems: 'center', gap: '0.3rem' }}>
+                  <div className="task-card-actions">
+                    <button className="btn-view-task" onClick={() => openViewDetailsModal(task)}>
                       <Eye size={14} /> View
                     </button>
                     <button className="btn-update-task" onClick={() => openUpdateModal(task)}>
@@ -663,7 +695,8 @@ const MyTasks = () => {
                   </div>
                 </div>
               </motion.div>
-            ))}
+              );
+            })}
           </AnimatePresence>
         </div>
       )}
@@ -776,7 +809,7 @@ const MyTasks = () => {
                 </div>
                 <div>
                   <span className="mytask-meta-label">Target Due Date</span>
-                  <strong className="mytask-meta-value mytask-meta-value--amber">
+                  <strong className={`mytask-meta-value ${['completed', 'approved'].includes(String(selectedTaskDetail.status || '').toLowerCase()) ? '' : 'mytask-meta-value--amber'}`}>
                     {selectedTaskDetail.dueDate ? formatDate(selectedTaskDetail.dueDate) : 'N/A'}
                   </strong>
                 </div>
@@ -840,7 +873,7 @@ const MyTasks = () => {
                 <select 
                   className="input-field mytask-form-input" 
                   value={updateData.status} 
-                  onChange={e => setUpdateData({...updateData, status: e.target.value})} 
+                  onChange={e => handleStatusSelectChange(e.target.value)} 
                   required
                 >
                   <option value="Pending">Pending</option>
@@ -860,9 +893,21 @@ const MyTasks = () => {
                   max="100" 
                   step="5"
                   value={updateData.progressPercentage} 
-                  onChange={e => setUpdateData({...updateData, progressPercentage: parseInt(e.target.value)})}
+                  onChange={e => handleProgressSliderChange(e.target.value)}
                   className="custom-range-slider"
                 />
+                <div className="progress-presets-row">
+                  {[0, 25, 50, 75, 100].map(pct => (
+                    <button
+                      key={pct}
+                      type="button"
+                      className={`progress-preset-pill ${updateData.progressPercentage === pct ? 'active' : ''}`}
+                      onClick={() => handleProgressSliderChange(pct)}
+                    >
+                      {pct}%
+                    </button>
+                  ))}
+                </div>
               </div>
 
               <div className="form-group" style={{ marginBottom: 0 }}>

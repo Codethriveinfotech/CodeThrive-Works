@@ -534,6 +534,31 @@ const Dashboard = () => {
     setIsTaskModalOpen(true);
   };
 
+  const deriveStatusFromProgress = (pct) => {
+    if (pct >= 100) return 'Completed';
+    if (pct <= 0) return 'Pending';
+    return 'In Progress';
+  };
+
+  const handleStatusSelectChange = (newStatus) => {
+    setUpdateData(prev => {
+      let nextPct = prev.progressPercentage;
+      if (newStatus === 'Completed') nextPct = 100;
+      else if (newStatus === 'Pending') nextPct = 0;
+      else if (newStatus === 'In Progress' && (nextPct <= 0 || nextPct >= 100)) nextPct = 50;
+      return { ...prev, status: newStatus, progressPercentage: nextPct };
+    });
+  };
+
+  const handleProgressSliderChange = (rawPct) => {
+    const clamped = Math.max(0, Math.min(100, Number(rawPct) || 0));
+    setUpdateData(prev => ({
+      ...prev,
+      progressPercentage: clamped,
+      status: deriveStatusFromProgress(clamped)
+    }));
+  };
+
   const openUpdateModal = (task) => {
     setTaskToUpdate(task);
     const rawStatus = task.status;
@@ -1248,7 +1273,7 @@ const Dashboard = () => {
               <select 
                 className="input-field" 
                 value={updateData.status} 
-                onChange={e => setUpdateData({...updateData, status: e.target.value})} 
+                onChange={e => handleStatusSelectChange(e.target.value)} 
                 required
                 style={{ background: '#070b15', borderColor: 'rgba(56, 189, 248, 0.22)', color: '#f8fafc', padding: '0.68rem 0.9rem', borderRadius: '10px' }}
               >
@@ -1266,9 +1291,30 @@ const Dashboard = () => {
               <input 
                 type="range" min="0" max="100" step="5"
                 value={updateData.progressPercentage} 
-                onChange={e => setUpdateData({...updateData, progressPercentage: parseInt(e.target.value)})}
+                onChange={e => handleProgressSliderChange(e.target.value)}
                 style={{ width: '100%', accentColor: '#38bdf8' }}
               />
+              <div style={{ display: 'flex', gap: '0.45rem', flexWrap: 'wrap', marginTop: '0.45rem' }}>
+                {[0, 25, 50, 75, 100].map(pct => (
+                  <button
+                    key={pct}
+                    type="button"
+                    onClick={() => handleProgressSliderChange(pct)}
+                    style={{
+                      padding: '0.25rem 0.65rem',
+                      borderRadius: '8px',
+                      border: updateData.progressPercentage === pct ? '1px solid rgba(56, 189, 248, 0.55)' : '1px solid rgba(56, 189, 248, 0.22)',
+                      background: updateData.progressPercentage === pct ? 'rgba(56, 189, 248, 0.18)' : 'rgba(15, 23, 42, 0.85)',
+                      color: updateData.progressPercentage === pct ? '#38bdf8' : '#94a3b8',
+                      fontSize: '0.76rem',
+                      fontWeight: 600,
+                      cursor: 'pointer'
+                    }}
+                  >
+                    {pct}%
+                  </button>
+                ))}
+              </div>
             </div>
 
             <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '0.75rem', paddingTop: '0.75rem', borderTop: '1px solid rgba(56, 189, 248, 0.14)' }}>
