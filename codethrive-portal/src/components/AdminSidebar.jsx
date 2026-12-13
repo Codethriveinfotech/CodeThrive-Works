@@ -117,8 +117,8 @@ const AdminSidebar = () => {
     { name: 'Daily Reports', path: '/admin/reports', icon: <FileText size={20} /> },
     { name: 'Leave', path: '/admin/leave', icon: <CalendarOff size={20} /> },
     { name: 'Attendance', path: '/admin/attendance', icon: <ClipboardList size={20} /> },
-    { name: 'Documents', path: '/admin/documents', icon: <FolderOpen size={20} /> },
     { name: 'Payroll', path: '/admin/payroll', icon: <Banknote size={20} /> },
+    { name: 'Documents', path: '/admin/documents', icon: <FolderOpen size={20} /> },
     { name: 'Company Profile', path: '/admin/profile', icon: <Building2 size={20} /> }
   ];
 
@@ -129,8 +129,8 @@ const AdminSidebar = () => {
     { id: 'reports', name: 'Daily Reports', icon: <FileText size={20} /> },
     { id: 'leaves', name: 'Leave Applications', icon: <CalendarOff size={20} /> },
     { id: 'attendance', name: 'Attendance', icon: <ClipboardList size={20} /> },
-    { id: 'documents', name: 'Documents', icon: <FolderOpen size={20} /> },
     { id: 'management', name: 'Payroll & Payslips', icon: <Banknote size={20} /> },
+    { id: 'documents', name: 'Documents', icon: <FolderOpen size={20} /> },
     { id: 'settings', name: 'Account Settings', icon: <Settings size={20} /> }
   ];
 

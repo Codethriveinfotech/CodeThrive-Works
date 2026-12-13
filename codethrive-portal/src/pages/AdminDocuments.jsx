@@ -423,124 +423,89 @@ const AdminDocuments = () => {
         }
       />
 
-      {/* 2. COMPACT KPI STATS */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(230px, 1fr))', gap: '0.9rem' }}>
-        {/* Card 1: Total Vault Files */}
-        <motion.div
-          whileHover={{ y: -2 }}
-          style={{
-            background: 'rgba(15, 23, 42, 0.88)',
-            border: '1px solid rgba(99, 102, 241, 0.25)',
-            padding: '0.82rem 1.05rem',
-            borderRadius: '12px',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            gap: '0.85rem'
-          }}
-        >
-          <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', minWidth: 0 }}>
-            <div style={{ width: '34px', height: '34px', borderRadius: '9px', background: 'rgba(99, 102, 241, 0.14)', border: '1px solid rgba(99, 102, 241, 0.3)', color: '#818cf8', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
-              <FileText size={16} />
-            </div>
-            <div style={{ minWidth: 0 }}>
-              <div style={{ color: '#94a3b8', fontSize: '0.71rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.05em' }}>
-                Total Vault Files
-              </div>
-              <div style={{ fontSize: '0.78rem', fontWeight: 600, color: '#c7d2fe', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-                {selectedEmployeeObj ? `${selectedEmployeeObj.fullName}'s Files` : 'Active Document Records'}
-              </div>
-            </div>
-          </div>
-          <div style={{ fontSize: '1.45rem', fontWeight: 800, color: '#f8fafc', fontFamily: 'ui-monospace, monospace', lineHeight: 1 }}>
-            {stats.total}
-          </div>
-        </motion.div>
-
-        {/* Card 2: Public Company Policies */}
-        <motion.div
-          whileHover={{ y: -2 }}
-          style={{
-            background: 'rgba(15, 23, 42, 0.88)',
-            border: '1px solid rgba(16, 185, 129, 0.25)',
-            padding: '0.82rem 1.05rem',
-            borderRadius: '12px',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            gap: '0.85rem'
-          }}
-        >
-          <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', minWidth: 0 }}>
-            <div style={{ width: '34px', height: '34px', borderRadius: '9px', background: 'rgba(16, 185, 129, 0.14)', border: '1px solid rgba(16, 185, 129, 0.3)', color: '#34d399', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
-              <Globe size={16} />
-            </div>
-            <div style={{ minWidth: 0 }}>
-              <div style={{ color: '#94a3b8', fontSize: '0.71rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.05em' }}>
-                Public Company Policies
-              </div>
-              <div style={{ fontSize: '0.78rem', fontWeight: 600, color: '#a7f3d0' }}>
-                Visible to All Staff
+      {/* 2. UNIFIED OBSIDIAN KPI STATS */}
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(230px, 1fr))', gap: '1rem' }}>
+        {[
+          {
+            label: 'TOTAL VAULT FILES',
+            value: stats.total,
+            sub: selectedEmployeeObj ? `${selectedEmployeeObj.fullName}'s Files` : 'Active Document Records',
+            accent: '#38bdf8',
+            bg: 'rgba(56, 189, 248, 0.14)',
+            border: 'rgba(56, 189, 248, 0.3)',
+            icon: <FileText size={17} color="#38bdf8" />
+          },
+          {
+            label: 'PUBLIC COMPANY POLICIES',
+            value: stats.publicCount,
+            sub: 'Visible to All Staff',
+            accent: '#34d399',
+            bg: 'rgba(16, 185, 129, 0.14)',
+            border: 'rgba(52, 211, 153, 0.3)',
+            icon: <Globe size={17} color="#34d399" />
+          },
+          {
+            label: 'PRIVATE STAFF RECORDS',
+            value: stats.privateCount,
+            sub: 'Confidential Access Only',
+            accent: '#fbbf24',
+            bg: 'rgba(245, 158, 11, 0.14)',
+            border: 'rgba(251, 191, 36, 0.3)',
+            icon: <Lock size={17} color="#fbbf24" />
+          }
+        ].map((kpi) => (
+          <motion.div
+            key={kpi.label}
+            whileHover={{ y: -2 }}
+            style={{
+              background: '#080d1a',
+              border: '1px solid rgba(255, 255, 255, 0.08)',
+              borderTop: `2px solid ${kpi.accent}`,
+              padding: '1.1rem 1.25rem',
+              borderRadius: '16px',
+              display: 'flex',
+              flexDirection: 'column',
+              gap: '0.65rem',
+              boxShadow: '0 8px 24px -10px rgba(0, 0, 0, 0.55)'
+            }}
+          >
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.75rem' }}>
+              <span style={{ color: '#94a3b8', fontSize: '0.71rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.07em' }}>
+                {kpi.label}
+              </span>
+              <div style={{ width: '34px', height: '34px', borderRadius: '10px', background: kpi.bg, border: `1px solid ${kpi.border}`, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+                {kpi.icon}
               </div>
             </div>
-          </div>
-          <div style={{ fontSize: '1.45rem', fontWeight: 800, color: '#34d399', fontFamily: 'ui-monospace, monospace', lineHeight: 1 }}>
-            {stats.publicCount}
-          </div>
-        </motion.div>
-
-        {/* Card 3: Private Staff Records */}
-        <motion.div
-          whileHover={{ y: -2 }}
-          style={{
-            background: 'rgba(15, 23, 42, 0.88)',
-            border: '1px solid rgba(245, 158, 11, 0.25)',
-            padding: '0.82rem 1.05rem',
-            borderRadius: '12px',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            gap: '0.85rem'
-          }}
-        >
-          <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', minWidth: 0 }}>
-            <div style={{ width: '34px', height: '34px', borderRadius: '9px', background: 'rgba(245, 158, 11, 0.14)', border: '1px solid rgba(245, 158, 11, 0.3)', color: '#fbbf24', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
-              <Lock size={16} />
+            <div style={{ fontSize: '1.65rem', fontWeight: 800, color: '#f8fafc', fontFamily: 'ui-monospace, monospace', lineHeight: 1.05 }}>
+              {kpi.value}
             </div>
-            <div style={{ minWidth: 0 }}>
-              <div style={{ color: '#94a3b8', fontSize: '0.71rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.05em' }}>
-                Private Staff Records
-              </div>
-              <div style={{ fontSize: '0.78rem', fontWeight: 600, color: '#fde68a' }}>
-                Confidential Access Only
-              </div>
+            <div style={{ fontSize: '0.77rem', fontWeight: 600, color: kpi.accent, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+              {kpi.sub}
             </div>
-          </div>
-          <div style={{ fontSize: '1.45rem', fontWeight: 800, color: '#fbbf24', fontFamily: 'ui-monospace, monospace', lineHeight: 1 }}>
-            {stats.privateCount}
-          </div>
-        </motion.div>
+          </motion.div>
+        ))}
       </div>
 
       {/* 3. MAIN CONTENT CARD */}
-      <Card style={{ background: 'rgba(15, 23, 42, 0.75)', borderRadius: '20px', border: '1px solid rgba(255, 255, 255, 0.08)', padding: '1.5rem', backdropFilter: 'blur(16px)' }}>
+      <Card style={{ background: '#080d1a', borderRadius: '18px', border: '1px solid rgba(255, 255, 255, 0.08)', padding: '1.5rem' }}>
         
         {/* TOOLBAR: EMPLOYEE SELECTOR + CATEGORY TABS + SEARCH */}
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem', marginBottom: '1.5rem' }}>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '1.15rem', marginBottom: '1.4rem' }}>
           
           {/* Top Row: Employee Selector Dropdown */}
           <div style={{
             display: 'flex', alignItems: 'center', justifyContent: 'space-between',
-            flexWrap: 'wrap', gap: '1rem', background: 'rgba(0, 0, 0, 0.25)',
-            border: '1px solid rgba(255, 255, 255, 0.08)', padding: '0.75rem 1.15rem',
+            flexWrap: 'wrap', gap: '1rem', background: '#070b15',
+            border: '1px solid rgba(56, 189, 248, 0.18)', padding: '0.85rem 1.15rem',
             borderRadius: '14px'
           }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem' }}>
-              <div style={{ width: '32px', height: '32px', borderRadius: '8px', background: 'rgba(99, 102, 241, 0.2)', color: '#818cf8', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '0.7rem' }}>
+              <div style={{ width: '34px', height: '34px', borderRadius: '9px', background: 'rgba(56, 189, 248, 0.14)', border: '1px solid rgba(56, 189, 248, 0.28)', color: '#38bdf8', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                 <Users size={17} />
               </div>
               <div>
-                <span style={{ fontSize: '0.78rem', color: '#94a3b8', textTransform: 'uppercase', fontWeight: 700, letterSpacing: '0.04em' }}>
+                <span style={{ fontSize: '0.72rem', color: '#38bdf8', textTransform: 'uppercase', fontWeight: 700, letterSpacing: '0.06em' }}>
                   Filter Documents by Personnel
                 </span>
                 <div style={{ fontSize: '0.92rem', fontWeight: 700, color: '#f8fafc' }}>
@@ -555,17 +520,20 @@ const AdminDocuments = () => {
                 onChange={(e) => setSelectedEmployeeId(e.target.value)}
                 style={{
                   height: '40px', padding: '0 1rem', borderRadius: '10px',
-                  background: 'rgba(15, 23, 42, 0.8)', border: '1px solid rgba(99, 102, 241, 0.4)',
-                  color: '#fff', fontSize: '0.88rem', fontWeight: 600, outline: 'none',
-                  cursor: 'pointer', minWidth: '280px', boxShadow: '0 2px 8px rgba(0,0,0,0.3)'
+                  background: '#080d1a', border: '1px solid rgba(56, 189, 248, 0.32)',
+                  color: '#f8fafc', fontSize: '0.86rem', fontWeight: 600, outline: 'none',
+                  cursor: 'pointer', minWidth: '280px'
                 }}
               >
-                <option value="ALL">👥 All Employees (All Enterprise Vault Records)</option>
-                {employees.map(emp => (
-                  <option key={emp._id || emp.id} value={emp._id || emp.id}>
-                    👤 {emp.fullName} ({emp.employeeId || 'CTI-EMP'}) • {emp.designation || 'Staff'}
-                  </option>
-                ))}
+                <option value="ALL">All Employees (All Enterprise Vault Records)</option>
+                {employees.map(emp => {
+                  const isBlk = ['inactive', 'suspended', 'blocked'].includes(String(emp?.status || '').toLowerCase()) || ['inactive', 'suspended', 'blocked'].includes(String(emp?.user?.status || '').toLowerCase());
+                  return (
+                    <option key={emp._id || emp.id} value={emp._id || emp.id}>
+                      {emp.fullName} ({emp.employeeId || 'CTI-EMP'}) • {emp.designation || 'Staff'}{isBlk ? ' • BLOCKED' : ''}
+                    </option>
+                  );
+                })}
               </select>
 
               {selectedEmployeeId !== 'ALL' && (

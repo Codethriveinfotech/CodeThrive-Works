@@ -3270,19 +3270,20 @@ CodeThrive Infotech • Confidential Personnel Archive
           )}
         </button>
 
-        {/* 6. Documents */}
-        <button 
-          className={`tab-btn ${activeTab === 'documents' ? 'active' : ''}`}
-          onClick={() => setActiveTab('documents')}
-        >
-          <FileCheck size={15} /> Documents <span className="tab-count-badge">{employee?.sentByEmployee?.uploadedDocs?.length || 0}</span>
-        </button>
-
+        {/* 6. Payroll */}
         <button 
           className={`tab-btn ${activeTab === 'management' || activeTab === 'payroll' ? 'active' : ''}`}
           onClick={() => setActiveTab('management')}
         >
           <Banknote size={15} /> Payroll <span className="tab-count-badge">{employee?.sentByEmployee?.payslips?.length || 0}</span>
+        </button>
+
+        {/* 7. Documents */}
+        <button 
+          className={`tab-btn ${activeTab === 'documents' ? 'active' : ''}`}
+          onClick={() => setActiveTab('documents')}
+        >
+          <FileCheck size={15} /> Documents <span className="tab-count-badge">{employee?.sentByEmployee?.uploadedDocs?.length || 0}</span>
         </button>
 
         <button 

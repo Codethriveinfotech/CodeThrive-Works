@@ -784,134 +784,89 @@ const AdminPayroll = () => {
         }
       />
 
-      {/* KPI Stats (Elevated Executive Cards with Ambient Corner Glow) */}
+      {/* KPI Stats — Crisp Unified Obsidian Executive Cards */}
       {viewMode === 'list' && (
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '1.25rem' }}>
-          
-          {/* Card 1: Total Payroll Disbursed */}
-          <div style={{
-            background: 'linear-gradient(135deg, rgba(30, 41, 59, 0.7) 0%, rgba(15, 23, 42, 0.9) 100%)',
-            borderRadius: '16px', border: '1px solid rgba(16, 185, 129, 0.25)', padding: '1.25rem 1.4rem',
-            position: 'relative', overflow: 'hidden', backdropFilter: 'blur(16px)',
-            boxShadow: '0 8px 24px -6px rgba(0, 0, 0, 0.4)', display: 'flex', flexDirection: 'column', gap: '0.85rem'
-          }}>
-            <div style={{
-              position: 'absolute', top: '-25px', right: '-25px', width: '90px', height: '90px',
-              borderRadius: '50%', background: 'rgba(52, 211, 153, 0.35)', filter: 'blur(28px)', pointerEvents: 'none'
-            }} />
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', position: 'relative', zIndex: 1 }}>
-              <div style={{ width: '34px', height: '34px', borderRadius: '10px', background: 'rgba(16, 185, 129, 0.15)', border: '1px solid rgba(16, 185, 129, 0.35)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                <DollarSign size={18} color="#34d399" />
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(230px, 1fr))', gap: '1rem' }}>
+          {[
+            {
+              label: 'TOTAL PAYROLL DISBURSED',
+              value: `₹${stats.totalDisbursed.toLocaleString()}`,
+              sub: 'Monthly Net Disbursement',
+              accent: '#34d399',
+              bg: 'rgba(16, 185, 129, 0.14)',
+              border: 'rgba(52, 211, 153, 0.3)',
+              icon: <DollarSign size={18} color="#34d399" />
+            },
+            {
+              label: 'PAYSLIPS PROCESSED',
+              value: stats.paidCount,
+              sub: 'Completed & Released',
+              accent: '#38bdf8',
+              bg: 'rgba(56, 189, 248, 0.14)',
+              border: 'rgba(56, 189, 248, 0.3)',
+              icon: <CheckCircle2 size={18} color="#38bdf8" />
+            },
+            {
+              label: 'PENDING RELEASE',
+              value: stats.processingCount,
+              sub: 'Awaiting Approval',
+              accent: '#fbbf24',
+              bg: 'rgba(245, 158, 11, 0.14)',
+              border: 'rgba(251, 191, 36, 0.3)',
+              icon: <Zap size={18} color="#fbbf24" />
+            },
+            {
+              label: 'AVERAGE EMPLOYEE PAYOUT',
+              value: `₹${stats.avgSalary.toLocaleString()}`,
+              sub: 'Per Staff Net Average',
+              accent: '#818cf8',
+              bg: 'rgba(99, 102, 241, 0.14)',
+              border: 'rgba(129, 140, 248, 0.3)',
+              icon: <TrendingUp size={18} color="#818cf8" />
+            }
+          ].map((kpi) => (
+            <div
+              key={kpi.label}
+              style={{
+                background: '#080d1a',
+                borderRadius: '16px',
+                border: '1px solid rgba(255, 255, 255, 0.08)',
+                borderTop: `2px solid ${kpi.accent}`,
+                padding: '1.15rem 1.3rem',
+                display: 'flex',
+                flexDirection: 'column',
+                gap: '0.7rem',
+                boxShadow: '0 8px 24px -10px rgba(0, 0, 0, 0.55)'
+              }}
+            >
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '0.75rem' }}>
+                <span style={{ fontSize: '0.71rem', fontWeight: 700, letterSpacing: '0.07em', color: '#94a3b8' }}>
+                  {kpi.label}
+                </span>
+                <div
+                  style={{
+                    width: '36px',
+                    height: '36px',
+                    borderRadius: '10px',
+                    background: kpi.bg,
+                    border: `1px solid ${kpi.border}`,
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    flexShrink: 0
+                  }}
+                >
+                  {kpi.icon}
+                </div>
               </div>
-              <span style={{ fontSize: '0.72rem', fontWeight: 800, letterSpacing: '0.6px', color: '#a7f3d0', background: 'rgba(16, 185, 129, 0.15)', padding: '3px 8px', borderRadius: '6px', border: '1px solid rgba(16, 185, 129, 0.3)' }}>
-                DISBURSED
-              </span>
-            </div>
-            <div style={{ position: 'relative', zIndex: 1 }}>
-              <div style={{ fontSize: '1.8rem', fontWeight: 800, color: '#34d399', fontFamily: 'ui-monospace, monospace', lineHeight: 1 }}>
-                ₹{stats.totalDisbursed.toLocaleString()}
+              <div style={{ fontSize: '1.7rem', fontWeight: 800, color: '#f8fafc', fontFamily: 'ui-monospace, monospace', lineHeight: 1.05 }}>
+                {kpi.value}
               </div>
-              <div style={{ fontSize: '0.88rem', fontWeight: 700, color: '#f8fafc', marginTop: '0.35rem' }}>Total Payroll Disbursed</div>
-            </div>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderTop: '1px solid rgba(255, 255, 255, 0.08)', paddingTop: '0.65rem', position: 'relative', zIndex: 1 }}>
-              <span style={{ fontSize: '0.75rem', color: '#94a3b8' }}>Monthly Net Disbursement</span>
-              <span style={{ fontSize: '0.72rem', fontWeight: 700, color: '#34d399', background: 'rgba(16, 185, 129, 0.15)', padding: '2px 7px', borderRadius: '5px' }}>Released</span>
-            </div>
-          </div>
-
-          {/* Card 2: Payslips Processed */}
-          <div style={{
-            background: 'linear-gradient(135deg, rgba(30, 41, 59, 0.7) 0%, rgba(15, 23, 42, 0.9) 100%)',
-            borderRadius: '16px', border: '1px solid rgba(99, 102, 241, 0.25)', padding: '1.25rem 1.4rem',
-            position: 'relative', overflow: 'hidden', backdropFilter: 'blur(16px)',
-            boxShadow: '0 8px 24px -6px rgba(0, 0, 0, 0.4)', display: 'flex', flexDirection: 'column', gap: '0.85rem'
-          }}>
-            <div style={{
-              position: 'absolute', top: '-25px', right: '-25px', width: '90px', height: '90px',
-              borderRadius: '50%', background: 'rgba(99, 102, 241, 0.35)', filter: 'blur(28px)', pointerEvents: 'none'
-            }} />
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', position: 'relative', zIndex: 1 }}>
-              <div style={{ width: '34px', height: '34px', borderRadius: '10px', background: 'rgba(99, 102, 241, 0.15)', border: '1px solid rgba(99, 102, 241, 0.35)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                <CheckCircle2 size={18} color="#818cf8" />
+              <div style={{ fontSize: '0.77rem', fontWeight: 600, color: kpi.accent }}>
+                {kpi.sub}
               </div>
-              <span style={{ fontSize: '0.72rem', fontWeight: 800, letterSpacing: '0.6px', color: '#c7d2fe', background: 'rgba(99, 102, 241, 0.15)', padding: '3px 8px', borderRadius: '6px', border: '1px solid rgba(99, 102, 241, 0.3)' }}>
-                PROCESSED
-              </span>
             </div>
-            <div style={{ position: 'relative', zIndex: 1 }}>
-              <div style={{ fontSize: '1.8rem', fontWeight: 800, color: '#818cf8', fontFamily: 'ui-monospace, monospace', lineHeight: 1 }}>
-                {stats.paidCount}
-              </div>
-              <div style={{ fontSize: '0.88rem', fontWeight: 700, color: '#f8fafc', marginTop: '0.35rem' }}>Payslips Processed</div>
-            </div>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderTop: '1px solid rgba(255, 255, 255, 0.08)', paddingTop: '0.65rem', position: 'relative', zIndex: 1 }}>
-              <span style={{ fontSize: '0.75rem', color: '#94a3b8' }}>Completed & Released</span>
-              <span style={{ fontSize: '0.72rem', fontWeight: 700, color: '#818cf8', background: 'rgba(99, 102, 241, 0.15)', padding: '2px 7px', borderRadius: '5px' }}>Issued</span>
-            </div>
-          </div>
-
-          {/* Card 3: Pending Release */}
-          <div style={{
-            background: 'linear-gradient(135deg, rgba(30, 41, 59, 0.7) 0%, rgba(15, 23, 42, 0.9) 100%)',
-            borderRadius: '16px', border: '1px solid rgba(245, 158, 11, 0.25)', padding: '1.25rem 1.4rem',
-            position: 'relative', overflow: 'hidden', backdropFilter: 'blur(16px)',
-            boxShadow: '0 8px 24px -6px rgba(0, 0, 0, 0.4)', display: 'flex', flexDirection: 'column', gap: '0.85rem'
-          }}>
-            <div style={{
-              position: 'absolute', top: '-25px', right: '-25px', width: '90px', height: '90px',
-              borderRadius: '50%', background: 'rgba(251, 191, 36, 0.35)', filter: 'blur(28px)', pointerEvents: 'none'
-            }} />
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', position: 'relative', zIndex: 1 }}>
-              <div style={{ width: '34px', height: '34px', borderRadius: '10px', background: 'rgba(245, 158, 11, 0.15)', border: '1px solid rgba(245, 158, 11, 0.35)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                <Zap size={18} color="#fbbf24" />
-              </div>
-              <span style={{ fontSize: '0.72rem', fontWeight: 800, letterSpacing: '0.6px', color: '#fde68a', background: 'rgba(245, 158, 11, 0.15)', padding: '3px 8px', borderRadius: '6px', border: '1px solid rgba(245, 158, 11, 0.3)' }}>
-                PENDING
-              </span>
-            </div>
-            <div style={{ position: 'relative', zIndex: 1 }}>
-              <div style={{ fontSize: '1.8rem', fontWeight: 800, color: '#fbbf24', fontFamily: 'ui-monospace, monospace', lineHeight: 1 }}>
-                {stats.processingCount}
-              </div>
-              <div style={{ fontSize: '0.88rem', fontWeight: 700, color: '#f8fafc', marginTop: '0.35rem' }}>Pending Release</div>
-            </div>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderTop: '1px solid rgba(255, 255, 255, 0.08)', paddingTop: '0.65rem', position: 'relative', zIndex: 1 }}>
-              <span style={{ fontSize: '0.75rem', color: '#94a3b8' }}>Processing Approval</span>
-              <span style={{ fontSize: '0.72rem', fontWeight: 700, color: '#fbbf24', background: 'rgba(245, 158, 11, 0.15)', padding: '2px 7px', borderRadius: '5px' }}>Pending</span>
-            </div>
-          </div>
-
-          {/* Card 4: Average Employee Payout */}
-          <div style={{
-            background: 'linear-gradient(135deg, rgba(30, 41, 59, 0.7) 0%, rgba(15, 23, 42, 0.9) 100%)',
-            borderRadius: '16px', border: '1px solid rgba(168, 85, 247, 0.25)', padding: '1.25rem 1.4rem',
-            position: 'relative', overflow: 'hidden', backdropFilter: 'blur(16px)',
-            boxShadow: '0 8px 24px -6px rgba(0, 0, 0, 0.4)', display: 'flex', flexDirection: 'column', gap: '0.85rem'
-          }}>
-            <div style={{
-              position: 'absolute', top: '-25px', right: '-25px', width: '90px', height: '90px',
-              borderRadius: '50%', background: 'rgba(168, 85, 247, 0.35)', filter: 'blur(28px)', pointerEvents: 'none'
-            }} />
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', position: 'relative', zIndex: 1 }}>
-              <div style={{ width: '34px', height: '34px', borderRadius: '10px', background: 'rgba(168, 85, 247, 0.15)', border: '1px solid rgba(168, 85, 247, 0.35)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                <TrendingUp size={18} color="#c084fc" />
-              </div>
-              <span style={{ fontSize: '0.72rem', fontWeight: 800, letterSpacing: '0.6px', color: '#e9d5ff', background: 'rgba(168, 85, 247, 0.15)', padding: '3px 8px', borderRadius: '6px', border: '1px solid rgba(168, 85, 247, 0.3)' }}>
-                AVERAGE
-              </span>
-            </div>
-            <div style={{ position: 'relative', zIndex: 1 }}>
-              <div style={{ fontSize: '1.8rem', fontWeight: 800, color: '#c084fc', fontFamily: 'ui-monospace, monospace', lineHeight: 1 }}>
-                ₹{stats.avgSalary.toLocaleString()}
-              </div>
-              <div style={{ fontSize: '0.88rem', fontWeight: 700, color: '#f8fafc', marginTop: '0.35rem' }}>Average Employee Payout</div>
-            </div>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderTop: '1px solid rgba(255, 255, 255, 0.08)', paddingTop: '0.65rem', position: 'relative', zIndex: 1 }}>
-              <span style={{ fontSize: '0.75rem', color: '#94a3b8' }}>Per Staff Net Average</span>
-              <span style={{ fontSize: '0.72rem', fontWeight: 700, color: '#c084fc', background: 'rgba(168, 85, 247, 0.15)', padding: '2px 7px', borderRadius: '5px' }}>Average</span>
-            </div>
-          </div>
-
+          ))}
         </div>
       )}
 
