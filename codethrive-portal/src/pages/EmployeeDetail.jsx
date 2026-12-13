@@ -3520,24 +3520,6 @@ CodeThrive Infotech • Confidential Personnel Archive
                     {isCurrentEmpBlocked ? <Lock size={17} color="#f87171" /> : <CheckSquare size={18} color="#818cf8" />}
                     Assign New Task to {employee.fullName}
                   </h4>
-                  {isCurrentEmpBlocked && (
-                    <span style={{
-                      fontSize: '0.72rem',
-                      fontWeight: 800,
-                      textTransform: 'uppercase',
-                      letterSpacing: '0.05em',
-                      padding: '3px 10px',
-                      borderRadius: '999px',
-                      background: 'rgba(239, 68, 68, 0.18)',
-                      border: '1px solid rgba(248, 113, 113, 0.45)',
-                      color: '#f87171',
-                      display: 'inline-flex',
-                      alignItems: 'center',
-                      gap: '0.35rem'
-                    }}>
-                      <Lock size={11} /> Blocked — Disabled
-                    </span>
-                  )}
                 </div>
                 <form
                   onSubmit={handleAssignTask}
