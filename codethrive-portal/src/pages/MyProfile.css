@@ -2608,6 +2608,8 @@
     gap: 0.9rem;
   }
   .company-hero-brand-wrap {
+    flex: 0 0 auto;
+    width: 100%;
     flex-direction: column;
     align-items: center;
     text-align: center;

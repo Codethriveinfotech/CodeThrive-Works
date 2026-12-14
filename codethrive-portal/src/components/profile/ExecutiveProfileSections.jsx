@@ -224,7 +224,14 @@ const ExecutiveProfileSections = ({
                 </div>
               </div>
 
-              <div className="exec-row-4">
+              <div className="exec-row-3">
+                <div className="exec-kv-block">
+                  <span className="exec-spec-label">Date of Birth</span>
+                  <span className="exec-spec-val mono">
+                    {person.dateOfBirth ? formatDate(person.dateOfBirth) : <NotSet />}
+                  </span>
+                </div>
+
                 <div className="exec-kv-block">
                   <span className="exec-spec-label">Age</span>
                   <span className="exec-spec-val">{ageDisplay || <NotSet />}</span>
@@ -234,7 +241,9 @@ const ExecutiveProfileSections = ({
                   <span className="exec-spec-label">Gender</span>
                   <span className="exec-spec-val">{person.gender || (isEmployeeSelf ? 'Prefer not to say' : 'Male')}</span>
                 </div>
+              </div>
 
+              <div className="exec-row-2">
                 <div className="exec-kv-block">
                   <span className="exec-spec-label">Blood Group</span>
                   <span className="exec-spec-val">
