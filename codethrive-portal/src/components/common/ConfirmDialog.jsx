@@ -1,4 +1,5 @@
 import React, { useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { LogOut, AlertTriangle, X } from 'lucide-react';
 import './ConfirmDialog.css';
@@ -27,7 +28,7 @@ const ConfirmDialog = ({
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [isOpen, onCancel, onConfirm]);
 
-  return (
+  const dialogContent = (
     <AnimatePresence>
       {isOpen && (
         <div className="ct-confirm-overlay" onClick={onCancel}>
@@ -78,6 +79,11 @@ const ConfirmDialog = ({
       )}
     </AnimatePresence>
   );
+
+  if (typeof document !== 'undefined') {
+    return createPortal(dialogContent, document.body);
+  }
+  return dialogContent;
 };
 
 export default ConfirmDialog;
