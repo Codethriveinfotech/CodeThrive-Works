@@ -552,15 +552,15 @@ const AdminDocuments = () => {
               </div>
             </div>
 
-            <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', flexWrap: 'wrap' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', flexWrap: 'wrap', flex: '1 1 240px', maxWidth: '100%', minWidth: 0 }}>
               <select 
                 value={selectedEmployeeId} 
                 onChange={(e) => setSelectedEmployeeId(e.target.value)}
                 style={{
-                  height: '40px', padding: '0 1rem', borderRadius: '10px',
+                  height: '40px', padding: '0 0.9rem', borderRadius: '10px',
                   background: '#080d1a', border: '1px solid rgba(56, 189, 248, 0.32)',
-                  color: '#f8fafc', fontSize: '0.86rem', fontWeight: 600, outline: 'none',
-                  cursor: 'pointer', minWidth: '280px'
+                  color: '#f8fafc', fontSize: '0.84rem', fontWeight: 600, outline: 'none',
+                  cursor: 'pointer', width: '100%', maxWidth: '100%', minWidth: 0, boxSizing: 'border-box'
                 }}
               >
                 <option value="ALL">All Employees (All Enterprise Vault Records)</option>

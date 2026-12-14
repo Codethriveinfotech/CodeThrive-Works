@@ -445,36 +445,58 @@ const AdminTopbar = () => {
                   animation: 'fadeIn 0.2s ease-out'
                 }}
               >
-                <div style={{ padding: '0.85rem 1rem', background: 'rgba(30, 41, 59, 0.8)', borderBottom: '1px solid var(--border-color)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                <div style={{ padding: '0.85rem 1rem', background: 'rgba(30, 41, 59, 0.8)', borderBottom: '1px solid var(--border-color)', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '0.5rem' }}>
                   <span style={{ fontWeight: 600, fontSize: '0.88rem', color: 'var(--primary-light)' }}>Registered Employees</span>
-                  <button
-                    type="button"
-                    onClick={handleViewAllEmployees}
-                    style={{
-                      background: 'rgba(99, 102, 241, 0.14)',
-                      border: '1px solid rgba(99, 102, 241, 0.32)',
-                      color: '#a5b4fc',
-                      cursor: 'pointer',
-                      fontSize: '0.75rem',
-                      fontWeight: 600,
-                      padding: '0.26rem 0.65rem',
-                      borderRadius: '6px',
-                      display: 'inline-flex',
-                      alignItems: 'center',
-                      gap: '0.25rem',
-                      transition: 'all 0.2s ease'
-                    }}
-                    onMouseOver={(e) => {
-                      e.currentTarget.style.background = 'rgba(99, 102, 241, 0.28)';
-                      e.currentTarget.style.color = '#ffffff';
-                    }}
-                    onMouseOut={(e) => {
-                      e.currentTarget.style.background = 'rgba(99, 102, 241, 0.14)';
-                      e.currentTarget.style.color = '#a5b4fc';
-                    }}
-                  >
-                    View All &rarr;
-                  </button>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
+                    <button
+                      type="button"
+                      onClick={handleViewAllEmployees}
+                      style={{
+                        background: 'rgba(99, 102, 241, 0.14)',
+                        border: '1px solid rgba(99, 102, 241, 0.32)',
+                        color: '#a5b4fc',
+                        cursor: 'pointer',
+                        fontSize: '0.75rem',
+                        fontWeight: 600,
+                        padding: '0.26rem 0.65rem',
+                        borderRadius: '6px',
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        gap: '0.25rem',
+                        transition: 'all 0.2s ease'
+                      }}
+                      onMouseOver={(e) => {
+                        e.currentTarget.style.background = 'rgba(99, 102, 241, 0.28)';
+                        e.currentTarget.style.color = '#ffffff';
+                      }}
+                      onMouseOut={(e) => {
+                        e.currentTarget.style.background = 'rgba(99, 102, 241, 0.14)';
+                        e.currentTarget.style.color = '#a5b4fc';
+                      }}
+                    >
+                      View All &rarr;
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setShowRegDropdown(false)}
+                      aria-label="Close Registered Employees"
+                      title="Close"
+                      style={{
+                        width: '26px',
+                        height: '26px',
+                        borderRadius: '7px',
+                        background: 'rgba(255, 255, 255, 0.06)',
+                        border: '1px solid rgba(255, 255, 255, 0.14)',
+                        color: '#cbd5e1',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        cursor: 'pointer'
+                      }}
+                    >
+                      <X size={14} />
+                    </button>
+                  </div>
                 </div>
 
                 <div style={{ maxHeight: '280px', overflowY: 'auto', padding: '0.35rem' }}>

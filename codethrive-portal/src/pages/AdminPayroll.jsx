@@ -698,78 +698,71 @@ const AdminPayroll = () => {
         subtitle="Issue monthly salary statements, process statutory PF & Tax deductions, and execute 1-click bulk disbursements."
         actions={
           viewMode === 'list' ? (
-            <div style={{ display: 'flex', gap: '0.65rem', alignItems: 'center', flexWrap: 'wrap' }}>
-              {/* Left Group */}
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
-                <button
-                  onClick={() => setViewMode('individual')}
-                  style={{
-                    padding: '0.65rem 1.15rem', borderRadius: '10px',
-                    background: 'linear-gradient(135deg, #10b981 0%, #059669 100%)',
-                    color: '#fff', fontWeight: 700, border: 'none',
-                    boxShadow: '0 4px 15px rgba(16, 185, 129, 0.35)',
-                    display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.5rem', cursor: 'pointer',
-                    fontSize: '0.86rem'
-                  }}
-                >
-                  <Plus size={15} />
-                  <span>Create Single Payslip</span>
-                </button>
-                <button
-                  onClick={() => setViewMode('bulk')}
-                  style={{
-                    padding: '0.65rem 1.15rem', borderRadius: '10px',
-                    background: 'linear-gradient(135deg, rgba(245, 158, 11, 0.2) 0%, rgba(217, 119, 6, 0.15) 100%)',
-                    border: '1px solid rgba(245, 158, 11, 0.4)',
-                    color: '#fbbf24', fontWeight: 700, cursor: 'pointer',
-                    display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.5rem',
-                    fontSize: '0.86rem'
-                  }}
-                >
-                  <Zap size={15} />
-                  <span>1-Click Bulk Payroll</span>
-                </button>
-              </div>
-
-              {/* Right Group */}
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
-                <button
-                  onClick={() => setViewMode(viewMode === 'claims' ? 'list' : 'claims')}
-                  style={{
-                    padding: '0.65rem 1.15rem', borderRadius: '10px',
-                    background: viewMode === 'claims' ? 'rgba(236, 72, 153, 0.3)' : 'rgba(236, 72, 153, 0.15)',
-                    border: '1px solid rgba(236, 72, 153, 0.35)',
-                    color: '#f472b6', fontWeight: 700, cursor: 'pointer',
-                    display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.5rem',
-                    fontSize: '0.86rem'
-                  }}
-                >
-                  <Receipt size={15} />
-                  <span>Expense Bills Audit</span>
-                  {expenseClaims.filter(c => c.status === 'Pending').length > 0 && (
-                    <span style={{
-                      background: '#ef4444', color: '#fff', fontSize: '0.72rem', fontWeight: 800,
-                      padding: '2px 7px', borderRadius: '10px', marginLeft: '3px'
-                    }}>
-                      {expenseClaims.filter(c => c.status === 'Pending').length}
-                    </span>
-                  )}
-                </button>
-                <button
-                  onClick={exportFullPayrollPDF}
-                  title="Download Organization Master Payroll Statement PDF"
-                  style={{
-                    padding: '0.65rem 1.15rem', borderRadius: '10px',
-                    background: 'rgba(99, 102, 241, 0.15)', border: '1px solid rgba(99, 102, 241, 0.3)',
-                    color: '#a5b4fc', fontWeight: 700, cursor: 'pointer',
-                    display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.5rem',
-                    fontSize: '0.86rem'
-                  }}
-                >
-                  <Download size={15} />
-                  <span>Export Master PDF</span>
-                </button>
-              </div>
+            <div className="payroll-hero-actions" style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '0.55rem', width: '100%', maxWidth: '460px' }}>
+              <button
+                onClick={() => setViewMode('individual')}
+                style={{
+                  padding: '0.62rem 0.85rem', borderRadius: '10px',
+                  background: 'linear-gradient(135deg, #10b981 0%, #059669 100%)',
+                  color: '#fff', fontWeight: 700, border: 'none',
+                  boxShadow: '0 4px 15px rgba(16, 185, 129, 0.35)',
+                  display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.4rem', cursor: 'pointer',
+                  fontSize: '0.8rem', whiteSpace: 'nowrap'
+                }}
+              >
+                <Plus size={14} />
+                <span>Create Single Payslip</span>
+              </button>
+              <button
+                onClick={() => setViewMode('bulk')}
+                style={{
+                  padding: '0.62rem 0.85rem', borderRadius: '10px',
+                  background: 'linear-gradient(135deg, rgba(245, 158, 11, 0.2) 0%, rgba(217, 119, 6, 0.15) 100%)',
+                  border: '1px solid rgba(245, 158, 11, 0.4)',
+                  color: '#fbbf24', fontWeight: 700, cursor: 'pointer',
+                  display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.4rem',
+                  fontSize: '0.8rem', whiteSpace: 'nowrap'
+                }}
+              >
+                <Zap size={14} />
+                <span>1-Click Bulk Payroll</span>
+              </button>
+              <button
+                onClick={() => setViewMode(viewMode === 'claims' ? 'list' : 'claims')}
+                style={{
+                  padding: '0.62rem 0.85rem', borderRadius: '10px',
+                  background: viewMode === 'claims' ? 'rgba(236, 72, 153, 0.3)' : 'rgba(236, 72, 153, 0.15)',
+                  border: '1px solid rgba(236, 72, 153, 0.35)',
+                  color: '#f472b6', fontWeight: 700, cursor: 'pointer',
+                  display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.4rem',
+                  fontSize: '0.8rem', whiteSpace: 'nowrap'
+                }}
+              >
+                <Receipt size={14} />
+                <span>Expense Bills Audit</span>
+                {expenseClaims.filter(c => c.status === 'Pending').length > 0 && (
+                  <span style={{
+                    background: '#ef4444', color: '#fff', fontSize: '0.7rem', fontWeight: 800,
+                    padding: '2px 6px', borderRadius: '10px', marginLeft: '2px'
+                  }}>
+                    {expenseClaims.filter(c => c.status === 'Pending').length}
+                  </span>
+                )}
+              </button>
+              <button
+                onClick={exportFullPayrollPDF}
+                title="Download Organization Master Payroll Statement PDF"
+                style={{
+                  padding: '0.62rem 0.85rem', borderRadius: '10px',
+                  background: 'rgba(99, 102, 241, 0.15)', border: '1px solid rgba(99, 102, 241, 0.3)',
+                  color: '#a5b4fc', fontWeight: 700, cursor: 'pointer',
+                  display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.4rem',
+                  fontSize: '0.8rem', whiteSpace: 'nowrap'
+                }}
+              >
+                <Download size={14} />
+                <span>Export Master PDF</span>
+              </button>
             </div>
           ) : (
             <button

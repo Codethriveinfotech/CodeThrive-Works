@@ -958,9 +958,9 @@ const AdminAttendance = () => {
           </div>
         </div>
 
-        <div style={{ display: 'flex', alignItems: 'center', gap: '0.85rem', position: 'relative', zIndex: 1 }}>
-          <label style={{ fontSize: '0.86rem', color: '#cbd5e1', fontWeight: 600, display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
-            <User size={15} style={{ color: '#818cf8' }} /> Switch Employee:
+        <div className="aa-switch-emp-group" style={{ display: 'flex', alignItems: 'center', gap: '0.85rem', position: 'relative', zIndex: 1, minWidth: 0 }}>
+          <label style={{ fontSize: '0.86rem', color: '#cbd5e1', fontWeight: 600, display: 'flex', alignItems: 'center', gap: '0.4rem', whiteSpace: 'nowrap' }}>
+            <User size={15} style={{ color: '#818cf8', flexShrink: 0 }} /> Switch Employee:
           </label>
           <select
             value={selectedEmployeeId}
@@ -1015,21 +1015,21 @@ const AdminAttendance = () => {
       <div style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '1rem' }}>
           <div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.25rem' }}>
-              <Sparkles size={16} style={{ color: '#a855f7' }} />
+            <div className="aa-audit-title-box" style={{ display: 'flex', alignItems: 'flex-start', gap: '0.5rem', marginBottom: '0.25rem' }}>
+              <Sparkles size={16} style={{ color: '#a855f7', flexShrink: 0, marginTop: '3px' }} />
               <h3 style={{ margin: 0, fontSize: '1.22rem', fontWeight: 800, color: '#f8fafc', letterSpacing: '-0.01em' }}>
-                Per-Day Check-In & Check-Out Attendance Audit: <span style={{ color: '#818cf8' }}>{employee?.fullName || 'Staff Member'}</span>
+                Per-Day Check-In &amp; Check-Out Attendance Audit: <span style={{ color: '#818cf8' }}>{employee?.fullName || 'Staff Member'}</span>
               </h3>
             </div>
-            <span style={{ fontSize: '0.82rem', color: '#94a3b8', marginLeft: '1.45rem' }}>
+            <span style={{ fontSize: '0.82rem', color: '#94a3b8', display: 'block' }}>
               Showing continuous daily attendance logs ({displayAttendanceRecords.length} records) • Real-time Synchronized
             </span>
           </div>
 
           {/* Action Buttons & Month Switcher */}
-          <div style={{ display: 'flex', gap: '0.65rem', flexWrap: 'wrap', alignItems: 'center' }}>
+          <div className="aa-audit-actions-bar" style={{ display: 'flex', gap: '0.65rem', flexWrap: 'wrap', alignItems: 'center' }}>
             {/* Live Month Switcher */}
-            <div style={{
+            <div className="aa-month-switcher" style={{
               display: 'inline-flex',
               alignItems: 'center',
               gap: '0.3rem',
