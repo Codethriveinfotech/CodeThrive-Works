@@ -588,6 +588,17 @@
   .emp-audit-grid {
     grid-template-columns: repeat(2, 1fr);
   }
+
+  .admin-modal-header {
+    padding: 1rem !important;
+    gap: 0.65rem !important;
+    align-items: flex-start !important;
+  }
+
+  .admin-modal-body {
+    padding: 1rem !important;
+    gap: 1rem !important;
+  }
 }
 
 .emp-audit-card {

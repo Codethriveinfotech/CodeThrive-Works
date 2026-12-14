@@ -4153,10 +4153,10 @@ CodeThrive Infotech • Confidential Personnel Archive
         {/* TAB 4: LEAVE APPLICATIONS SUBMITTED BY THIS EMPLOYEE */}
         {activeTab === 'leaves' && (
           <div style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.5rem' }}>
-              <h3 style={{ margin: 0, fontSize: '1.15rem', color: '#fff', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-                <Calendar size={18} color="var(--primary-light)" />
-                Leave Applications Submitted by {employee.fullName} ({selectedAuditMonth === 'All' ? 'All-Time' : selectedAuditMonth})
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: '0.5rem' }}>
+              <h3 style={{ margin: 0, fontSize: '1.08rem', color: '#fff', display: 'flex', alignItems: 'flex-start', gap: '0.5rem', lineHeight: 1.3 }}>
+                <Calendar size={18} color="var(--primary-light)" style={{ flexShrink: 0, marginTop: '3px' }} />
+                <span>Leave Applications Submitted by {employee.fullName} ({selectedAuditMonth === 'All' ? 'All-Time' : selectedAuditMonth})</span>
               </h3>
               <span style={{ fontSize: '0.82rem', color: 'var(--text-muted)' }}>Showing {filteredLeaves.length} leaves</span>
             </div>
@@ -4178,16 +4178,16 @@ CodeThrive Infotech • Confidential Personnel Archive
                       background: 'rgba(15, 23, 42, 0.75)',
                       borderRadius: '14px',
                       border: '1px solid rgba(255, 255, 255, 0.08)',
-                      padding: '1.2rem 1.4rem',
+                      padding: '1rem 1.1rem',
                       display: 'flex',
                       justifyContent: 'space-between',
                       alignItems: 'center',
                       flexWrap: 'wrap',
-                      gap: '1.2rem',
+                      gap: '0.85rem 1.2rem',
                       boxShadow: '0 4px 16px rgba(0,0,0,0.2)'
                     }}
                   >
-                    <div style={{ display: 'flex', flexDirection: 'column', gap: '0.45rem', minWidth: '280px', flex: '1 1 400px' }}>
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: '0.45rem', minWidth: 0, flex: '1 1 260px' }}>
                       <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem', flexWrap: 'wrap' }}>
                         <span style={{
                           background: 'rgba(99, 102, 241, 0.15)',
