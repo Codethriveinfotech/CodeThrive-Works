@@ -1249,11 +1249,24 @@ const Attendance = () => {
           ? existing.lastLogoutTime
           : null;
 
+        let effectiveWorkSec = existing.totalWorkDurationInSeconds || 0;
+        if (!isHoliday && existing.firstLoginTime) {
+          const breakLunchSec = (existing.totalBreakDurationInSeconds || 0) + (existing.totalLunchDurationInSeconds || 0);
+          if (effectiveLogoutTime) {
+            const grossSec = Math.max(0, Math.floor((new Date(effectiveLogoutTime) - new Date(existing.firstLoginTime)) / 1000));
+            effectiveWorkSec = Math.max(0, grossSec - breakLunchSec);
+          } else if (isToday || isActiveNoCheckout) {
+            const elapsedSec = Math.max(0, Math.floor((Date.now() - new Date(existing.firstLoginTime).getTime()) / 1000));
+            effectiveWorkSec = Math.max(0, elapsedSec - breakLunchSec);
+          }
+        }
+
         rows.push({
           ...existing,
           dateKey,
           date: existing.date || dateIsoNoon,
-          lastLogoutTime: effectiveLogoutTime
+          lastLogoutTime: effectiveLogoutTime,
+          totalWorkDurationInSeconds: isHoliday ? 0 : effectiveWorkSec
         });
         continue;
       }
@@ -1505,26 +1518,35 @@ const Attendance = () => {
     let presentCount = 0;
     let absentCount = 0;
     let lateCount = 0;
+    let totalWorkSeconds = 0;
 
     monthRegisterRecords.forEach(row => {
       const attInfo = getRowAttendanceInfo(row);
       const s = (attInfo.status || '').toLowerCase();
       if (['working', 'checked out', 'present', 'on break', 'on lunch', 'permission', 'work from home'].includes(s)) {
         presentCount += 1;
+        totalWorkSeconds += row.totalWorkDurationInSeconds || 0;
       } else if (s === 'late') {
         presentCount += 1;
         lateCount += 1;
+        totalWorkSeconds += row.totalWorkDurationInSeconds || 0;
       } else if (s === 'half day' || s === 'half-day') {
         presentCount += 0.5;
+        totalWorkSeconds += row.totalWorkDurationInSeconds || 0;
       } else if (s === 'absent') {
         absentCount += 1;
       }
     });
 
+    const computedTotalHours = parseFloat((totalWorkSeconds / 3600).toFixed(1));
+    const computedAvgHours = presentCount > 0 ? parseFloat((computedTotalHours / presentCount).toFixed(1)) : 0;
+
     return {
       dynamicPresentDays: presentCount,
       dynamicAbsentDays: absentCount,
-      dynamicLateDays: lateCount
+      dynamicLateDays: lateCount,
+      dynamicTotalHours: computedTotalHours,
+      dynamicAvgHours: computedAvgHours
     };
   }, [monthRegisterRecords, leaveMap, correctionMap]);
 
@@ -1534,8 +1556,8 @@ const Attendance = () => {
   const attendancePercentage = totalWorkingDays > 0 ? Math.min(100, Math.round((presentDaysCount / totalWorkingDays) * 100)) : 0;
   const lateDaysCount = dynamicLateDays;
   const absentDaysCount = dynamicAbsentDays;
-  const avgHoursDisplay = summary?.averageWorkingHours ? `${summary.averageWorkingHours}H` : '0H';
-  const totalHoursDisplay = summary?.totalWorkingHours ? `${summary.totalWorkingHours}H` : '0H';
+  const avgHoursDisplay = `${dynamicAvgHours}H`;
+  const totalHoursDisplay = `${dynamicTotalHours}H`;
 
   const monthNameFormatted = new Date(selectedYear, selectedMonth - 1, 1).toLocaleString('en', { month: 'long', year: 'numeric' });
   const todayFormatted = new Date().toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' });

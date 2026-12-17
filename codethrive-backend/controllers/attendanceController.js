@@ -646,13 +646,26 @@ exports.getAttendanceSummary = async (req, res) => {
     let totalWorkSeconds = 0;
 
     records.forEach(rec => {
-      totalWorkSeconds += rec.totalWorkDurationInSeconds || 0;
+      const isActiveNoCheckout = ['Working', 'On Break', 'On Lunch'].includes(rec.status || '');
+      const breakLunchSec = (rec.totalBreakDurationInSeconds || 0) + (rec.totalLunchDurationInSeconds || 0);
+      let effectiveWorkSec = rec.totalWorkDurationInSeconds || 0;
+      if (rec.firstLoginTime) {
+        if (!isActiveNoCheckout && rec.lastLogoutTime) {
+          const grossSec = Math.max(0, Math.floor((new Date(rec.lastLogoutTime) - new Date(rec.firstLoginTime)) / 1000));
+          effectiveWorkSec = Math.max(0, grossSec - breakLunchSec);
+        } else if (isActiveNoCheckout) {
+          const elapsedSec = Math.max(0, Math.floor((Date.now() - new Date(rec.firstLoginTime).getTime()) / 1000));
+          effectiveWorkSec = Math.max(0, elapsedSec - breakLunchSec);
+        }
+      }
       if (['Working', 'Checked Out', 'Present', 'On Break', 'On Lunch', 'Late'].includes(rec.status)) {
         presentDays++;
+        totalWorkSeconds += effectiveWorkSec;
         if (rec.status === 'Late') lateDays++;
       } else if (rec.status === 'Permission') {
         permissionDays++;
         presentDays++;
+        totalWorkSeconds += effectiveWorkSec;
       } else if (rec.status === 'Absent') {
         absentDays++;
       } else if (rec.status === 'On Leave') {
@@ -660,9 +673,11 @@ exports.getAttendanceSummary = async (req, res) => {
       } else if (rec.status === 'Work From Home') {
         workFromHomeDays++;
         presentDays++;
+        totalWorkSeconds += effectiveWorkSec;
       } else if (rec.status === 'Half Day') {
         halfDays++;
         presentDays += 0.5;
+        totalWorkSeconds += effectiveWorkSec;
       }
     });
 
