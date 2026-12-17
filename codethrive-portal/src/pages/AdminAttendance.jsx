@@ -465,7 +465,7 @@ const AdminAttendance = () => {
           if (effectiveLogoutTime) {
             const grossSec = Math.max(0, Math.floor((new Date(effectiveLogoutTime) - new Date(existing.firstLoginTime)) / 1000));
             effectiveWorkSec = Math.max(0, grossSec - breakLunchSec);
-          } else if (isToday || isActiveNoCheckout) {
+          } else if (isToday) {
             const elapsedSec = Math.max(0, Math.floor((Date.now() - new Date(existing.firstLoginTime).getTime()) / 1000));
             effectiveWorkSec = Math.max(0, elapsedSec - breakLunchSec);
           }
