@@ -454,15 +454,20 @@ const AdminAttendance = () => {
           }
         }
 
-        let effectiveLogoutTime = existing.lastLogoutTime;
-        if (!effectiveLogoutTime && existing.firstLoginTime && !isHoliday) {
-          const totalSec = (existing.totalWorkDurationInSeconds || 0) + (existing.totalBreakDurationInSeconds || 0) + (existing.totalLunchDurationInSeconds || 0);
-          if (totalSec > 0) {
-            effectiveLogoutTime = new Date(new Date(existing.firstLoginTime).getTime() + (totalSec * 1000)).toISOString();
-          } else if (!isToday) {
-            const dOut = new Date(existing.firstLoginTime);
-            dOut.setHours(18, 0, 0, 0);
-            effectiveLogoutTime = dOut.toISOString();
+        const isActiveNoCheckout = ['Working', 'On Break', 'On Lunch'].includes(computedStatus || '');
+        const effectiveLogoutTime = (!isHoliday && !isActiveNoCheckout && existing.lastLogoutTime)
+          ? existing.lastLogoutTime
+          : null;
+
+        let effectiveWorkSec = existing.totalWorkDurationInSeconds || 0;
+        if (!isHoliday && existing.firstLoginTime) {
+          const breakLunchSec = (existing.totalBreakDurationInSeconds || 0) + (existing.totalLunchDurationInSeconds || 0);
+          if (effectiveLogoutTime) {
+            const grossSec = Math.max(0, Math.floor((new Date(effectiveLogoutTime) - new Date(existing.firstLoginTime)) / 1000));
+            effectiveWorkSec = Math.max(0, grossSec - breakLunchSec);
+          } else if (isToday || isActiveNoCheckout) {
+            const elapsedSec = Math.max(0, Math.floor((Date.now() - new Date(existing.firstLoginTime).getTime()) / 1000));
+            effectiveWorkSec = Math.max(0, elapsedSec - breakLunchSec);
           }
         }
 
@@ -471,6 +476,7 @@ const AdminAttendance = () => {
           dateKey,
           date: existing.date || dateIsoNoon,
           lastLogoutTime: effectiveLogoutTime,
+          totalWorkDurationInSeconds: isHoliday ? 0 : effectiveWorkSec,
           displayStatus: computedStatus || 'Present',
           status: computedStatus || 'Present'
         });
@@ -611,6 +617,25 @@ const AdminAttendance = () => {
     return rows;
   }, [empAttendanceHistory, employee, selectedMonth]);
 
+  // Selected Staff Average Working Hours (for Admin visibility)
+  const staffAvgStats = useMemo(() => {
+    let presentDays = 0;
+    let totalWorkSec = 0;
+    displayAttendanceRecords.forEach((rec) => {
+      const st = String(rec.displayStatus || rec.status || '').toLowerCase();
+      if (['working', 'checked out', 'present', 'on break', 'on lunch', 'late', 'permission', 'work from home'].includes(st)) {
+        presentDays += 1;
+        totalWorkSec += rec.totalWorkDurationInSeconds || 0;
+      } else if (st === 'half day' || st === 'half-day') {
+        presentDays += 0.5;
+        totalWorkSec += rec.totalWorkDurationInSeconds || 0;
+      }
+    });
+    const totalHours = parseFloat((totalWorkSec / 3600).toFixed(1));
+    const avgHours = presentDays > 0 ? parseFloat((totalHours / presentDays).toFixed(1)) : 0;
+    return { presentDays, totalHours, avgHours };
+  }, [displayAttendanceRecords]);
+
   // Handle Rectify Modal Open
   const handleOpenRectifyModal = (record = null) => {
     const isEmpBlk = ['inactive', 'suspended', 'blocked'].includes(String(employee?.status || '').toLowerCase()) || ['inactive', 'suspended', 'blocked'].includes(String(employee?.user?.status || '').toLowerCase());
@@ -639,25 +664,11 @@ const AdminAttendance = () => {
       }
 
       let outTime = '';
-      if (!isAbsentOrHoliday) {
-        if (record.lastLogoutTime) {
-          const d = new Date(record.lastLogoutTime);
-          const hh = String(d.getHours()).padStart(2, '0');
-          const mm = String(d.getMinutes()).padStart(2, '0');
-          outTime = `${hh}:${mm}`;
-        } else if (record.firstLoginTime) {
-          const totalSec = (record.totalWorkDurationInSeconds || 0) + (record.totalBreakDurationInSeconds || 0) + (record.totalLunchDurationInSeconds || 0);
-          if (totalSec > 0) {
-            const d = new Date(new Date(record.firstLoginTime).getTime() + (totalSec * 1000));
-            const hh = String(d.getHours()).padStart(2, '0');
-            const mm = String(d.getMinutes()).padStart(2, '0');
-            outTime = `${hh}:${mm}`;
-          } else {
-            outTime = '18:30';
-          }
-        } else {
-          outTime = '18:30';
-        }
+      if (!isAbsentOrHoliday && !['Working', 'On Break', 'On Lunch'].includes(currentStatus) && record.lastLogoutTime) {
+        const d = new Date(record.lastLogoutTime);
+        const hh = String(d.getHours()).padStart(2, '0');
+        const mm = String(d.getMinutes()).padStart(2, '0');
+        outTime = `${hh}:${mm}`;
       }
 
       const bMinutes = (!isAbsentOrHoliday && record.totalBreakDurationInSeconds) ? Math.round(record.totalBreakDurationInSeconds / 60) : 0;
@@ -790,9 +801,11 @@ const AdminAttendance = () => {
       const totalBreakSec = bMin * 60;
       const totalLunchSec = lMin * 60;
 
-      let grossDurationSec = 32400; // default 9 hours
+      let grossDurationSec = 0;
       if (firstLoginTime && lastLogoutTime) {
         grossDurationSec = Math.max(0, Math.floor((new Date(lastLogoutTime) - new Date(firstLoginTime)) / 1000));
+      } else if (firstLoginTime && !isAbsentOrHoliday) {
+        grossDurationSec = Math.max(0, Math.floor((Date.now() - new Date(firstLoginTime).getTime()) / 1000));
       }
       const netWorkDurationSec = Math.max(0, grossDurationSec - (totalBreakSec + totalLunchSec));
 
@@ -1202,21 +1215,21 @@ const AdminAttendance = () => {
             </span>
           </div>
 
-          {/* Card 4: Total Days Logged */}
+          {/* Card 4: Avg Work Hours (Per Staff) */}
           <div className="aa-metric-card">
             <div className="aa-card-corner-glow indigo" />
             <div className="aa-card-header-row">
-              <span className="aa-card-title-text">Total Days Logged</span>
+              <span className="aa-card-title-text">Avg Work Hours</span>
               <div className="aa-card-icon-pill indigo">
-                <CalendarCheck size={18} />
+                <Clock size={18} />
               </div>
             </div>
             <div className="aa-card-value-display" style={{ color: '#818cf8' }}>
-              {displayAttendanceRecords.length} Days
+              {staffAvgStats.avgHours}H / day
             </div>
             <span className="aa-card-subtext">
               <Sparkles size={12} style={{ color: '#818cf8' }} />
-              Continuous audit history
+              Total logged: {staffAvgStats.totalHours}H &bull; {staffAvgStats.presentDays} days
             </span>
           </div>
         </div>
@@ -1273,18 +1286,9 @@ const AdminAttendance = () => {
                   render: row => {
                     const st = row.displayStatus || row.status || '';
                     const isHoliday = ['Sunday Holiday', 'Government Holiday', 'Office Holiday', 'Holiday'].includes(st);
-                    let logoutVal = row.lastLogoutTime;
-                    if (!logoutVal && row.firstLoginTime && !isHoliday) {
-                      const totalSec = (row.totalWorkDurationInSeconds || 0) + (row.totalBreakDurationInSeconds || 0) + (row.totalLunchDurationInSeconds || 0);
-                      if (totalSec >= 21600) {
-                        logoutVal = new Date(new Date(row.firstLoginTime).getTime() + (totalSec * 1000));
-                      } else {
-                        const dOut = new Date(row.firstLoginTime);
-                        dOut.setHours(18, 0, 0, 0);
-                        logoutVal = dOut;
-                      }
-                    }
-                    if (isHoliday || !logoutVal) {
+                    const isActiveNoCheckout = ['Working', 'On Break', 'On Lunch'].includes(st);
+                    const logoutVal = (!isHoliday && !isActiveNoCheckout && row.lastLogoutTime) ? row.lastLogoutTime : null;
+                    if (!logoutVal) {
                       return <span style={{ color: 'var(--text-muted)', fontFamily: 'ui-monospace, monospace' }}>--:--</span>;
                     }
                     return (

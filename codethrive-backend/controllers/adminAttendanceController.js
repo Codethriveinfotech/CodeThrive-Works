@@ -252,25 +252,37 @@ exports.markAttendance = async (req, res) => {
       } else {
         if (firstLoginTime) attendance.firstLoginTime = loginTime;
         else if (status === 'Absent') attendance.firstLoginTime = null;
-        if (lastLogoutTime) attendance.lastLogoutTime = new Date(lastLogoutTime);
-        else if (status === 'Absent') attendance.lastLogoutTime = null;
+        if (lastLogoutTime) {
+          attendance.lastLogoutTime = new Date(lastLogoutTime);
+        } else if (lastLogoutTime === null || lastLogoutTime === '' || ['Working', 'On Break', 'On Lunch', 'Absent'].includes(status)) {
+          attendance.lastLogoutTime = null;
+        }
         attendance.totalBreakDurationInSeconds = breakSec;
         attendance.totalLunchDurationInSeconds = lunchSec;
 
-        if (firstLoginTime && lastLogoutTime) {
-          const totalBreakLunchSec = breakSec + lunchSec;
-          const workMs = new Date(lastLogoutTime) - new Date(firstLoginTime);
-          attendance.totalWorkDurationInSeconds = Math.max(0, Math.floor(workMs / 1000) - totalBreakLunchSec);
-        } else if (status === 'Absent') {
+        const effectiveLogin = attendance.firstLoginTime ? new Date(attendance.firstLoginTime) : null;
+        const effectiveLogout = attendance.lastLogoutTime ? new Date(attendance.lastLogoutTime) : null;
+
+        if (status === 'Absent') {
           attendance.totalWorkDurationInSeconds = 0;
+        } else if (effectiveLogin && effectiveLogout) {
+          const totalBreakLunchSec = breakSec + lunchSec;
+          const workMs = effectiveLogout - effectiveLogin;
+          attendance.totalWorkDurationInSeconds = Math.max(0, Math.floor(workMs / 1000) - totalBreakLunchSec);
+        } else if (effectiveLogin && !effectiveLogout) {
+          const totalBreakLunchSec = breakSec + lunchSec;
+          const elapsedMs = Date.now() - effectiveLogin.getTime();
+          attendance.totalWorkDurationInSeconds = Math.max(0, Math.floor(elapsedMs / 1000) - totalBreakLunchSec);
         }
       }
       await attendance.save();
     } else {
       const totalBreakLunchSec = breakSec + lunchSec;
-      const initialWorkSec = (!isHoliday && firstLoginTime && lastLogoutTime)
-        ? Math.max(0, Math.floor((new Date(lastLogoutTime) - new Date(firstLoginTime)) / 1000) - totalBreakLunchSec)
-        : 0;
+      let initialWorkSec = 0;
+      if (!isHoliday && status !== 'Absent' && firstLoginTime) {
+        const endMs = lastLogoutTime ? new Date(lastLogoutTime).getTime() : Date.now();
+        initialWorkSec = Math.max(0, Math.floor((endMs - new Date(firstLoginTime).getTime()) / 1000) - totalBreakLunchSec);
+      }
 
       attendance = await Attendance.create({
         employee: employeeId,

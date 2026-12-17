@@ -1244,17 +1244,10 @@ const Attendance = () => {
           continue;
         }
 
-        let effectiveLogoutTime = existing.lastLogoutTime;
-        if (!effectiveLogoutTime && existing.firstLoginTime && !isHoliday) {
-          const totalSec = (existing.totalWorkDurationInSeconds || 0) + (existing.totalBreakDurationInSeconds || 0) + (existing.totalLunchDurationInSeconds || 0);
-          if (totalSec > 0) {
-            effectiveLogoutTime = new Date(new Date(existing.firstLoginTime).getTime() + (totalSec * 1000)).toISOString();
-          } else if (!isToday) {
-            const dOut = new Date(existing.firstLoginTime);
-            dOut.setHours(18, 0, 0, 0);
-            effectiveLogoutTime = dOut.toISOString();
-          }
-        }
+        const isActiveNoCheckout = ['Working', 'On Break', 'On Lunch'].includes(existing.status || '');
+        const effectiveLogoutTime = (!isHoliday && !isActiveNoCheckout && existing.lastLogoutTime)
+          ? existing.lastLogoutTime
+          : null;
 
         rows.push({
           ...existing,

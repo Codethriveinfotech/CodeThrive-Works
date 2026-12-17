@@ -910,20 +910,12 @@ const EmployeeDetail = () => {
         inTime = `${hh}:${mm}`;
       }
 
-      let outTime = isAbsentOrHoliday ? '' : '18:30';
-      if (record.lastLogoutTime) {
+      let outTime = '';
+      if (!isAbsentOrHoliday && !['Working', 'On Break', 'On Lunch'].includes(currentStatus) && record.lastLogoutTime) {
         const d = new Date(record.lastLogoutTime);
         const hh = String(d.getHours()).padStart(2, '0');
         const mm = String(d.getMinutes()).padStart(2, '0');
         outTime = `${hh}:${mm}`;
-      } else if (record.firstLoginTime && !isAbsentOrHoliday) {
-        const totalSec = (record.totalWorkDurationInSeconds || 0) + (record.totalBreakDurationInSeconds || 0) + (record.totalLunchDurationInSeconds || 0);
-        if (totalSec > 0) {
-          const d = new Date(new Date(record.firstLoginTime).getTime() + (totalSec * 1000));
-          const hh = String(d.getHours()).padStart(2, '0');
-          const mm = String(d.getMinutes()).padStart(2, '0');
-          outTime = `${hh}:${mm}`;
-        }
       }
 
       const bMinutes = record.totalBreakDurationInSeconds ? Math.round(record.totalBreakDurationInSeconds / 60) : 0;
@@ -1075,9 +1067,11 @@ const EmployeeDetail = () => {
       const totalBreakSec = bMin * 60;
       const totalLunchSec = lMin * 60;
 
-      let grossDurationSec = 32400; // default 9 hours
+      let grossDurationSec = 0;
       if (firstLoginTime && lastLogoutTime) {
         grossDurationSec = Math.max(0, Math.floor((new Date(lastLogoutTime) - new Date(firstLoginTime)) / 1000));
+      } else if (firstLoginTime && !isAbsentOrHoliday) {
+        grossDurationSec = Math.max(0, Math.floor((Date.now() - new Date(firstLoginTime).getTime()) / 1000));
       }
       const netWorkDurationSec = Math.max(0, grossDurationSec - (totalBreakSec + totalLunchSec));
 
@@ -2149,15 +2143,20 @@ CodeThrive Infotech • Confidential Personnel Archive
             else computedStatus = 'Present';
           }
         }
-        let effectiveLogoutTime = existing.lastLogoutTime;
-        if (!effectiveLogoutTime && existing.firstLoginTime && !isHoliday) {
-          const totalSec = (existing.totalWorkDurationInSeconds || 0) + (existing.totalBreakDurationInSeconds || 0) + (existing.totalLunchDurationInSeconds || 0);
-          if (totalSec > 0) {
-            effectiveLogoutTime = new Date(new Date(existing.firstLoginTime).getTime() + (totalSec * 1000)).toISOString();
-          } else if (!isToday) {
-            const dOut = new Date(existing.firstLoginTime);
-            dOut.setHours(18, 0, 0, 0);
-            effectiveLogoutTime = dOut.toISOString();
+        const isActiveNoCheckout = ['Working', 'On Break', 'On Lunch'].includes(computedStatus || '');
+        const effectiveLogoutTime = (!isHoliday && !isActiveNoCheckout && existing.lastLogoutTime)
+          ? existing.lastLogoutTime
+          : null;
+
+        let effectiveWorkSec = existing.totalWorkDurationInSeconds || 0;
+        if (!isHoliday && existing.firstLoginTime) {
+          const breakLunchSec = (existing.totalBreakDurationInSeconds || 0) + (existing.totalLunchDurationInSeconds || 0);
+          if (effectiveLogoutTime) {
+            const grossSec = Math.max(0, Math.floor((new Date(effectiveLogoutTime) - new Date(existing.firstLoginTime)) / 1000));
+            effectiveWorkSec = Math.max(0, grossSec - breakLunchSec);
+          } else if (isToday || isActiveNoCheckout) {
+            const elapsedSec = Math.max(0, Math.floor((Date.now() - new Date(existing.firstLoginTime).getTime()) / 1000));
+            effectiveWorkSec = Math.max(0, elapsedSec - breakLunchSec);
           }
         }
 
@@ -2166,6 +2165,7 @@ CodeThrive Infotech • Confidential Personnel Archive
           dateKey,
           date: existing.date || dateIsoNoon,
           lastLogoutTime: effectiveLogoutTime,
+          totalWorkDurationInSeconds: isHoliday ? 0 : effectiveWorkSec,
           displayStatus: computedStatus || 'Present',
           status: computedStatus || 'Present'
         });
@@ -4472,10 +4472,33 @@ CodeThrive Infotech • Confidential Personnel Archive
                 </span>
               </div>
               <div className="metric-box">
-                <span className="box-title">Total Days Logged</span>
-                <span className="box-val" style={{ color: 'var(--primary-light)' }}>
-                  {displayAttendanceRecords.length} Days
-                </span>
+                <span className="box-title">Avg Work Hours</span>
+                {(() => {
+                  let pDays = 0;
+                  let wSec = 0;
+                  displayAttendanceRecords.forEach(r => {
+                    const st = String(r.displayStatus || r.status || '').toLowerCase();
+                    if (['working', 'checked out', 'present', 'on break', 'on lunch', 'late', 'permission', 'work from home'].includes(st)) {
+                      pDays += 1;
+                      wSec += r.totalWorkDurationInSeconds || 0;
+                    } else if (st === 'half day' || st === 'half-day') {
+                      pDays += 0.5;
+                      wSec += r.totalWorkDurationInSeconds || 0;
+                    }
+                  });
+                  const totH = parseFloat((wSec / 3600).toFixed(1));
+                  const avgH = pDays > 0 ? parseFloat((totH / pDays).toFixed(1)) : 0;
+                  return (
+                    <>
+                      <span className="box-val" style={{ color: 'var(--primary-light)' }}>
+                        {avgH}H / day
+                      </span>
+                      <span style={{ fontSize: '0.72rem', color: 'var(--text-muted)', marginTop: '2px' }}>
+                        Total: {totH}H &bull; {pDays} days
+                      </span>
+                    </>
+                  );
+                })()}
               </div>
             </div>
 
@@ -4696,18 +4719,9 @@ CodeThrive Infotech • Confidential Personnel Archive
                       render: row => {
                         const st = row.displayStatus || row.status || '';
                         const isHoliday = ['Sunday Holiday', 'Government Holiday', 'Office Holiday', 'Holiday'].includes(st);
-                        let logoutVal = row.lastLogoutTime;
-                        if (!logoutVal && row.firstLoginTime && !isHoliday) {
-                          const totalSec = (row.totalWorkDurationInSeconds || 0) + (row.totalBreakDurationInSeconds || 0) + (row.totalLunchDurationInSeconds || 0);
-                          if (totalSec >= 21600) {
-                            logoutVal = new Date(new Date(row.firstLoginTime).getTime() + (totalSec * 1000));
-                          } else {
-                            const dOut = new Date(row.firstLoginTime);
-                            dOut.setHours(18, 0, 0, 0);
-                            logoutVal = dOut;
-                          }
-                        }
-                        if (isHoliday || !logoutVal) {
+                        const isActiveNoCheckout = ['Working', 'On Break', 'On Lunch'].includes(st);
+                        const logoutVal = (!isHoliday && !isActiveNoCheckout && row.lastLogoutTime) ? row.lastLogoutTime : null;
+                        if (!logoutVal) {
                           return <span style={{ color: 'var(--text-muted)', fontFamily: 'ui-monospace, monospace' }}>--:--</span>;
                         }
                         return (
