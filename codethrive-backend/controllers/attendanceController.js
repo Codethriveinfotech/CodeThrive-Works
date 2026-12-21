@@ -58,9 +58,9 @@ exports.getTodayAttendance = async (req, res) => {
         status: 'Active'
       });
 
-      // If marked Working but activeSession record is missing, recover it using firstLoginTime
-      if (!activeSession && attendance.status === 'Working') {
-        const startTime = attendance.firstLoginTime || attendance.date || new Date();
+      // If marked active Work but activeSession record is missing, recover it safely
+      if (!activeSession && !attendance.lastLogoutTime && ['Working', 'Present', 'Late', 'Half Day'].includes(attendance.status)) {
+        const startTime = attendance.updatedAt || attendance.firstLoginTime || attendance.date || new Date();
         activeSession = await AttendanceSession.create({
           attendanceId: attendance._id,
           employee: employee._id,
@@ -482,33 +482,30 @@ exports.checkout = async (req, res) => {
         status: 'Checked Out'
       });
     } else {
-      // Close any active session (Work, Break, or Lunch)
-      const activeSession = await AttendanceSession.findOne({
+      // Close ALL active sessions (Work, Break, or Lunch)
+      const activeSessions = await AttendanceSession.find({
         attendanceId: attendance._id,
         status: 'Active'
       });
 
-      if (activeSession) {
+      for (const activeSession of activeSessions) {
         activeSession.endTime = now;
-        activeSession.durationInSeconds = Math.floor((now.getTime() - activeSession.startTime.getTime()) / 1000);
+        activeSession.durationInSeconds = Math.max(0, Math.floor((now.getTime() - new Date(activeSession.startTime).getTime()) / 1000));
         activeSession.status = 'Completed';
         await activeSession.save();
 
-        if (activeSession.sessionType === 'Work') {
-          attendance.totalWorkDurationInSeconds = (attendance.totalWorkDurationInSeconds || 0) + activeSession.durationInSeconds;
-        } else if (activeSession.sessionType === 'Break') {
+        if (activeSession.sessionType === 'Break') {
           attendance.totalBreakDurationInSeconds = (attendance.totalBreakDurationInSeconds || 0) + activeSession.durationInSeconds;
         } else if (activeSession.sessionType === 'Lunch') {
           attendance.totalLunchDurationInSeconds = (attendance.totalLunchDurationInSeconds || 0) + activeSession.durationInSeconds;
         }
       }
 
-      // Complete elapsed work time fallback guarantee
+      // Compute exact net work duration: (Check-Out - Check-In) - (Break + Lunch)
       if (attendance.firstLoginTime) {
-        const totalElapsed = Math.floor((now.getTime() - new Date(attendance.firstLoginTime).getTime()) / 1000);
+        const totalElapsed = Math.max(0, Math.floor((now.getTime() - new Date(attendance.firstLoginTime).getTime()) / 1000));
         const breakLunch = (attendance.totalBreakDurationInSeconds || 0) + (attendance.totalLunchDurationInSeconds || 0);
-        const netWork = Math.max(0, totalElapsed - breakLunch);
-        attendance.totalWorkDurationInSeconds = Math.max(attendance.totalWorkDurationInSeconds || 0, netWork);
+        attendance.totalWorkDurationInSeconds = Math.max(0, totalElapsed - breakLunch);
       }
 
       attendance.lastLogoutTime = now;

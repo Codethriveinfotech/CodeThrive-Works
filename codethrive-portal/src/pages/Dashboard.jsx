@@ -314,46 +314,40 @@ const Dashboard = () => {
       const prevBreak = Number(attendance?.totalBreakDurationInSeconds) || 0;
       const prevLunch = Number(attendance?.totalLunchDurationInSeconds) || 0;
 
-      const hasActive = Boolean(activeSession && activeSession.status === 'Active');
-      const sessType = hasActive ? activeSession.sessionType : (attendance?.status === 'On Break' ? 'Break' : (attendance?.status === 'On Lunch' ? 'Lunch' : 'Work'));
+      const hasActive = Boolean(activeSession && (activeSession.status === 'Active' || activeSession.startTime));
+      const sessType = hasActive
+        ? activeSession.sessionType
+        : (attendance?.status === 'On Break' ? 'Break' : (attendance?.status === 'On Lunch' ? 'Lunch' : 'Work'));
 
-      const isCurrentlyCheckedOut = Boolean(attendance?.lastLogoutTime) && !hasActive;
-      const isCurrentlyWorking = (hasActive && sessType === 'Work') ||
-                                (!isCurrentlyCheckedOut && sessType !== 'Break' && sessType !== 'Lunch' && Boolean(attendance?.firstLoginTime)) ||
-                                attendance?.status === 'Working';
+      const isCurrentlyCheckedOut = (Boolean(attendance?.lastLogoutTime) || attendance?.status === 'Checked Out') && !hasActive;
+      const sessionStartTime = activeSession?.startTime || attendance?.lastSessionStartTime || null;
 
-      const sessionStartTime = activeSession?.startTime || 
-                               attendance?.lastSessionStartTime || 
-                               (attendance?.firstLoginTime && isCurrentlyWorking ? attendance.firstLoginTime : null);
-
-      if (sessionStartTime && (isCurrentlyWorking || sessType === 'Break' || sessType === 'Lunch')) {
+      let nextBreak = prevBreak;
+      let nextLunch = prevLunch;
+      if (!isCurrentlyCheckedOut && sessionStartTime && (sessType === 'Break' || sessType === 'Lunch')) {
         const startTime = new Date(sessionStartTime).getTime();
         if (!isNaN(startTime)) {
-          const elapsed = Math.max(0, Math.floor((Date.now() - startTime) / 1000));
-          
-          if (sessType === 'Work') {
-            setLiveWorkDuration(prevWork + elapsed);
-            setLiveBreakDuration(prevBreak);
-            setLiveLunchDuration(prevLunch);
-          } else if (sessType === 'Break') {
-            setLiveWorkDuration(prevWork);
-            setLiveBreakDuration(prevBreak + elapsed);
-            setLiveLunchDuration(prevLunch);
-          } else if (sessType === 'Lunch') {
-            setLiveWorkDuration(prevWork);
-            setLiveBreakDuration(prevBreak);
-            setLiveLunchDuration(prevLunch + elapsed);
-          }
-        } else {
-          setLiveWorkDuration(prevWork);
-          setLiveBreakDuration(prevBreak);
-          setLiveLunchDuration(prevLunch);
+          const activeElapsed = Math.max(0, Math.floor((Date.now() - startTime) / 1000));
+          if (sessType === 'Break') nextBreak = prevBreak + activeElapsed;
+          else if (sessType === 'Lunch') nextLunch = prevLunch + activeElapsed;
         }
-      } else {
-        setLiveWorkDuration(prevWork);
-        setLiveBreakDuration(prevBreak);
-        setLiveLunchDuration(prevLunch);
       }
+
+      let nextWork = prevWork;
+      if (attendance?.firstLoginTime) {
+        const loginMs = new Date(attendance.firstLoginTime).getTime();
+        const endMs = (isCurrentlyCheckedOut && attendance?.lastLogoutTime)
+          ? new Date(attendance.lastLogoutTime).getTime()
+          : Date.now();
+        if (!isNaN(loginMs) && !isNaN(endMs)) {
+          const totalWallSec = Math.max(0, Math.floor((endMs - loginMs) / 1000));
+          nextWork = Math.max(0, totalWallSec - nextBreak - nextLunch);
+        }
+      }
+
+      setLiveWorkDuration(nextWork);
+      setLiveBreakDuration(nextBreak);
+      setLiveLunchDuration(nextLunch);
     };
 
     updateTimers();
@@ -395,7 +389,7 @@ const Dashboard = () => {
       const sessData = res?.data?.data?.activeSession || res?.data?.activeSession || res?.activeSession;
       if (attData) {
         setAttendance(attData);
-        setActiveSession(sessData || { startTime: new Date().toISOString(), sessionType: 'Work' });
+        setActiveSession(sessData || { startTime: new Date().toISOString(), sessionType: 'Work', status: 'Active' });
       } else {
         throw new Error('No attendance object in response');
       }
@@ -410,7 +404,7 @@ const Dashboard = () => {
         totalLunchDurationInSeconds: liveLunchDuration
       };
       setAttendance(newAttendance);
-      setActiveSession({ startTime: now.toISOString(), sessionType: 'Work' });
+      setActiveSession({ startTime: now.toISOString(), sessionType: 'Work', status: 'Active' });
     } finally {
       window.dispatchEvent(new CustomEvent('cti_attendance_updated'));
       setIsActionLoading(false);
@@ -425,7 +419,7 @@ const Dashboard = () => {
       const sessData = res?.data?.data?.activeSession || res?.data?.activeSession || res?.activeSession;
       if (attData) {
         setAttendance(attData);
-        setActiveSession(sessData || { startTime: new Date().toISOString(), sessionType: 'Break' });
+        setActiveSession(sessData || { startTime: new Date().toISOString(), sessionType: 'Break', status: 'Active' });
       } else {
         throw new Error('No attendance object in response');
       }
@@ -437,7 +431,7 @@ const Dashboard = () => {
         status: 'On Break',
         totalWorkDurationInSeconds: liveWorkDuration
       }));
-      setActiveSession({ startTime: now.toISOString(), sessionType: 'Break' });
+      setActiveSession({ startTime: now.toISOString(), sessionType: 'Break', status: 'Active' });
     } finally {
       window.dispatchEvent(new CustomEvent('cti_attendance_updated'));
       setIsActionLoading(false);
@@ -452,7 +446,7 @@ const Dashboard = () => {
       const sessData = res?.data?.data?.activeSession || res?.data?.activeSession || res?.activeSession;
       if (attData) {
         setAttendance(attData);
-        setActiveSession(sessData || { startTime: new Date().toISOString(), sessionType: 'Lunch' });
+        setActiveSession(sessData || { startTime: new Date().toISOString(), sessionType: 'Lunch', status: 'Active' });
       } else {
         throw new Error('No attendance object in response');
       }
@@ -464,7 +458,7 @@ const Dashboard = () => {
         status: 'On Lunch',
         totalWorkDurationInSeconds: liveWorkDuration
       }));
-      setActiveSession({ startTime: now.toISOString(), sessionType: 'Lunch' });
+      setActiveSession({ startTime: now.toISOString(), sessionType: 'Lunch', status: 'Active' });
     } finally {
       window.dispatchEvent(new CustomEvent('cti_attendance_updated'));
       setIsActionLoading(false);
@@ -479,7 +473,7 @@ const Dashboard = () => {
       const sessData = res?.data?.data?.activeSession || res?.data?.activeSession || res?.activeSession;
       if (attData) {
         setAttendance(attData);
-        setActiveSession(sessData || { startTime: new Date().toISOString(), sessionType: 'Work' });
+        setActiveSession(sessData || { startTime: new Date().toISOString(), sessionType: 'Work', status: 'Active' });
       } else {
         throw new Error('No attendance object in response');
       }
@@ -493,7 +487,7 @@ const Dashboard = () => {
         totalBreakDurationInSeconds: currentType === 'Break' ? liveBreakDuration : (prev?.totalBreakDurationInSeconds || 0),
         totalLunchDurationInSeconds: currentType === 'Lunch' ? liveLunchDuration : (prev?.totalLunchDurationInSeconds || 0)
       }));
-      setActiveSession({ startTime: now.toISOString(), sessionType: 'Work' });
+      setActiveSession({ startTime: now.toISOString(), sessionType: 'Work', status: 'Active' });
     } finally {
       window.dispatchEvent(new CustomEvent('cti_attendance_updated'));
       setIsActionLoading(false);
@@ -668,11 +662,11 @@ const Dashboard = () => {
     year: 'numeric' 
   });
 
-  const hasActiveSession = Boolean(activeSession && activeSession.status === 'Active');
+  const hasActiveSession = Boolean(activeSession && (activeSession.status === 'Active' || activeSession.startTime));
   const activeSessionType = hasActiveSession ? activeSession.sessionType : null;
 
   const currentStatus = attendance?.status || 'Not Checked In';
-  const isCheckedOut = Boolean(attendance?.lastLogoutTime) && !hasActiveSession;
+  const isCheckedOut = (Boolean(attendance?.lastLogoutTime) || currentStatus === 'Checked Out') && !hasActiveSession;
   const isOnBreak = activeSessionType === 'Break' || currentStatus === 'On Break';
   const isOnLunch = activeSessionType === 'Lunch' || currentStatus === 'On Lunch';
   const isWorking = (hasActiveSession && activeSessionType === 'Work') ||

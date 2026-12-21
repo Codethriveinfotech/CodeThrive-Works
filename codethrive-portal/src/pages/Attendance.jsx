@@ -528,44 +528,44 @@ const Attendance = () => {
   useEffect(() => {
     let interval;
     const updateTimers = () => {
-      const prevWork = todayAttendance?.totalWorkDurationInSeconds || 0;
-      const prevBreak = todayAttendance?.totalBreakDurationInSeconds || 0;
-      const prevLunch = todayAttendance?.totalLunchDurationInSeconds || 0;
+      const prevWork = Number(todayAttendance?.totalWorkDurationInSeconds) || 0;
+      const prevBreak = Number(todayAttendance?.totalBreakDurationInSeconds) || 0;
+      const prevLunch = Number(todayAttendance?.totalLunchDurationInSeconds) || 0;
 
       const hasActive = Boolean(activeSession && (activeSession.status === 'Active' || activeSession.startTime));
-      const sessType = hasActive ? activeSession.sessionType : (todayAttendance?.status === 'On Break' ? 'Break' : (todayAttendance?.status === 'On Lunch' ? 'Lunch' : 'Work'));
+      const sessType = hasActive
+        ? activeSession.sessionType
+        : (todayAttendance?.status === 'On Break' ? 'Break' : (todayAttendance?.status === 'On Lunch' ? 'Lunch' : 'Work'));
 
       const isCurrentlyCheckedOut = (Boolean(todayAttendance?.lastLogoutTime) || todayAttendance?.status === 'Checked Out') && !hasActive;
-      const isCurrentlyWorking = (hasActive && sessType === 'Work') ||
-                                (!isCurrentlyCheckedOut && sessType !== 'Break' && sessType !== 'Lunch' && Boolean(todayAttendance?.firstLoginTime)) ||
-                                todayAttendance?.status === 'Working';
+      const sessionStartTime = activeSession?.startTime || todayAttendance?.lastSessionStartTime || null;
 
-      const sessionStartTime = activeSession?.startTime || 
-                               todayAttendance?.lastSessionStartTime || 
-                               (todayAttendance?.firstLoginTime && isCurrentlyWorking ? todayAttendance.firstLoginTime : null);
-
-      if (sessionStartTime && (isCurrentlyWorking || sessType === 'Break' || sessType === 'Lunch')) {
+      let nextBreak = prevBreak;
+      let nextLunch = prevLunch;
+      if (!isCurrentlyCheckedOut && sessionStartTime && (sessType === 'Break' || sessType === 'Lunch')) {
         const startTime = new Date(sessionStartTime).getTime();
-        const elapsed = Math.max(0, Math.floor((Date.now() - startTime) / 1000));
-        
-        if (sessType === 'Work') {
-          setLiveWorkDuration(prevWork + elapsed);
-          setLiveBreakDuration(prevBreak);
-          setLiveLunchDuration(prevLunch);
-        } else if (sessType === 'Break') {
-          setLiveWorkDuration(prevWork);
-          setLiveBreakDuration(prevBreak + elapsed);
-          setLiveLunchDuration(prevLunch);
-        } else if (sessType === 'Lunch') {
-          setLiveWorkDuration(prevWork);
-          setLiveBreakDuration(prevBreak);
-          setLiveLunchDuration(prevLunch + elapsed);
+        if (!isNaN(startTime)) {
+          const activeElapsed = Math.max(0, Math.floor((Date.now() - startTime) / 1000));
+          if (sessType === 'Break') nextBreak = prevBreak + activeElapsed;
+          else if (sessType === 'Lunch') nextLunch = prevLunch + activeElapsed;
         }
-      } else {
-        setLiveWorkDuration(prevWork);
-        setLiveBreakDuration(prevBreak);
-        setLiveLunchDuration(prevLunch);
       }
+
+      let nextWork = prevWork;
+      if (todayAttendance?.firstLoginTime) {
+        const loginMs = new Date(todayAttendance.firstLoginTime).getTime();
+        const endMs = (isCurrentlyCheckedOut && todayAttendance?.lastLogoutTime)
+          ? new Date(todayAttendance.lastLogoutTime).getTime()
+          : Date.now();
+        if (!isNaN(loginMs) && !isNaN(endMs)) {
+          const totalWallSec = Math.max(0, Math.floor((endMs - loginMs) / 1000));
+          nextWork = Math.max(0, totalWallSec - nextBreak - nextLunch);
+        }
+      }
+
+      setLiveWorkDuration(nextWork);
+      setLiveBreakDuration(nextBreak);
+      setLiveLunchDuration(nextLunch);
     };
 
     updateTimers();

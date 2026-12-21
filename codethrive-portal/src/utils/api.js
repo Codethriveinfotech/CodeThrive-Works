@@ -42,6 +42,7 @@ const inFlightRequests = new Map();
 const SKIP_CACHE_PATHS = [
   '/auth/',
   '/notifications',
+  '/attendance/today',
   '/health',
 ];
 
