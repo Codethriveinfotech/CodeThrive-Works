@@ -1067,6 +1067,7 @@ const EmployeeDetail = () => {
       const totalBreakSec = bMin * 60;
       const totalLunchSec = lMin * 60;
 
+      const isAbsentOrHoliday = ['Absent', 'Sunday Holiday', 'Government Holiday', 'Office Holiday', 'Holiday'].includes(rectifyForm.status);
       let grossDurationSec = 0;
       if (firstLoginTime && lastLogoutTime) {
         grossDurationSec = Math.max(0, Math.floor((new Date(lastLogoutTime) - new Date(firstLoginTime)) / 1000));

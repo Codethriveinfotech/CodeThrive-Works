@@ -1514,7 +1514,7 @@ const Attendance = () => {
   }, [selectedMonth, selectedYear, monthRegisterRecords]);
 
   // Key Attendance Stats dynamically derived from monthRegisterRecords
-  const { dynamicPresentDays, dynamicAbsentDays, dynamicLateDays } = useMemo(() => {
+  const { dynamicPresentDays, dynamicAbsentDays, dynamicLateDays, dynamicTotalHours, dynamicAvgHours } = useMemo(() => {
     let presentCount = 0;
     let absentCount = 0;
     let lateCount = 0;
